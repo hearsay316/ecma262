@@ -1,0 +1,3874 @@
+# ECMA-262 简体中文译文 – 第 22 条 文本处理（sec-text-processing）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 81 个已复用单元（74 个已译、7 个保留）已在第 6–21 章处理，此处不重复。
+
+@5e7edac2cc88
+文本处理
+
+@89cbb485747d
+String 对象
+
+@673d09537aeb
+String 构造函数
+
+@cdef27f48d87
+String 构造函数：
+
+@0a8a507bb813
+是 <i>%String%</i>。
+
+@b88086df0106
+是全局对象的 *"String"* 属性的初始值。
+
+@1d5335fb3711
+作为构造函数调用时创建并初始化一个新的 String 对象。
+
+@e22c224fb5d6
+可以用作类定义中 `extends` 子句的值。意图继承规定 String 行为的子类构造函数必须包含对 String 构造函数的 `super` 调用，以创建并初始化带有 [[StringData]] 内部槽的子类实例。
+
+@cd01ee314efd
+令 _string_ 为空 String。
+
+@e67efe8a7a17
+如果 NewTarget 为 *undefined* 且 _value_ 是 Symbol，返回 SymbolDescriptiveString(_value_)。
+
+@cf3a9ff14c61
+令 _string_ 为 ? ToString(_value_)。
+
+@f9d11f8c7fee
+如果 NewTarget 为 *undefined*，返回 _string_。
+
+@99fa9a105e51
+返回 StringCreate(_string_, ? GetPrototypeFromConstructor(NewTarget, *"%String.prototype%"*))。
+
+@ec3077d3f87b
+String 构造函数的属性
+
+@b556b5387d61
+此函数可以以任意数量的实参调用，这些实参构成剩余形参 _codeUnits_。
+
+@c8d8a96d889b
+对于 _codeUnits_ 中的每个元素 _next_，执行
+
+@45a1930d173b
+令 _nextCU_ 为数值为 ℝ(? ToUint16(_next_)) 的码元。
+
+@587deb8ee2ce
+将 _result_ 设为 _result_ 与 _nextCU_ 的字符串拼接。
+
+@00fc5db8d645
+此函数的 *"length"* 属性值为 *1*<sub>𝔽</sub>。
+
+@23c1fae9eb4a
+此函数可以以任意数量的实参调用，这些实参构成剩余形参 _codePoints_。
+
+@e3ed22901706
+对于 _codePoints_ 中的每个元素 _next_，执行
+
+@961f5bab2650
+令 _nextCP_ 为 ? ToNumber(_next_)。
+
+@5deb40786ec5
+如果 _nextCP_ 不是整数 Number，抛出一个 *RangeError* 异常。
+
+@be138dcfb1a4
+如果 ℝ(_nextCP_) &lt; 0 或 ℝ(_nextCP_) > 0x10FFFF，抛出一个 *RangeError* 异常。
+
+@4be81aae88bb
+将 _result_ 设为 _result_ 与 UTF16EncodeCodePoint(ℝ(_nextCP_)) 的字符串拼接。
+
+@afb1c8b8b9a1
+断言：如果 _codePoints_ 为空，则 _result_ 为空 String。
+
+@948abeacef6f keep
+
+@fa0d0e4277e0
+`String.prototype` 的初始值是 String 原型对象。
+
+@93e142996840
+此函数可以以可变数量的实参调用。第一个实参是 _template_，其余实参构成列表 _substitutions_。
+
+@580efb2f839b
+令 _substitutionCount_ 为 _substitutions_ 中的元素数量。
+
+@6eb0c72b3b86
+令 _cooked_ 为 ? ToObject(_template_)。
+
+@a0e4bf305b83
+令 _literals_ 为 ? ToObject(? Get(_cooked_, *"raw"*))。
+
+@099cdfc02d21
+令 _literalCount_ 为 ? LengthOfArrayLike(_literals_)。
+
+@c26606a619e6
+如果 _literalCount_ ≤ 0，返回空 String。
+
+@94b36a97b248
+令 _nextIndex_ 为 0。
+
+@e21228d40253
+令 _nextLiteralValue_ 为 ? Get(_literals_, ! ToString(𝔽(_nextIndex_)))。
+
+@85d51b457686
+令 _nextLiteral_ 为 ? ToString(_nextLiteralValue_)。
+
+@b9b7bd36eba8
+将 _result_ 设为 _result_ 与 _nextLiteral_ 的字符串拼接。
+
+@c475566865df
+如果 _nextIndex_ + 1 = _literalCount_，返回 _result_。
+
+@50cebc1b93d2
+如果 _nextIndex_ &lt; _substitutionCount_，则
+
+@2f0540a21ecb
+令 _nextSubValue_ 为 _substitutions_[_nextIndex_]。
+
+@3bbaad354b87
+令 _nextSub_ 为 ? ToString(_nextSubValue_)。
+
+@dc0d45930d17
+将 _result_ 设为 _result_ 与 _nextSub_ 的字符串拼接。
+
+@b7a8cff59270
+此函数旨在用作带标签的模板（Tagged Template）（<emu-xref href="#sec-tagged-templates"></emu-xref>）的标签函数。当以这种方式调用时，第一个实参将是一个格式良好的模板对象，剩余形参将包含替换值。
+
+@5f96997d7eb3
+String 原型对象的属性
+
+@0cdcfe574eee
+<i>String 原型对象</i>（String prototype object）：
+
+@ac666aed7dff
+是 <i>%String.prototype%</i>。
+
+@793045f1d353
+是一个 String 奇异对象，并具有为此类对象规定的内部方法。
+
+@bf59f67a987b
+具有一个值为空 String 的 [[StringData]] 内部槽。
+
+@49fc40e1d760
+具有一个 *"length"* 属性，其初始值为 *+0*<sub>𝔽</sub>，特性为 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@cb935c429845
+除非另有明确说明，下文定义的 String 原型对象的方法都不是通用的，传递给它们的 *this* 值必须是 String 值或具有已初始化为 String 值的 [[StringData]] 内部槽的对象。
+
+@94e4e33468e3
+令 _string_ 为 ? ToString(_thisValue_)。
+
+@697c12e9c470
+令 _k_ 为 ? ToAbsoluteIndex(_index_, _length_)。
+
+@3784eda712b2
+如果 _k_ &lt; 0 或 _k_ ≥ _length_，返回 *undefined*。
+
+@1cce4423e6d6
+返回 _string_ 从 _k_ 到 _k_ + 1 的子串。
+
+@750e31c31253
+此方法返回一个单元素 String，其中包含将此对象转换为 String 所得 String 值中索引 _position_ 处的码元。如果该索引处没有元素，则结果为空 String。结果是 String 值，而不是 String 对象。
+
+@b70a268bfc3f
+如果 `pos` 是整数 Number，则 `x.charAt(pos)` 的结果等价于 `x.substring(pos, pos + 1)` 的结果。
+
+@25a717a6740a
+将 _position_ 设为 ? ToIntegerOrInfinity(_position_)。
+
+@6c909437f5d3
+如果 _position_ &lt; 0 或 _position_ ≥ _size_，返回空 String。
+
+@60e49f1e793c
+返回 _string_ 从 _position_ 到 _position_ + 1 的子串。
+
+@ef12d50436fd
+此方法有意设计为通用的；它不要求其 *this* 值是 String 对象。因此，它可以转移到其他种类的对象上作为方法使用。
+
+@cf9d927f7e67
+此方法返回一个 Number（小于 2<sup>16</sup> 的非负整数 Number），它是将此对象转换为 String 所得的 String 中索引 _position_ 处码元的数值。如果该索引处没有元素，则结果为 *NaN*。
+
+@d97151b706d6
+如果 _position_ &lt; 0 或 _position_ ≥ _size_，返回 *NaN*。
+
+@b1442bf34a05
+返回 String _string_ 中索引 _position_ 处码元数值的 Number 值。
+
+@0a4ba435ffdd
+此方法有意设计为通用的；它不要求其 *this* 值是 String 对象。因此它可以转移到其他种类的对象上作为方法使用。
+
+@adb29a70f8a5
+此方法返回一个小于等于 *0x10FFFF*<sub>𝔽</sub> 的非负整数 Number，它是将此对象转换为 String 所得的 String 中，从索引 _position_ 处的字符串元素开始的 UTF-16 编码码点（<emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref>）的数值。如果该索引处没有元素，则结果为 *undefined*。如果 _position_ 处并未开始一个有效的 UTF-16 代理对，则结果为 _position_ 处的码元。
+
+@0c9ed408fe1b
+如果 _position_ &lt; 0 或 _position_ ≥ _size_，返回 *undefined*。
+
+@9cce0031b8d6
+返回 𝔽(_codePoint_.[[CodePoint]])。
+
+@4acc1558dbf0
+调用此方法时，它返回一个 String 值，由 *this* 值（转换为 String）的码元后接每个实参转换为 String 后的码元组成。结果是 String 值，而不是 String 对象。
+
+@6da961b51493
+令 _result_ 为 _string_。
+
+@b892ac8f195c
+对于 _args_ 中的每个元素 _next_，执行
+
+@2df62ec0633a
+令 _nextString_ 为 ? ToString(_next_)。
+
+@27a117038348
+将 _result_ 设为 _result_ 与 _nextString_ 的字符串拼接。
+
+@dafd24018a28 keep
+
+@51d200fbea6e
+`String.prototype.constructor` 的初始值是 %String%。
+
+@620bf095da6e
+令 _isRegexp_ 为 ? IsRegExp(_searchString_)。
+
+@4073c7d33e95
+如果 _isRegexp_ 为 *true*，抛出一个 *TypeError* 异常。
+
+@7a3ca9e895a3
+将 _searchString_ 设为 ? ToString(_searchString_)。
+
+@339770ee0729
+如果 _endPosition_ 为 *undefined*，令 _end_ 为 _length_；否则令 _end_ 为将 ? ToIntegerOrInfinity(_endPosition_) 钳制在 0 与 _length_ 之间所得的结果。
+
+@b2de8f732434
+令 _searchLength_ 为 _searchString_ 的长度。
+
+@2aad3d0b87be
+如果 _searchLength_ = 0，返回 *true*。
+
+@4a27dcf4cf74
+令 _start_ 为 _end_ - _searchLength_。
+
+@1606055f5c7f
+如果 _start_ &lt; 0，返回 *false*。
+
+@6728657a112c
+令 _substring_ 为 _string_ 从 _start_ 到 _end_ 的子串。
+
+@43b143f9d091
+如果 _substring_ 为 _searchString_，返回 *true*。
+
+@dca20cb20adc
+规定在第一个实参为 RegExp 时抛出异常，是为了允许未来版本定义允许此类实参值的扩展。
+
+@c71eedb7d23e
+令 _start_ 为将 ? ToIntegerOrInfinity(_position_) 钳制在 0 与 _length_ 之间所得的结果。
+
+@95e4e7958b28
+断言：如果 _position_ 为 *undefined*，则 _start_ 为 0。
+
+@73d8184c0d89
+令 _index_ 为 StringIndexOf(_string_, _searchString_, _start_)。
+
+@91da6ed758d9
+如果 _index_ 为 ~not-found~，返回 *false*。
+
+@8428ba433f1d
+如果 _searchString_ 作为将此对象转换为 String 所得结果的子串，出现在一个或多个大于等于 _position_ 的索引处，则此函数返回 *true*；否则返回 *false*。如果 _position_ 为 *undefined*，则假定为 0，以便搜索整个 String。
+
+@4982247f001c
+如果 _searchString_ 作为将此对象转换为 String 所得结果的子串，出现在一个或多个大于等于 _position_ 的索引处，则返回其中最小的索引；否则返回 *-1*<sub>𝔽</sub>。如果 _position_ 为 *undefined*，则假定为 *+0*<sub>𝔽</sub>，以便搜索整个 String。
+
+@a09369d61795
+令 _result_ 为 StringIndexOf(_string_, _searchString_, _start_)。
+
+@943e645cd645
+如果 _result_ 为 ~not-found~，返回 *-1*<sub>𝔽</sub>。
+
+@5d1ec7ea5a01
+返回 𝔽(_result_)。
+
+@e5ec6a18f85c
+返回 IsStringWellFormedUnicode(_string_)。
+
+@186dfb923f26
+如果 _searchString_ 作为将此对象转换为 String 所得结果的子串，出现在一个或多个小于等于 _position_ 的索引处，则返回其中最大的索引；否则返回 *-1*<sub>𝔽</sub>。如果 _position_ 为 *undefined*，则假定为 String 值的长度，以便搜索整个 String。
+
+@02846e41a8f6
+令 _numberPosition_ 为 ? ToNumber(_position_)。
+
+@6cea2c617e3c
+令 _maxStart_ 为 _length_ - _searchLength_。
+
+@46a3d5b5463a
+如果 _maxStart_ &lt; 0，返回 *-1*<sub>𝔽</sub>。
+
+@48bbd8e70185
+如果 _numberPosition_ 为 *NaN*，令 _start_ 为 _maxStart_；否则令 _start_ 为将 ! ToIntegerOrInfinity(_numberPosition_) 钳制在 0 与 _maxStart_ 之间所得的结果。
+
+@2bc4ef67c13f
+断言：如果 _position_ 为 *undefined*，则 _start_ 为 _maxStart_。
+
+@766c1ea9db24
+令 _result_ 为 StringLastIndexOf(_string_, _searchString_, _start_)。
+
+@62f59d938eed
+此方法返回一个非 *NaN* 的 Number，表示对 *this* 值（转换为 String _string_）与 _that_（转换为 String _thatValue_）进行实现定义的区域敏感 String 比较的结果。该结果旨在对应于按宿主环境当前区域设置的惯例确定的 String 值排序顺序：当 _string_ 排在 _thatValue_ 之前时为负，当 _string_ 排在 _thatValue_ 之后时为正，在所有其他情况下为零（表示 _string_ 与 _thatValue_ 之间没有相对顺序）。
+
+@a6cb112186ef
+在执行比较之前，此方法执行以下步骤来准备这些 String：
+
+@ea1bc1e2c12d
+令 _thatValue_ 为 ? ToString(_that_)。
+
+@dbcc481d9399
+此方法的可选第二和第三形参的含义定义在 ECMA-402 中；不包含 ECMA-402 支持的实现不得为这些形参位置赋予任何其他解释。
+
+@e84d4e796148
+实际返回值是实现定义的，以便允许在其中编码额外信息；但是，当将此方法视为一个双实参的方法时，它必须是一个一致的比较器，在所有 String 的集合上定义全序关系。此方法还必须识别并遵循 Unicode 标准中的规范等价性，包括在比较可区分但规范等价的 String 时返回 *+0*<sub>𝔽</sub>。
+
+@72e74a69732b
+此方法本身并不适合直接作为 `Array.prototype.sort` 的实参，因为后者需要一个双实参的函数。
+
+@22ee2ca22e83
+此方法可以依赖 ECMAScript 环境可从宿主环境获得的任何语言和/或区域敏感的比较功能，并旨在按宿主环境当前区域设置的惯例进行比较。但是，无论比较能力如何，此方法都必须识别并遵循 Unicode 标准中的规范等价性——例如，以下比较必须全部返回 *+0*<sub>𝔽</sub>：
+
+@4b1c22b8a599
+关于规范等价性的定义和讨论，见 Unicode 标准第 2 章和第 3 章，以及 <a href="https://unicode.org/reports/tr15/">Unicode 标准附录 #15，Unicode 规范化形式</a>和 <a href="https://unicode.org/notes/tn5/">Unicode 技术注记 #5，应用中的规范等价性</a>。另见 <a href="https://unicode.org/reports/tr10/">Unicode 技术标准 #10，Unicode 排序算法</a>。
+
+@bfcb61f04d47
+建议此方法不应遵循 Unicode 标准第 3 章第 3.7 节中定义的 Unicode 兼容等价项或兼容分解。
+
+@348b8ce43d53
+如果 _regexpOrPattern_ 是 Object，则
+
+@fba1b51ff0fe
+令 _matcher_ 为 ? GetMethod(_regexpOrPattern_, %Symbol.match%)。
+
+@65233d68f569
+如果 _matcher_ 不是 *undefined*，则
+
+@f6c2c5fbbf6e
+返回 ? Call(_matcher_, _regexpOrPattern_, « _thisValue_ »)。
+
+@be6529302f3e
+令 _regexp_ 为 ? RegExpCreate(_regexpOrPattern_, *undefined*)。
+
+@08b7469d4e32
+返回 ? Invoke(_regexp_, %Symbol.match%, « _string_ »)。
+
+@ddf40f58ffa7
+此方法用表示 *this* 值的 String 对 _regexpOrPattern_ 执行正则表达式匹配，并返回一个产出匹配结果的迭代器。每个匹配结果都是一个 Array，其中第一个元素为 String 中被匹配的部分，其后是各捕获组匹配到的部分。如果正则表达式从不匹配，则返回的迭代器不会产出任何匹配结果。
+
+@e0d53c7d11ae
+令 _isRegexp_ 为 ? IsRegExp(_regexpOrPattern_)。
+
+@853ea8bdc3b0
+如果 _isRegexp_ 为 *true*，则
+
+@6ab633a45728
+令 _flags_ 为 ? Get(_regexpOrPattern_, *"flags"*)。
+
+@cb63581a500e
+执行 ? RequireObjectCoercible(_flags_)。
+
+@304cfe25b786
+如果 ? ToString(_flags_) 不包含 *"g"*，抛出一个 *TypeError* 异常。
+
+@88814c52fddc
+令 _matcher_ 为 ? GetMethod(_regexpOrPattern_, %Symbol.matchAll%)。
+
+@59396d485dc6
+令 _regexp_ 为 ? RegExpCreate(_regexpOrPattern_, *"g"*)。
+
+@feae5e32bd6e
+返回 ? Invoke(_regexp_, %Symbol.matchAll%, « _string_ »)。
+
+@8ac916fec250
+此方法有意设计为通用的，它不要求其 *this* 值是 String 对象。因此，它可以转移到其他种类的对象上作为方法使用。
+
+@c01c7fd2d4f5
+与 `String.prototype.split` 类似，`String.prototype.matchAll` 的设计通常会在不改变其输入的情况下执行。
+
+@88f803858b74
+将 _form_ 设为 ? ValidateStringOption(_form_, ~coerce~, « *"NFC"*, *"NFD"*, *"NFKC"*, *"NFKD"* », *"NFC"*)。
+
+@2984af12f6e8
+令 _normal_ 为按 <a href="https://www.unicode.org/versions/latest/ch03.pdf">最新版 Unicode 标准的规范化形式</a>的规定，将 _string_ 规范化为以 _form_ 命名的规范化形式所得的 String 值。
+
+@a3120a9870cd
+返回 _normal_。
+
+@d09c9b08c381
+返回 ? StringPaddingBuiltinsImpl(_thisValue_, _maxLength_, _fillString_, ~end~)。
+
+@818375ad66c6
+返回 ? StringPaddingBuiltinsImpl(_thisValue_, _maxLength_, _fillString_, ~start~)。
+
+@b7bf3523af31
+令 _intMaxLength_ 为 ℝ(? ToLength(_maxLength_))。
+
+@0a85910a7c89
+令 _stringLength_ 为 _string_ 的长度。
+
+@e72f285eb8a7
+如果 _intMaxLength_ ≤ _stringLength_，返回 _string_。
+
+@1600541d7b62
+如果 _fillString_ 为 *undefined*，将 _fillString_ 设为仅由码元 0x0020 (SPACE) 组成的 String 值。
+
+@9aa7ed31bc02
+否则，将 _fillString_ 设为 ? ToString(_fillString_)。
+
+@66e3201678be
+返回 StringPad(_string_, _intMaxLength_, _fillString_, _placement_)。
+
+@4963bb2651d2
+如果 _maxLength_ ≤ _stringLength_，返回 _string_。
+
+@744576e7c772
+如果 _fillString_ 为空 String，返回 _string_。
+
+@1ee9407b6fdb
+令 _fillLength_ 为 _maxLength_ - _stringLength_。
+
+@1ce46632cf44
+令 _truncatedStringFiller_ 为由 _fillString_ 重复拼接后截断至长度 _fillLength_ 所得的 String 值。
+
+@bcd77f9a5d33
+如果 _placement_ 为 ~start~，返回 _truncatedStringFiller_ 与 _string_ 的字符串拼接。
+
+@3ff302f757de
+返回 _string_ 与 _truncatedStringFiller_ 的字符串拼接。
+
+@36f796db9089
+实参 _maxLength_ 会被钳制，使其不会小于 _string_ 的长度。
+
+@125a9ab93cc7
+实参 _fillString_ 默认为 *" "*（由码元 0x0020 SPACE 组成的 String 值）。
+
+@14058dfa5897
+令 _string_ 为 _n_ 格式化为十进制数的 String 表示。
+
+@e7d5edd95bad
+返回 StringPad(_string_, _minLength_, *"0"*, ~start~)。
+
+@d984daff0733
+令 _n_ 为 ? ToIntegerOrInfinity(_count_)。
+
+@305f687d6925
+如果 _n_ &lt; 0 或 _n_ = +∞，抛出一个 *RangeError* 异常。
+
+@7b5de9432bbe
+如果 _n_ = 0，返回空 String。
+
+@dd47abce6896
+返回由 _n_ 份 _string_ 依次拼接而成的 String 值。
+
+@f3e0f357a443
+此方法创建一个 String 值，它由 *this* 值（转换为 String）的码元重复 _count_ 次构成。
+
+@e60de6bdc713
+如果 _searchValue_ 是 Object，则
+
+@ca060ed1a1c4
+令 _replacer_ 为 ? GetMethod(_searchValue_, %Symbol.replace%)。
+
+@57214abb6997
+如果 _replacer_ 不是 *undefined*，则
+
+@366052030ad6
+返回 ? Call(_replacer_, _searchValue_, « _thisValue_, _replaceValue_ »)。
+
+@22446e624149
+令 _searchString_ 为 ? ToString(_searchValue_)。
+
+@991720c9fae7
+令 _functionalReplace_ 为 IsCallable(_replaceValue_)。
+
+@1d926357068f
+如果 _functionalReplace_ 为 *false*，则
+
+@e5938a54f859
+将 _replaceValue_ 设为 ? ToString(_replaceValue_)。
+
+@d89ddea65686
+令 _position_ 为 StringIndexOf(_string_, _searchString_, 0)。
+
+@5f70ec3467aa
+如果 _position_ 为 ~not-found~，返回 _string_。
+
+@36425feb57de
+令 _preceding_ 为 _string_ 从 0 到 _position_ 的子串。
+
+@b73917df0126
+令 _following_ 为 _string_ 从 _position_ + _searchLength_ 开始的子串。
+
+@19810951996d
+如果 _functionalReplace_ 为 *true*，则
+
+@afcf42aebec3
+令 _replacement_ 为 ? ToString(? Call(_replaceValue_, *undefined*, « _searchString_, 𝔽(_position_), _string_ »))。
+
+@405b5fa12e8d
+断言：_replaceValue_ 是 String。
+
+@f296a084a3f1
+令 _captures_ 为一个新的空列表。
+
+@bc375ab37e63
+令 _replacement_ 为 ! GetSubstitution(_searchString_, _string_, _position_, _captures_, *undefined*, _replaceValue_)。
+
+@98b5e4398b13
+返回 _preceding_、_replacement_ 与 _following_ 的字符串拼接。
+
+@86d94e8e163b
+就本抽象操作而言，<em>十进制数字</em>（decimal digit）是指从 0x0030 (DIGIT ZERO) 到 0x0039 (DIGIT NINE) 闭区间内的码元。
+
+@52bdfc5768e2
+断言：_position_ ≤ _stringLength_。
+
+@bd6d1a03e0c8
+令 _templateRemainder_ 为 _replacementTemplate_。
+
+@8c6f8cc3ad96
+重复，当 _templateRemainder_ 不是空 String 时，
+
+@0767dee259f3
+注：以下步骤分离出 _ref_（_templateRemainder_ 的一个前缀），确定 _refReplacement_（其替换内容），然后将该替换内容追加到 _result_。
+
+@6ddadcbcf106
+如果 _templateRemainder_ 以 *"$$"* 开头，则
+
+@117787890a41
+令 _ref_ 为 *"$$"*。
+
+@66d52e9713c5
+令 _refReplacement_ 为 *"$"*。
+
+@3ef641da9f9b
+否则，如果 _templateRemainder_ 以 *"$`"* 开头，则
+
+@c1593a1466a2
+令 _ref_ 为 *"$`"*。
+
+@2ac30c3245a5
+令 _refReplacement_ 为 _string_ 从 0 到 _position_ 的子串。
+
+@a428f51b1b51
+否则，如果 _templateRemainder_ 以 *"$&amp;"* 开头，则
+
+@5ef997eaf3a7
+令 _ref_ 为 *"$&amp;"*。
+
+@31b5cdffb42e
+令 _refReplacement_ 为 _matched_。
+
+@448cf2b7cf5a
+否则，如果 _templateRemainder_ 以 *"$'"*（0x0024 (DOLLAR SIGN) 后跟 0x0027 (APOSTROPHE)）开头，则
+
+@7750e3a8e3d8
+令 _ref_ 为 *"$'"*。
+
+@422ec42ad1bf
+令 _matchLength_ 为 _matched_ 的长度。
+
+@6063fb253fef
+令 _tailPosition_ 为 _position_ + _matchLength_。
+
+@540d3124a878
+令 _refReplacement_ 为 _string_ 从 min(_tailPosition_, _stringLength_) 开始的子串。
+
+@f79a4d62f3d4
+注：仅当此抽象操作是通过在 *"exec"* 属性并非内在函数 %RegExp.prototype.exec% 的对象上调用 %RegExp.prototype% 的内在方法 %Symbol.replace% 而被调用时，_tailPosition_ 才可能超过 _stringLength_。
+
+@3745a9186f58
+否则，如果 _templateRemainder_ 以 *"$"* 后跟 1 个或多个十进制数字开头，则
+
+@9772dc6adddf
+如果 _templateRemainder_ 以 *"$"* 后跟 2 个或更多十进制数字开头，令 _digitCount_ 为 2；否则令 _digitCount_ 为 1。
+
+@890c261d3245
+令 _digits_ 为 _templateRemainder_ 从 1 到 1 + _digitCount_ 的子串。
+
+@81fa96b609cd
+令 _index_ 为 ℝ(StringToNumber(_digits_))。
+
+@7ef81287e511
+断言：0 ≤ _index_ ≤ 99。
+
+@35ba755cf4b7
+令 _captureLength_ 为 _captures_ 中的元素数量。
+
+@68214f82235d
+如果 _index_ > _captureLength_ 且 _digitCount_ = 2，则
+
+@5cd13461da51
+注：当两位数的替换模式指定的索引超出捕获组的数量时，会将其视为一个一位数替换模式后跟一个字面数字。
+
+@33ec74b11afe
+将 _digitCount_ 设为 1。
+
+@5507428c68c8
+将 _digits_ 设为 _digits_ 从 0 到 1 的子串。
+
+@46dd08668f3e
+将 _index_ 设为 ℝ(StringToNumber(_digits_))。
+
+@91ccfc8d7fb3
+令 _ref_ 为 _templateRemainder_ 从 0 到 1 + _digitCount_ 的子串。
+
+@6c07f8fa9540
+如果 1 ≤ _index_ ≤ _captureLength_，则
+
+@915c2d3a8892
+令 _capture_ 为 _captures_[_index_ - 1]。
+
+@e9bb5f3d13ef
+如果 _capture_ 为 *undefined*，则
+
+@a0b47d83c3f3
+令 _refReplacement_ 为空 String。
+
+@e39d7f782679
+令 _refReplacement_ 为 _capture_。
+
+@9e1a8e307e27
+令 _refReplacement_ 为 _ref_。
+
+@3878e2cbf54d
+否则，如果 _templateRemainder_ 以 *"$&lt;"* 开头，则
+
+@c54605e0da7e
+令 _gtPosition_ 为 StringIndexOf(_templateRemainder_, *">"*, 0)。
+
+@83975965de21
+如果 _gtPosition_ 为 ~not-found~ 或 _namedCaptures_ 为 *undefined*，则
+
+@648841bc9659
+令 _ref_ 为 *"$&lt;"*。
+
+@54f3b66fd4c0
+令 _ref_ 为 _templateRemainder_ 从 0 到 _gtPosition_ + 1 的子串。
+
+@c9983571f29e
+令 _groupName_ 为 _templateRemainder_ 从 2 到 _gtPosition_ 的子串。
+
+@5f0b998c6d48
+断言：_namedCaptures_ 是 Object。
+
+@d7ffca0c21ce
+令 _capture_ 为 ? Get(_namedCaptures_, _groupName_)。
+
+@71023d8dd782
+令 _refReplacement_ 为 ? ToString(_capture_)。
+
+@88935b17ca80
+令 _ref_ 为 _templateRemainder_ 从 0 到 1 的子串。
+
+@72c5f78bedc6
+令 _refLength_ 为 _ref_ 的长度。
+
+@4c10c9810990
+将 _templateRemainder_ 设为 _templateRemainder_ 从 _refLength_ 开始的子串。
+
+@adda16458c8b
+将 _result_ 设为 _result_ 与 _refReplacement_ 的字符串拼接。
+
+@c33d13c61289
+令 _isRegexp_ 为 ? IsRegExp(_searchValue_)。
+
+@0de0146724e5
+令 _flags_ 为 ? Get(_searchValue_, *"flags"*)。
+
+@cc4fe19bc8e1
+令 _advanceBy_ 为 max(1, _searchLength_)。
+
+@e5270c3fbb40
+令 _matchPositions_ 为一个新的空列表。
+
+@3d7e25140a99
+重复，当 _position_ 不是 ~not-found~ 时，
+
+@78c5c69d5c84
+将 _position_ 追加到 _matchPositions_。
+
+@e9f7c874fac5
+将 _position_ 设为 StringIndexOf(_string_, _searchString_, _position_ + _advanceBy_)。
+
+@58725b517a76
+令 _endOfLastMatch_ 为 0。
+
+@9bab8e29ea3e
+对于 _matchPositions_ 中的每个元素 _matchPosition_，执行
+
+@06fc7b86d68e
+令 _preserved_ 为 _string_ 从 _endOfLastMatch_ 到 _matchPosition_ 的子串。
+
+@ff4a7e143ae5
+令 _replacement_ 为 ? ToString(? Call(_replaceValue_, *undefined*, « _searchString_, 𝔽(_matchPosition_), _string_ »))。
+
+@22e328d1d1a5
+令 _replacement_ 为 ! GetSubstitution(_searchString_, _string_, _matchPosition_, _captures_, *undefined*, _replaceValue_)。
+
+@5ae276cd1941
+将 _result_ 设为 _result_、_preserved_ 与 _replacement_ 的字符串拼接。
+
+@318f188cae9a
+将 _endOfLastMatch_ 设为 _matchPosition_ + _searchLength_。
+
+@473501bccf13
+如果 _endOfLastMatch_ &lt; _string_ 的长度，则
+
+@e9262d95736d
+将 _result_ 设为 _result_ 与 _string_ 从 _endOfLastMatch_ 开始的子串的字符串拼接。
+
+@47b99a78c4cd
+令 _searcher_ 为 ? GetMethod(_regexpOrPattern_, %Symbol.search%)。
+
+@d5b688e30f15
+如果 _searcher_ 不是 *undefined*，则
+
+@f69dddd48959
+返回 ? Call(_searcher_, _regexpOrPattern_, « _thisValue_ »)。
+
+@92affa1b1fbd
+返回 ? Invoke(_regexp_, %Symbol.search%, « _string_ »)。
+
+@a39c37cee11a
+此方法返回将此对象转换为 String 所得结果的一个子串，从索引 _start_ 开始一直到索引 _end_（不含）（如果 _end_ 为 *undefined*，则到 String 末尾）。如果 _start_ 为负，则将其视为 <emu-eqn>_sourceLength_ + _start_</emu-eqn>，其中 _sourceLength_ 是该 String 的长度。如果 _end_ 为负，则将其视为 <emu-eqn>_sourceLength_ + _end_</emu-eqn>，其中 _sourceLength_ 是该 String 的长度。结果是 String 值，而不是 String 对象。
+
+@bb3662e04dc3
+令 _from_ 为 ? ToClampedIndex(_start_, _length_)。
+
+@c2f8131404f3
+如果 _end_ 为 *undefined*，令 _to_ 为 _length_；否则令 _to_ 为 ? ToClampedIndex(_end_, _length_)。
+
+@548b63677e29
+如果 _from_ ≥ _to_，返回空 String。
+
+@6bb5e7e58c31
+返回 _string_ 从 _from_ 到 _to_ 的子串。
+
+@1dc109e680dc
+此方法在其 *this* 值中查找由 _separator_ 分隔的子串，并将它们以 Array 返回，必要时截断至最大长度 _substringLimit_（在这种情况下，后面的内容将缺失）。缺失或为 *undefined* 的 _separator_ 会产生一个仅包含字符串强制转换后的 *this* 值的单元素 Array；任何被强制转换为空 String 的 _separator_ 会将 *this* 值拆分为单个码元；所有其他正常完成的结果都至少包含一个元素（在可能的截断之前）。如果 _separator_ 具有 %Symbol.split% 方法（例如因为 _separator_ 是 RegExp 实例），则会绕过上述逻辑，改为通过调用该方法直接提供结果。
+
+@6ef23e712f45
+如果 _separator_ 是 Object，则
+
+@79c6e9216cf2
+令 _splitter_ 为 ? GetMethod(_separator_, %Symbol.split%)。
+
+@0c2dabd90f5b
+如果 _splitter_ 不是 *undefined*，则
+
+@d620efdfb950
+返回 ? Call(_splitter_, _separator_, « _thisValue_, _substringLimit_ »)。
+
+@bfe89f4a2aaf
+如果 _substringLimit_ 为 *undefined*，令 _substringLimitInt_ 为 2<sup>32</sup> - 1；否则令 _substringLimitInt_ 为 ℝ(? ToUint32(_substringLimit_))。
+
+@11e44581311c
+令 _separatorString_ 为 ? ToString(_separator_)。
+
+@c3001e951c7b
+如果 _substringLimitInt_ = 0，则
+
+@70db35da25f1
+返回 CreateArrayFromList(« »)。
+
+@1c80aa32ff37
+如果 _separator_ 为 *undefined*，则
+
+@316cbd86129f
+返回 CreateArrayFromList(« _string_ »)。
+
+@ed4fae2c0309
+令 _separatorLength_ 为 _separatorString_ 的长度。
+
+@7efb93b34aed
+如果 _separatorLength_ = 0，则
+
+@52e4af19f0d9
+令 _outLength_ 为将 _substringLimitInt_ 钳制在 0 与 _stringLength_ 之间所得的结果。
+
+@f4a6f191e916
+令 _head_ 为 _string_ 从 0 到 _outLength_ 的子串。
+
+@134fe4899e58
+令 _codeUnits_ 为一个列表，由构成 _head_ 各元素的码元序列组成。
+
+@401b5f776fe2
+返回 CreateArrayFromList(_codeUnits_)。
+
+@d45137b737fb
+如果 _string_ 为空 String，返回 CreateArrayFromList(« _string_ »)。
+
+@6d191c305bba
+令 _substrings_ 为一个新的空列表。
+
+@7624b644fc9e
+令 _searchStart_ 为 0。
+
+@ec195601d84e
+令 _matchIndex_ 为 StringIndexOf(_string_, _separatorString_, 0)。
+
+@53773e33a807
+重复，当 _matchIndex_ 不是 ~not-found~ 时，
+
+@daad62041812
+令 _substring_ 为 _string_ 从 _searchStart_ 到 _matchIndex_ 的子串。
+
+@1608279c3cd2
+将 _substring_ 追加到 _substrings_。
+
+@15afa56925ae
+如果 _substrings_ 中的元素数量为 _substringLimitInt_，返回 CreateArrayFromList(_substrings_)。
+
+@1305b6c017bb
+将 _searchStart_ 设为 _matchIndex_ + _separatorLength_。
+
+@5e5e48595eab
+将 _matchIndex_ 设为 StringIndexOf(_string_, _separatorString_, _searchStart_)。
+
+@d6816f1401aa
+令 _substring_ 为 _string_ 从 _searchStart_ 开始的子串。
+
+@9f85fae2bd8d
+返回 CreateArrayFromList(_substrings_)。
+
+@d71cfc090c0a
+令 _end_ 为 _start_ + _searchLength_。
+
+@6d2004462ea8
+如果 _end_ > _length_，返回 *false*。
+
+@8e80115b3264
+此方法返回将此对象转换为 String 所得结果的一个子串，从索引 _start_ 开始一直到该 String 的索引 _end_（不含）（如果 _end_ 为 *undefined*，则到 String 末尾）。结果是 String 值，而不是 String 对象。
+
+@1cd629eb65ee
+如果任一实参为 *NaN* 或为负，则将其替换为零；如果任一实参严格大于该 String 的长度，则将其替换为该 String 的长度。
+
+@7a9a4a3e95f7
+如果 _start_ 严格大于 _end_，则将二者交换。
+
+@c00d58069446
+令 _finalStart_ 为将 ? ToIntegerOrInfinity(_start_) 钳制在 0 与 _length_ 之间所得的结果。
+
+@8a8847f791df
+断言：如果 _start_ 为 *undefined*，则 _finalStart_ 为 0。
+
+@3435c33f9951
+如果 _end_ 为 *undefined*，令 _finalEnd_ 为 _length_；否则令 _finalEnd_ 为将 ? ToIntegerOrInfinity(_end_) 钳制在 0 与 _length_ 之间所得的结果。
+
+@f1935d564643
+令 _from_ 为 min(_finalStart_, _finalEnd_)。
+
+@23c8bfc0696e
+令 _to_ 为 max(_finalStart_, _finalEnd_)。
+
+@ab118cc1301b
+此方法按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 String 值解释为 UTF-16 编码的码点序列。
+
+@09af44a40ed4
+它的工作方式与 `toLowerCase` 完全相同，只是旨在产生符合宿主环境当前区域设置惯例的区域敏感结果。仅在该语言的规则与常规 Unicode 大小写映射相冲突的少数情况下（例如土耳其语）才会有差异。
+
+@818b84a48964
+它的工作方式与 `toUpperCase` 完全相同，只是旨在产生符合宿主环境当前区域设置惯例的区域敏感结果。仅在该语言的规则与常规 Unicode 大小写映射相冲突的少数情况下（例如土耳其语）才会有差异。
+
+@f0c095b72228
+令 _sText_ 为 StringToCodePoints(_string_)。
+
+@f833131f7535
+令 _lowerText_ 为按 Unicode 默认大小写转换算法得到的 toLowercase(_sText_)。
+
+@ada3ae89d77e
+令 _lowercaseString_ 为 CodePointsToString(_lowerText_)。
+
+@b15267d0c87e
+返回 _lowercaseString_。
+
+@479b1c091c5b
+结果必须依据 Unicode 字符数据库中与区域无关的大小写映射得出（这明确不仅包括文件 <a href="https://unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"><code>UnicodeData.txt</code></a>，还包括随附文件 <a href="https://unicode.org/Public/UCD/latest/ucd/SpecialCasing.txt"><code>SpecialCasing.txt</code></a> 中所有与区域无关的映射）。
+
+@fa95f445323b
+某些码点的大小写映射可能产生多个码点。在这种情况下，结果 String 的长度可能与源 String 不同。由于 `toUpperCase` 和 `toLowerCase` 都具有上下文敏感的行为，这两个方法并不对称。换言之，`s.toUpperCase().toLowerCase()` 不一定等于 `s.toLowerCase()`。
+
+@2229552e41aa
+返回 ? ThisStringValue(*this* 值)。
+
+@bac8fe0f31ad
+对于 String 对象，此方法恰好返回与 `valueOf` 方法相同的内容。
+
+@7dbb479c186a
+它的行为方式与 `String.prototype.toLowerCase` 完全相同，只是使用 Unicode 默认大小写转换的 toUppercase 算法对 String 进行映射。
+
+@6cc881322070
+此方法返回此对象的一个 String 表示，其中所有不属于代理对的前导代理和尾随代理都被替换为 U+FFFD (REPLACEMENT CHARACTER)。
+
+@44f2b0f47607
+重复，当 _k_ &lt; _stringLength_ 时，
+
+@55283df1eb31
+如果 _codePoint_.[[IsUnpairedSurrogate]] 为 *true*，则
+
+@b05702a56d29
+将 _result_ 设为 _result_ 与 0xFFFD (REPLACEMENT CHARACTER) 的字符串拼接。
+
+@b7977032476f
+将 _result_ 设为 _result_ 与 UTF16EncodeCodePoint(_codePoint_.[[CodePoint]]) 的字符串拼接。
+
+@f2f05f66cb3e
+返回 ? TrimString(_thisValue_, ~start+end~)。
+
+@e087d21c3c6e
+它按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 _arg_ 解释为 UTF-16 编码的码点序列。
+
+@6abbe5b70b26
+执行 ? RequireObjectCoercible(_arg_)。
+
+@0ed9526c0f25
+令 _string_ 为 ? ToString(_arg_)。
+
+@907a339dbebc
+如果 _where_ 为 ~start~，则
+
+@d2c74ad2edd8
+令 _trimmedString_ 为 _string_ 去除前导空白符后的副本 String 值。
+
+@0236975d4d0d
+否则，如果 _where_ 为 ~end~，则
+
+@c0ba6aa48195
+令 _trimmedString_ 为 _string_ 去除尾随空白符后的副本 String 值。
+
+@3340e36b923b
+断言：_where_ 为 ~start+end~。
+
+@4fae05409db3
+令 _trimmedString_ 为 _string_ 同时去除前导和尾随空白符后的副本 String 值。
+
+@ce511dedc81f
+返回 _trimmedString_。
+
+@9d4bd5cfeb32
+空白符的定义是 |WhiteSpace| 与 |LineTerminator| 的并集。在判定某个 Unicode 码点是否属于 Unicode 一般类别“Space_Separator”（“Zs”）时，码元序列按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 的规定被解释为 UTF-16 编码的码点序列。
+
+@036bbd94395c
+令 _string_ 为 *this* 值。
+
+@70f47a2a63ab
+返回 ? TrimString(_string_, ~end~)。
+
+@ec89f297bdb6
+返回 ? TrimString(_string_, ~start~)。
+
+@352966e211ec
+如果 _arg_ 是 Object 且 _arg_ 具有 [[StringData]] 内部槽，则
+
+@eb955afec587
+令 _string_ 为 _arg_.[[StringData]]。
+
+@c09b2625bcbe
+此方法返回一个迭代器对象，它迭代 String 值的各个码点，并将每个码点作为一个 String 值返回。
+
+@8bd29104f57e
+执行 ? RequireObjectCoercible(_string_)。
+
+@efc39251613f
+将 _string_ 设为 ? ToString(_string_)。
+
+@607b366766aa
+令 _closure_ 为一个新的无参抽象闭包，它捕获 _string_，并在被调用时执行以下步骤：
+
+@8c118943ad91
+重复，当 _position_ &lt; _length_ 时，
+
+@4284e79b2516
+令 _nextIndex_ 为 _position_ + _codePoint_.[[CodeUnitCount]]。
+
+@12b7120e2377
+令 _resultString_ 为 _string_ 从 _position_ 到 _nextIndex_ 的子串。
+
+@0b2cc4a7a214
+将 _position_ 设为 _nextIndex_。
+
+@ec688e916101
+执行 ? GeneratorYield(CreateIteratorResultObject(_resultString_, *false*))。
+
+@da8ccf1d86a7
+返回 CreateIteratorFromClosure(_closure_, *"%StringIteratorPrototype%"*, %StringIteratorPrototype%)。
+
+@4bfa386f342d
+此方法的 *"name"* 属性值是 *"[Symbol.iterator]"*。
+
+@8d44c9652366
+String 实例的属性
+
+@774d96870f8e
+String 实例是 String 奇异对象，并具有为此类对象规定的内部方法。String 实例继承自 String 原型对象的属性。String 实例还具有 [[StringData]] 内部槽。[[StringData]] 内部槽即此 String 对象所表示的 String 值。
+
+@176be349fad2
+String 对象可以通过在 `new` 表达式中使用 String 构造函数并提供一个 String 值作为实参来创建。String 对象可以通过将 String 构造函数作为函数调用（<emu-xref href="#sec-string-constructor-string-value"></emu-xref>）来强制转换为 String 值。
+
+@bd39d5d912c6
+String 实例具有一个 *"length"* 属性，以及一组以整数索引为名称的可枚举属性。
+
+@06d8c1effa18
+此 String 对象所表示的 String 值中的元素数量。
+
+@f4f58c160905
+String 对象一旦初始化，此属性即保持不变。它具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@92ae02cf66d1
+String 迭代器对象
+
+@b91dd3a0b8f6
+<i>String 迭代器</i>（String Iterator）是表示对某个特定 String 实例对象进行特定迭代过程的对象。String 迭代器对象没有具名构造函数。相反，String 迭代器对象是通过调用 String 实例对象的特定方法创建的。
+
+@88dac08574fa
+%StringIteratorPrototype% 对象
+
+@98fefb2d532a
+<i>%StringIteratorPrototype%</i> 对象：
+
+@08e043d19fdd
+具有由所有 String 迭代器对象继承的属性。
+
+@0c7a0bc4ee48
+返回 ? <emu-meta suppress-effects="user-code">GeneratorResume(*this* 值, ~empty~, *"%StringIteratorPrototype%"*)</emu-meta>。
+
+@583cd4557894 keep
+
+@10e1459be081
+%Symbol.toStringTag% 属性的初始值是 String 值 *"String Iterator"*。
+
+@209ca0d2b69d
+RegExp（正则表达式）对象
+
+@75e7daa7dd34
+RegExp 对象包含一个正则表达式及其关联的标志。
+
+@e42401c1cd33
+正则表达式的形式和功能以 Perl 5 编程语言中的正则表达式机制为蓝本。
+
+@4d34f7a2b0b3
+模式
+
+@b117e638430a
+RegExp 构造函数对输入的模式 String 应用以下文法。如果该文法无法将 String 解释为 |Pattern| 的一个展开形式，则会发生错误。
+
+@9719b731ca8b
+每个其关联 `u` |HexLeadSurrogate| 的选择有歧义的 `\\u` |HexTrailSurrogate|，都应关联到最近的、原本没有对应 `\\u` |HexTrailSurrogate| 的可能的 `u` |HexLeadSurrogate|。
+
+@5c6514a1abef
+此处前两行等价于 CharacterClass。
+
+@e4acd3033b56
+本节中的若干产生式在 <emu-xref href="#sec-regular-expressions-patterns"></emu-xref> 一节中给出了替代定义。
+
+@78951e9c9edb
+本节在 <emu-xref href="#sec-patterns-static-semantics-early-errors-annexb"></emu-xref> 中作了修订。
+
+@3f539069f870
+如果 CountLeftCapturingParensWithin(|Pattern|) ≥ 2<sup>32</sup> - 1，则是语法错误（Syntax Error）。
+
+@7b16d4b9d0f7
+如果 |Pattern| 包含两个不同的 |GroupSpecifier| _x_ 和 _y_，使得对 _x_ 的 CapturingGroupName 与对 _y_ 的 CapturingGroupName 相同，且 MightBothParticipate(_x_, _y_) 为 *true*，则是语法错误（Syntax Error）。
+
+@ac5a6905ffc5
+如果对第一个 |DecimalDigits| 的 MV 严格大于对第二个 |DecimalDigits| 的 MV，则是语法错误（Syntax Error）。
+
+@e57a859cf326
+如果 |RegularExpressionModifiers| 所匹配的源文本多次包含同一码点，则是语法错误（Syntax Error）。
+
+@96b4244134f2
+如果第一个 |RegularExpressionModifiers| 所匹配的源文本与第二个 |RegularExpressionModifiers| 所匹配的源文本均为空，则是语法错误（Syntax Error）。
+
+@d90200ab9f62
+如果第一个 |RegularExpressionModifiers| 所匹配的源文本多次包含同一码点，则是语法错误（Syntax Error）。
+
+@433d5af9f6d0
+如果第二个 |RegularExpressionModifiers| 所匹配的源文本多次包含同一码点，则是语法错误（Syntax Error）。
+
+@0e6ca8cfd0f1
+如果第一个 |RegularExpressionModifiers| 所匹配源文本中的任何码点也包含在第二个 |RegularExpressionModifiers| 所匹配的源文本中，则是语法错误（Syntax Error）。
+
+@50f83ead37fd
+如果 GroupSpecifiersThatMatch(|GroupName|) 为空，则是语法错误（Syntax Error）。
+
+@69dcbc5557ec
+如果 |DecimalEscape| 的 CapturingGroupNumber 严格大于 CountLeftCapturingParensWithin(包含 |AtomEscape| 的 |Pattern|)，则是语法错误（Syntax Error）。
+
+@13121d227edc
+如果对第一个 |ClassAtom| 的 IsCharacterClass 为 *true* 或对第二个 |ClassAtom| 的 IsCharacterClass 为 *true*，则是语法错误（Syntax Error）。
+
+@33e84a491411
+如果对第一个 |ClassAtom| 的 IsCharacterClass 为 *false*、对第二个 |ClassAtom| 的 IsCharacterClass 为 *false*，且第一个 |ClassAtom| 的 CharacterValue 严格大于第二个 |ClassAtom| 的 CharacterValue，则是语法错误（Syntax Error）。
+
+@7d2505e4e6dd
+如果对 |ClassAtomNoDash| 的 IsCharacterClass 为 *true* 或对 |ClassAtom| 的 IsCharacterClass 为 *true*，则是语法错误（Syntax Error）。
+
+@7375f1ef488f
+如果对 |ClassAtomNoDash| 的 IsCharacterClass 为 *false*、对 |ClassAtom| 的 IsCharacterClass 为 *false*，且 |ClassAtomNoDash| 的 CharacterValue 严格大于 |ClassAtom| 的 CharacterValue，则是语法错误（Syntax Error）。
+
+@3d5ac25be1ce
+如果 |RegExpUnicodeEscapeSequence| 的 CharacterValue 不是 |IdentifierStartChar| 词法文法产生式所匹配的某个码点的数值，则是语法错误（Syntax Error）。
+
+@3eb8ddcd8528
+如果 |RegExpIdentifierStart| 的 RegExpIdentifierCodePoint 不被 |UnicodeIDStart| 词法文法产生式匹配，则是语法错误（Syntax Error）。
+
+@35ce535c06b9
+如果 |RegExpUnicodeEscapeSequence| 的 CharacterValue 不是 |IdentifierPartChar| 词法文法产生式所匹配的某个码点的数值，则是语法错误（Syntax Error）。
+
+@fef5628739eb
+如果 |RegExpIdentifierPart| 的 RegExpIdentifierCodePoint 不被 |UnicodeIDContinue| 词法文法产生式匹配，则是语法错误（Syntax Error）。
+
+@3dc47831250a
+如果 |UnicodePropertyName| 所匹配的源文本不是 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref> 中“属性名与别名”一列所列的 Unicode 属性名或属性别名，则是语法错误（Syntax Error）。
+
+@cd573604b374
+如果 |UnicodePropertyValue| 所匹配的源文本不是 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt"><code>PropertyValueAliases.txt</code></a> 中为 |UnicodePropertyName| 所匹配源文本给出的 Unicode 属性或属性别名列出的属性值或属性值别名，则是语法错误（Syntax Error）。
+
+@2a93ac5ef1f2
+如果 |LoneUnicodePropertyNameOrValue| 所匹配的源文本既不是 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt"><code>PropertyValueAliases.txt</code></a> 中为 General_Category (gc) 属性列出的 Unicode 属性值或属性值别名，也不是 <emu-xref href="#table-binary-unicode-properties"></emu-xref> 中“属性名与别名”一列所列的二进制属性或二进制属性别名，还不是 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中“属性名”一列所列的字符串二进制属性，则是语法错误（Syntax Error）。
+
+@616cc5282541
+如果外围的 |Pattern| 不带 <sub>[UnicodeSetsMode]</sub> 参数，且 |LoneUnicodePropertyNameOrValue| 所匹配的源文本是 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中“属性名”一列所列的字符串二进制属性，则是语法错误（Syntax Error）。
+
+@fdbe42921fc4
+如果 |UnicodePropertyValueExpression| 的 MayContainStrings 为 *true*，则是语法错误（Syntax Error）。
+
+@cdd8a90d2283
+如果 |ClassContents| 的 MayContainStrings 为 *true*，则是语法错误（Syntax Error）。
+
+@8e6acdff75c5
+如果第一个 |ClassSetCharacter| 的 CharacterValue 严格大于第二个 |ClassSetCharacter| 的 CharacterValue，则是语法错误（Syntax Error）。
+
+@90cb51360537
+它返回 _parseNode_ 中左捕获括号的数量。<i>左捕获括号</i>（left-capturing parenthesis）是指被 <emu-grammar>Atom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> 产生式的 `(` 终结符匹配的任何 `(` 模式字符。
+
+@1f5ac5c9601f
+本节在 <emu-xref href="#sec-countleftcapturingparens-annexb"></emu-xref> 中作了修订。
+
+@f89eac45d695
+断言：_parseNode_ 是 <emu-xref href="#sec-patterns">RegExp 模式文法</emu-xref> 中某个产生式的一个实例。
+
+@b7509acbf2a9
+返回 _parseNode_ 中所含 <emu-grammar>Atom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> 解析节点的数量。
+
+@2054b46bc536
+它返回外围模式中出现在 _parseNode_ 左侧的左捕获括号的数量。
+
+@49fa4917c744
+令 _pattern_ 为包含 _parseNode_ 的 |Pattern|。
+
+@e189a708f79f
+返回 _pattern_ 中所含的、出现在 _parseNode_ 之前或包含 _parseNode_ 的 <emu-grammar>Atom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> 解析节点的数量。
+
+@c4834dea84fa
+断言：_x_ 和 _y_ 具有相同的外围 |Pattern|。
+
+@e7187c22f1a8
+如果外围的 |Pattern| 包含一个 <emu-grammar>Disjunction :: Alternative `|` Disjunction</emu-grammar> 解析节点，使得 _x_ 包含在 |Alternative| 中且 _y_ 包含在派生的 |Disjunction| 中，或者 _x_ 包含在派生的 |Disjunction| 中且 _y_ 包含在 |Alternative| 中，则返回 *false*。
+
+@d7c9e29cb561
+返回对 |NonZeroDigit| 的 MV。
+
+@f83d871b4472
+返回（对 |NonZeroDigit| 的 MV × 10<sup>_n_</sup> 加上对 |DecimalDigits| 的 MV）。
+
+@b02513900af3
+“|NonZeroDigit| 的 MV”和“|DecimalDigits| 的 MV”的定义见 <emu-xref href="#sec-literals-numeric-literals"></emu-xref>。
+
+@3c16457dcf98
+本节在 <emu-xref href="#sec-patterns-static-semantics-is-character-class-annexb"></emu-xref> 中作了修订。
+
+@a85d761a3272
+本节在 <emu-xref href="#sec-patterns-static-semantics-character-value-annexb"></emu-xref> 中作了修订。
+
+@64356b2549f6
+返回 U+002D (HYPHEN-MINUS) 的数值。
+
+@a7f26f9b80ec
+令 _codePoint_ 为 |SourceCharacter| 所匹配的码点。
+
+@df420ad6f2ba
+返回 _codePoint_ 的数值。
+
+@f5e2f9f24ec0
+返回 U+0008 (BACKSPACE) 的数值。
+
+@5b8cfac60364
+返回按 <emu-xref href="#table-controlescape-code-point-values"></emu-xref> 得出的数值。
+
+@d4b129eabfd8
+ControlEscape 码点值
+
+@f88e7170097c keep
+
+@fc95eeef590b
+数值
+
+@1561283e5936
+令 _codePoint_ 为 |AsciiLetter| 所匹配的码点。
+
+@6473da42f735
+令 _i_ 为 _codePoint_ 的数值。
+
+@ea997d82da0b
+返回 _i_ 除以 32 的余数。
+
+@f335ca5922e8
+返回 U+0000 (NULL) 的数值。
+
+@bcdd0f087310
+`\\0` 表示 &lt;NUL> 字符，后面不能跟十进制数字。
+
+@1bd76101118e
+返回对 |HexEscapeSequence| 的 MV。
+
+@ebed179e2881
+令 _lead_ 为 |HexLeadSurrogate| 的 CharacterValue。
+
+@228fd1233b11
+令 _trail_ 为 |HexTrailSurrogate| 的 CharacterValue。
+
+@bf23cb5f3edd
+令 _codePoint_ 为 UTF16SurrogatePairToCodePoint(_lead_, _trail_)。
+
+@694f17615917
+返回对 |Hex4Digits| 的 MV。
+
+@1ef55b013f96
+返回对 |CodePoint| 的 MV。
+
+@c8d7dd9d3fc7
+令 _codePoint_ 为 |IdentityEscape| 所匹配的码点。
+
+@016bfe90adfc
+令 _codePoint_ 为 |ClassSetReservedPunctuator| 所匹配的码点。
+
+@2d6ac65f649d
+如果 |LoneUnicodePropertyNameOrValue| 所匹配的源文本是 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中“属性名”一列所列的字符串二进制属性，返回 *true*。
+
+@bfe6612bc713
+如果 |ClassUnion| 存在，返回 |ClassUnion| 的 MayContainStrings。
+
+@8826dd1529ac
+如果 |ClassSetOperand| 的 MayContainStrings 为 *true*，返回 *true*。
+
+@3eb531dd360f
+如果 |ClassUnion| 存在，返回对 |ClassUnion| 的 MayContainStrings。
+
+@ef9c73c43535
+如果对第一个 |ClassSetOperand| 的 MayContainStrings 为 *false*，返回 *false*。
+
+@38ca30e42184
+如果对第二个 |ClassSetOperand| 的 MayContainStrings 为 *false*，返回 *false*。
+
+@617d94582ce9
+如果对 |ClassIntersection| 的 MayContainStrings 为 *false*，返回 *false*。
+
+@3210b53496ff
+如果对 |ClassSetOperand| 的 MayContainStrings 为 *false*，返回 *false*。
+
+@ad6fb6d84983
+返回对第一个 |ClassSetOperand| 的 MayContainStrings。
+
+@f289a52190b0
+返回对 |ClassSubtraction| 的 MayContainStrings。
+
+@41c57c0c935a
+如果对 |ClassString| 的 MayContainStrings 为 *true*，返回 *true*。
+
+@9b0832962689
+返回对 |ClassStringDisjunctionContents| 的 MayContainStrings。
+
+@e97b46513c46
+返回对 |NonEmptyClassString| 的 MayContainStrings。
+
+@e6e93edf903d
+如果 |NonEmptyClassString| 存在，返回 *true*。
+
+@fc998ef1ae49
+令 _name_ 为对 _thisGroupName_ 的 CapturingGroupName。
+
+@74615f29c4fa
+令 _pattern_ 为包含 _thisGroupName_ 的 |Pattern|。
+
+@0dbcf73f943f
+对于 _pattern_ 所包含的每个 |GroupSpecifier| _groupSpecifier_，执行
+
+@5379042e339c
+如果对 _groupSpecifier_ 的 CapturingGroupName 为 _name_，则
+
+@4273a0dbee08
+将 _groupSpecifier_ 追加到 _result_。
+
+@9eaeb5711c13
+令 _nameUnescaped_ 为对 |RegExpIdentifierName| 的 RegExpIdentifierCodePoints。
+
+@4b29d01d5b11
+令 _codePoint_ 为对 |RegExpIdentifierStart| 的 RegExpIdentifierCodePoint。
+
+@2cb2e622261b
+令 _codePoints_ 为对所派生 |RegExpIdentifierName| 的 RegExpIdentifierCodePoints。
+
+@b173a63eb6cd
+令 _codePoint_ 为对 |RegExpIdentifierPart| 的 RegExpIdentifierCodePoint。
+
+@eb801c8f02ed
+返回数值等于对 |RegExpUnicodeEscapeSequence| 的 CharacterValue 的码点。
+
+@8c9dbc077103
+令 _lead_ 为数值等于 |UnicodeLeadSurrogate| 所匹配码点的数值的码元。
+
+@5c560a7243ba
+令 _trail_ 为数值等于 |UnicodeTrailSurrogate| 所匹配码点的数值的码元。
+
+@f6773d5e91f0
+返回 UTF16SurrogatePairToCodePoint(_lead_, _trail_)。
+
+@0dc01595c240
+模式语义
+
+@f99367b5f6d2
+正则表达式模式通过下文描述的过程转换为一个抽象闭包。只要结果相同，鼓励实现使用比下文所列算法更高效的算法。该抽象闭包用作 RegExp 对象的 [[RegExpMatcher]] 内部槽的值。
+
+@abf4faa911a8
+如果一个 |Pattern| 的关联标志既不包含 `u` 也不包含 `v`，则它是 BMP 模式；否则，它是 Unicode 模式。BMP 模式所匹配的 String 被解释为由基本多文种平面（Basic Multilingual Plane）范围内的 Unicode 码点所组成的 16 位值序列。Unicode 模式所匹配的 String 被解释为由使用 UTF-16 编码的 Unicode 码点所组成。在描述 BMP 模式行为的上下文中，“字符”指单个 16 位 Unicode BMP 码点。在描述 Unicode 模式行为的上下文中，“字符”指一个 UTF-16 编码的码点（<emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref>）。在任一上下文中，“字符值”都指对应未编码码点的数值。
+
+@5b46bc9af372
+|Pattern| 的语法和语义按如下方式定义：仿佛 |Pattern| 的源文本是一个由 |SourceCharacter| 值组成的列表，其中每个 |SourceCharacter| 对应一个 Unicode 码点。如果 BMP 模式包含非 BMP 的 |SourceCharacter|，则整个模式都会使用 UTF-16 编码，并且该编码的各个码元将用作该列表的元素。
+
+@1e298c92956a
+例如，考虑在源文本中表示为单个非 BMP 字符 U+1D11E（MUSICAL SYMBOL G CLEF）的模式。按 Unicode 模式解释时，它将是一个包含单个码点 U+1D11E 的单元素（字符）列表。然而，按 BMP 模式解释时，它会先经过 UTF-16 编码，产生一个包含码元 0xD834 和 0xDD1E 的双元素列表。
+
+@54d90a5c7588
+模式作为 ECMAScript String 值传递给 RegExp 构造函数，其中非 BMP 字符已采用 UTF-16 编码。例如，表示为 String 值的单字符 MUSICAL SYMBOL G CLEF 模式是一个长度为 2 的 String，其元素是码元 0xD834 和 0xDD1E。因此，将其作为由两个模式字符组成的 BMP 模式处理时，无需进一步转换该字符串。但是，要将其作为 Unicode 模式处理，则必须使用 UTF16SurrogatePairToCodePoint 来生成一个以单个模式字符（码点 U+1D11E）为唯一元素的列表。
+
+@7ace83e8c920
+实现实际上不必执行这种往返 UTF-16 的转换，但本规范的语义要求模式匹配的结果必须与执行了此类转换时的结果一致。
+
+@9f3163ffda0d
+记法
+
+@c691a3051948
+下文描述使用以下内部数据结构：
+
+@405631509fd9
+一个 <i>CharSetElement</i> 是以下两种实体之一：
+
+@bf5b70d57ff2
+如果 _regexpRecord_.[[UnicodeSets]] 为 *false*，则 CharSetElement 是上文“模式语义”意义下的一个字符。
+
+@ac89b4304c08
+如果 _regexpRecord_.[[UnicodeSets]] 为 *true*，则 CharSetElement 是一个序列，其元素是上文“模式语义”意义下的字符。这包括空序列、单字符序列以及多于一个字符的序列。为方便起见，在处理此类 CharSetElement 时，单个字符与单字符序列可互换使用。
+
+@afbe78276c77
+一个 <i>CharSet</i> 是 CharSetElement 的数学集合。
+
+@4c8e57869b71
+一个 <i>CaptureRange</i> 是一个记录 { [[StartIndex]], [[EndIndex]] }，表示一次捕获所包含的字符范围，其中 [[StartIndex]] 是表示该范围在 _input_ 中起始索引（含）的整数，[[EndIndex]] 是表示该范围在 _input_ 中结束索引（不含）的整数。对于任何 CaptureRange，这些索引必须满足不变量 [[StartIndex]] ≤ [[EndIndex]]。
+
+@3bb28abf2c1b
+一个 <i>MatchState</i> 是一个记录 { [[Input]], [[EndIndex]], [[Captures]] }，其中 [[Input]] 是表示正在被匹配的 String 的字符列表，[[EndIndex]] 是一个整数，[[Captures]] 是一个值列表，对应模式中的每一个左捕获括号。MatchState 用于在正则表达式匹配算法中表示部分匹配状态。[[EndIndex]] 是模式迄今已匹配的最后一个输入字符的索引加一，而 [[Captures]] 保存捕获括号的结果。[[Captures]] 的第 _n_<sup>th</sup> 个元素要么是表示第 _n_<sup>th</sup> 组捕获括号所捕获字符范围的 CaptureRange，要么在尚未到达第 _n_<sup>th</sup> 组捕获括号时为 *undefined*。由于回溯，在匹配过程中的任意时刻都可能有多个 MatchState 处于使用中。
+
+@761e440dfa7b
+一个 <i>MatcherContinuation</i> 是一个抽象闭包，它接受一个 MatchState 参数并返回 MatchState 或 ~failure~。MatcherContinuation 尝试从其 MatchState 参数给出的中间状态开始，将模式的剩余部分（由闭包捕获的值指定）与 _input_ 进行匹配。如果匹配成功，MatcherContinuation 返回其到达的最终 MatchState；如果匹配失败，MatcherContinuation 返回 ~failure~。
+
+@4d22ec15ba77
+一个 <i>Matcher</i> 是一个抽象闭包，它接受两个参数——一个 MatchState 和一个 MatcherContinuation——并返回 MatchState 或 ~failure~。Matcher 尝试从其 MatchState 参数给出的中间状态开始，将模式的中间子模式（由闭包捕获的值指定）与 MatchState 的 [[Input]] 进行匹配。MatcherContinuation 参数应当是一个匹配模式剩余部分的闭包。在匹配模式的子模式以获得新的 MatchState 后，Matcher 随后在该新 MatchState 上调用 MatcherContinuation，以测试模式的其余部分是否也能匹配。如果可以，Matcher 返回 MatcherContinuation 返回的 MatchState；如果不行，Matcher 可以在其选择点上尝试不同的选择，反复调用 MatcherContinuation，直到成功或耗尽所有可能性。
+
+@6b3171298cef
+RegExp 记录
+
+@fefb76d64521
+<i>RegExp 记录</i>（RegExp Record）是一种用于存储在编译期间以及可能在匹配期间所需的关于 RegExp 的信息的记录。
+
+@8d8135ec7073
+它具有以下字段：
+
+@3385da2b79d1
+RegExp 记录字段
+
+@a1b142acc2bd
+指示 *"i"* 是否出现在该 RegExp 的标志中
+
+@22ef3b05662f
+指示 *"m"* 是否出现在该 RegExp 的标志中
+
+@48e416325481
+指示 *"s"* 是否出现在该 RegExp 的标志中
+
+@7b6569d5f9cd
+指示 *"u"* 是否出现在该 RegExp 的标志中
+
+@3e64a3a2b013
+指示 *"v"* 是否出现在该 RegExp 的标志中
+
+@ae173640f085
+该 RegExp 模式中左捕获括号的数量
+
+@195f698ee287
+令 _m_ 为带参数 _regexpRecord_ 和 ~forward~ 对 |Disjunction| 的 CompileSubpattern。
+
+@6be1d6e021dc
+返回一个新的带形参 (_input_, _index_) 的抽象闭包，它捕获 _regexpRecord_ 和 _m_ 并在被调用时执行以下步骤：
+
+@8c90f859e81f
+断言：_input_ 是一个字符列表。
+
+@2d76e0dc7b08
+断言：0 ≤ _index_ ≤ _input_ 中的元素个数。
+
+@fdebccda7489
+令 _c_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它不捕获任何值并在被调用时执行以下步骤：
+
+@bb8ee0cdf703
+断言：_y_ 是一个 MatchState。
+
+@af37bf3d924f
+返回 _y_。
+
+@9a8468acfe82
+令 _capability_ 为一个包含 _regexpRecord_.[[CapturingGroupsCount]] 个 *undefined* 值的列表，索引从 1 到 _regexpRecord_.[[CapturingGroupsCount]]。
+
+@fe0db8c13842
+令 _x_ 为 MatchState { [[Input]]: _input_, [[EndIndex]]: _index_, [[Captures]]: _capability_ }。
+
+@6fef4de33c88
+返回 _m_(_x_, _c_)。
+
+@c9738473eea9
+一个 Pattern 会编译为一个抽象闭包值。RegExpBuiltinExec 随后可以将此过程应用于一个字符列表以及该列表中的某个偏移量，以确定该模式是否能从该列表中恰好该偏移量处开始匹配，如果匹配成功，还能确定各个捕获括号的值。<emu-xref href="#sec-pattern-semantics"></emu-xref> 中的算法被设计为编译模式可能会抛出 *SyntaxError* 异常；另一方面，一旦模式成功编译，应用生成的抽象闭包在字符列表中查找匹配项就不会抛出异常（除了在任何地方都可能发生的实现定义的异常，例如内存不足）。
+
+@10a9505b215c
+本节在 <emu-xref href="#sec-compilesubpattern-annexb"></emu-xref> 中进行了修订。
+
+@823d2b08257e
+令 _m1_ 为带参数 _regexpRecord_ 和 _direction_ 对 |Alternative| 的 CompileSubpattern。
+
+@130060da5b36
+令 _m2_ 为带参数 _regexpRecord_ 和 _direction_ 对 |Disjunction| 的 CompileSubpattern。
+
+@fbfe79931874
+返回 MatchTwoAlternatives(_m1_, _m2_)。
+
+@b85bee8ed516
+正则表达式运算符 `|` 分隔两个备选分支。模式首先尝试匹配左侧的 |Alternative|（后接正则表达式的后续部分）；如果失败，则尝试匹配右侧的 |Disjunction|（后接正则表达式的后续部分）。如果左侧的 |Alternative|、右侧的 |Disjunction| 以及后续部分都有选择点，则会在转向左侧 |Alternative| 的下一个选择之前，先尝试后续部分中的所有选择。如果左侧 |Alternative| 中的选择都已耗尽，则会改为尝试右侧的 |Disjunction| 而非左侧的 |Alternative|。被 `|` 跳过的模式部分内部的任何捕获括号都会产生 *undefined* 值而非 String。因此，例如，
+
+@7c300a474c18
+返回的结果是 *"a"* 而不是 *"ab"*。此外，
+
+@f24cc71612f1
+返回的数组是
+
+@2f3522d8409f
+而不是
+
+@7b218d21d901
+尝试这两个备选分支的顺序与 _direction_ 的值无关。
+
+@73f331c86c2f
+返回 EmptyMatcher()。
+
+@29ce21b1b6ab
+令 _m2_ 为带参数 _regexpRecord_ 和 _direction_ 对 |Term| 的 CompileSubpattern。
+
+@18fde5b80103
+返回 MatchSequence(_m1_, _m2_, _direction_)。
+
+@d4924a2e9bee
+连续的 |Term| 尝试同时匹配 _input_ 的连续部分。当 _direction_ 为 ~forward~ 时，如果左侧的 |Alternative|、右侧的 |Term| 以及正则表达式的后续部分都有选择点，则会在转向右侧 |Term| 的下一个选择之前先尝试后续部分中的所有选择，并在转向左侧 |Alternative| 的下一个选择之前先尝试右侧 |Term| 中的所有选择。当 _direction_ 为 ~backward~ 时，|Alternative| 和 |Term| 的求值顺序相反。
+
+@ed53bb6d3555
+返回带参数 _regexpRecord_ 对 |Assertion| 的 CompileAssertion。
+
+@d2d72141c6b5
+生成的 Matcher 与 _direction_ 无关。
+
+@2e1595e810d6
+返回带参数 _regexpRecord_ 和 _direction_ 对 |Atom| 的 CompileAtom。
+
+@458058ef40c6
+令 _m_ 为带参数 _regexpRecord_ 和 _direction_ 对 |Atom| 的 CompileAtom。
+
+@e2316daa137e
+令 _q_ 为对 |Quantifier| 的 CompileQuantifier。
+
+@3eff1e1402f8
+断言：_q_.[[Min]] ≤ _q_.[[Max]]。
+
+@9ff16b55ff7f
+令 _parenIndex_ 为 CountLeftCapturingParensBefore(|Term|)。
+
+@6d695f477798
+令 _parenCount_ 为 CountLeftCapturingParensWithin(|Atom|)。
+
+@1bb476911e0d
+返回一个新的带形参 (_x_, _c_) 的 Matcher，它捕获 _m_、_q_、_parenIndex_ 和 _parenCount_ 并在被调用时执行以下步骤：
+
+@8b9159ddb4f6
+断言：_x_ 是一个 MatchState。
+
+@b9d14927db9b
+断言：_c_ 是一个 MatcherContinuation。
+
+@63a3125df51a
+返回 RepeatMatcher(_m_, _q_.[[Min]], _q_.[[Max]], _q_.[[Greedy]], _x_, _c_, _parenIndex_, _parenCount_)。
+
+@2c824b99ddd8
+如果 _max_ = 0，返回 _continue_(_matchState_)。
+
+@9429d5c9b9e2
+令 _d_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它捕获 _m_、_min_、_max_、_greedy_、_matchState_、_continue_、_parenIndex_ 和 _parenCount_ 并在被调用时执行以下步骤：
+
+@f88e2a849464
+如果 _min_ = 0 且 _y_.[[EndIndex]] = _matchState_.[[EndIndex]]，返回 ~failure~。
+
+@408cceaa89ba
+如果 _min_ = 0，令 _min2_ 为 0；否则令 _min2_ 为 _min_ - 1。
+
+@89676bf7a819
+如果 _max_ = +∞，令 _max2_ 为 +∞；否则令 _max2_ 为 _max_ - 1。
+
+@01b24fbd3213
+返回 RepeatMatcher(_m_, _min2_, _max2_, _greedy_, _y_, _continue_, _parenIndex_, _parenCount_)。
+
+@da5f005f9060
+令 _capability_ 为 _matchState_.[[Captures]] 的一份副本。
+
+@fc57f8300d57
+对于从 _parenIndex_ + 1 到 _parenIndex_ + _parenCount_ 的闭区间中的每个整数 _k_，将 _capability_[_k_] 设为 *undefined*。
+
+@24ccc22b18ec
+令 _input_ 为 _matchState_.[[Input]]。
+
+@d6554e48d4c3
+令 _e_ 为 _matchState_.[[EndIndex]]。
+
+@997484fa2aa6
+令 _xr_ 为 MatchState { [[Input]]: _input_, [[EndIndex]]: _e_, [[Captures]]: _capability_ }。
+
+@83b9a3a46fe1
+如果 _min_ ≠ 0，返回 _m_(_xr_, _d_)。
+
+@a101404dabe9
+如果 _greedy_ 为 *false*，则
+
+@121ca836d923
+令 _z_ 为 _continue_(_matchState_)。
+
+@8b572d30e2e4
+如果 _z_ 不是 ~failure~，返回 _z_。
+
+@df67b493c362
+返回 _m_(_xr_, _d_)。
+
+@906915ffb0a8
+令 _z_ 为 _m_(_xr_, _d_)。
+
+@555e286ece00
+返回 _continue_(_matchState_)。
+
+@c0431b4be492
+后接 |Quantifier| 的 |Atom| 会按 |Quantifier| 指定的次数重复。|Quantifier| 可以是非贪婪的，在这种情况下，在仍能匹配后续部分的前提下，|Atom| 模式会尽可能少地重复；也可以是贪婪的，在这种情况下，在仍能匹配后续部分的前提下，|Atom| 模式会尽可能多地重复。被重复的是 |Atom| 模式本身而非它所匹配的输入字符序列，因此 |Atom| 的不同次重复可以匹配不同的输入子串。
+
+@5d0af81b669c
+如果 |Atom| 和正则表达式的后续部分都有选择点，|Atom| 首先会尽可能多地（如果是非贪婪的，则尽可能少地）匹配。在转向最后一次重复的 |Atom| 的下一个选择之前，会先尝试后续部分中的所有选择。在转向倒数第二次（(n - 1)<sup>st</sup>）重复的 |Atom| 的下一个选择之前，会先尝试最后一次（n<sup>th</sup>）重复的 |Atom| 中的所有选择；此时可能会出现 |Atom| 可以重复更多次或更少次的情况；这些情况会先被耗尽（同样从尽可能少或尽可能多开始），然后再转向第 (n - 1)<sup>st</sup> 次重复的 |Atom| 的下一个选择，依此类推。
+
+@8d105cf44d39
+比较
+
+@fdb224807a4e
+其返回 *"abcde"*，而
+
+@837932de973c
+其返回 *"abc"*。
+
+@91e57a57081e
+再考虑
+
+@2aca950e3408
+按照上述选择点顺序，它返回数组
+
+@1b540a262464
+而不返回以下任一数组：
+
+@49436062a5ab
+上述选择点顺序可用于编写计算两个数（以一元记法表示）的最大公约数的正则表达式。以下示例计算 10 和 15 的最大公约数：
+
+@16881a18bee4
+它以一元记法返回最大公约数 *"aaaaa"*。
+
+@8221cd812320
+RepeatMatcher 的步骤 <emu-xref href="#step-repeatmatcher-clear-captures"></emu-xref> 在每次重复 |Atom| 时都会清除 |Atom| 的捕获。我们可以在以下正则表达式中看到其行为
+
+@b4d0340a585e
+它返回数组
+
+@de9a47e2b623
+因为最外层 `*` 的每次迭代都会清除被量化的 |Atom| 中包含的所有已捕获 String，在此例中包括编号为 2、3、4 和 5 的捕获 String。
+
+@8f25c84d5b35
+RepeatMatcher 的步骤 <emu-xref href="#step-repeatmatcher-done"></emu-xref> 规定，一旦满足最小重复次数，任何进一步展开 |Atom| 但仅匹配空字符序列的情况都不会再被考虑用于后续重复。这可以防止正则表达式引擎在如下模式上陷入无限循环：
+
+@7d5b5b4d5591
+或稍微复杂一些的模式：
+
+@da0b40d64932
+返回一个新的带形参 (_matchState_, _continue_) 的 Matcher，它不捕获任何值并在被调用时执行以下步骤：
+
+@14a2fcb50127
+断言：_matchState_ 是一个 MatchState。
+
+@2d853f065fd2
+断言：_continue_ 是一个 MatcherContinuation。
+
+@bf39ff6c6224
+返回一个新的带形参 (_matchState_, _continue_) 的 Matcher，它捕获 _m1_ 和 _m2_ 并在被调用时执行以下步骤：
+
+@13b7bcbb8366
+令 _result_ 为 _m1_(_matchState_, _continue_)。
+
+@d4303905ab88
+如果 _result_ 不是 ~failure~，返回 _result_。
+
+@bf004de7c8ca
+返回 _m2_(_matchState_, _continue_)。
+
+@c3bbc7390f4d
+如果 _direction_ 为 ~forward~，则
+
+@e9296809e35f
+令 _d_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它捕获 _continue_ 和 _m2_ 并在被调用时执行以下步骤：
+
+@dca4da7ee78a
+返回 _m2_(_y_, _continue_)。
+
+@8078d4a99624
+返回 _m1_(_matchState_, _d_)。
+
+@9a50908942e3
+断言：_direction_ 为 ~backward~。
+
+@6564dfac1ef7
+令 _d_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它捕获 _continue_ 和 _m1_ 并在被调用时执行以下步骤：
+
+@5bbe27657b52
+返回 _m1_(_y_, _continue_)。
+
+@1a3755a838da
+返回 _m2_(_matchState_, _d_)。
+
+@8ed544dd4926
+本节在 <emu-xref href="#sec-compileassertion-annexb"></emu-xref> 中进行了修订。
+
+@dc7e66a25227
+返回一个新的带形参 (_matchState_, _continue_) 的 Matcher，它捕获 _regexpRecord_ 并在被调用时执行以下步骤：
+
+@01d92e7eeb24
+如果 _e_ = 0，或者如果 _regexpRecord_.[[Multiline]] 为 *true* 且字符 _input_[_e_ - 1] 被 |LineTerminator| 匹配，则
+
+@27422860103a
+返回 ~failure~。
+
+@6830b8f8ea59
+即使对模式使用了 `y` 标志，`^` 也始终仅在 _input_ 的开头匹配，或者（如果 _regexpRecord_.[[Multiline]] 为 *true*）在行的开头匹配。
+
+@f8c13313206c
+令 _inputLength_ 为 _input_ 中的元素个数。
+
+@24ae242dd424
+如果 _e_ = _inputLength_，或者如果 _regexpRecord_.[[Multiline]] 为 *true* 且字符 _input_[_e_] 被 |LineTerminator| 匹配，则
+
+@90d188c32386
+令 _a_ 为 IsWordChar(_regexpRecord_, _input_, _e_ - 1)。
+
+@6c7370f25998
+令 _b_ 为 IsWordChar(_regexpRecord_, _input_, _e_)。
+
+@14712fa48f58
+如果 _a_ 为 *true* 且 _b_ 为 *false*，或者如果 _a_ 为 *false* 且 _b_ 为 *true*，返回 _continue_(_matchState_)。
+
+@6547920907b2
+如果 _a_ 为 *true* 且 _b_ 为 *true*，或者如果 _a_ 为 *false* 且 _b_ 为 *false*，返回 _continue_(_matchState_)。
+
+@ff9c5b222e8f
+返回一个新的带形参 (_matchState_, _continue_) 的 Matcher，它捕获 _m_ 并在被调用时执行以下步骤：
+
+@2097b43ab10c
+令 _d_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它不捕获任何值并在被调用时执行以下步骤：
+
+@a6608d06978e
+令 _result_ 为 _m_(_matchState_, _d_)。
+
+@2a07908f7161
+如果 _result_ 为 ~failure~，返回 ~failure~。
+
+@2db5113f19db
+断言：_result_ 是一个 MatchState。
+
+@b99af39af9c2
+令 _capability_ 为 _result_.[[Captures]]。
+
+@c0387a6e8168
+令 _xe_ 为 _matchState_.[[EndIndex]]。
+
+@25e9dfc769b4
+令 _z_ 为 MatchState { [[Input]]: _input_, [[EndIndex]]: _xe_, [[Captures]]: _capability_ }。
+
+@ed9324d5f558
+返回 _continue_(_z_)。
+
+@45e700e6ed9f
+形式 `(?=` |Disjunction| `)` 指定一个零宽正向前瞻断言。为了使其成功，|Disjunction| 内部的模式必须在当前位置匹配，但在匹配后续部分之前当前位置不会前进。如果 |Disjunction| 可以在当前位置以多种方式匹配，则仅尝试第一种方式。与其他正则表达式运算符不同，不会回溯到 `(?=` 形式内部（这种不寻常的行为继承自 Perl）。这仅在 |Disjunction| 包含捕获括号且模式的后续部分包含对这些捕获的反向引用时才会有影响。
+
+@6db6725e9e7d
+例如，
+
+@61a2a07e2479
+紧跟在第一个 `b` 之后匹配空 String，因此返回数组：
+
+@da37ac7f76dd
+为了说明不会回溯到前瞻断言内部，考虑：
+
+@bb5368a70185
+此表达式返回
+
+@1f78fd7aed8d
+而不是：
+
+@428e07515590
+如果 _result_ 不是 ~failure~，返回 ~failure~。
+
+@aed5f66ba3c3
+形式 `(?!` |Disjunction| `)` 指定一个零宽负向前瞻断言。为了使其成功，|Disjunction| 内部的模式必须在当前位置匹配失败。在匹配后续部分之前当前位置不会前进。|Disjunction| 可以包含捕获括号，但对它们的反向引用仅在 |Disjunction| 内部本身才有意义。从模式的其他位置对这些捕获括号的反向引用始终返回 *undefined*，因为负向前瞻必须失败才能使整个模式成功。例如，
+
+@27679a06ab23
+查找其后不紧跟着某个正整数 n 个 `a`、一个 `b`、另外 n 个 `a`（由第一个 `\\2` 指定）和一个 `c` 的 `a`。第二个 `\\2` 在负向前瞻之外，因此它与 *undefined* 匹配从而总是成功。整个表达式返回数组：
+
+@a469e3c4e564
+令 _m_ 为带参数 _regexpRecord_ 和 ~backward~ 对 |Disjunction| 的 CompileSubpattern。
+
+@d94d8c848d91
+如果 _e_ = -1 或 _e_ = _inputLength_，返回 *false*。
+
+@75234ad3fa74
+令 _char_ 为字符 _input_[_e_]。
+
+@efeffad4289b
+如果 WordCharacters(_regexpRecord_) 包含 _char_，返回 *true*。
+
+@d48e673a00ce
+令 _qp_ 为对 |QuantifierPrefix| 的 CompileQuantifierPrefix。
+
+@a8be3ae1b897
+返回记录 { [[Min]]: _qp_.[[Min]], [[Max]]: _qp_.[[Max]], [[Greedy]]: *true* }。
+
+@8091d2e46899
+返回记录 { [[Min]]: _qp_.[[Min]], [[Max]]: _qp_.[[Max]], [[Greedy]]: *false* }。
+
+@5e6ccf5fa249
+返回记录 { [[Min]]: 0, [[Max]]: +∞ }。
+
+@f5ea170b745c
+返回记录 { [[Min]]: 1, [[Max]]: +∞ }。
+
+@fee7c8c855b0
+返回记录 { [[Min]]: 0, [[Max]]: 1 }。
+
+@978d6714d071
+令 _i_ 为对 |DecimalDigits| 的 MV（见 <emu-xref href="#sec-literals-numeric-literals"></emu-xref>）。
+
+@12ae48a43a59
+返回记录 { [[Min]]: _i_, [[Max]]: _i_ }。
+
+@2438a0c2dd7c
+令 _i_ 为对 |DecimalDigits| 的 MV。
+
+@89cfadd4d067
+返回记录 { [[Min]]: _i_, [[Max]]: +∞ }。
+
+@8771ab31ccb1
+令 _i_ 为对第一个 |DecimalDigits| 的 MV。
+
+@b665d8a0b533
+令 _j_ 为对第二个 |DecimalDigits| 的 MV。
+
+@baaa60382e15
+返回记录 { [[Min]]: _i_, [[Max]]: _j_ }。
+
+@280de7572021
+本节在 <emu-xref href="#sec-compileatom-annexb"></emu-xref> 中进行了修订。
+
+@d3cfe80c6800
+令 _char_ 为 |PatternCharacter| 所匹配的字符。
+
+@028fea382ba5
+令 _charSet_ 为包含字符 _char_ 的单元素 CharSet。
+
+@80689065dfaa
+返回 CharacterSetMatcher(_regexpRecord_, _charSet_, *false*, _direction_)。
+
+@f88bebca3b57
+令 _charSet_ 为 AllCharacters(_regexpRecord_)。
+
+@06675233f243
+如果 _regexpRecord_.[[DotAll]] 不是 *true*，则
+
+@5f807aa9478b
+从 _charSet_ 中移除所有对应于 |LineTerminator| 产生式右侧码点的字符。
+
+@b5067842b911
+令 _cc_ 为带参数 _regexpRecord_ 对 |CharacterClass| 的 CompileCharacterClass。
+
+@5534b38ea3a3
+令 _cs_ 为 _cc_.[[CharSet]]。
+
+@ca9856ce70d2
+如果 _regexpRecord_.[[UnicodeSets]] 为 *false*，或者 _cs_ 的每个 CharSetElement 均由单个字符组成（包括 _cs_ 为空的情况），返回 CharacterSetMatcher(_regexpRecord_, _cs_, _cc_.[[Invert]], _direction_)。
+
+@e3206e05cdde
+断言：_cc_.[[Invert]] 为 *false*。
+
+@24ffe66cce37
+令 _listOfMatchers_ 为一个空的 Matcher 列表。
+
+@aa4d2056b047
+令 _csSequences_ 为一个新的空列表。
+
+@11e6a30e91f6
+对于 _cs_ 的每个 CharSetElement _s_，执行
+
+@ccd6b93387fc
+如果 _s_ 的长度 > 1，将 _s_ 追加到 _csSequences_。
+
+@985c77f927bb
+按每个 CharSetElement 的长度降序排列 _csSequences_。
+
+@12a3205e74cf
+对于 _csSequences_ 的每个 CharSetElement _s_，执行
+
+@e06326a28044
+断言：_s_ 是由 2 个或更多码点组成的序列。
+
+@67dfa507ab95
+令 _remaining_ 为由 _s_ 的各码点组成的列表。
+
+@2e2b94c59ec9
+令 _cs2_ 为包含 _remaining_ 最后一个元素的单元素 CharSet。
+
+@7875b448581d
+令 _m2_ 为 CharacterSetMatcher(_regexpRecord_, _cs2_, *false*, _direction_)。
+
+@5e0d67b28e8a
+移除 _remaining_ 的最后一个元素。
+
+@9e00ec66c347
+按列表逆序对于 _remaining_ 的每个码点 _c1_，执行
+
+@c1032c57551c
+令 _cs1_ 为包含 _c1_ 的单元素 CharSet。
+
+@6e761486d581
+令 _m1_ 为 CharacterSetMatcher(_regexpRecord_, _cs1_, *false*, _direction_)。
+
+@af2763a3e31a
+将 _m2_ 设为 MatchSequence(_m1_, _m2_, _direction_)。
+
+@22c249528d0a
+将 _m2_ 追加到 _listOfMatchers_。
+
+@65835d33aa25
+令 _singles_ 为包含 _cs_ 中所有由单个字符组成的 CharSetElement 的 CharSet。
+
+@936d89993ca9
+将 CharacterSetMatcher(_regexpRecord_, _singles_, *false*, _direction_) 追加到 _listOfMatchers_。
+
+@e38ae83e9a72
+如果 _cs_ 包含空字符序列，将 EmptyMatcher() 追加到 _listOfMatchers_。
+
+@5995cb30c834
+令 _m2_ 为 _listOfMatchers_ 中的最后一个 Matcher。
+
+@7d9c22610b89
+从 _listOfMatchers_ 的倒数第二个元素起向后遍历其中的每个 Matcher _m1_，执行
+
+@3dcd2809ac77
+将 _m2_ 设为 MatchTwoAlternatives(_m1_, _m2_)。
+
+@9307784b0696
+返回 _m2_。
+
+@f6ccd02b46b8
+令 _m_ 为带参数 _regexpRecord_ 和 _direction_ 对 |Disjunction| 的 CompileSubpattern。
+
+@9f40920e09ab
+令 _parenIndex_ 为 CountLeftCapturingParensBefore(|Atom|)。
+
+@d22f5e7607ba
+返回一个新的带形参 (_x_, _c_) 的 Matcher，它捕获 _direction_、_m_ 和 _parenIndex_ 并在被调用时执行以下步骤：
+
+@04a6814b921c
+令 _d_ 为一个新的带形参 (_y_) 的 MatcherContinuation，它捕获 _x_、_c_、_direction_ 和 _parenIndex_ 并在被调用时执行以下步骤：
+
+@b6d040600dfb
+令 _capability_ 为 _y_.[[Captures]] 的一份副本。
+
+@e423d34f78bb
+令 _input_ 为 _x_.[[Input]]。
+
+@16fb88ee7f4c
+令 _xe_ 为 _x_.[[EndIndex]]。
+
+@d33323d86d14
+令 _ye_ 为 _y_.[[EndIndex]]。
+
+@880f04fba9c0
+断言：_xe_ ≤ _ye_。
+
+@7895cbedaeec
+令 _r_ 为 CaptureRange { [[StartIndex]]: _xe_, [[EndIndex]]: _ye_ }。
+
+@3d3244ae431b
+断言：_ye_ ≤ _xe_。
+
+@0c569551250e
+令 _r_ 为 CaptureRange { [[StartIndex]]: _ye_, [[EndIndex]]: _xe_ }。
+
+@a5325a9d734f
+将 _capability_[_parenIndex_ + 1] 设为 _r_。
+
+@19c62ed6817f
+令 _z_ 为 MatchState { [[Input]]: _input_, [[EndIndex]]: _ye_, [[Captures]]: _capability_ }。
+
+@3d1632dbfb2d
+返回 _c_(_z_)。
+
+@90a641d1fb3d
+返回 _m_(_x_, _d_)。
+
+@edb8db07cff4
+形式为 `(` |Disjunction| `)` 的括号既用于将 |Disjunction| 模式的各组成部分组合在一起，也用于保存匹配结果。该结果可用于反向引用（`\\` 后跟一个非零十进制数）、在替换 String 中被引用，或作为正则表达式匹配抽象闭包返回的数组的一部分。要抑制括号的捕获行为，请改用 `(?:` |Disjunction| `)` 形式。
+
+@be0bdc24cd6a
+令 _addModifiers_ 为 |RegularExpressionModifiers| 所匹配的源文本。
+
+@5a95eb401ca2
+令 _removeModifiers_ 为空 String。
+
+@da28cdc5b636
+令 _modifiedRer_ 为 UpdateModifiers(_regexpRecord_, CodePointsToString(_addModifiers_), _removeModifiers_)。
+
+@afd65bdf65cf
+返回带参数 _modifiedRer_ 和 _direction_ 对 |Disjunction| 的 CompileSubpattern。
+
+@59c42fd06140
+令 _addModifiers_ 为第一个 |RegularExpressionModifiers| 所匹配的源文本。
+
+@1a95b501ab10
+令 _removeModifiers_ 为第二个 |RegularExpressionModifiers| 所匹配的源文本。
+
+@df191298b1e8
+令 _modifiedRer_ 为 UpdateModifiers(_regexpRecord_, CodePointsToString(_addModifiers_), CodePointsToString(_removeModifiers_))。
+
+@e78e1a46e2a5
+令 _n_ 为对 |DecimalEscape| 的 CapturingGroupNumber。
+
+@8c29398d9e1e
+断言：_n_ ≤ _regexpRecord_.[[CapturingGroupsCount]]。
+
+@c59cf025481d
+返回 BackreferenceMatcher(_regexpRecord_, « _n_ », _direction_)。
+
+@33da8648cf3a
+形式为 `\\` 后跟非零十进制数 _n_ 的转义序列匹配第 _n_<sup>th</sup> 组捕获括号的结果（<emu-xref href="#sec-pattern-notation"></emu-xref>）。如果正则表达式的捕获括号少于 _n_ 组，则发生错误。如果正则表达式有 _n_ 组或更多捕获括号，但第 _n_<sup>th</sup> 组因为尚未捕获任何内容而为 *undefined*，则反向引用总是成功。
+
+@71a1e7dc6352
+令 _charValue_ 为对 |CharacterEscape| 的 CharacterValue。
+
+@c538a3543d60
+令 _char_ 为字符值等于 _charValue_ 的字符。
+
+@e55a0383a957
+令 _cs_ 为带参数 _regexpRecord_ 对 |CharacterClassEscape| 的 CompileToCharSet。
+
+@03940240ff5f
+如果 _regexpRecord_.[[UnicodeSets]] 为 *false*，或者 _cs_ 的每个 CharSetElement 均由单个字符组成（包括 _cs_ 为空的情况），返回 CharacterSetMatcher(_regexpRecord_, _cs_, *false*, _direction_)。
+
+@2095b335b6c6
+令 _matchingGroupSpecifiers_ 为 GroupSpecifiersThatMatch(|GroupName|)。
+
+@c11b2a708d21
+令 _parenIndices_ 为一个新的空列表。
+
+@53deebe239c9
+对于 _matchingGroupSpecifiers_ 的每个 |GroupSpecifier| _groupSpecifier_，执行
+
+@756d2296f1cf
+令 _parenIndex_ 为 CountLeftCapturingParensBefore(_groupSpecifier_)。
+
+@059bc373ae2b
+将 _parenIndex_ 追加到 _parenIndices_。
+
+@e6d41842d221
+返回 BackreferenceMatcher(_regexpRecord_, _parenIndices_, _direction_)。
+
+@254d08e772a3
+如果 _regexpRecord_.[[UnicodeSets]] 为 *true*，则
+
+@397b26b9488f
+断言：_invert_ 为 *false*。
+
+@f817fb7e54a3
+断言：_charSet_ 的每个 CharSetElement 都由单个字符组成。
+
+@3a3a7a6b60a4
+返回一个新的带形参 (_x_, _c_) 的 Matcher，它捕获 _regexpRecord_、_charSet_、_invert_ 和 _direction_ 并在被调用时执行以下步骤：
+
+@76e4f1f759ae
+令 _endIndex_ 为 _x_.[[EndIndex]]。
+
+@b850e04848b9
+如果 _direction_ 为 ~forward~，令 _f_ 为 _endIndex_ + 1。
+
+@62c015835f72
+否则，令 _f_ 为 _endIndex_ - 1。
+
+@0f0f15db7f2a
+如果 _f_ &lt; 0 或 _f_ > _inputLength_，返回 ~failure~。
+
+@ba85eb7a321e
+令 _index_ 为 min(_endIndex_, _f_)。
+
+@b8a58de741a6
+令 _char_ 为字符 _input_[_index_]。
+
+@ca80fab7cad5
+令 _cc_ 为 Canonicalize(_regexpRecord_, _char_)。
+
+@7c952fdb9fa8
+如果在 _charSet_ 中存在恰好包含单个字符 _a_ 的 CharSetElement，使得 Canonicalize(_regexpRecord_, _a_) 为 _cc_，则令 _found_ 为 *true*；否则令 _found_ 为 *false*。
+
+@aa5cdc20d4f0
+如果 _invert_ 为 *false* 且 _found_ 为 *false*，返回 ~failure~。
+
+@e79074921546
+如果 _invert_ 为 *true* 且 _found_ 为 *true*，返回 ~failure~。
+
+@9d9622f64a31
+令 _capability_ 为 _x_.[[Captures]]。
+
+@7e5ee716ec50
+令 _y_ 为 MatchState { [[Input]]: _input_, [[EndIndex]]: _f_, [[Captures]]: _capability_ }。
+
+@eba9b856ea29
+返回 _c_(_y_)。
+
+@b4d1e2c82128
+返回一个新的带形参 (_x_, _c_) 的 Matcher，它捕获 _regexpRecord_、_ns_ 和 _direction_ 并在被调用时执行以下步骤：
+
+@e1020de7dc8f
+令 _r_ 为 *undefined*。
+
+@004d9f2f0bd6
+对于 _ns_ 中的每个整数 _n_，执行
+
+@404b32715201
+如果 _capability_[_n_] 不是 *undefined*，则
+
+@c95542c8bb44
+断言：_r_ 为 *undefined*。
+
+@e35b87411d15
+将 _r_ 设为 _capability_[_n_]。
+
+@44d59a0c9c65
+如果 _r_ 为 *undefined*，返回 _c_(_x_)。
+
+@6511c6cedd0f
+令 _rs_ 为 _r_.[[StartIndex]]。
+
+@cc60995a4632
+令 _re_ 为 _r_.[[EndIndex]]。
+
+@b3e15c4724dc
+令 _length_ 为 _re_ - _rs_。
+
+@4330e7c9e703
+如果 _direction_ 为 ~forward~，令 _f_ 为 _endIndex_ + _length_。
+
+@44d36a723eee
+否则，令 _f_ 为 _endIndex_ - _length_。
+
+@5b6756b78f7d
+令 _g_ 为 min(_endIndex_, _f_)。
+
+@dcf9b4c16a63
+如果存在处于区间从 0（含）到 _length_（不含）内的整数 _i_，使得 Canonicalize(_regexpRecord_, _input_[_rs_ + _i_]) 不是 Canonicalize(_regexpRecord_, _input_[_g_ + _i_])，返回 ~failure~。
+
+@91604fa782d6
+如果 HasEitherUnicodeFlag(_regexpRecord_) 为 *true* 且 _regexpRecord_.[[IgnoreCase]] 为 *true*，则
+
+@82bb726f3ded
+如果 Unicode 字符数据库的文件 <a href="https://unicode.org/Public/UCD/latest/ucd/CaseFolding.txt"><code>CaseFolding.txt</code></a> 为 _char_ 提供了简单（simple）或通用（common）大小写折叠映射，返回对该 _char_ 应用该映射的结果。
+
+@0d4b2d8795e0
+返回 _char_。
+
+@378b2e8c7a46
+如果 _regexpRecord_.[[IgnoreCase]] 为 *false*，返回 _char_。
+
+@ec8d30d69c54
+断言：_char_ 是一个 UTF-16 码元。
+
+@7b60469a033a
+令 _codePoint_ 为数值等于 _char_ 数值的码点。
+
+@0165e0c78001
+根据 Unicode 默认大小写转换算法，令 _mappedCodePoints_ 为 toUppercase(« _codePoint_ »)。
+
+@1570df43420e
+如果 CodePointsToString(_mappedCodePoints_) 的长度 ≠ 1，返回 _char_。
+
+@f2da14baa021
+断言：_mappedCodePoints_ 中的元素个数为 1。
+
+@084889080ae1
+令 _mappedCodePoint_ 为 _mappedCodePoints_ 中唯一的码点元素。
+
+@ed44b300b864
+如果 _char_ 的数值 ≥ 128 且 _mappedCodePoint_ 的数值 &lt; 128，返回 _char_。
+
+@6deb0f127e89
+返回数值等于 _mappedCodePoint_ 数值的码元。
+
+@8190bbb4aea6
+在 HasEitherUnicodeFlag(_regexpRecord_) 为 *true* 的大小写不敏感匹配中，所有字符在比较前都会隐式地使用 Unicode 标准提供的简单映射进行大小写折叠。简单映射始终映射到单个码点，因此例如它不会将 `ß`（U+00DF LATIN SMALL LETTER SHARP S）映射到 `ss` 或 `SS`。不过它可能会将基本拉丁块（Basic Latin block）之外的码点映射到其中的码点——例如，`ſ`（U+017F LATIN SMALL LETTER LONG S）会大小写折叠为 `s`（U+0073 LATIN SMALL LETTER S），而 `K`（U+212A KELVIN SIGN）会大小写折叠为 `k`（U+006B LATIN SMALL LETTER K）。包含这些码点的字符串会被诸如 `/[a-z]/ui` 之类的正则表达式匹配。
+
+@9e98eb63fe42
+在 HasEitherUnicodeFlag(_regexpRecord_) 为 *false* 的大小写不敏感匹配中，映射基于 Unicode 默认大小写转换算法 toUppercase 而非 toCasefold，这会导致一些细微差异。例如，`Ω`（U+2126 OHM SIGN）经 toUppercase 映射为其自身，但经 toCasefold 与 `Ω`（U+03A9 GREEK CAPITAL LETTER OMEGA）一同映射为 `ω`（U+03C9 GREEK SMALL LETTER OMEGA），因此 *"\u2126"* 会被 `/[ω]/ui` 和 `/[\u03A9]/ui` 匹配，但不会被 `/[ω]/i` 或 `/[\u03A9]/i` 匹配。此外，基本拉丁块之外的码点都不会映射到其中的码点，因此诸如 *"\u017F ſ"* 和 *"\u212A K"* 之类的字符串不会被 `/[a-z]/i` 匹配。
+
+@9b1154ab9e14
+断言：_add_ 和 _remove_ 没有共同元素。
+
+@f8f3390e2635
+令 _ignoreCase_ 为 _regexpRecord_.[[IgnoreCase]]。
+
+@698824073308
+令 _multiline_ 为 _regexpRecord_.[[Multiline]]。
+
+@eced434fd1af
+令 _dotAll_ 为 _regexpRecord_.[[DotAll]]。
+
+@995f31c86d23
+令 _unicode_ 为 _regexpRecord_.[[Unicode]]。
+
+@515c9d0a3efe
+令 _unicodeSets_ 为 _regexpRecord_.[[UnicodeSets]]。
+
+@51d4272ccb20
+令 _capturingGroupsCount_ 为 _regexpRecord_.[[CapturingGroupsCount]]。
+
+@c7bc24e57810
+如果 _remove_ 包含 *"i"*，将 _ignoreCase_ 设为 *false*。
+
+@b002494a5084
+否则如果 _add_ 包含 *"i"*，将 _ignoreCase_ 设为 *true*。
+
+@181ffeb5aefc
+如果 _remove_ 包含 *"m"*，将 _multiline_ 设为 *false*。
+
+@23932c95ff21
+否则如果 _add_ 包含 *"m"*，将 _multiline_ 设为 *true*。
+
+@9d0027cefb4b
+如果 _remove_ 包含 *"s"*，将 _dotAll_ 设为 *false*。
+
+@2d7034b6a124
+否则如果 _add_ 包含 *"s"*，将 _dotAll_ 设为 *true*。
+
+@038a4ce7df28
+返回 RegExp 记录 { [[IgnoreCase]]: _ignoreCase_, [[Multiline]]: _multiline_, [[DotAll]]: _dotAll_, [[Unicode]]: _unicode_, [[UnicodeSets]]: _unicodeSets_, [[CapturingGroupsCount]]: _capturingGroupsCount_ }。
+
+@5ecc1048d546
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassContents| 的 CompileToCharSet。
+
+@84ef2644a054
+返回记录 { [[CharSet]]: _charSet_, [[Invert]]: *false* }。
+
+@d4b98367ff5d
+返回记录 { [[CharSet]]: CharacterComplement(_regexpRecord_, _charSet_), [[Invert]]: *false* }。
+
+@600a69b920e9
+返回记录 { [[CharSet]]: _charSet_, [[Invert]]: *true* }。
+
+@9c7314e42031
+本节在 <emu-xref href="#sec-compiletocharset-annexb"></emu-xref> 中进行了修订。
+
+@bcf6463ad3cc
+返回空 CharSet。
+
+@f94ce649c4df
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassAtom| 的 CompileToCharSet。
+
+@2dad8fd03378
+令 _otherSet_ 为带参数 _regexpRecord_ 对 |NonemptyClassRangesNoDash| 的 CompileToCharSet。
+
+@4b9cdc3c0022
+返回 CharSet _charSet_ 和 _otherSet_ 的并集。
+
+@c9b30dbe5ae6
+令 _charSet_ 为带参数 _regexpRecord_ 对第一个 |ClassAtom| 的 CompileToCharSet。
+
+@1e71fc1e17f1
+令 _otherSet_ 为带参数 _regexpRecord_ 对第二个 |ClassAtom| 的 CompileToCharSet。
+
+@e3ff144d5ac2
+令 _remainingSet_ 为带参数 _regexpRecord_ 对 |ClassContents| 的 CompileToCharSet。
+
+@b5cb92c41418
+令 _rangeSet_ 为 CharacterRange(_charSet_, _otherSet_)。
+
+@682e415a7fe5
+返回 _rangeSet_ 和 _remainingSet_ 的并集。
+
+@b58423918589
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassAtomNoDash| 的 CompileToCharSet。
+
+@9ff2ba8255f7
+令 _otherSet_ 为带参数 _regexpRecord_ 对 |ClassAtom| 的 CompileToCharSet。
+
+@a4d216be9f19
+|ClassContents| 可以展开为单个 |ClassAtom|，和/或由连字符分隔的两个 |ClassAtom| 组成的范围。在后一种情况下，|ClassContents| 包含第一个 |ClassAtom| 和第二个 |ClassAtom| 之间的所有字符（含两端）；如果任一 |ClassAtom| 不表示单个字符（例如其中一个是 \w），或者第一个 |ClassAtom| 的字符值严格大于第二个 |ClassAtom| 的字符值，则会发生错误。
+
+@c4707d02f6ac
+即使模式忽略大小写，范围两端的字符大小写在确定哪些字符属于该范围时仍然有意义。因此，例如模式 `/[E-F]/i` 仅匹配字母 `E`、`F`、`e` 和 `f`，而模式 `/[E-f]/i` 会匹配 Unicode 基本拉丁块中的所有大写和小写字母，以及符号 `[`、`\\`、`]`、`^`、`_` 和 <code>`</code>。
+
+@a1df5c065171
+`-` 字符既可以被视为字面字符，也可以表示范围。如果它是 |ClassContents| 的第一个或最后一个字符、范围规范的起始或结束边界，或紧跟在范围规范之后，则被视为字面字符。
+
+@06d3493a9874
+返回仅包含单个字符 `-` U+002D（HYPHEN-MINUS）的 CharSet。
+
+@5203d104b776
+返回包含 |SourceCharacter| 所匹配字符的 CharSet。
+
+@19a9843ae771
+令 _charValue_ 为对此 |ClassEscape| 的 CharacterValue。
+
+@6ef6ebb397a2
+返回仅包含单个字符 _char_ 的 CharSet。
+
+@d4649383d424
+|ClassAtom| 可以使用正则表达式其余部分中允许的任何转义序列，但 `\\b`、`\\B` 和反向引用除外。在 |CharacterClass| 内部，`\\b` 表示退格字符，而 `\\B` 和反向引用会引发错误。在 |ClassAtom| 内部使用反向引用会导致错误。
+
+@cea1ea2f40be
+返回包含字符 `0`、`1`、`2`、`3`、`4`、`5`、`6`、`7`、`8` 和 `9` 的十元素 CharSet。
+
+@1fcc44e0e89b
+令 _charSet_ 为 <emu-grammar>CharacterClassEscape :: `d`</emu-grammar> 返回的 CharSet。
+
+@f8a5505ad047
+返回 CharacterComplement(_regexpRecord_, _charSet_)。
+
+@c6a8c5678824
+返回包含所有对应于 |WhiteSpace| 或 |LineTerminator| 产生式右侧码点的字符的 CharSet。
+
+@3faf278734e2
+令 _charSet_ 为 <emu-grammar>CharacterClassEscape :: `s`</emu-grammar> 返回的 CharSet。
+
+@af2535c5d018
+返回 MaybeSimpleCaseFolding(_regexpRecord_, WordCharacters(_regexpRecord_))。
+
+@9ddc06f75efc
+令 _charSet_ 为 <emu-grammar>CharacterClassEscape :: `w`</emu-grammar> 返回的 CharSet。
+
+@3227f948ae1f
+返回带参数 _regexpRecord_ 对 |UnicodePropertyValueExpression| 的 CompileToCharSet。
+
+@986ae5a301a5
+令 _charSet_ 为带参数 _regexpRecord_ 对 |UnicodePropertyValueExpression| 的 CompileToCharSet。
+
+@8cf628b01c6f
+断言：_charSet_ 仅包含单个码点。
+
+@e29c0f1a904b
+令 _ps_ 为 |UnicodePropertyName| 所匹配的源文本。
+
+@01a5501a396b
+令 _p_ 为 UnicodeMatchProperty(_regexpRecord_, _ps_)。
+
+@b44a9d8cf0dc
+断言：_p_ 是 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref> 中“属性名和别名”一列所列的 Unicode 属性名或属性别名。
+
+@90d033aa30b3
+令 _vs_ 为 |UnicodePropertyValue| 所匹配的源文本。
+
+@2e1184950478
+令 _v_ 为 UnicodeMatchPropertyValue(_p_, _vs_)。
+
+@556a841ef043
+令 _charSet_ 为包含字符数据库定义中包含属性 _p_ 且其值为 _v_ 的所有 Unicode 码点的 CharSet。
+
+@10bfff6a3440
+返回 MaybeSimpleCaseFolding(_regexpRecord_, _charSet_)。
+
+@bc88f6d681b5
+令 _s_ 为 |LoneUnicodePropertyNameOrValue| 所匹配的源文本。
+
+@7bd4f9246e38
+如果 UnicodeMatchPropertyValue(`General_Category`, _s_) 是 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt"><code>PropertyValueAliases.txt</code></a> 中列出的 General_Category (gc) 属性的 Unicode 属性值或属性值别名，则
+
+@b34b2dbc5888
+返回包含字符数据库定义中包含属性 “General_Category” 且其值为 _s_ 的所有 Unicode 码点的 CharSet。
+
+@881169350806
+令 _p_ 为 UnicodeMatchProperty(_regexpRecord_, _s_)。
+
+@ada5b683cc63
+断言：_p_ 是 <emu-xref href="#table-binary-unicode-properties"></emu-xref> 中“属性名和别名”一列所列的二进制 Unicode 属性或二进制属性别名，或是 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中“属性名”一列所列的字符串二进制 Unicode 属性。
+
+@b1a99f189c91
+令 _charSet_ 为包含字符数据库定义中包含属性 _p_ 且其值为 “True” 的所有 CharSetElement 的 CharSet。
+
+@e276240e8b44
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassSetRange| 的 CompileToCharSet。
+
+@4bdfb947e808
+如果 |ClassUnion| 存在，则
+
+@8c821201f671
+令 _otherSet_ 为带参数 _regexpRecord_ 对 |ClassUnion| 的 CompileToCharSet。
+
+@39ca3bb8518f
+返回 _charSet_。
+
+@a51305c2e0bf
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassSetOperand| 的 CompileToCharSet。
+
+@6ef8254334fa
+令 _charSet_ 为带参数 _regexpRecord_ 对第一个 |ClassSetOperand| 的 CompileToCharSet。
+
+@8a212b94440f
+令 _otherSet_ 为带参数 _regexpRecord_ 对第二个 |ClassSetOperand| 的 CompileToCharSet。
+
+@b25a058055f0
+返回 CharSet _charSet_ 和 _otherSet_ 的交集。
+
+@c3e946e50dac
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassIntersection| 的 CompileToCharSet。
+
+@4d4bd3b4050a
+令 _otherSet_ 为带参数 _regexpRecord_ 对 |ClassSetOperand| 的 CompileToCharSet。
+
+@bb94a70abbe6
+返回包含 _charSet_ 中所有不同时属于 _otherSet_ 的 CharSetElement 的 CharSet。
+
+@1bba14fc6301
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassSubtraction| 的 CompileToCharSet。
+
+@feef42519079
+令 _charSet_ 为带参数 _regexpRecord_ 对第一个 |ClassSetCharacter| 的 CompileToCharSet。
+
+@71289502b414
+令 _otherSet_ 为带参数 _regexpRecord_ 对第二个 |ClassSetCharacter| 的 CompileToCharSet。
+
+@fdaba141d345
+返回 MaybeSimpleCaseFolding(_regexpRecord_, CharacterRange(_charSet_, _otherSet_))。
+
+@c5a195b12e00
+结果通常会由两个或更多范围组成。当 UnicodeSets 为 *true* 且 IgnoreCase 为 *true* 时，MaybeSimpleCaseFolding(_regexpRecord_, [Ā-č]) 将仅包含该范围中的奇数编号码点。
+
+@69cda386d823
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassSetCharacter| 的 CompileToCharSet。
+
+@ae1d856bcdac
+令 _charSet_ 为带参数 _regexpRecord_ 对 |ClassStringDisjunction| 的 CompileToCharSet。
+
+@7b24c5889f95
+返回带参数 _regexpRecord_ 对 |NestedClass| 的 CompileToCharSet。
+
+@0c2e99a1b350
+返回带参数 _regexpRecord_ 对 |ClassContents| 的 CompileToCharSet。
+
+@6799b0a22f9e
+返回带参数 _regexpRecord_ 对 |CharacterClassEscape| 的 CompileToCharSet。
+
+@dcbf37b5e396
+返回带参数 _regexpRecord_ 对 |ClassStringDisjunctionContents| 的 CompileToCharSet。
+
+@b987255ba180
+令 _s_ 为带参数 _regexpRecord_ 对 |ClassString| 的 CompileClassSetString。
+
+@6aaf13cf7333
+返回仅包含一个字符串 _s_ 的 CharSet。
+
+@7bff492a3a61
+令 _charSet_ 为仅包含一个字符串 _s_ 的 CharSet。
+
+@f9251fdee6b4
+令 _otherSet_ 为带参数 _regexpRecord_ 对 |ClassStringDisjunctionContents| 的 CompileToCharSet。
+
+@39a811022cce
+令 _charValue_ 为对此 |ClassSetCharacter| 的 CharacterValue。
+
+@51996b360710
+返回仅包含单个字符 U+0008（BACKSPACE）的 CharSet。
+
+@71fa297ce694
+断言：_charSet_ 和 _otherSet_ 各自恰好包含一个字符。
+
+@d809aea29f29
+令 _a_ 为 CharSet _charSet_ 中唯一的字符。
+
+@3605856f2ea3
+令 _b_ 为 CharSet _otherSet_ 中唯一的字符。
+
+@4c1646106b28
+令 _i_ 为字符 _a_ 的字符值。
+
+@ca7286e22b21
+令 _j_ 为字符 _b_ 的字符值。
+
+@8fb57b2b8825
+断言：_i_ ≤ _j_。
+
+@e2033405eff7
+返回包含所有字符值在从 _i_ 到 _j_ 的闭区间内的字符的 CharSet。
+
+@cb0e3f4a5dd1
+如果 _regexpRecord_.[[Unicode]] 为 *true* 或 _regexpRecord_.[[UnicodeSets]] 为 *true*，返回 *true*。
+
+@57c3c6785e4e
+返回一个 CharSet，包含出于 `\\b`、`\\B`、`\\w` 和 `\\W` 目的而被视为“单词字符”的字符。
+
+@bb1b8d6fa7ff
+令 _basicWordChars_ 为包含所有 ASCII 单词字符的 CharSet。
+
+@27fc5ee7fe9d
+令 _extraWordChars_ 为包含所有满足如下条件的字符 _c_ 的 CharSet：_c_ 不在 _basicWordChars_ 中，但 Canonicalize(_regexpRecord_, _c_) 在 _basicWordChars_ 中。
+
+@a4ba8589fe01
+断言：除非 HasEitherUnicodeFlag(_regexpRecord_) 为 *true* 且 _regexpRecord_.[[IgnoreCase]] 为 *true*，否则 _extraWordChars_ 为空。
+
+@5e9cf65eb55c
+返回 _basicWordChars_ 和 _extraWordChars_ 的并集。
+
+@38a831913bed
+返回与正则表达式标志相对应的“所有字符”集合。
+
+@f1d293a9749e
+如果 _regexpRecord_.[[UnicodeSets]] 为 *true* 且 _regexpRecord_.[[IgnoreCase]] 为 *true*，则
+
+@0078e0a04d06
+返回包含所有不具有 <a href="https://www.unicode.org/reports/tr44/#Simple_Case_Folding">简单大小写折叠（Simple Case Folding）</a> 映射（即 scf(_c_)=_c_）的 Unicode 码点 _c_ 的 CharSet。
+
+@cca21a545d8c
+如果 HasEitherUnicodeFlag(_regexpRecord_) 为 *true*，则
+
+@899ff1ed1df4
+返回包含所有码点值的 CharSet。
+
+@98d545bfcd3f
+返回包含所有码元值的 CharSet。
+
+@727fcf419b18
+如果 _regexpRecord_.[[UnicodeSets]] 为 *false* 或 _regexpRecord_.[[IgnoreCase]] 为 *false*，它返回 _charSet_。否则，它使用 Unicode 字符数据库的文件 <a href="https://unicode.org/Public/UCD/latest/ucd/CaseFolding.txt"><code>CaseFolding.txt</code></a> 中的 <a href="https://www.unicode.org/reports/tr44/#Simple_Case_Folding">简单大小写折叠（Simple Case Folding）</a>（<emu-eqn>scf(_codePoint_)</emu-eqn>）定义（每条定义都将单个码点映射到另一个单个码点），逐字符将 _charSet_ 中的每个 CharSetElement 映射到规范形式并返回生成的 CharSet。
+
+@41f45c6abb77
+如果 _regexpRecord_.[[UnicodeSets]] 为 *false* 或 _regexpRecord_.[[IgnoreCase]] 为 *false*，返回 _charSet_。
+
+@328be92e527d
+令 _otherSet_ 为一个新的空 CharSet。
+
+@23f1516340f0
+对于 _charSet_ 的每个 CharSetElement _s_，执行
+
+@9df5cf3437de
+令 _t_ 为一个空字符序列。
+
+@48a16d9cd9a1
+对于 _s_ 中的每个单个码点 _codePoint_，执行
+
+@80399138473a
+将 scf(_codePoint_) 追加到 _t_。
+
+@896459bfe663
+将 _t_ 添加到 _otherSet_。
+
+@3fb1f3c495f3
+返回 _otherSet_。
+
+@bf0bbdbbf0bd
+返回包含 _charSet_ 中所有不同时属于 _complement_ 的 CharSetElement 的 CharSet。
+
+@c00b45a8bff4
+如果 _regexpRecord_.[[UnicodeSets]] 为 *true* 且 _p_ 是 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中“属性名”一列所列的 Unicode 属性名，则
+
+@a2fea1278996
+返回 Unicode 码点列表 _p_。
+
+@2d3f354b044e
+断言：_p_ 是 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref> 或 <emu-xref href="#table-binary-unicode-properties"></emu-xref> 中“属性名和别名”一列所列的 Unicode 属性名或属性别名。
+
+@fffdbb69237f
+令 _c_ 为对应行中“规范属性名”一列给出的 _p_ 的规范属性名。
+
+@47cae760e22c
+返回 Unicode 码点列表 _c_。
+
+@7bb0e9e0a364
+实现必须支持 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref>、<emu-xref href="#table-binary-unicode-properties"></emu-xref> 和 <emu-xref href="#table-binary-unicode-properties-of-strings"></emu-xref> 中列出的 Unicode 属性名和别名。为确保互操作性，实现不得支持任何其他属性名或别名。
+
+@05136af92bf4
+例如，`Script_Extensions`（属性名）和 `scx`（属性别名）是有效的，但 `script_extensions` 或 `Scx` 无效。
+
+@3ee3a5da0600
+所列属性构成 <a href="https://unicode.org/reports/tr18/#RL1.2">UTS18 RL1.2</a> 要求的超集。
+
+@42d5d91c1b9a
+这些表中条目的拼写（包括大小写）与 Unicode 字符数据库中 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyAliases.txt"><code>PropertyAliases.txt</code></a> 文件使用的拼写一致。该文件中的精确拼写被<a href="https://www.unicode.org/policies/stability_policy.html#Alias_Stability">保证保持稳定</a>。
+
+@0b0de8949516
+断言：_p_ 是 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref> 中“规范属性名”一列所列的规范、无别名的 Unicode 属性名。
+
+@33c962360229
+断言：_v_ 是 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt"><code>PropertyValueAliases.txt</code></a> 中列出的 Unicode 属性 _p_ 的属性值或属性值别名。
+
+@c252c6b4f60a
+令 _value_ 为对应行中“规范属性值”一列给出的 _v_ 的规范属性值。
+
+@de2f3e143474
+返回 Unicode 码点列表 _value_。
+
+@22ce26723516
+对于 <emu-xref href="#table-nonbinary-unicode-properties"></emu-xref> 中列出的属性，实现必须支持 <a href="https://unicode.org/Public/UCD/latest/ucd/PropertyValueAliases.txt"><code>PropertyValueAliases.txt</code></a> 中列出的 Unicode 属性值和属性值别名。为确保互操作性，实现不得支持任何其他属性值或属性值别名。
+
+@95f6ece5617d
+例如，`Xpeo` 和 `Old_Persian` 是有效的 `Script_Extensions` 值，但 `xpeo` 和 `Old Persian` 无效。
+
+@999b785cc404
+此算法不同于 <a href="https://unicode.org/reports/tr44/#Matching_Symbolic">UAX44 中列出的符号值匹配规则</a>：大小写、<emu-xref href="#sec-white-space">空白</emu-xref>、U+002D（HYPHEN-MINUS）和 U+005F（LOW LINE）不会被忽略，并且不支持 `Is` 前缀。
+
+@969e3abc47cf
+返回一个空字符序列。
+
+@8c4af5fc355d
+返回带参数 _regexpRecord_ 对 |NonEmptyClassString| 的 CompileClassSetString。
+
+@8633400d94b8
+令 _cs_ 为带参数 _regexpRecord_ 对 |ClassSetCharacter| 的 CompileToCharSet。
+
+@443b2816df6f
+令 _s1_ 为作为 _cs_ 中唯一 CharSetElement 的字符序列。
+
+@e23d9385cb89
+如果 |NonEmptyClassString| 存在，则
+
+@e8a9b561540b
+令 _s2_ 为带参数 _regexpRecord_ 对 |NonEmptyClassString| 的 CompileClassSetString。
+
+@ea40d76ddc11
+返回 _s1_ 和 _s2_ 的拼接。
+
+@818e6a59f9e6
+返回 _s1_。
+
+@df78f5733c7d
+用于创建 RegExp 的抽象操作
+
+@8808279c426b
+令 _obj_ 为 ! RegExpAlloc(%RegExp%)。
+
+@15f66c370f64
+返回 ? RegExpInitialize(_obj_, _pattern_, _flags_)。
+
+@42a3cad9b9ff
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%RegExp.prototype%"*, « [[OriginalSource]], [[OriginalFlags]], [[RegExpRecord]], [[RegExpMatcher]] »)。
+
+@d51295a710a2
+执行 ! DefinePropertyOrThrow(_obj_, *"lastIndex"*, PropertyDescriptor { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@ab395924db82
+如果 _pattern_ 为 *undefined*，将 _pattern_ 设为空 String。
+
+@832557226108
+否则，将 _pattern_ 设为 ? ToString(_pattern_)。
+
+@e1cf6874b9e2
+如果 _flags_ 为 *undefined*，将 _flags_ 设为空 String。
+
+@ede2d74e2c21
+否则，将 _flags_ 设为 ? ToString(_flags_)。
+
+@345c21c5f0fd
+如果 _flags_ 包含 *"d"*、*"g"*、*"i"*、*"m"*、*"s"*、*"u"*、*"v"* 或 *"y"* 以外的任何码元，抛出 *SyntaxError* 异常。
+
+@7aac451a70d0
+如果 _flags_ 包含任何出现超过一次的码元，抛出 *SyntaxError* 异常。
+
+@5e5069cade46
+如果 _flags_ 包含 *"i"*，令 _i_ 为 *true*；否则令 _i_ 为 *false*。
+
+@afd4524262ef
+如果 _flags_ 包含 *"m"*，令 _m_ 为 *true*；否则令 _m_ 为 *false*。
+
+@ba2758560d47
+如果 _flags_ 包含 *"s"*，令 _s_ 为 *true*；否则令 _s_ 为 *false*。
+
+@6f40d2e541d4
+如果 _flags_ 包含 *"u"*，令 _u_ 为 *true*；否则令 _u_ 为 *false*。
+
+@e028b22753ae
+如果 _flags_ 包含 *"v"*，令 _v_ 为 *true*；否则令 _v_ 为 *false*。
+
+@bab50ef91c2d
+如果 _u_ 为 *true* 或 _v_ 为 *true*，则
+
+@1fe50f2e5745
+令 _patternText_ 为 StringToCodePoints(_pattern_)。
+
+@c7ce976226a8
+令 _patternText_ 为将 _pattern_ 的每个 16 位元素解释为 Unicode BMP 码点的结果。不对这些元素应用 UTF-16 解码。
+
+@11d504793126
+如果 _parseResult_ 是一个非空的 *SyntaxError* 对象列表，抛出 *SyntaxError* 异常。
+
+@e45af4e6fcb1
+断言：_parseResult_ 是一个 |Pattern| 解析节点。
+
+@ac08f8208707
+将 _obj_.[[OriginalSource]] 设为 _pattern_。
+
+@f5b7684acfb3
+将 _obj_.[[OriginalFlags]] 设为 _flags_。
+
+@0270cb5199fb
+令 _capturingGroupsCount_ 为 CountLeftCapturingParensWithin(_parseResult_)。
+
+@eb03c59106b9
+令 _regexpRecord_ 为 RegExp 记录 { [[IgnoreCase]]: _i_, [[Multiline]]: _m_, [[DotAll]]: _s_, [[Unicode]]: _u_, [[UnicodeSets]]: _v_, [[CapturingGroupsCount]]: _capturingGroupsCount_ }。
+
+@d00f8e060988
+将 _obj_.[[RegExpRecord]] 设为 _regexpRecord_。
+
+@0b2addbad7c5
+将 _obj_.[[RegExpMatcher]] 设为带参数 _regexpRecord_ 对 _parseResult_ 的 CompilePattern。
+
+@7fd411ede6ae
+执行 ? <emu-meta suppress-effects="user-code">Set(_obj_, *"lastIndex"*, *+0*<sub>𝔽</sub>, *true*)</emu-meta>。
+
+@4aa1d344263e
+本节在 <emu-xref href="#sec-parsepattern-annexb"></emu-xref> 中进行了修订。
+
+@275afda826c1
+如果 _v_ 为 *true* 且 _u_ 为 *true*，则
+
+@f128cadda052
+令 _parseResult_ 为一个包含一个或多个 *SyntaxError* 对象的列表。
+
+@5be99bded63b
+否则如果 _v_ 为 *true*，则
+
+@5c0bc6a7545a
+令 _parseResult_ 为 ParseText(_patternText_, |Pattern[+UnicodeMode, +UnicodeSetsMode, +NamedCaptureGroups]|)。
+
+@da2fee9626bb
+否则如果 _u_ 为 *true*，则
+
+@b1721c41407b
+令 _parseResult_ 为 ParseText(_patternText_, |Pattern[+UnicodeMode, ~UnicodeSetsMode, +NamedCaptureGroups]|)。
+
+@d1191c54bff9
+令 _parseResult_ 为 ParseText(_patternText_, |Pattern[~UnicodeMode, ~UnicodeSetsMode, +NamedCaptureGroups]|)。
+
+@ff62d0c6d77b
+返回 _parseResult_。
+
+@e5ac1ac112bc
+RegExp 构造函数
+
+@bca13bbfb270
+RegExp 构造函数：
+
+@4b3d1eb98271
+是 <i>%RegExp%</i>。
+
+@b2cfb0b59889
+是全局对象的 *"RegExp"* 属性的初始值。
+
+@693b5a5b9fe6
+作为构造函数调用时创建并初始化一个新的 RegExp 对象。
+
+@d063a297c525
+作为函数而非构造函数调用时，返回一个新的 RegExp 对象，或者当唯一实参是 RegExp 对象时返回该实参本身。
+
+@608c6780c115
+可以用作类定义中 `extends` 子句的值。意图继承规定 RegExp 行为的子类构造函数必须包含对 RegExp 构造函数的 `super` 调用，以创建并初始化带有必要内部槽的子类实例。
+
+@92852689194c
+令 _patternIsRegExp_ 为 ? IsRegExp(_patternOrRegexp_)。
+
+@763628f52fc9
+令 _newTarget_ 为当前函数对象。
+
+@6483703b26ec
+如果 _patternIsRegExp_ 为 *true* 且 _flags_ 为 *undefined*，则
+
+@8e4f61359605
+令 _patternCtor_ 为 ? Get(_patternOrRegexp_, *"constructor"*)。
+
+@664286a7a0e0
+如果 SameValue(_newTarget_, _patternCtor_) 为 *true*，返回 _patternOrRegexp_。
+
+@bc9814025967
+令 _newTarget_ 为 NewTarget。
+
+@37e27197d528
+如果 _patternOrRegexp_ 是一个对象且 _patternOrRegexp_ 具有 [[RegExpMatcher]] 内部槽，则
+
+@083dbdfa12b3
+令 _patternSource_ 为 _patternOrRegexp_.[[OriginalSource]]。
+
+@287db5f7234c
+如果 _flags_ 为 *undefined*，将 _flags_ 设为 _patternOrRegexp_.[[OriginalFlags]]。
+
+@2113ce6b4624
+否则如果 _patternIsRegExp_ 为 *true*，则
+
+@b11a921fde24
+令 _patternSource_ 为 ? Get(_patternOrRegexp_, *"source"*)。
+
+@5f01683a68a4
+如果 _flags_ 为 *undefined*，则
+
+@47d64aff1adf
+将 _flags_ 设为 ? Get(_patternOrRegexp_, *"flags"*)。
+
+@1f5588f56811
+令 _patternSource_ 为 _patternOrRegexp_。
+
+@62ad8b678cda
+令 _obj_ 为 ? RegExpAlloc(_newTarget_)。
+
+@e663c527dab3
+返回 ? RegExpInitialize(_obj_, _patternSource_, _flags_)。
+
+@bfdbf11ace10
+如果模式使用 |StringLiteral| 提供，则在此函数处理该 String 之前会执行通常的转义序列替换。如果模式必须包含要被此函数识别的转义序列，则任何 U+005C（REVERSE SOLIDUS）码点都必须在 |StringLiteral| 内进行转义，以防止它们在形成 |StringLiteral| 的内容时被移除。
+
+@828c8f1fd810
+RegExp 构造函数的属性
+
+@9d2df4366d0c
+此函数返回 _string_ 的一份副本，其中在正则表达式 |Pattern| 中可能具有特殊含义的字符已被替换为等价的转义序列。
+
+@b24bece03632
+如果 _string_ 不是 String，抛出 *TypeError* 异常。
+
+@e58207711322
+令 _escaped_ 为空 String。
+
+@68ddbb318755
+令 _codePointList_ 为 StringToCodePoints(_string_)。
+
+@3b69f41b004e
+对于 _codePointList_ 的每个码点 _codePoint_，执行
+
+@066a639d9363
+如果 _escaped_ 为空 String 且 _codePoint_ 被 |DecimalDigit| 或 |AsciiLetter| 匹配，则
+
+@08f7040264c3
+注：对开头的数字进行转义可以确保输出所对应的模式文本可以用于 `\0` 字符转义或诸如 `\1` 的 |DecimalEscape| 之后，并且仍匹配 _string_ 而不会被解释为前一个转义序列的延伸。对开头的 ASCII 字母进行转义对于 `\c` 之后的上下文也有同样的作用。
+
+@42c230704e5a
+令 _numericValue_ 为 _codePoint_ 的数值。
+
+@f8bf5569d2c2
+令 _hex_ 为 Number::toString(𝔽(_numericValue_), 16)。
+
+@3ae1124c9759
+断言：_hex_ 的长度为 2。
+
+@bb9e06851aff
+将 _escaped_ 设为码元 0x005C（REVERSE SOLIDUS）、*"x"* 和 _hex_ 的字符串拼接。
+
+@686a35b3e49a
+将 _escaped_ 设为 _escaped_ 和 EncodeForRegExpEscape(_codePoint_) 的字符串拼接。
+
+@3163f1f974b2
+返回 _escaped_。
+
+@84d58cd579f6
+尽管名称相似，EscapeRegExpPattern 和 `RegExp.escape` 执行的操作并不相似。前者转义模式以便作为字符串表示，而此函数转义字符串以便在模式内部表示。
+
+@21fa7de04650
+它返回一个表示用于匹配 _codePoint_ 的 |Pattern| 的 String。如果 _codePoint_ 是空白或 ASCII 标点符号，则返回值是一个转义序列。否则，返回值是 _codePoint_ 自身的 String 表示。
+
+@bc35048b1a82
+如果 _codePoint_ 被 |SyntaxCharacter| 匹配或 _codePoint_ 是 U+002F（SOLIDUS），则
+
+@e96d2613a423
+返回 0x005C（REVERSE SOLIDUS）和 UTF16EncodeCodePoint(_codePoint_) 的字符串拼接。
+
+@353e3e485c9d
+如果 _codePoint_ 是 <emu-xref href="#table-controlescape-code-point-values"></emu-xref> 中“码点”一列所列的码点，则
+
+@ccb7b9ec62f5
+返回 0x005C（REVERSE SOLIDUS）和“码点”一列包含 _codePoint_ 的那一行中“ControlEscape”一列的字符串的字符串拼接。
+
+@6d24306e1c94
+令 _otherPunctuators_ 为 *",-=&lt;>#&amp;!%:;@~'`"* 和码元 0x0022（QUOTATION MARK）的字符串拼接。
+
+@f2c7ba3688a7
+令 _toEscape_ 为 StringToCodePoints(_otherPunctuators_)。
+
+@2aa4f22e7b1b
+如果 _toEscape_ 包含 _codePoint_、_codePoint_ 被 |WhiteSpace| 或 |LineTerminator| 匹配，或者 _codePoint_ 与前导代理或尾随代理具有相同的数值，则
+
+@574601426a2b
+令 _codePointNumber_ 为 _codePoint_ 的数值。
+
+@760221931403
+如果 _codePointNumber_ ≤ 0xFF，则
+
+@b4e04af98ed6
+令 _hex_ 为 Number::toString(𝔽(_codePointNumber_), 16)。
+
+@8cb874e00038
+返回码元 0x005C（REVERSE SOLIDUS）、*"x"* 和 StringPad(_hex_, 2, *"0"*, ~start~) 的字符串拼接。
+
+@66b84f4249b3
+令 _codeUnits_ 为 UTF16EncodeCodePoint(_codePoint_)。
+
+@bd676e7187e0
+对于 _codeUnits_ 的每个码元 _codeUnit_，执行
+
+@bcbf5b9da334
+将 _escaped_ 设为 _escaped_ 和 UnicodeEscape(_codeUnit_) 的字符串拼接。
+
+@94f02ed03971
+返回 UTF16EncodeCodePoint(_codePoint_)。
+
+@cc4c144ddce0 keep
+
+@c1c617d53230
+`RegExp.prototype` 的初始值是 RegExp 原型对象。
+
+@afed83e4aa35
+`RegExp[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@a22971396279
+返回 *this* 值。
+
+@2b9f93ed754e
+此函数的 *"name"* 属性值为 *"get [Symbol.species]"*。
+
+@5b1a0f97ccaf
+RegExp 原型方法通常使用其 *this* 值的构造函数来创建派生对象。但是，子类构造函数可以通过重定义其 %Symbol.species% 属性来覆盖该默认行为。
+
+@f0cfa3d66427
+RegExp 原型对象的属性
+
+@3d78d1b5ef85
+<i>RegExp 原型对象</i>（RegExp prototype object）：
+
+@01631a4969d3
+是 <i>%RegExp.prototype%</i>。
+
+@9ab5c1362cfc
+不是 RegExp 实例，没有 [[RegExpMatcher]] 内部槽，也没有 RegExp 实例对象的其他任何内部槽。
+
+@7aa341fba31d
+RegExp 原型对象没有自己的 *"valueOf"* 属性；不过，它从 Object 原型对象继承 *"valueOf"* 属性。
+
+@688a7b2e411a keep
+
+@09e1fdbee1be
+`RegExp.prototype.constructor` 的初始值是 %RegExp%。
+
+@3ccfe96561e4
+此方法在 _string_ 中搜索正则表达式模式的一次出现，并返回一个包含匹配结果的 Array；如果 _string_ 不匹配，则返回 *null*。
+
+@bb67f515964f
+令 _regexp_ 为 *this* 值。
+
+@b4080685a876
+执行 ? RequireInternalSlot(_regexp_, [[RegExpMatcher]])。
+
+@1acb2f4ae1b2
+返回 ? RegExpBuiltinExec(_regexp_, _string_)。
+
+@19a648ec4006
+`RegExp.prototype.dotAll` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@47097482080e
+令 _codeUnit_ 为码元 0x0073（LATIN SMALL LETTER S）。
+
+@23909ba220e8
+返回 ? RegExpHasFlag(_regexp_, _codeUnit_)。
+
+@43f1185dafea
+`RegExp.prototype.flags` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@7f075128123a
+如果 _regexp_ 不是对象，抛出 *TypeError* 异常。
+
+@16e5d20d2375
+令 _codeUnits_ 为一个新的空列表。
+
+@af8b9811e5fb
+令 _hasIndices_ 为 ToBoolean(? Get(_regexp_, *"hasIndices"*))。
+
+@610c5487ce65
+如果 _hasIndices_ 为 *true*，将码元 0x0064（LATIN SMALL LETTER D）追加到 _codeUnits_。
+
+@3623b153f2e0
+令 _global_ 为 ToBoolean(? Get(_regexp_, *"global"*))。
+
+@80b604d0765d
+如果 _global_ 为 *true*，将码元 0x0067（LATIN SMALL LETTER G）追加到 _codeUnits_。
+
+@3c918db10d6b
+令 _ignoreCase_ 为 ToBoolean(? Get(_regexp_, *"ignoreCase"*))。
+
+@2d29059088de
+如果 _ignoreCase_ 为 *true*，将码元 0x0069（LATIN SMALL LETTER I）追加到 _codeUnits_。
+
+@d07610caf87c
+令 _multiline_ 为 ToBoolean(? Get(_regexp_, *"multiline"*))。
+
+@65fb98c749d6
+如果 _multiline_ 为 *true*，将码元 0x006D（LATIN SMALL LETTER M）追加到 _codeUnits_。
+
+@794777b52ba9
+令 _dotAll_ 为 ToBoolean(? Get(_regexp_, *"dotAll"*))。
+
+@d4acba2bef09
+如果 _dotAll_ 为 *true*，将码元 0x0073（LATIN SMALL LETTER S）追加到 _codeUnits_。
+
+@46d7370dba41
+令 _unicode_ 为 ToBoolean(? Get(_regexp_, *"unicode"*))。
+
+@58f71f098c9b
+如果 _unicode_ 为 *true*，将码元 0x0075（LATIN SMALL LETTER U）追加到 _codeUnits_。
+
+@2bea81f9200e
+令 _unicodeSets_ 为 ToBoolean(? Get(_regexp_, *"unicodeSets"*))。
+
+@38c40ce45f56
+如果 _unicodeSets_ 为 *true*，将码元 0x0076（LATIN SMALL LETTER V）追加到 _codeUnits_。
+
+@c7c087c735ee
+令 _sticky_ 为 ToBoolean(? Get(_regexp_, *"sticky"*))。
+
+@4422ac000a61
+如果 _sticky_ 为 *true*，将码元 0x0079（LATIN SMALL LETTER Y）追加到 _codeUnits_。
+
+@fadc6fd3a20b
+返回以列表 _codeUnits_ 的元素为码元的 String 值。如果 _codeUnits_ 没有元素，则返回空 String。
+
+@a5e34eca1cf4
+如果 _regexp_ 没有 [[OriginalFlags]] 内部槽，则
+
+@74cd62da3608
+如果 SameValue(_regexp_, %RegExp.prototype%) 为 *true*，返回 *undefined*。
+
+@e58a63f14460
+令 _flags_ 为 _regexp_.[[OriginalFlags]]。
+
+@98c485ed967b
+如果 _flags_ 包含 _codeUnit_，返回 *true*。
+
+@2bd8268b3648
+`RegExp.prototype.global` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@5667806ceccc
+令 _codeUnit_ 为码元 0x0067（LATIN SMALL LETTER G）。
+
+@b931261e8861
+`RegExp.prototype.hasIndices` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@da5f04a22d1d
+令 _codeUnit_ 为码元 0x0064（LATIN SMALL LETTER D）。
+
+@17e8577492c6
+`RegExp.prototype.ignoreCase` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@84eafebb916d
+令 _codeUnit_ 为码元 0x0069（LATIN SMALL LETTER I）。
+
+@4fdb639fdeae
+令 _flags_ 为 ? ToString(? Get(_regexp_, *"flags"*))。
+
+@93ae21ff2fa8
+如果 _flags_ 不包含 *"g"*，返回 ? RegExpExec(_regexp_, _string_)。
+
+@34925fc2c589
+如果 _flags_ 包含 *"u"* 或 _flags_ 包含 *"v"*，令 _fullUnicode_ 为 *true*；否则令 _fullUnicode_ 为 *false*。
+
+@f33efea83824
+执行 ? Set(_regexp_, *"lastIndex"*, *+0*<sub>𝔽</sub>, *true*)。
+
+@d397d645644e
+令 _matchCount_ 为 0。
+
+@1ecddc0c8621
+令 _result_ 为 ? RegExpExec(_regexp_, _string_)。
+
+@55ba625af054
+如果 _result_ 为 *null*，则
+
+@6051b52f0b72
+如果 _matchCount_ = 0，返回 *null*。
+
+@f9f2367753d2
+令 _matchString_ 为 ? ToString(? Get(_result_, *"0"*))。
+
+@655e4abe356e
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_matchCount_)), _matchString_)。
+
+@7935b37a6e3b
+如果 _matchString_ 为空 String，则
+
+@f3be0737b4fc
+令 _thisIndex_ 为 ℝ(? ToLength(? Get(_regexp_, *"lastIndex"*)))。
+
+@1d332fbebf57
+令 _nextIndex_ 为 AdvanceStringIndex(_string_, _thisIndex_, _fullUnicode_)。
+
+@50795b4eb84c
+执行 ? Set(_regexp_, *"lastIndex"*, 𝔽(_nextIndex_), *true*)。
+
+@363b18cb5e1e
+将 _matchCount_ 设为 _matchCount_ + 1。
+
+@0770c1e1bfbb
+此方法的 *"name"* 属性值为 *"[Symbol.match]"*。
+
+@02134d771e08
+%Symbol.match% 属性由 IsRegExp 抽象操作用于识别具有正则表达式基本行为的对象。缺少 %Symbol.match% 属性，或存在此类属性但其值经 Boolean 强制转换不为 *true*，都表明该对象不打算用作正则表达式对象。
+
+@3096e01d1c0c
+令 _speciesCtor_ 为 ? SpeciesConstructor(_regexp_, %RegExp%)。
+
+@fd101e3a0b36
+令 _matcher_ 为 ? Construct(_speciesCtor_, « _regexp_, _flags_ »)。
+
+@f6ea57c83158
+令 _lastIndex_ 为 ? ToLength(? Get(_regexp_, *"lastIndex"*))。
+
+@f14212ce0c0f
+执行 ? Set(_matcher_, *"lastIndex"*, _lastIndex_, *true*)。
+
+@886054f735c7
+如果 _flags_ 包含 *"g"*，令 _global_ 为 *true*。
+
+@9b3dd88bb77b
+否则，令 _global_ 为 *false*。
+
+@82864fd78fcc
+如果 _flags_ 包含 *"u"* 或 _flags_ 包含 *"v"*，令 _fullUnicode_ 为 *true*。
+
+@4e25e8a5a4f7
+否则，令 _fullUnicode_ 为 *false*。
+
+@37b1a26acf9c
+返回 CreateRegExpStringIterator(_matcher_, _string_, _global_, _fullUnicode_)。
+
+@c2be89dc5647
+此方法的 *"name"* 属性值为 *"[Symbol.matchAll]"*。
+
+@6454545a8e4c
+`RegExp.prototype.multiline` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@83549f98d56f
+令 _codeUnit_ 为码元 0x006D（LATIN SMALL LETTER M）。
+
+@09695e1eab1f
+如果 _flags_ 包含 *"g"*，令 _global_ 为 *true*；否则令 _global_ 为 *false*。
+
+@8ead695234e9
+如果 _global_ 为 *true*，则
+
+@bf2c8b80b44f
+将 _result_ 追加到 _results_。
+
+@41de2ae67b6f
+如果 _global_ 为 *false*，则
+
+@0bf25fe0188e
+令 _accumulatedResult_ 为空 String。
+
+@1a800823a74a
+令 _nextSourcePosition_ 为 0。
+
+@71b419f820e5
+对于 _results_ 的每个元素 _result_，执行
+
+@70033aa95814
+令 _resultLength_ 为 ? LengthOfArrayLike(_result_)。
+
+@1711d8b06255
+令 _capturesCount_ 为 max(_resultLength_ - 1, 0)。
+
+@c2f1ea6c16d3
+令 _matched_ 为 ? ToString(? Get(_result_, *"0"*))。
+
+@6a48b441fdc0
+令 _position_ 为 ? ToIntegerOrInfinity(? Get(_result_, *"index"*))。
+
+@80d0806c06f0
+将 _position_ 设为将 _position_ 钳制在 0 和 _stringLength_ 之间的结果。
+
+@ac2542f9963c
+令 _captureNumber_ 为 1。
+
+@8e14d8c16f54
+重复，当 _captureNumber_ ≤ _capturesCount_ 时，
+
+@8b599b807277
+令 _capture_ 为 ? Get(_result_, ! ToString(𝔽(_captureNumber_)))。
+
+@44b9b27e6fee
+如果 _capture_ 不是 *undefined*，则
+
+@db88c3e60937
+将 _capture_ 设为 ? ToString(_capture_)。
+
+@082e7b548725
+将 _capture_ 追加到 _captures_。
+
+@5b77c74ce498
+注：当 _captureNumber_ = 1 时，前一步骤会将第一个元素放入 _captures_（索引 0 处）。一般而言，第 _captureNumber_<sup>th</sup> 个捕获（由第 _captureNumber_<sup>th</sup> 组捕获括号捕获的字符）位于 _captures_[_captureNumber_ - 1]。
+
+@fa8f1667a121
+将 _captureNumber_ 设为 _captureNumber_ + 1。
+
+@868d6ad219ad
+令 _namedCaptures_ 为 ? Get(_result_, *"groups"*)。
+
+@b4607d285010
+令 _replacerArgs_ 为 « _matched_ »、_captures_ 和 « 𝔽(_position_), _string_ » 的列表拼接。
+
+@b48b01c77d52
+如果 _namedCaptures_ 不是 *undefined*，则
+
+@1d5b47b06b72
+将 _namedCaptures_ 追加到 _replacerArgs_。
+
+@856e8f5fafcf
+令 _replacementValue_ 为 ? Call(_replaceValue_, *undefined*, _replacerArgs_)。
+
+@3724cd42afaa
+令 _replacementString_ 为 ? ToString(_replacementValue_)。
+
+@1b7935c57cc1
+将 _namedCaptures_ 设为 ? ToObject(_namedCaptures_)。
+
+@d0410fb23618
+令 _replacementString_ 为 ? GetSubstitution(_matched_, _string_, _position_, _captures_, _namedCaptures_, _replaceValue_)。
+
+@2c8d51af1cd0
+如果 _position_ ≥ _nextSourcePosition_，则
+
+@caddaac6c0b5
+注：_position_ 通常不应向后移动。如果向后移动了，则表明存在行为不良的 RegExp 子类，或者使用了访问触发的副作用来更改全局标志或 _regexp_ 的其他特性。在此类情况下，相应的替换会被忽略。
+
+@dcf2c01abf47
+将 _accumulatedResult_ 设为 _accumulatedResult_、_string_ 中从 _nextSourcePosition_ 到 _position_ 的子串和 _replacementString_ 的字符串拼接。
+
+@e39b58e81c5e
+将 _nextSourcePosition_ 设为 _position_ + _matchLength_。
+
+@a8ca9a541cfd
+如果 _nextSourcePosition_ ≥ _stringLength_，返回 _accumulatedResult_。
+
+@7f7a1cf53c77
+返回 _accumulatedResult_ 和 _string_ 中从 _nextSourcePosition_ 开始的子串的字符串拼接。
+
+@49b15ab7b1b7
+此方法的 *"name"* 属性值为 *"[Symbol.replace]"*。
+
+@07fd8bdf53e3
+令 _previousLastIndex_ 为 ? Get(_regexp_, *"lastIndex"*)。
+
+@13b27dab7a91
+如果 _previousLastIndex_ 不是 *+0*<sub>𝔽</sub>，则
+
+@6b31f6373462
+令 _currentLastIndex_ 为 ? Get(_regexp_, *"lastIndex"*)。
+
+@9508c34e405d
+如果 SameValue(_currentLastIndex_, _previousLastIndex_) 为 *false*，则
+
+@227d6a670491
+执行 ? Set(_regexp_, *"lastIndex"*, _previousLastIndex_, *true*)。
+
+@fbd65fd97821
+如果 _result_ 为 *null*，返回 *-1*<sub>𝔽</sub>。
+
+@6619fec69494
+返回 ? Get(_result_, *"index"*)。
+
+@7fdb5acf8cb9
+此方法的 *"name"* 属性值为 *"[Symbol.search]"*。
+
+@9278b6368553
+执行搜索时会忽略此 RegExp 对象的 *"lastIndex"* 和 *"global"* 属性。*"lastIndex"* 属性保持不变。
+
+@a27388952d35
+`RegExp.prototype.source` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@dcc580bf6f83
+如果 _regexp_ 没有 [[OriginalSource]] 内部槽，则
+
+@8e8aad304ec0
+如果 SameValue(_regexp_, %RegExp.prototype%) 为 *true*，返回 *"(?:)"*。
+
+@23e687bbc2de
+断言：_regexp_ 具有 [[OriginalFlags]] 内部槽。
+
+@4acac559b7ab
+令 _source_ 为 _regexp_.[[OriginalSource]]。
+
+@a3c8adcb5192
+返回 EscapeRegExpPattern(_source_, _flags_)。
+
+@583a3c48d713
+如果 _flags_ 包含 *"v"*，则
+
+@806c0ce29c1e
+令 _patternSymbol_ 为 |Pattern[+UnicodeMode, +UnicodeSetsMode]|。
+
+@6840bdda7c17
+否则如果 _flags_ 包含 *"u"*，则
+
+@efa741e31f73
+令 _patternSymbol_ 为 |Pattern[+UnicodeMode, ~UnicodeSetsMode]|。
+
+@e793eec5c831
+令 _patternSymbol_ 为 |Pattern[~UnicodeMode, ~UnicodeSetsMode]|。
+
+@d48078527e13
+令 _escapedPattern_ 为一个 _patternSymbol_ 形式的 String，它等价于将被解释为 UTF-16 编码 Unicode 码点（<emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref>）的 _pattern_，其中某些码点按下文所述进行转义。_escapedPattern_ 可能与 _pattern_ 相同，也可能不同；但是，将 _escapedPattern_ 作为 _patternSymbol_ 求值所得到的抽象闭包必须与所构造对象的 [[RegExpMatcher]] 内部槽给出的抽象闭包行为完全一致。使用相同的 _pattern_ 和 _flags_ 值多次调用此抽象操作必须产生相同的结果。
+
+@fd06fb96ae31
+模式中出现的码点 `/` 或任何 |LineTerminator| 应当在 _escapedPattern_ 中按需转义，以确保 *"/"*、_escapedPattern_、*"/"* 和 _flags_ 的字符串拼接可以被解析（在适当的词法上下文中）为一个行为与所构造正则表达式完全一致的 |RegularExpressionLiteral|。例如，如果 _pattern_ 是 *"/"*，则 _escapedPattern_ 可以是 *"\\/"* 或 *"\\u002F"* 等，但不能是 *"/"*，因为后接 _flags_ 的 `///` 将被解析为 |SingleLineComment| 而非 |RegularExpressionLiteral|。如果 _pattern_ 是空 String，则通过令 _escapedPattern_ 为 *"(?:)"* 即可满足本规范。
+
+@e3948a93679d
+返回 _escapedPattern_。
+
+@4901ceb54d1b
+尽管名称相似，`RegExp.escape` 和 EscapeRegExpPattern 执行的操作并不相似。前者转义字符串以便在模式内部表示，而此函数转义模式以便作为字符串表示。
+
+@e62977f22eeb
+此方法在 _string_ 中查找由正则表达式 *this* 值的匹配所分隔的子串（忽略其 *"global"*、*"lastIndex"* 和 *"sticky"* 属性），并将它们连同穿插其中的匹配捕获一起返回到一个 Array 中，必要时会截断至最大长度 _substringLimit_（在这种情况下，后面的内容将不存在）。能够匹配空 String 的 *this* 值会将 _string_ 拆分为单个<emu-xref href="#sec-pattern-semantics">字符</emu-xref>（但仍会按更长的匹配进行拆分），而完全找不到匹配的 *this* 值会产生一个仅包含经字符串强制转换的 _string_ 的单元素 Array（在可能发生的截断之前）。
+
+@084beaafa5a6
+只考虑在 String 的给定索引处的第一个匹配，即使回溯可以在该索引处产生非空的子串匹配。（例如，<code>/a*?/[Symbol.split]("ab")</code> 求值为数组 <code>["a", "b"]</code>，而 <code>/a*/[Symbol.split]("ab")</code> 求值为数组 <code>["", "b"]</code>。）
+
+@5cb01f14f774
+如果正则表达式包含捕获括号，则每次匹配到分隔符时，捕获括号的结果（包括任何 *undefined* 结果）都会被拼接到输出数组中。例如，
+
+@bd2f07e01f89
+求值为数组
+
+@8ce74cc3deef
+如果 _flags_ 包含 *"u"* 或 _flags_ 包含 *"v"*，令 _unicodeMatching_ 为 *true*。
+
+@d2b279ca729b
+否则，令 _unicodeMatching_ 为 *false*。
+
+@57ac273b3bd4
+如果 _flags_ 包含 *"y"*，令 _newFlags_ 为 _flags_。
+
+@a24243cf5c35
+否则，令 _newFlags_ 为 _flags_ 和 *"y"* 的字符串拼接。
+
+@f25e47bedca7
+令 _splitter_ 为 ? Construct(_speciesCtor_, « _regexp_, _newFlags_ »)。
+
+@0a643f5cb5a1
+令 _lengthA_ 为 0。
+
+@1b58173923ff
+如果 _substringLimitInt_ = 0，返回 _array_。
+
+@fdbb01dcf82f
+如果 _string_ 为空 String，则
+
+@d4e21f98b31a
+令 _matchResult_ 为 ? RegExpExec(_splitter_, _string_)。
+
+@05362e10388f
+如果 _matchResult_ 不是 *null*，返回 _array_。
+
+@d4acc84b2e78
+执行 ! CreateDataPropertyOrThrow(_array_, *"0"*, _string_)。
+
+@1ae82ffba7f9
+令 _lastMatchEnd_ 为 0。
+
+@50b53ef0cbe7
+令 _searchIndex_ 为 _lastMatchEnd_。
+
+@7049474f1530
+重复，当 _searchIndex_ &lt; _size_ 时，
+
+@a2ecceb52513
+执行 ? Set(_splitter_, *"lastIndex"*, 𝔽(_searchIndex_), *true*)。
+
+@97a11ba8484b
+如果 _matchResult_ 为 *null*，则
+
+@c46eb50ceeeb
+将 _searchIndex_ 设为 AdvanceStringIndex(_string_, _searchIndex_, _unicodeMatching_)。
+
+@43dab49e3e47
+令 _matchEnd_ 为 ℝ(? ToLength(? Get(_splitter_, *"lastIndex"*)))。
+
+@41480333170b
+将 _matchEnd_ 设为 min(_matchEnd_, _size_)。
+
+@1e1b6e5c7414
+如果 _matchEnd_ = _lastMatchEnd_，则
+
+@bf8a3c9b8818
+令 _substring_ 为 _string_ 中从 _lastMatchEnd_ 到 _searchIndex_ 的子串。
+
+@9fdf9ec026c0
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_lengthA_)), _substring_)。
+
+@87c8119eb7e0
+将 _lengthA_ 设为 _lengthA_ + 1。
+
+@ad2635e70427
+如果 _lengthA_ = _substringLimitInt_，返回 _array_。
+
+@1f8b0c98776d
+将 _lastMatchEnd_ 设为 _matchEnd_。
+
+@7f88b41a5ffc
+令 _numberOfCaptures_ 为 ? LengthOfArrayLike(_matchResult_)。
+
+@f2381a0e0275
+将 _numberOfCaptures_ 设为 max(_numberOfCaptures_ - 1, 0)。
+
+@faed295a3c94
+令 _captureIndex_ 为 1。
+
+@24c0548cf201
+重复，当 _captureIndex_ ≤ _numberOfCaptures_ 时，
+
+@46b1e1d483bd
+令 _nextCapture_ 为 ? Get(_matchResult_, ! ToString(𝔽(_captureIndex_)))。
+
+@309b55d70e14
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_lengthA_)), _nextCapture_)。
+
+@f8c2c7989ebc
+将 _captureIndex_ 设为 _captureIndex_ + 1。
+
+@9245a877d0d1
+将 _searchIndex_ 设为 _lastMatchEnd_。
+
+@82d297785a74
+令 _substring_ 为 _string_ 中从 _lastMatchEnd_ 到 _size_ 的子串。
+
+@60bfc368a593
+此方法的 *"name"* 属性值为 *"[Symbol.split]"*。
+
+@1e504ede9099
+`RegExp.prototype.sticky` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@eb8bbaa53ab2
+令 _codeUnit_ 为码元 0x0079（LATIN SMALL LETTER Y）。
+
+@49db680bc069
+令 _match_ 为 ? RegExpExec(_regexp_, _string_)。
+
+@4954a0ca8001
+如果 _match_ 为 *null*，返回 *false*。
+
+@7cde3f371124
+令 _pattern_ 为 ? ToString(? Get(_regexp_, *"source"*))。
+
+@f7eec58f7bc2
+令 _result_ 为 *"/"*、_pattern_、*"/"* 和 _flags_ 的字符串拼接。
+
+@e932a5688ae0
+返回的 String 具有 |RegularExpressionLiteral| 的形式，该字面量求值为另一个与此对象行为相同的 RegExp 对象。
+
+@e150807db54a
+`RegExp.prototype.unicode` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@c7eac5f0289d
+令 _codeUnit_ 为码元 0x0075（LATIN SMALL LETTER U）。
+
+@d05e3ce5b2d3
+`RegExp.prototype.unicodeSets` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@32c6306d667b
+令 _codeUnit_ 为码元 0x0076（LATIN SMALL LETTER V）。
+
+@a53029972a7f
+用于 RegExp 匹配的抽象操作
+
+@4ebcaf2d7b8a
+令 _exec_ 为 ? Get(_regexp_, *"exec"*)。
+
+@7e38a23b20a9
+如果 IsCallable(_exec_) 为 *true*，则
+
+@80c1db653849
+令 _result_ 为 ? Call(_exec_, _regexp_, « _string_ »)。
+
+@5480a1b0312c
+如果 _result_ 不是对象且 _result_ 不是 *null*，抛出 *TypeError* 异常。
+
+@a6633ae1f4c0
+如果未找到可调用的 *"exec"* 属性，此算法会回退为尝试使用内置的 RegExp 匹配算法。这为以前版本编写的代码提供了兼容的行为，在那些版本中，大多数使用正则表达式的内置算法不会对 *"exec"* 执行动态属性查找。
+
+@68a307abb725
+令 _lastIndex_ 为 ℝ(? ToLength(! Get(_regexp_, *"lastIndex"*)))。
+
+@2880e8267cc2
+如果 _flags_ 包含 *"y"*，令 _sticky_ 为 *true*；否则令 _sticky_ 为 *false*。
+
+@334d4771113c
+如果 _flags_ 包含 *"d"*，令 _hasIndices_ 为 *true*；否则令 _hasIndices_ 为 *false*。
+
+@d8fdb0285bee
+如果 _global_ 为 *false* 且 _sticky_ 为 *false*，将 _lastIndex_ 设为 0。
+
+@c2d9329da97a
+令 _matcher_ 为 _regexp_.[[RegExpMatcher]]。
+
+@3e08a3ff1211
+令 _matchSucceeded_ 为 *false*。
+
+@d2091075b7fe
+如果 _fullUnicode_ 为 *true*，令 _input_ 为 StringToCodePoints(_string_)；否则令 _input_ 为一个列表，其元素为构成 _string_ 的各码元。
+
+@effd57a6a88b
+注：_input_ 的每个元素都被视为一个字符。
+
+@56db9bc92bc0
+重复，当 _matchSucceeded_ 为 *false* 时，
+
+@e1d9a429414b
+如果 _lastIndex_ > _length_，则
+
+@e9844c6f5b3d
+如果 _global_ 为 *true* 或 _sticky_ 为 *true*，则
+
+@a767ddfe26c8
+执行 ? <emu-meta suppress-effects="user-code">Set(_regexp_, *"lastIndex"*, *+0*<sub>𝔽</sub>, *true*)</emu-meta>。
+
+@b104b0ca750e
+令 _inputIndex_ 为 _input_ 中对应于从 _string_ 的元素 _lastIndex_ 所得字符的索引。
+
+@2f99d42db577
+令 _result_ 为 _matcher_(_input_, _inputIndex_)。
+
+@d66fe7695d08
+如果 _result_ 为 ~failure~，则
+
+@d47b172adb47
+如果 _sticky_ 为 *true*，则
+
+@a7140ef0a9c8
+将 _lastIndex_ 设为 AdvanceStringIndex(_string_, _lastIndex_, _fullUnicode_)。
+
+@bc958c8f3c08
+将 _matchSucceeded_ 设为 *true*。
+
+@9ad9c5eb19eb
+令 _endIndex_ 为 _result_.[[EndIndex]]。
+
+@3b215b333c38
+如果 _fullUnicode_ 为 *true*，将 _endIndex_ 设为 GetStringIndex(_string_, _endIndex_)。
+
+@8c50cf95e9a6
+执行 ? <emu-meta suppress-effects="user-code">Set(_regexp_, *"lastIndex"*, 𝔽(_endIndex_), *true*)</emu-meta>。
+
+@c44c3e29d63f
+令 _capturingGroupsCount_ 为 _result_.[[Captures]] 中的元素个数。
+
+@798e721f9a2b
+断言：_capturingGroupsCount_ = _regexp_.[[RegExpRecord]].[[CapturingGroupsCount]]。
+
+@00a0ab0de991
+断言：_capturingGroupsCount_ &lt; 2<sup>32</sup> - 1。
+
+@068813ab3f37
+令 _array_ 为 ! ArrayCreate(_capturingGroupsCount_ + 1)。
+
+@0ec52f5e61e1
+断言：_array_ 的 *"length"* 属性的数学值为 _capturingGroupsCount_ + 1。
+
+@3e3f0337cae7
+执行 ! CreateDataPropertyOrThrow(_array_, *"index"*, 𝔽(_lastIndex_))。
+
+@4a3d7412d142
+执行 ! CreateDataPropertyOrThrow(_array_, *"input"*, _string_)。
+
+@c4fbd2ae37f1
+令 _match_ 为 Match 记录 { [[StartIndex]]: _lastIndex_, [[EndIndex]]: _endIndex_ }。
+
+@71cd6174ae5e
+令 _indices_ 为一个新的空列表。
+
+@a12ec1c1f14e
+令 _groupNames_ 为一个新的空列表。
+
+@a0668b78f75d
+将 _match_ 追加到 _indices_。
+
+@94344979ff63
+令 _matchedSubstring_ 为 GetMatchString(_string_, _match_)。
+
+@c7ff17bb266b
+执行 ! CreateDataPropertyOrThrow(_array_, *"0"*, _matchedSubstring_)。
+
+@23ec97eb3797
+如果 _regexp_ 包含任何 |GroupName|，则
+
+@7d303d54cc57
+令 _groups_ 为 OrdinaryObjectCreate(*null*)。
+
+@e70643708082
+令 _hasGroups_ 为 *true*。
+
+@9fa25bdb1e73
+令 _groups_ 为 *undefined*。
+
+@897d477e5659
+令 _hasGroups_ 为 *false*。
+
+@054c2f381f00
+执行 ! CreateDataPropertyOrThrow(_array_, *"groups"*, _groups_)。
+
+@643542e64f62
+令 _matchedGroupNames_ 为一个新的空列表。
+
+@4c9047ca98b4
+对于满足 1 ≤ _i_ ≤ _capturingGroupsCount_ 的每个整数 _i_，按升序执行
+
+@8f7a94624c1e
+令 _capture_ 为 _result_.[[Captures]] 的第 _i_<sup>th</sup> 个元素。
+
+@d42b222d7618
+令 _capturedValue_ 为 *undefined*。
+
+@da7fc1b1ec32
+将 *undefined* 追加到 _indices_。
+
+@de1747cef842
+令 _captureStart_ 为 _capture_.[[StartIndex]]。
+
+@53ee7ef81a9a
+令 _captureEnd_ 为 _capture_.[[EndIndex]]。
+
+@2e7ed8bdaedb
+如果 _fullUnicode_ 为 *true*，则
+
+@5db18ac25053
+将 _captureStart_ 设为 GetStringIndex(_string_, _captureStart_)。
+
+@fa5975cd0aad
+将 _captureEnd_ 设为 GetStringIndex(_string_, _captureEnd_)。
+
+@b26554899202
+令 _captureRecord_ 为 Match 记录 { [[StartIndex]]: _captureStart_, [[EndIndex]]: _captureEnd_ }。
+
+@4b59ef1e3b9d
+令 _capturedValue_ 为 GetMatchString(_string_, _captureRecord_)。
+
+@11c9c8557a6b
+将 _captureRecord_ 追加到 _indices_。
+
+@9ddeda7d8135
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_i_)), _capturedValue_)。
+
+@7180c8ae2b59
+如果 _regexp_ 的第 _i_<sup>th</sup> 个捕获是使用 |GroupName| 定义的，则
+
+@a6b29a7b32f4
+令 _groupName_ 为该 |GroupName| 的 CapturingGroupName。
+
+@67ff320b9348
+如果 _matchedGroupNames_ 包含 _groupName_，则
+
+@d255de0b27fa
+断言：_capturedValue_ 为 *undefined*。
+
+@194a70570269
+将 *undefined* 追加到 _groupNames_。
+
+@af1cb71faf14
+如果 _capturedValue_ 不是 *undefined*，将 _groupName_ 追加到 _matchedGroupNames_。
+
+@ec7b1d84e170
+注：如果存在多个名为 _groupName_ 的组，此时 _groups_ 可能已经具有 _groupName_ 属性。不过，由于 _groups_ 是一个所有属性均为可写数据属性的普通对象，对 CreateDataPropertyOrThrow 的调用仍然保证会成功。
+
+@1bb49b00fca4
+执行 ! CreateDataPropertyOrThrow(_groups_, _groupName_, _capturedValue_)。
+
+@7901e302cf29
+将 _groupName_ 追加到 _groupNames_。
+
+@33a3663ec295
+如果 _hasIndices_ 为 *true*，则
+
+@20ea2ac2b285
+令 _indicesArray_ 为 MakeMatchIndicesIndexPairArray(_string_, _indices_, _groupNames_, _hasGroups_)。
+
+@764dc92d41c9
+执行 ! CreateDataPropertyOrThrow(_array_, *"indices"*, _indicesArray_)。
+
+@c421e6ee2960
+断言：_index_ ≤ 2<sup>53</sup> - 1。
+
+@0f001e35e96c
+如果 _unicode_ 为 *false*，返回 _index_ + 1。
+
+@3b70ac192dfe
+如果 _index_ + 1 ≥ _length_，返回 _index_ + 1。
+
+@78b12321346b
+令 _codePoint_ 为 CodePointAt(_string_, _index_)。
+
+@147a0b6947ed
+返回 _index_ + _codePoint_.[[CodeUnitCount]]。
+
+@a4040ff9d041
+它将 _string_ 解释为 UTF-16 编码码点的序列（如 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述），并在码点索引 _codePointIndex_ 存在时返回与之对应的码元索引。否则，它返回 _string_ 的长度。
+
+@eb614c42ec46
+如果 _string_ 为空 String，返回 0。
+
+@e12ba76bfba9
+令 _codeUnitCount_ 为 0。
+
+@76a7c1eae4b8
+令 _codePointCount_ 为 0。
+
+@66f63c9b047f
+重复，当 _codeUnitCount_ &lt; _length_ 时，
+
+@9aeddfef77e6
+如果 _codePointCount_ = _codePointIndex_，返回 _codeUnitCount_。
+
+@5c35ff8344e4
+令 _codePoint_ 为 CodePointAt(_string_, _codeUnitCount_)。
+
+@c4a8133b5af7
+将 _codeUnitCount_ 设为 _codeUnitCount_ + _codePoint_.[[CodeUnitCount]]。
+
+@bb29ccf7efdb
+将 _codePointCount_ 设为 _codePointCount_ + 1。
+
+@9a8a16adb332
+Match 记录
+
+@f0da05c0b3ae
+<i>Match 记录</i>（Match Record）是一种用于封装正则表达式匹配或捕获的起始和结束索引的记录。
+
+@c71bfb018c13
+Match 记录具有 <emu-xref href="#table-match-record"></emu-xref> 中列出的字段。
+
+@245394273764
+Match 记录字段
+
+@2e0a8cf57cc3
+从字符串开头到匹配开始处的码元数（含）。
+
+@eb1128c3c8fe
+一个整数 ≥ [[StartIndex]]
+
+@ff5b5ea1c558
+从字符串开头到匹配结束处的码元数（不含）。
+
+@7a54982770fc
+断言：_match_.[[StartIndex]] ≤ _match_.[[EndIndex]] ≤ _string_ 的长度。
+
+@fb82500b72b1
+返回 _string_ 中从 _match_.[[StartIndex]] 到 _match_.[[EndIndex]] 的子串。
+
+@8a9fca993382
+返回 CreateArrayFromList(« 𝔽(_match_.[[StartIndex]]), 𝔽(_match_.[[EndIndex]]) »)。
+
+@57291d915921
+令 _n_ 为 _indices_ 中的元素个数。
+
+@4fd90ddeb6b6
+断言：_n_ &lt; 2<sup>32</sup> - 1。
+
+@35ccba138001
+断言：_groupNames_ 有 _n_ - 1 个元素。
+
+@874dcb737752
+注：_groupNames_ 列表包含与 _indices_ 列表对齐的元素，从 _indices_[1] 开始。
+
+@52f9287c9a72
+令 _array_ 为 ! ArrayCreate(_n_)。
+
+@53fb410c46fb
+如果 _hasGroups_ 为 *true*，则
+
+@04e373711d79
+对于满足 0 ≤ _i_ &lt; _n_ 的每个整数 _i_，按升序执行
+
+@164c35ae3ada
+令 _matchIndices_ 为 _indices_[_i_]。
+
+@a04689d9d4a4
+如果 _matchIndices_ 不是 *undefined*，则
+
+@8dc97f0aae9b
+令 _matchIndexPair_ 为 GetMatchIndexPair(_string_, _matchIndices_)。
+
+@ae01abbe5707
+令 _matchIndexPair_ 为 *undefined*。
+
+@76384bf2e699
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_i_)), _matchIndexPair_)。
+
+@63fb68b134cd
+如果 _i_ > 0，则
+
+@27fa2d336aee
+令 _name_ 为 _groupNames_[_i_ - 1]。
+
+@933b73b7b5b0
+如果 _name_ 不是 *undefined*，则
+
+@ae5b7d250590
+断言：_groups_ 不是 *undefined*。
+
+@04262b54a039
+注：如果存在多个名为 _name_ 的组，此时 _groups_ 可能已经具有 _name_ 属性。不过，由于 _groups_ 是一个所有属性均为可写数据属性的普通对象，对 CreateDataPropertyOrThrow 的调用仍然保证会成功。
+
+@d62c82e20894
+执行 ! CreateDataPropertyOrThrow(_groups_, _name_, _matchIndexPair_)。
+
+@bd79aee0a07e
+RegExp 实例的属性
+
+@3139ea86fb7d
+RegExp 实例是从 RegExp 原型对象继承属性的普通对象。RegExp 实例具有内部槽 [[OriginalSource]]、[[OriginalFlags]]、[[RegExpRecord]] 和 [[RegExpMatcher]]。[[RegExpMatcher]] 内部槽的值是该 RegExp 对象的 |Pattern| 的一种抽象闭包表示。
+
+@5303bc7e2f83
+在 ECMAScript 2015 之前，RegExp 实例被规定为具有自有数据属性 *"source"*、*"global"*、*"ignoreCase"* 和 *"multiline"*。这些属性现在被规定为 `RegExp.prototype` 的访问器属性。
+
+@c5be713c3256
+RegExp 实例还具有以下属性：
+
+@393d1dfee943 keep
+
+@670d0d0ae73e
+*"lastIndex"* 属性的值指定开始下一次匹配的 String 索引。在使用时它会被强制转换为整数 Number（见 <emu-xref href="#sec-regexpbuiltinexec"></emu-xref>）。此属性应具有特性 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@b08ac1d53ada
+RegExp 字符串迭代器对象
+
+@8ba1deb09a68
+<i>RegExp 字符串迭代器</i>（RegExp String Iterator）是一种对象，表示针对某个特定 RegExp 实例对象、对某个特定 String 实例对象进行的特定迭代。RegExp 字符串迭代器对象没有具名构造函数。相反，RegExp 字符串迭代器对象是通过调用 RegExp 实例对象的某些方法创建的。
+
+@63fbc9bc0ba5
+令 _iterator_ 为 OrdinaryObjectCreate(%RegExpStringIteratorPrototype%, « [[IteratingRegExp]], [[IteratedString]], [[Global]], [[Unicode]], [[Done]] »)。
+
+@7d986b051b21
+将 _iterator_.[[IteratingRegExp]] 设为 _regexp_。
+
+@0db6ac7ce4d1
+将 _iterator_.[[IteratedString]] 设为 _string_。
+
+@9c895c31e0ff
+将 _iterator_.[[Global]] 设为 _global_。
+
+@afe145fe4477
+将 _iterator_.[[Unicode]] 设为 _fullUnicode_。
+
+@4b7fe542009c
+将 _iterator_.[[Done]] 设为 *false*。
+
+@f73c230df414
+%RegExpStringIteratorPrototype% 对象
+
+@a1bfcfc88485
+<i>%RegExpStringIteratorPrototype%</i> 对象：
+
+@da0895f16158
+具有由所有 RegExp 字符串迭代器对象继承的属性。
+
+@cd0a84bc17b3
+令 _iteratorObj_ 为 *this* 值。
+
+@58e3517f86bb
+如果 _iteratorObj_ 不是对象，抛出 *TypeError* 异常。
+
+@ad3cf86c6c0f
+如果 _iteratorObj_ 不具有 RegExp 字符串迭代器对象实例的全部内部槽（见 <emu-xref href="#sec-properties-of-regexp-string-iterator-instances"></emu-xref>），抛出 *TypeError* 异常。
+
+@86fe593af77c
+如果 _iteratorObj_.[[Done]] 为 *true*，则
+
+@6ce086205943
+返回 CreateIteratorResultObject(*undefined*, *true*)。
+
+@de528e6b2980
+令 _regexp_ 为 _iteratorObj_.[[IteratingRegExp]]。
+
+@a08cf571349e
+令 _string_ 为 _iteratorObj_.[[IteratedString]]。
+
+@6c3f6abfc207
+令 _global_ 为 _iteratorObj_.[[Global]]。
+
+@71a0459483c2
+令 _fullUnicode_ 为 _iteratorObj_.[[Unicode]]。
+
+@5a70995069ac
+如果 _match_ 为 *null*，则
+
+@d0be78945842
+将 _iteratorObj_.[[Done]] 设为 *true*。
+
+@dc560a99f3dc
+返回 CreateIteratorResultObject(_match_, *false*)。
+
+@e031d66914eb
+令 _matchString_ 为 ? ToString(? Get(_match_, *"0"*))。
+
+@e88efafe6beb keep
+
+@b425ee932300
+%Symbol.toStringTag% 属性的初始值是 String 值 *"RegExp String Iterator"*。
+
+@47277bb771f4
+RegExp 字符串迭代器实例的属性
+
+@39998caf0ae8
+RegExp 字符串迭代器实例是从 %RegExpStringIteratorPrototype% 内在对象继承属性的普通对象。RegExp 字符串迭代器实例最初创建时具有 <emu-xref href="#table-regexp-string-iterator-instance-slots"></emu-xref> 中列出的内部槽。
+
+@9d8531de889b
+RegExp 字符串迭代器实例的内部槽
+
+@9006fba83955
+用于迭代的正则表达式。IsRegExp([[IteratingRegExp]]) 初始为 *true*。
+
+@6d51f11808b4
+正在被迭代的 String 值。
+
+@b33862425772
+指示 [[IteratingRegExp]] 是否为全局的。
+
+@afcca0dbf2f4
+指示 [[IteratingRegExp]] 是否处于 Unicode 模式。
+
+@02be55781883
+指示迭代是否已完成。
