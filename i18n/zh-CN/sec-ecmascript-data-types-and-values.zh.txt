@@ -1,0 +1,2335 @@
+# ECMA-262 简体中文译文 – 第 6 条 ECMAScript 数据类型与值（sec-ecmascript-data-types-and-values）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 4906bfd69192（Throw a *TypeError* exception.）与 1d0a8bb4f386（Return *true*.）已在第 5 章翻译，此处不重复。
+
+@7dc3d8a21e56
+ECMAScript 数据类型与值
+
+@54ed6f4cb5da
+本规范中的算法操纵各种值，每个值都有一个关联的类型。可能的值类型恰好就是本条款中定义的那些类型。类型进一步分为 ECMAScript 语言类型和规范类型。
+
+@bd7b12c34afe
+ECMAScript 语言类型
+
+@9ab5041c969a
+<i>ECMAScript 语言类型</i>（ECMAScript language type）对应于 ECMAScript 程序员使用 ECMAScript 语言直接操纵的值。ECMAScript 语言类型包括 Undefined、Null、Boolean、String、Symbol、Number、BigInt 和 Object。<i>ECMAScript 语言值</i>（ECMAScript language value）是由某种 ECMAScript 语言类型所刻画的值。不是 Object 的 ECMAScript 语言值称为<i>原始值</i>（primitive value）。
+
+@bb22c46d07ee
+Undefined 类型
+
+@3b55fa6c7209
+Undefined 类型恰好只有一个值，称为 *undefined*。任何尚未被赋值的变量都具有 *undefined* 值。
+
+@5efc3712a754
+Null 类型
+
+@06ed25f75fcc
+Null 类型恰好只有一个值，称为 *null*，表示有意地缺少任何对象值。
+
+@4c7fdb8a442b
+Boolean 类型
+
+@b729dce8a7f5
+<i>Boolean 类型</i>表示一个逻辑实体，具有两个值，称为 *true* 和 *false*。
+
+@55dc7efe3934
+String 类型
+
+@a2a47253c081
+<i>String 类型</i>是所有由零个或多个 16 位无符号整数值（“元素”）组成的有序序列的集合，最大长度为 2<sup>53</sup> - 1 个元素。String 类型通常用于在运行的 ECMAScript 程序中表示文本数据，在这种情况下，String 中的每个元素都被当作一个 UTF-16 码元值。每个元素都被视为在序列中占据一个位置。这些位置用非负整数来索引。第一个元素（如果有的话）位于索引 0，下一个元素（如果有的话）位于索引 1，依此类推。String 的长度是其中元素（即 16 位值）的个数。空 String 的长度为零，因此不包含任何元素。
+
+@f2bd0fef64f4
+不解释 String 内容的 ECMAScript 操作不会施加任何进一步的语义。会解释 String 值的操作会把每个元素当作单个 UTF-16 码元。不过，ECMAScript 并不限制这些码元的值或它们之间的关系，因此把 String 内容进一步解释为按 UTF-16 编码的 Unicode 码点序列的操作，必须考虑非良构的子序列。这类操作会对数值在 0xD800 到 0xDBFF 闭区间内的每个码元（Unicode 标准定义为<i>前导代理</i>（leading surrogate），或更正式地称为<i>高代理码元</i>（high-surrogate code unit））以及数值在 0xDC00 到 0xDFFF 闭区间内的每个码元（定义为<i>尾随代理</i>（trailing surrogate），或更正式地称为<i>低代理码元</i>（low-surrogate code unit））按照以下规则作特殊处理：
+
+@3f2b311a8886
+既不是前导代理也不是尾随代理的码元，解释为具有相同值的码点。
+
+@27e35ec01528
+由两个码元组成的序列，其中第一个码元 _c1_ 是前导代理、第二个码元 _c2_ 是尾随代理，构成一个<i>代理对</i>（surrogate pair），并解释为值为 (_c1_ - 0xD800) × 0x400 + (_c2_ - 0xDC00) + 0x10000 的码点。（见 <emu-xref href="#sec-utf16decodesurrogatepair"></emu-xref>）
+
+@2b19e5a51106
+是前导代理或尾随代理但不属于代理对一部分的码元，解释为具有相同值的码点。
+
+@2d2c4a5ea220
+可以使用函数 `String.prototype.normalize`（见 <emu-xref href="#sec-string.prototype.normalize"></emu-xref>）来显式地对 String 值进行规范化。`String.prototype.localeCompare`（见 <emu-xref href="#sec-string.prototype.localecompare"></emu-xref>）会在内部对 String 值进行规范化，但其他任何操作都不会隐式地对其所操作的字符串进行规范化。除非另有说明，操作结果对语言和/或区域设置不敏感。
+
+@1112ea1a0f49
+这一设计背后的理由是尽可能使 String 的实现简单且高效。如果 ECMAScript 源文本处于规范化形式 C（Normalized Form C），那么只要字符串字面量不包含任何 Unicode 转义序列，就保证它们同样是已规范化的。
+
+@b0dd90be9259
+在本规范中，短语“_A_、_B_、... 的<i>字符串拼接</i>（string-concatenation）”（其中每个参数是 String 值、码元或码元序列）表示这样一个 String 值：其码元序列是把（按顺序排列的）各个参数的码元（按顺序）拼接起来的结果。
+
+@58d3d82cafc0
+短语“_string_ 从 _inclusiveStart_ 到 _exclusiveEnd_ 的<i>子串</i>（substring）”（其中 _string_ 是 String 值或码元序列，_inclusiveStart_ 和 _exclusiveEnd_ 是整数）表示由 _string_ 中从索引 _inclusiveStart_ 开始、紧接在索引 _exclusiveEnd_ 之前结束的连续码元组成的 String 值（当 _inclusiveStart_ = _exclusiveEnd_ 时为空 String）。如果省略了“到 …”部分，则使用 _string_ 的长度作为 _exclusiveEnd_ 的值。
+
+@bcdbe6b014c9
+短语“<i>ASCII 词字符</i>（the ASCII word characters）”表示下面这个 String 值，它仅由 Unicode 基本拉丁文（Basic Latin）区块中的所有字母和数字以及 U+005F（LOW LINE）组成：<br> *"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_"*。<br> 出于历史原因，它对多个算法具有特殊意义。
+
+@60dafd54e713
+令 _length_ 为 _string_ 的长度。
+
+@edf8ed0f2991
+如果 _searchValue_ 是空 String 且 _fromIndex_ ≤ _length_，返回 _fromIndex_。
+
+@4c42e63e4e10
+令 _searchLength_ 为 _searchValue_ 的长度。
+
+@1ef87bd071f0
+对于满足 _fromIndex_ ≤ _i_ ≤ _length_ - _searchLength_ 的每个整数 _i_，按升序执行
+
+@e712226620fc
+令 _candidate_ 为 _string_ 从 _i_ 到 _i_ + _searchLength_ 的子串。
+
+@54d23832dafd
+如果 _candidate_ 是 _searchValue_，返回 _i_。
+
+@3ada81b453d9
+返回 ~not-found~。
+
+@954637dfdf06
+如果 _searchValue_ 是空 String 且 _fromIndex_ ≤ _string_ 的长度，本算法返回 _fromIndex_。空 String 实际上在字符串中的每个位置都能找到，包括最后一个码元之后的位置。
+
+@f0f46d19a013
+如果 _fromIndex_ + _searchValue_ 的长度 > _string_ 的长度，本算法总是返回 ~not-found~。
+
+@f185123a1fd3
+断言：_fromIndex_ + _searchLength_ ≤ _length_。
+
+@70dd35493a1e
+对于满足 0 ≤ _i_ ≤ _fromIndex_ 的每个整数 _i_，按降序执行
+
+@927c23dfbfd3
+如果 _searchValue_ 是空 String，本算法返回 _fromIndex_。空 String 实际上在字符串中的每个位置都能找到，包括最后一个码元之后的位置。
+
+@f746d82355bf
+Symbol 类型
+
+@2a0dd05aaa45
+<i>Symbol 类型</i>是所有可用作对象属性（<emu-xref href="#sec-object-type"></emu-xref>）键的非 String 值的集合。
+
+@2189da541a3a
+每个 Symbol 都是唯一且不可变的。
+
+@57c3ad0cf7cb
+每个 Symbol 都有一个不可变的 [[Description]] 内部槽，其值为 String 或 *undefined*。
+
+@259976401ff7
+知名符号（Well-Known Symbols）
+
+@0e14fec7dfb8
+知名符号（well-known symbols）是本规范的算法显式引用的内置 Symbol 值。它们通常用作属性的键，而这些属性的值充当规范算法的扩展点。除非另有规定，知名符号值由所有 Realm 共享（<emu-xref href="#sec-code-realms"></emu-xref>）。
+
+@0b968657f9d0
+在本规范中，知名符号使用标准的<emu-xref href="#sec-well-known-intrinsic-objects">内建记法</emu-xref>来引用，其中的内建对象是 <emu-xref href="#table-well-known-symbols"></emu-xref> 中列出的值之一。
+
+@02878e32a375
+本规范的早期版本曾使用形如 @@name 的记法，而在当前版本中会使用 `%Symbol.name%`。具体而言，曾使用过以下名称：@@asyncIterator、@@hasInstance、@@isConcatSpreadable、@@iterator、@@match、@@matchAll、@@replace、@@search、@@species、@@split、@@toPrimitive、@@toStringTag 和 @@unscopables。
+
+@e97ac55d12c6
+知名符号
+
+@2139bc7f1908
+规范名称
+
+@c5681c356f28
+值与用途
+
+@acf673f405d2
+一个在对象上异步执行资源清理的方法。由 AsyncDisposableStack 对象和 `await using` 声明在包含它们的作用域求值完成时调用。
+
+@28d0da56d8c5
+一个返回对象默认异步迭代器的方法。由 `for`-`await`-`of` 语句的语义调用。
+
+@1744b7d0b12f
+一个在对象上执行显式资源清理的方法。由 DisposableStack 对象、AsyncDisposableStack 对象和 `using` 声明在包含它们的作用域求值完成时调用。
+
+@91149f1583b2
+一个判定构造函数对象是否将某个对象识别为该构造函数实例的方法。由 `instanceof` 运算符的语义调用。
+
+@bcaa721a570f
+一个 Boolean 值属性，若为 true，表示 <emu-xref href="#sec-array.prototype.concat">`Array.prototype.concat`</emu-xref> 应把该对象展平为其数组元素。
+
+@790df4f5d480
+一个返回对象默认迭代器的方法。由 for-of 语句的语义调用。
+
+@e7c5947d7a08
+一个把正则表达式与字符串进行匹配的正则表达式方法。由 <emu-xref href="#sec-string.prototype.match">`String.prototype.match`</emu-xref> 方法调用。
+
+@5e15d5d86fb7
+一个返回迭代器的正则表达式方法，该迭代器产出正则表达式与字符串的各次匹配。由 <emu-xref href="#sec-string.prototype.matchall">`String.prototype.matchAll`</emu-xref> 方法调用。
+
+@dc5135e4b4c5
+一个替换字符串中匹配子串的正则表达式方法。由 <emu-xref href="#sec-string.prototype.replace">`String.prototype.replace`</emu-xref> 方法调用。
+
+@c50a4dfb01b4
+一个返回字符串中与正则表达式匹配的索引的正则表达式方法。由 <emu-xref href="#sec-string.prototype.search">`String.prototype.search`</emu-xref> 方法调用。
+
+@1dc68bdd4f9a
+一个函数值属性，是用来创建派生对象的构造函数。
+
+@79ec94202e4e
+一个在与正则表达式匹配的索引处拆分字符串的正则表达式方法。由 <emu-xref href="#sec-string.prototype.split">`String.prototype.split`</emu-xref> 方法调用。
+
+@958902cfa1c7
+一个把对象转换为对应原始值的方法。由 ToPrimitive 抽象操作调用。
+
+@d1dd9906acd2
+一个 String 值属性，用于创建对象的默认字符串描述。由内置方法 <emu-xref href="#sec-object.prototype.tostring">`Object.prototype.toString`</emu-xref> 访问。
+
+@05c77c691cd2
+一个对象值属性，其自身属性名和继承属性名都会从关联对象的 `with` 环境绑定中被排除。
+
+@58224773d7dc
+数值类型
+
+@2b4d3e0db1d5
+ECMAScript 有两种内置数值类型：Number 和 BigInt。下列抽象操作定义在这些数值类型之上。“结果”列显示返回类型，并标明某些调用是否可能返回突然完成。
+
+@a8a37ba9bca8
+数值类型操作
+
+@430d32076eb2
+操作
+
+@ec622cdd7b97
+示例源码
+
+@ed3ca08f6838
+由以下内容的求值语义调用……
+
+@5faa59d4bc37
+结果
+
+@24c2c7cc4ea9 keep
+
+@b7baa1d40c4e keep
+
+@ee005fea8bef keep
+
+@948f70e8d905 keep
+
+@b5242acad14a keep
+
+@9348b273948a keep
+
+@e283738a955d keep
+
+@0bc4b6e31fb9
+<emu-xref href="#sec-exp-operator" title></emu-xref> 和 <emu-xref href="#sec-math.pow" title></emu-xref>
+
+@37ea94bc780f keep
+
+@3b13f108f071
+包含 BigInt 的正常完成或抛出完成
+
+@e126dadb6dc5 keep
+
+@2d867458df11 keep
+
+@13ecbf60c7d3 keep
+
+@faab2a3c60e1 keep
+
+@e29aca8410b1 keep
+
+@6cb378bd5ab4 keep
+
+@45f1fabc0f18 keep
+
+@784974dff8aa
+<emu-xref href="#sec-postfix-increment-operator" title></emu-xref>、<emu-xref href="#sec-prefix-increment-operator" title></emu-xref> 和 <emu-xref href="#sec-addition-operator-plus" title></emu-xref>
+
+@bec575ffdfbd keep
+
+@ab385460d18a keep
+
+@f1f794275d63
+<emu-xref href="#sec-postfix-decrement-operator" title></emu-xref>、<emu-xref href="#sec-prefix-decrement-operator" title></emu-xref> 和 <emu-xref href="#sec-subtraction-operator-minus" title></emu-xref>
+
+@0740a249c82e keep
+
+@e4d5a06f4fbd keep
+
+@3e2ef92f8d47 keep
+
+@10f3f2a77ccd keep
+
+@439ed3ed32b3 keep
+
+@cb144bf6ac1e keep
+
+@d822e5ca6102 keep
+
+@3e67e51ccfb2
+抛出完成
+
+@041772e4946b keep
+
+@2c96d330ef39
+<emu-xref href="#sec-relational-operators" title></emu-xref>，通过 <emu-xref href="#sec-islessthan" title></emu-xref>
+
+@ad9faaa9a8d1
+Boolean 或 *undefined*（用于不可比较的输入）
+
+@dd5e2969da06 keep
+
+@b76ff4906f33 keep
+
+@f1a6337bd415 keep
+
+@986723b5ad53
+<emu-xref href="#sec-equality-operators" title></emu-xref>，通过 <emu-xref href="#sec-isstrictlyequal" title></emu-xref>
+
+@28968a989ed6 keep
+
+@53d6fb845deb keep
+
+@a5b135e1c0f4
+对象内部方法，通过 <emu-xref href="#sec-samevalue" title></emu-xref>，用于检验精确的值相等性
+
+@9862ad4495d9 keep
+
+@776813776806
+通过 <emu-xref href="#sec-samevaluezero" title></emu-xref>，用于检验值相等性，忽略 *+0*<sub>𝔽</sub> 与 *-0*<sub>𝔽</sub> 之间的差异，如 Array、Map 和 Set 方法中那样
+
+@fabdad185a53 keep
+
+@ea8656fffbef keep
+
+@1f23710ccd50 keep
+
+@f77bc29eabb4 keep
+
+@b930f898bcf5 keep
+
+@2d68abc5a611 keep
+
+@93af0dbad449 keep
+
+@e58923d82f39
+许多表达式和内置函数，通过 <emu-xref href="#sec-tostring" title></emu-xref>
+
+@3df63b7acb05 keep
+
+@aba3721db07e keep
+
+@b1bcc1e1cb3b
+由于这些数值类型之间一般无法在不损失精度或截断的情况下相互转换，ECMAScript 语言不提供这些类型之间的隐式转换。当调用需要另一种类型的函数时，程序员必须显式调用 `Number` 和 `BigInt` 函数在类型之间转换。
+
+@37a8d6ad9bc5
+ECMAScript 的第一版及后续版本为某些运算符提供了可能会损失精度或截断的隐式数值转换。这些遗留的隐式转换为了向后兼容而保留，但没有为 BigInt 提供，目的是尽量减少程序员出错的机会，并为未来版本中泛化的<em>值类型</em>（value types）留出余地。
+
+@f7a193a51d4f
+Number 类型
+
+@3d19d0133376
+<i>Number 类型</i>恰好有 18,437,736,874,454,810,627（即 <emu-eqn>2<sup>64</sup> - 2<sup>53</sup> + 3</emu-eqn>）个值，表示 IEEE 二进制浮点算术标准所规定的双精度浮点 IEEE 754-2019 binary64 值，区别在于 IEEE 标准中的 9,007,199,254,740,990（即 <emu-eqn>2<sup>53</sup> - 2</emu-eqn>）个不同的 NaN 值在 ECMAScript 中表示为单个特殊的 *NaN*（“非数字”）值。注意，*NaN* 值由程序表达式 `NaN` 产生。在某些实现中，外部代码或许能够检测到不同 NaN 值之间的差异，但这种行为是实现定义的；对于 ECMAScript 代码而言，所有 *NaN* 值彼此之间都是不可区分的。
+
+@97fa90ab5c8b
+把 Number 值存入 ArrayBuffer（见 <emu-xref href="#sec-arraybuffer-objects"></emu-xref>）或 SharedArrayBuffer（见 <emu-xref href="#sec-sharedarraybuffer-objects"></emu-xref>）后可能观察到的位模式，不一定与 ECMAScript 实现所使用的该 Number 值的内部表示相同。
+
+@b5fffb87e822
+还有另外两个特殊值，称为 *positive Infinity*（正无穷大）和 *negative Infinity*（负无穷大）。为简明起见，在说明中这两个值也分别用符号 *+∞*<sub>𝔽</sub> 和 *-∞*<sub>𝔽</sub> 表示。（注意，这两个无穷 Number 值由程序表达式 `+Infinity`（或简写为 `Infinity`）和 `-Infinity` 产生。）
+
+@b039ef02c415
+其余的 18,437,736,874,454,810,624（即 <emu-eqn>2<sup>64</sup> - 2<sup>53</sup></emu-eqn>）个值中的每一个都是<i>有限 Number</i>（finite Number）。其中一半是正数，一半是负数；对于每个正的有限 Number，都有一个具有相同大小的对应负 Number。
+
+@915c1fc01996
+注意，既有 *positive zero*（正零）也有 *negative zero*（负零）。为简明起见，在说明中这两个值也分别用符号 *+0*<sub>𝔽</sub> 和 *-0*<sub>𝔽</sub> 表示。（注意，这两个不同的零 Number 值由程序表达式 `+0`（或简写为 `0`）和 `-0` 产生。）
+
+@e0d39d29231d
+18,437,736,874,454,810,622（即 <emu-eqn>2<sup>64</sup> - 2<sup>53</sup> - 2</emu-eqn>）个<i>非零有限 Number</i>（non-zero finite Numbers）根据其对应数学值 <emu-eqn>_s_ × _m_ × 2<sup>_e_</sup></emu-eqn>（其中 _s_ 为 1 或 -1）中的整数 _m_ 和 _e_ 划分为两组：
+
+@77f5b0a7b6fd
+其中 18,428,729,675,200,069,632（即 <emu-eqn>2<sup>64</sup> - 2<sup>54</sup></emu-eqn>）个是“规约化的”（normalized）：_m_ 是区间 2<sup>52</sup>（包含）到 2<sup>53</sup>（不包含）中的整数，_e_ 是闭区间 -1074 到 971 中的整数。
+
+@c8bd01d1d148
+其余 9,007,199,254,740,990（即 <emu-eqn>2<sup>53</sup> - 2</emu-eqn>）个是“非规约化的”（denormalized），更具体地说是“次正规的”（subnormal）：_m_ 是区间 0（不包含）到 2<sup>52</sup>（不包含）中的整数，_e_ 为 -1074。
+
+@4ae7b3e32cd8
+注意，所有绝对值不大于 2<sup>53</sup> 的正负整数都可以用 Number 类型表示。整数 0 在 Number 类型中有两种表示：*+0*<sub>𝔽</sub> 和 *-0*<sub>𝔽</sub>。
+
+@fdeabe566c13
+如果一个有限 Number 非零，且用来表示它的整数 _m_（采用上面展示的两种形式之一）是奇数，则它具有<em>奇数有效数</em>（odd significand）。否则，它具有<em>偶数有效数</em>（even significand）。
+
+@62a995c106c6
+在本规范中，短语“_x_ 的 <i>Number 值</i>（Number value for）”（其中 _x_ 表示一个精确的实数学量，甚至可能是诸如 π 之类的无理数）指的是按如下方式选取的 Number 值。考虑由除 *-0*<sub>𝔽</sub> 以外的所有有限 Number 再加上两个无法在 Number 类型中表示的额外值所组成的集合，这两个额外值即 2<sup>1024</sup>（即 <emu-eqn>+1 × 2<sup>53</sup> × 2<sup>971</sup></emu-eqn>）和 <emu-eqn>-2<sup>1024</sup></emu-eqn>（即 <emu-eqn>-1 × 2<sup>53</sup> × 2<sup>971</sup></emu-eqn>）。从该集合中选取值最接近 _x_ 的成员。如果集合中有两个值同样接近，则选取具有偶数有效数的那一个；为此，将两个额外值 2<sup>1024</sup> 和 <emu-eqn>-2<sup>1024</sup></emu-eqn> 视为具有偶数有效数。最后，如果选中的是 2<sup>1024</sup>，则将其替换为 *+∞*<sub>𝔽</sub>；如果选中的是 <emu-eqn>-2<sup>1024</sup></emu-eqn>，则将其替换为 *-∞*<sub>𝔽</sub>；如果选中的是 *+0*<sub>𝔽</sub>，则当且仅当 _x_ &lt; 0 时将其替换为 *-0*<sub>𝔽</sub>；任何其他选中的值保持不变。所得结果就是 _x_ 的 Number 值。（这一过程与 IEEE 754-2019 的 roundTiesToEven 模式的行为完全对应。）
+
+@e3215236860c
++∞ 的 Number 值是 *+∞*<sub>𝔽</sub>，-∞ 的 Number 值是 *-∞*<sub>𝔽</sub>。
+
+@a282abeb120c
+某些 ECMAScript 运算符只处理特定范围内的整数，例如从 <emu-eqn>-2<sup>31</sup></emu-eqn> 到 <emu-eqn>2<sup>31</sup> - 1</emu-eqn> 的闭区间，或从 0 到 <emu-eqn>2<sup>16</sup> - 1</emu-eqn> 的闭区间。这些运算符接受任意 Number 类型的值，但会先将每个这样的值转换为预期范围内的整数值。详见 <emu-xref href="#sec-type-conversion"></emu-xref> 中对数值转换操作的描述。
+
+@4dd602f3e5aa
+如果 _number_ 是 *NaN*，返回 *NaN*。
+
+@de774b91c2f6
+返回 _number_ 的取反结果；即计算一个大小相同但符号相反的 Number。
+
+@4f5ec8d8a200
+令 _oldValue_ 为 ! ToInt32(_number_)。
+
+@4152e84e00d0
+返回 _oldValue_ 的按位补码。结果的数学值可以精确表示为 32 位二进制补码位串。
+
+@909596f16a6d
+它返回一个实现近似的值，表示将 _base_ 求 _exponent_ 次幂的结果。
+
+@6a7f84d2f442
+如果 _exponent_ 是 *NaN*，返回 *NaN*。
+
+@54eb0d6b93e3
+如果 _exponent_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *1*<sub>𝔽</sub>。
+
+@fb6b1e26ef78
+如果 _base_ 是 *NaN*，返回 *NaN*。
+
+@0fca9d34b5a4
+如果 _base_ 是 *+∞*<sub>𝔽</sub>，则
+
+@0863dcae43d0
+如果 _exponent_ > *+0*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@397a66508b60
+返回 *+0*<sub>𝔽</sub>。
+
+@28823865c646
+如果 _base_ 是 *-∞*<sub>𝔽</sub>，则
+
+@a59c24e83618
+如果 _exponent_ > *+0*<sub>𝔽</sub>，则
+
+@3aeacc6c1333
+如果 _exponent_ 是奇数整数值的 Number，返回 *-∞*<sub>𝔽</sub>。
+
+@620363423986
+返回 *+∞*<sub>𝔽</sub>。
+
+@6ae1a744f53e
+如果 _exponent_ 是奇数整数值的 Number，返回 *-0*<sub>𝔽</sub>。
+
+@3d5f30d4428f
+如果 _base_ 是 *+0*<sub>𝔽</sub>，则
+
+@2079869b629f
+如果 _exponent_ > *+0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@8f16d588b7cb
+如果 _base_ 是 *-0*<sub>𝔽</sub>，则
+
+@d64cba24662b
+断言：_base_ 是非零有限 Number。
+
+@eb02c47f564a
+如果 _exponent_ 是 *+∞*<sub>𝔽</sub>，则
+
+@5648095f01af
+如果 abs(ℝ(_base_)) > 1，返回 *+∞*<sub>𝔽</sub>。
+
+@4d50442a3abc
+如果 abs(ℝ(_base_)) = 1，返回 *NaN*。
+
+@892ebe3dc527
+如果 _exponent_ 是 *-∞*<sub>𝔽</sub>，则
+
+@a9ca07d2abee
+如果 abs(ℝ(_base_)) > 1，返回 *+0*<sub>𝔽</sub>。
+
+@9d5febc2bfa5
+断言：_exponent_ 是非零有限 Number。
+
+@95a09811a2b9
+如果 _base_ &lt; *-0*<sub>𝔽</sub> 且 _exponent_ 不是整数值的 Number，返回 *NaN*。
+
+@9d00fc0a1c7b
+返回一个实现近似的 Number 值，表示将 ℝ(_base_) 求 ℝ(_exponent_) 次幂的结果。
+
+@9bee45d03608
+当 _base_ 为 *1*<sub>𝔽</sub> 或 *-1*<sub>𝔽</sub> 且 _exponent_ 为 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，或者当 _base_ 为 *1*<sub>𝔽</sub> 且 _exponent_ 为 *NaN* 时，_base_ `**` _exponent_ 的结果与 IEEE 754-2019 不同。ECMAScript 第一版为该运算规定了结果 *NaN*，而 IEEE 754 的后续修订版规定了 *1*<sub>𝔽</sub>。出于兼容性原因，保留了 ECMAScript 的历史行为。
+
+@b93a0ff76241
+它按照 IEEE 754-2019 二进制双精度算术规则执行乘法，产生 _x_ 与 _y_ 的乘积。
+
+@b006c5d11129
+如果 _x_ 是 *NaN* 或 _y_ 是 *NaN*，返回 *NaN*。
+
+@c47400adc6d9
+如果 _x_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，则
+
+@8deb176798be
+如果 _y_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *NaN*。
+
+@0bcb42680282
+如果 _y_ > *+0*<sub>𝔽</sub>，返回 _x_。
+
+@4987b79cb5a2
+返回 -_x_。
+
+@a54ef205af36
+如果 _y_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，则
+
+@dcfe0ceb59c3
+如果 _x_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *NaN*。
+
+@b02c81fac800
+如果 _x_ > *+0*<sub>𝔽</sub>，返回 _y_。
+
+@0051721f1856
+返回 -_y_。
+
+@57d6d748dd76
+如果 _x_ 是 *-0*<sub>𝔽</sub>，则
+
+@9708fcf47d83
+如果 _y_ 是 *-0*<sub>𝔽</sub> 或 _y_ &lt; *-0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@ba6ea77f1c66
+返回 *-0*<sub>𝔽</sub>。
+
+@2f9ecf8c0f02
+如果 _y_ 是 *-0*<sub>𝔽</sub>，则
+
+@cc5c80a31937
+如果 _x_ &lt; *-0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@419f43392101
+返回 𝔽(ℝ(_x_) × ℝ(_y_))。
+
+@a9881667d450
+有限精度乘法满足交换律，但并不总是满足结合律。
+
+@3ec6dbd5c5bc
+它按照 IEEE 754-2019 二进制双精度算术规则执行除法，产生 _x_ 与 _y_ 的商，其中 _x_ 为被除数，_y_ 为除数。
+
+@025c2ab733d1
+如果 _y_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 *NaN*。
+
+@29f04ddacd6b
+如果 _y_ 是 *+0*<sub>𝔽</sub> 或 _y_ > *+0*<sub>𝔽</sub>，返回 _x_。
+
+@9ec2ade09086
+如果 _y_ 是 *+∞*<sub>𝔽</sub>，则
+
+@e8345c3ab3e2
+如果 _x_ 是 *+0*<sub>𝔽</sub> 或 _x_ > *+0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@1e556c142aac
+如果 _y_ 是 *-∞*<sub>𝔽</sub>，则
+
+@ae549928ce11
+如果 _x_ 是 *+0*<sub>𝔽</sub> 或 _x_ > *+0*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@049a0a633660
+如果 _x_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，则
+
+@3be15dd9993f
+如果 _y_ 是 *+0*<sub>𝔽</sub>，则
+
+@78a47c4972bf
+如果 _x_ > *+0*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@57d045ad737c
+返回 *-∞*<sub>𝔽</sub>。
+
+@b9b1db7de505
+如果 _x_ > *+0*<sub>𝔽</sub>，返回 *-∞*<sub>𝔽</sub>。
+
+@a4f9386be02d
+返回 𝔽(ℝ(_x_) / ℝ(_y_))。
+
+@06328ff987c4
+它产生对其操作数进行隐含除法所得的余数，其中 _numerator_ 为被除数，_denominator_ 为除数。
+
+@186283e66ce9
+如果 _numerator_ 是 *NaN* 或 _denominator_ 是 *NaN*，返回 *NaN*。
+
+@c9b23fa8f6af
+如果 _numerator_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 *NaN*。
+
+@ac8933a84104
+如果 _denominator_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 _numerator_。
+
+@0c1f96e03753
+如果 _denominator_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *NaN*。
+
+@6e4b7cb1b4c4
+如果 _numerator_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 _numerator_。
+
+@3467bdc9eeba
+断言：_numerator_ 和 _denominator_ 是非零有限 Number。
+
+@69099b0d2d93
+令 _quotient_ 为 ℝ(_numerator_) / ℝ(_denominator_)。
+
+@7f968212a934
+令 _truncatedQuotient_ 为 truncate(_quotient_)。
+
+@716c5f41b061
+令 _remainder_ 为 ℝ(_numerator_) - (ℝ(_denominator_) × _truncatedQuotient_)。
+
+@bf3e13d6a26c
+如果 _remainder_ = 0 且 _numerator_ &lt; *-0*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@cd2181b3c31f
+返回 𝔽(_remainder_)。
+
+@e5117c760a44
+在 C 和 C++ 中，求余运算符只接受整数操作数；在 ECMAScript 中，它也接受浮点操作数。
+
+@8073b06f6894
+由 `%` 运算符计算出的浮点求余运算结果，与 IEEE 754-2019 定义的“remainder”运算并不相同。IEEE 754-2019 的“remainder”运算计算的是舍入除法的余数，而不是截断除法的余数，因此其行为与通常的整数求余运算符并不类似。相反，ECMAScript 语言将浮点运算上的 `%` 定义为行为类似于 Java 的整数求余运算符；这可以与 C 标准库函数 fmod 相对比。
+
+@aeaf1d23d791
+它按照 IEEE 754-2019 二进制双精度算术规则执行加法，产生其参数的和。
+
+@b54ad56f9692
+如果 _x_ 是 *+∞*<sub>𝔽</sub> 且 _y_ 是 *-∞*<sub>𝔽</sub>，返回 *NaN*。
+
+@d4c4cb9b4fd1
+如果 _x_ 是 *-∞*<sub>𝔽</sub> 且 _y_ 是 *+∞*<sub>𝔽</sub>，返回 *NaN*。
+
+@eed5f120cf3c
+如果 _x_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 _x_。
+
+@06ee265d4499
+如果 _y_ 是 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 _y_。
+
+@0307b345ea2f
+断言：_x_ 和 _y_ 是有限 Number。
+
+@9c7c48f77749
+如果 _x_ 是 *-0*<sub>𝔽</sub> 且 _y_ 是 *-0*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@8f43cc42adbf
+返回 𝔽(ℝ(_x_) + ℝ(_y_))。
+
+@7bda8bf3a98d
+有限精度加法满足交换律，但并不总是满足结合律。
+
+@08cbb21a4def
+它执行减法，产生其操作数的差；_x_ 为被减数，_y_ 为减数。
+
+@2931b3d1787a
+返回 Number::add(_x_, Number::unaryMinus(_y_))。
+
+@f61eb53d769f
+`x - y` 产生的结果总是与 `x + (-y)` 相同。
+
+@5693349e2604
+令 _leftNumber_ 为 ! ToInt32(_x_)。
+
+@6f90a6ea4880
+令 _rightNumber_ 为 ! ToUint32(_y_)。
+
+@3cc5b8a1f836
+令 _shiftCount_ 为 ℝ(_rightNumber_) modulo 32。
+
+@6c6922a49959
+返回将 _leftNumber_ 左移 _shiftCount_ 位的结果。结果的数学值可以精确表示为 32 位二进制补码位串。
+
+@241c1603d1ee
+返回对 _leftNumber_ 执行带符号扩展右移 _shiftCount_ 位的结果。最高有效位会被传播。结果的数学值可以精确表示为 32 位二进制补码位串。
+
+@f3ff447ef1c5
+令 _leftNumber_ 为 ! ToUint32(_x_)。
+
+@4561d3f3663c
+返回对 _leftNumber_ 执行零填充右移 _shiftCount_ 位的结果。空出的位以零填充。结果的数学值可以精确表示为 32 位无符号位串。
+
+@87f8b9645880
+如果 _x_ 是 *NaN*，返回 *undefined*。
+
+@9565cd017dea
+如果 _y_ 是 *NaN*，返回 *undefined*。
+
+@077e1ab13bae
+如果 _x_ 是 _y_，返回 *false*。
+
+@503585511590
+如果 _x_ 是 *+0*<sub>𝔽</sub> 且 _y_ 是 *-0*<sub>𝔽</sub>，返回 *false*。
+
+@0351da3f2b25
+如果 _x_ 是 *-0*<sub>𝔽</sub> 且 _y_ 是 *+0*<sub>𝔽</sub>，返回 *false*。
+
+@4d465c2309ba
+如果 _x_ 是 *+∞*<sub>𝔽</sub>，返回 *false*。
+
+@3143639145e7
+如果 _y_ 是 *+∞*<sub>𝔽</sub>，返回 *true*。
+
+@0574a0b41c19
+如果 _y_ 是 *-∞*<sub>𝔽</sub>，返回 *false*。
+
+@8dbe83c725c3
+如果 _x_ 是 *-∞*<sub>𝔽</sub>，返回 *true*。
+
+@cb048ed772fe
+如果 ℝ(_x_) &lt; ℝ(_y_)，返回 *true*。
+
+@f333d37ccbc4
+返回 *false*。
+
+@5abd5f163d93
+如果 _x_ 是 *NaN*，返回 *false*。
+
+@353bde5e2644
+如果 _y_ 是 *NaN*，返回 *false*。
+
+@839897561a06
+如果 _x_ 是 _y_，返回 *true*。
+
+@d8dc254cabd0
+如果 _x_ 是 *+0*<sub>𝔽</sub> 且 _y_ 是 *-0*<sub>𝔽</sub>，返回 *true*。
+
+@e2acd5d079de
+如果 _x_ 是 *-0*<sub>𝔽</sub> 且 _y_ 是 *+0*<sub>𝔽</sub>，返回 *true*。
+
+@322387b6d57a
+如果 _x_ 是 *NaN* 且 _y_ 是 *NaN*，返回 *true*。
+
+@1ae12011ae50
+令 _rightNumber_ 为 ! ToInt32(_y_)。
+
+@3185503ba3cd
+令 _leftBits_ 为表示 ℝ(_leftNumber_) 的 32 位二进制补码位串。
+
+@060aae0a07a2
+令 _rightBits_ 为表示 ℝ(_rightNumber_) 的 32 位二进制补码位串。
+
+@ed8ec6f8db29
+如果 _op_ 是 `&amp;`，则
+
+@582dcf348572
+令 _result_ 为对 _leftBits_ 和 _rightBits_ 应用按位 <code>AND</code> 运算的结果。
+
+@f419f2277a15
+否则，如果 _op_ 是 `^`，则
+
+@4a1706d3491a
+令 _result_ 为对 _leftBits_ 和 _rightBits_ 应用按位 <code>XOR</code>（异或）运算的结果。
+
+@8d0780b8f4db
+否则，
+
+@8d527ffeeec6
+断言：_op_ 是 `|`。
+
+@ff77ba4fa9f5
+令 _result_ 为对 _leftBits_ 和 _rightBits_ 应用按位 <code>OR</code>（或）运算的结果。
+
+@acd0d90183c7
+返回由 32 位二进制补码位串 _result_ 所表示整数的 Number 值。
+
+@d4c71472c369
+返回 NumberBitwiseOp(`&amp;`, _x_, _y_)。
+
+@8ba6c6199b4c
+返回 NumberBitwiseOp(`^`, _x_, _y_)。
+
+@a2c9c79c277b
+返回 NumberBitwiseOp(`|`, _x_, _y_)。
+
+@a61a5749c4c2
+它使用以 _radix_ 为基数的进位制记数法将 _x_ 表示为 String。以 _r_ 为基数表示数值时所用的数字按顺序取自 *"0123456789abcdefghijklmnopqrstuvwxyz"* 的前 _r_ 个码元。绝对值大于或等于 *1*<sub>𝔽</sub> 的数值表示永远不包含前导零。
+
+@d9984acc1324
+如果 _x_ 是 *NaN*，返回 *"NaN"*。
+
+@3f48563acae1
+如果 _x_ 是 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *"0"*。
+
+@85c4225c049a
+如果 _x_ &lt; *-0*<sub>𝔽</sub>，返回 *"-"* 与 Number::toString(-_x_, _radix_) 的字符串拼接。
+
+@868dc6f3cec4
+如果 _x_ 是 *+∞*<sub>𝔽</sub>，返回 *"Infinity"*。
+
+@9b7a95498c9b
+令 _n_、_k_ 和 _s_ 为满足以下条件的整数：_k_ ≥ 1，_radix_<sup>_k_ - 1</sup> ≤ _s_ &lt; _radix_<sup>_k_</sup>，𝔽(_s_ × _radix_<sup>_n_ - _k_</sup>) 是 _x_，且 _k_ 尽可能小。注意，_k_ 是以 _radix_ 为基数表示 _s_ 时的数字位数，_s_ 不能被 _radix_ 整除，并且 _s_ 的最低有效数字不一定由这些条件唯一确定。
+
+@1dc10be536ed
+如果 _radix_ ≠ 10 或 _n_ 位于从 -5 到 21 的闭区间内，则
+
+@7872a56cb996
+如果 _n_ ≥ _k_，则
+
+@b75ce2c9e0a7
+返回下列各项的字符串拼接：
+
+@93d0c567a438
+以 _radix_ 为基数表示 _s_ 的 _k_ 个数字对应的码元
+
+@15bab077b93e
+_n_ - _k_ 个码元 0x0030（DIGIT ZERO）
+
+@f5112f7f0b75
+如果 _n_ > 0，则
+
+@241a3360dfdd
+以 _radix_ 为基数表示 _s_ 的最高有效 _n_ 个数字对应的码元
+
+@b52ba2c3f37f
+码元 0x002E（FULL STOP）
+
+@b402f6d4c501
+以 _radix_ 为基数表示 _s_ 的其余 _k_ - _n_ 个数字对应的码元
+
+@a562cea74f5e
+断言：_n_ ≤ 0。
+
+@d30a20c3f4ee
+码元 0x0030（DIGIT ZERO）
+
+@97870fe9517a
+-_n_ 个码元 0x0030（DIGIT ZERO）
+
+@355d96266de5
+注：在这种情况下，输入将以科学计数法 E 记法表示，例如 `1.2e+3`。
+
+@ac3707c80464
+断言：_radix_ 是 10。
+
+@e87e63c3f6c5
+如果 _n_ &lt; 0，则
+
+@1ebde8fd990b
+令 _exponentSign_ 为码元 0x002D（HYPHEN-MINUS）。
+
+@65addaaa6037
+令 _exponentSign_ 为码元 0x002B（PLUS SIGN）。
+
+@83fae9c9d57f
+如果 _k_ = 1，则
+
+@69a53653d179
+_s_ 的单个数字对应的码元
+
+@3c2e30dd5fad
+码元 0x0065（LATIN SMALL LETTER E）
+
+@d5d6cacb8c47 keep
+
+@df439ca59ec4
+abs(_n_ - 1) 的十进制表示对应的码元
+
+@97181b8e1d99
+_s_ 的十进制表示中最高有效数字对应的码元
+
+@1c83e0df7391
+_s_ 的十进制表示中其余 _k_ - 1 个数字对应的码元
+
+@8c4647638fcd
+以下观察结果可作为实现的参考指南，但不属于本标准的规范性要求：
+
+@b0c6269a3fd3
+如果 x 是除 *-0*<sub>𝔽</sub> 之外的任意 Number 值，则 ToNumber(ToString(x)) 为 x。
+
+@4c55e7e4df49
+s 的最低有效数字并不总是由步骤 <emu-xref href="#step-number-tostring-intermediate-values"></emu-xref> 中列出的要求唯一确定。
+
+@78d47fef04d7
+对于提供比上述规则所要求更高精度转换的实现，建议使用下面步骤 <emu-xref href="#step-number-tostring-intermediate-values"></emu-xref> 的替代版本作为指南：
+
+@5477776be211
+令 _n_、_k_ 和 _s_ 为满足以下条件的整数：_k_ ≥ 1，_radix_<sup>_k_ - 1</sup> ≤ _s_ &lt; _radix_<sup>_k_</sup>，𝔽(_s_ × _radix_<sup>_n_ - _k_</sup>) 是 _x_，且 _k_ 尽可能小。如果 _s_ 有多种可能，选择使 _s_ × _radix_<sup>_n_ - _k_</sup> 最接近 ℝ(_x_) 的 _s_。如果 _s_ 有两个这样的可能值，选择为偶数的那一个。注意，_k_ 是以 _radix_ 为基数表示 _s_ 时的数字位数，且 _s_ 不能被 _radix_ 整除。
+
+@f75a8af7d0cb
+ECMAScript 的实现者可能会发现 David M. Gay 撰写的关于浮点数二进制到十进制转换的论文和代码很有帮助：
+
+@c822c53a1d4c
+Gay, David M. Correctly Rounded Binary-Decimal and Decimal-Binary Conversions. Numerical Analysis, Manuscript 90-10. AT&amp;T Bell Laboratories (Murray Hill, New Jersey). 1990 年 11 月 30 日。论文见<br> <a href="https://ampl.com/_archive/first-website/REFS/rounding.pdf">https://ampl.com/_archive/first-website/REFS/rounding.pdf</a>。相关代码见<br> <a href="http://netlib.sandia.gov/fp/dtoa.c">http://netlib.sandia.gov/fp/dtoa.c</a> 和<br> <a href="http://netlib.sandia.gov/fp/g_fmt.c">http://netlib.sandia.gov/fp/g_fmt.c</a>，也可以在各个 `netlib` 镜像站点找到。
+
+@a67f259c1534
+BigInt 类型
+
+@d8474a3faaaa
+<i>BigInt 类型</i>表示一个整数值。该值可以是任意大小，不限于特定的位宽。一般而言，除非另有说明，各项运算都旨在返回精确的数学结果。对于二进制按位运算，BigInt 按二进制补码位串处理，负数视作向左侧有无限多个置位比特。
+
+@ac3d0202afb5
+如果 _bigint_ = *0*<sub>ℤ</sub>，返回 *0*<sub>ℤ</sub>。
+
+@dac9dbae0e08
+返回 -_bigint_。
+
+@1d87df660a15
+它返回 _bigint_ 的反码。
+
+@95df270180dd
+返回 -_bigint_ - *1*<sub>ℤ</sub>。
+
+@d16476fdb652
+如果 _exponent_ &lt; *0*<sub>ℤ</sub>，抛出 *RangeError* 异常。
+
+@419115478af9
+如果 _base_ = *0*<sub>ℤ</sub> 且 _exponent_ = *0*<sub>ℤ</sub>，返回 *1*<sub>ℤ</sub>。
+
+@fd436bb6d24e
+返回 _base_ 的 _exponent_ 次幂。
+
+@e97f515b7459
+返回 _x_ × _y_。
+
+@ad1807cad500
+即使结果的位宽远大于输入，也会给出精确的数学答案。
+
+@064538f968a6
+如果 _y_ = *0*<sub>ℤ</sub>，抛出 *RangeError* 异常。
+
+@fea47fd4256f
+令 _quotient_ 为 ℝ(_x_) / ℝ(_y_)。
+
+@16879b17a86b
+返回 ℤ(truncate(_quotient_))。
+
+@74c6b3218682
+如果 _denominator_ = *0*<sub>ℤ</sub>，抛出 *RangeError* 异常。
+
+@369b03bb9d7e
+如果 _numerator_ = *0*<sub>ℤ</sub>，返回 *0*<sub>ℤ</sub>。
+
+@d73e0a05c04e
+令 _truncatedQuotient_ 为 ℤ(truncate(_quotient_))。
+
+@de130d2e6c46
+返回 _numerator_ - (_denominator_ × _truncatedQuotient_)。
+
+@f547197cc89b
+结果的符号与被除数的符号相同。
+
+@527044be6ab0
+返回 _x_ + _y_。
+
+@3852ed8cfa5d
+返回 _x_ - _y_。
+
+@da862ddf298f
+如果 _y_ &lt; *0*<sub>ℤ</sub>，则
+
+@f4bc9faeb1cd
+返回 ℤ(floor(ℝ(_x_) / 2<sup>-ℝ(_y_)</sup>))。
+
+@4b88533288e9
+返回 _x_ × *2*<sub>ℤ</sub><sup>_y_</sup>。
+
+@fa24966c0b0e
+此处的语义应等价于按位左移，将 BigInt 视为无限长度的二进制补码位串。
+
+@d81827c21de5
+返回 BigInt::leftShift(_x_, -_y_)。
+
+@a2b90f5e520f
+如果 ℝ(_x_) = ℝ(_y_)，返回 *true*。
+
+@67c626cfd3c2
+将 _x_ 设为 ℝ(_x_)。
+
+@978fe0432b34
+将 _y_ 设为 ℝ(_y_)。
+
+@ceb46834269c
+令 _result_ 为 0。
+
+@ab3471fb97fc
+令 _shift_ 为 0。
+
+@8ddcbf69da80
+重复，直到 (_x_ = 0 或 _x_ = -1) 且 (_y_ = 0 或 _y_ = -1)，
+
+@7479ac93403d
+令 _xBit_ 为 _x_ modulo 2。
+
+@bc370b66c373
+令 _yBit_ 为 _y_ modulo 2。
+
+@b85225b28ad3
+令 _resultBit_ 为对 _xBit_ 和 _yBit_ 应用单比特 <code>AND</code> 运算的结果。
+
+@c863fd361f02
+令 _resultBit_ 为对 _xBit_ 和 _yBit_ 应用单比特 <code>XOR</code>（异或）运算的结果。
+
+@1739e1458c23
+令 _resultBit_ 为对 _xBit_ 和 _yBit_ 应用单比特 <code>OR</code>（或）运算的结果。
+
+@f43c9f37cf83
+将 _result_ 设为 _result_ + 2<sup>_shift_</sup> × _resultBit_。
+
+@97933462d2dd
+将 _shift_ 设为 _shift_ + 1。
+
+@a9cefbe9ae2e
+将 _x_ 设为 (_x_ - _xBit_) / 2。
+
+@fe43b6c8f33e
+将 _y_ 设为 (_y_ - _yBit_) / 2。
+
+@5784f37486da
+令 _signBit_ 为对 (_x_ modulo 2) 和 (_y_ modulo 2) 应用单比特 <code>AND</code> 运算的结果。
+
+@bc02d20df23d
+令 _signBit_ 为对 (_x_ modulo 2) 和 (_y_ modulo 2) 应用单比特 <code>XOR</code>（异或）运算的结果。
+
+@52db5a27e50d
+令 _signBit_ 为对 (_x_ modulo 2) 和 (_y_ modulo 2) 应用单比特 <code>OR</code>（或）运算的结果。
+
+@cbeecdcdc4a7
+如果 _signBit_ ≠ 0，则
+
+@8c5c027a806e
+将 _result_ 设为 _result_ - 2<sup>_shift_</sup>。
+
+@3e1e115bcf63
+注：此步进行符号扩展。
+
+@bbc6621b567d
+返回 _result_ 的 BigInt 值。
+
+@87f550b6d5a7
+返回 BigIntBitwiseOp(`&amp;`, _x_, _y_)。
+
+@6a5322031137
+返回 BigIntBitwiseOp(`^`, _x_, _y_)。
+
+@47a0f6046fd2
+返回 BigIntBitwiseOp(`|`, _x_, _y_)。
+
+@59edc66b4ddb
+它使用以 _radix_ 为基数的进位制记数法将 _x_ 表示为 String。以 _r_ 为基数表示 BigInt 时所用的数字按顺序取自 *"0123456789abcdefghijklmnopqrstuvwxyz"* 的前 _r_ 个码元。除 *0*<sub>ℤ</sub> 之外的 BigInt 表示永远不包含前导零。
+
+@303f8545f2a2
+如果 _x_ &lt; *0*<sub>ℤ</sub>，返回 *"-"* 与 BigInt::toString(-_x_, _radix_) 的字符串拼接。
+
+@e6ffca1915ec
+返回由以 _radix_ 为基数表示 _x_ 所组成的 String 值。
+
+@d4a1e97e1129
+Object 类型
+
+@3d68029c0f0b
+<i>Object 类型</i>的每个实例（也简称为“对象”）都表示一个属性的集合。每个属性要么是数据属性，要么是访问器属性：
+
+@930810d3d19e
+<i>数据属性</i>（data property）把一个键值与一个 ECMAScript 语言值以及一组 Boolean 特性关联起来。
+
+@cba45cd3a955
+<i>访问器属性</i>（accessor property）把一个键值与一个或两个访问器函数以及一组 Boolean 特性关联起来。访问器函数用于存储或检索与该属性关联的 ECMAScript 语言值。
+
+@39d87bb025e4
+对象的属性使用属性键来唯一标识。<i>属性键</i>（property key）要么是 String，要么是 Symbol。所有 String 和 Symbol（包括空 String）都是有效的属性键。<i>属性名</i>（property name）是作为 String 的属性键。
+
+@8c03f02848ae
+<i>整数索引</i>（integer index）是指这样一个属性名 _n_：CanonicalNumericIndexString(_n_) 返回从 *+0*<sub>𝔽</sub> 到 𝔽(2<sup>53</sup> - 1) 闭区间内的整数值的 Number。<i>数组索引</i>（array index）是指这样一个整数索引 _n_：CanonicalNumericIndexString(_n_) 返回从 *+0*<sub>𝔽</sub> 到 𝔽(2<sup>32</sup> - 2) 闭区间内的整数值的 Number。
+
+@b4adc2572393
+每个非负安全整数都有对应的整数索引。除 <emu-eqn>2<sup>32</sup> - 1</emu-eqn> 之外的每个 32 位无符号整数都有对应的数组索引。*"-0"* 既不是整数索引也不是数组索引。
+
+@bbb6500cf81f
+属性键用于访问属性及其值。对属性有两种访问方式：<em>获取</em>（get）和<em>设置</em>（set），分别对应值的检索与赋值。
+
+@7b0f105153f0
+<i>自有属性</i>（own property）是直接包含在对象内部的属性。对象的每个自有属性都必须具有与该对象其他自有属性的键不同的键。
+
+@fe08b14afba7
+对象的<i>原型</i>（prototype）要么是为其提供共享属性的对象，要么是 *null*（表示不存在这样的对象）。对象的<i>继承属性</i>（inherited property）是指不是该对象的自有属性、但却是其原型的自有属性或继承属性的属性。通过获取和设置访问可访问的属性既包括自有属性也包括继承属性。
+
+@db95705082f5
+许多构造函数将其 *"prototype"* 属性用作新创建对象的原型。添加到对象原型上的属性通过继承被所有共享该原型的对象所共享。也可以使用 `Object.create` 内置函数（<emu-xref href="#sec-object.create"></emu-xref>）以显式指定的原型创建对象。
+
+@2df14b5e50aa
+所有对象在逻辑上都是属性的集合，但存在多种形式的对象，它们在访问和操纵属性的语义上有所不同。关于多种形式对象的定义，请参阅 <emu-xref href="#sec-object-internal-methods-and-internal-slots"></emu-xref>。
+
+@4dbff4dc455c
+此外，有些对象是可调用的；这些对象称为函数或函数对象，下文会进一步描述。ECMAScript 中的所有函数都是 Object 类型的成员。除了属性之外，函数还包含决定其被调用时行为的可执行代码和状态。函数的代码既可以用 ECMAScript 编写，也可以不用 ECMAScript 编写。
+
+@0b8a3cf7ad54
+作为属性值的函数称为<i>方法</i>（method）。对于诸如 <code><var>object</var>.<var>method</var>()</code> 这样的调用，该对象会作为函数的 *this* 值传入（见 <emu-xref href="#sec-evaluatecall"></emu-xref>）。
+
+@cf2b7ee5f8ed
+属性特性
+
+@e07e8d365ed0
+对象属性的状态由一组<i>特性</i>（attributes）描述，这些特性是定义其性质的内部值，如 <emu-xref href="#table-object-property-attributes"></emu-xref> 所示。除非显式规定，否则每个特性的初始值即为其默认值。
+
+@90efeb483f6e
+对象属性的特性
+
+@d3eab3fab536
+特性名
+
+@2c30a9b8d43a
+拥有该特性的属性类型
+
+@37f053d7df27
+值域
+
+@7078198f7cae
+默认值
+
+@55f8ebc805e6
+描述
+
+@726d94b6d147
+数据属性
+
+@8b4803aeef1c
+ECMAScript 语言值
+
+@800757287c75
+通过获取访问该属性时检索到的值。
+
+@4e64416d9eec
+Boolean
+
+@b3032e412cdb
+如果为 *false*，ECMAScript 代码使用 [[Set]] 更改该属性 [[Value]] 特性的尝试将不会成功。
+
+@506fc17a8da1
+访问器属性
+
+@e91af7ae59c9
+函数对象或 *undefined*
+
+@18fc24e6213b
+如果该值不是 *undefined*，每次对该属性执行获取访问时，都会以空参数列表调用其 [[Call]] 内部方法（<emu-xref href="#table-additional-essential-internal-methods-of-function-objects"></emu-xref>）以检索属性值。
+
+@68eba701e95a
+如果该值不是 *undefined*，每次对该属性执行设置访问时，都会以仅包含被赋予值的参数列表调用其 [[Call]] 内部方法（<emu-xref href="#table-additional-essential-internal-methods-of-function-objects"></emu-xref>）。属性的 [[Setter]] 内部方法所产生的效果可以（但不要求）影响后续调用该属性 [[Getter]] 内部方法所返回的值。
+
+@2ce8862afa32
+数据属性或访问器属性
+
+@3bf16cc3a699
+如果为 *true*，该属性会被 for-in 枚举所列举（见 <emu-xref href="#sec-for-in-and-for-of-statements"></emu-xref>）。否则，称该属性是不可枚举的。
+
+@4f4db6b5ba58
+如果为 *false*，则删除该属性、将其从数据属性改为访问器属性或从访问器属性改为数据属性、或者对其特性作任何修改（替换现有 [[Value]] 或将 [[Writable]] 设为 *false* 除外）的尝试都将失败。
+
+@10f92ecffd54
+对象内部方法与内部槽
+
+@e6c88ac1fc98
+在 ECMAScript 中，对象的实际语义通过称为<em>内部方法</em>（internal methods）的算法来规定。ECMAScript 引擎中的每个对象都关联着一组内部方法，用于定义其运行时行为。这些内部方法不是 ECMAScript 语言的一部分，本规范纯粹为了说明目的而定义它们。然而，ECMAScript 实现中的每个对象都必须按照与之关联的内部方法所规定的那样表现。实现这一点的具体方式由实现自行决定。
+
+@bff9a8b4e7c3
+内部方法名是多态的。这意味着在调用同一个内部方法名时，不同的对象值可以执行不同的算法。被调用内部方法的那个实际对象称为该次调用的“目标”。在运行时，如果某个算法的实现试图使用对象所不支持的内部方法，则会抛出 *TypeError* 异常。
+
+@77478b6921e4
+内部槽对应于与对象、Symbol 或私有名相关联、供各个 ECMAScript 规范算法使用的内部状态。内部槽不是对象属性，也不会被继承。根据具体内部槽的规定，此类状态可以由任意 ECMAScript 语言类型的值或特定 ECMAScript 规范类型的值构成。除非另有明确规定，否则内部槽是在创建对象、Symbol 或私有名的过程中分配的，且不得动态添加。除非另有规定，内部槽的初始值为 *undefined*。本规范中的多个算法都会创建带有内部槽的值。不过，ECMAScript 语言不提供直接操纵内部槽的途径。
+
+@4130d9f484cf
+所有对象都有一个名为 [[PrivateElements]] 的内部槽，它是一个由 PrivateElement 组成的列表。该列表表示对象的私有字段、私有方法和私有访问器的值。初始时为空列表。
+
+@2a831e844b3d
+在本规范中，内部方法和内部槽用双方括号 [[ ]] 括起来的名称来标识。
+
+@2df74b6d85df
+<emu-xref href="#table-essential-internal-methods"></emu-xref> 汇总了本规范所使用的、适用于由 ECMAScript 代码创建或操纵的所有对象的<em>基本内部方法</em>（essential internal methods）。每个对象都必须具有全部基本内部方法对应的算法。不过，并非所有对象都必然对这些方法使用相同的算法。
+
+@6ae0cf320b55
+<i>普通对象</i>（ordinary object）是指满足以下全部条件的对象：
+
+@f3522ad9fdda
+对于 <emu-xref href="#table-essential-internal-methods"></emu-xref> 中列出的内部方法，该对象使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中定义的那些方法。
+
+@f4d0bd353d30
+如果该对象具有 [[Call]] 内部方法，它使用的是 <emu-xref href="#sec-ecmascript-function-objects-call-thisargument-argumentslist"></emu-xref> 或 <emu-xref href="#sec-built-in-function-objects-call-thisargument-argumentslist"></emu-xref> 中定义的那个方法。
+
+@97efabc76824
+如果该对象具有 [[Construct]] 内部方法，它使用的是 <emu-xref href="#sec-ecmascript-function-objects-construct-argumentslist-newtarget"></emu-xref> 或 <emu-xref href="#sec-built-in-function-objects-construct-argumentslist-newtarget"></emu-xref> 中定义的那个方法。
+
+@75aafc124b36
+<i>奇异对象</i>（exotic object）是指不是普通对象的对象。
+
+@bc223a29c5f3
+本规范通过对象的内部方法来识别不同种类的奇异对象。一个在行为上等价于某种特定奇异对象（例如 Array 奇异对象或绑定函数奇异对象）、但并不具备该种类所规定的同一组内部方法的对象，不被识别为该种类的奇异对象。
+
+@226019045d4f
+<emu-xref href="#table-essential-internal-methods"></emu-xref> 及其他类似表格描述了每个内部方法的调用模式。调用模式总是包含一个用圆括号括起来的描述性参数名称列表。
+
+@1f6ab74c5ad9
+除了参数之外，内部方法始终能够访问作为该方法调用目标的对象。
+
+@134e9ac62969
+内部方法隐式返回一个完成记录，要么是包裹其调用模式所示返回类型值的正常完成，要么是抛出完成。
+
+@8245eb4715d9
+基本内部方法
+
+@80915a44fb52
+内部方法
+
+@15225baac48f
+定义
+
+@526a6f877b27
+确定为本对象提供继承属性的对象。*null* 值表示不存在这样的对象。
+
+@7282d5c4a19a
+在本规范中，它在以下类型中有定义；宿主可以提供自带定义的额外类型：
+
+@598a6fba91cd
+将本对象与另一个提供继承属性的对象关联起来。传入 *null* 表示没有提供继承属性的对象。返回 *true* 表示操作成功完成，返回 *false* 表示操作未成功。
+
+@e9b336123f65
+确定是否允许向本对象添加额外属性。
+
+@c87e564f8666
+控制是否可以向本对象添加新属性。如果操作成功返回 *true*，如果操作未成功返回 *false*。
+
+@212ae8a97728
+返回本对象中键为 _propertyKey_ 的自有属性的属性描述符，如果不存在这样的属性则返回 *undefined*。
+
+@f6d532022bbb
+创建或修改键为 _propertyKey_ 的自有属性，使其具有 _propertyDesc_ 所描述的状态。如果操作成功返回 *true*，如果属性无法创建或更新返回 *false*。
+
+@7977bfc9e13a
+返回一个 Boolean，表明本对象是否已经拥有键为 _propertyKey_ 的自有属性或继承属性。
+
+@25fca4ca7311
+从本对象返回键为 _propertyKey_ 的属性的值。如果必须执行 ECMAScript 代码来检索属性值，则在求值该代码时将 _receiver_ 用作 *this* 值。
+
+@fcd56b7849da
+将键为 _propertyKey_ 的属性的值设为 _value_。如果必须执行 ECMAScript 代码来设置属性值，则在求值该代码时将 _receiver_ 用作 *this* 值。如果属性值已被设置返回 *true*，如果无法设置返回 *false*。
+
+@573aa28c7e7a
+从本对象中移除键为 _propertyKey_ 的自有属性。如果该属性未被删除且仍然存在，返回 *false*。如果该属性已被删除或本就不存在，返回 *true*。
+
+@dce728fb3bf5
+返回一个列表，其元素为该对象的所有自有属性键。
+
+@16a1e3edce00
+<emu-xref href="#table-additional-essential-internal-methods-of-function-objects"></emu-xref> 汇总了可作为函数调用的对象所支持的额外基本内部方法。<i>函数对象</i>（function object）是支持 [[Call]] 内部方法的对象。<i>构造函数</i>（constructor）是支持 [[Construct]] 内部方法的对象。每个支持 [[Construct]] 的对象都必须支持 [[Call]]；也就是说，每个构造函数都必须是函数对象。因此，构造函数也可以称为<em>构造函数</em>（constructor function）或<em>构造函数对象</em>（constructor function object）。
+
+@675b7f9e4581
+函数对象的额外基本内部方法
+
+@0af751997936
+执行与本对象关联的代码。通过函数调用表达式触发。传入该内部方法的参数是一个 *this* 值，以及一个其元素为调用表达式传给函数的各个参数的列表。实现此内部方法的对象是<em>可调用的</em>（callable）。
+
+@c79721e43f1a
+创建一个对象。通过 `new` 运算符或 `super` 调用触发。该内部方法的第一个参数是一个列表，其元素为构造函数调用或 `super` 调用的各个参数。第二个参数是最初应用 `new` 运算符的那个对象。实现此内部方法的对象称为<em>构造函数</em>。函数对象不一定是构造函数，此类非构造函数函数对象没有 [[Construct]] 内部方法。
+
+@78de9e27348a
+普通对象和标准奇异对象的基本内部方法的语义在条款 <emu-xref href="#sec-ordinary-and-exotic-objects-behaviours"></emu-xref> 中规定。如果实现不支持奇异对象某个内部方法的任何规范用法，则在尝试使用时必须抛出 *TypeError* 异常。
+
+@e8de1687fd91
+基本内部方法的不变量
+
+@2158f72a13cb
+ECMAScript 引擎中对象的内部方法必须遵守下面规定的不变量列表。普通 ECMAScript 对象以及本规范中的所有标准奇异对象都维护这些不变量。ECMAScript Proxy 对象通过对调用 [[ProxyHandler]] 对象上的陷阱（trap）所得结果进行运行时检查来维护这些不变量。
+
+@c19052c5fbc1
+任何由实现提供的奇异对象也必须为这些对象维护这些不变量。违反这些不变量可能导致 ECMAScript 代码出现不可预测的行为并引发安全问题。但是，违反这些不变量绝不得危及实现的内存安全。
+
+@adb9352d491f
+实现不得允许以任何方式绕过这些不变量，例如通过提供实现基本内部方法的功能但不强制执行其不变量的替代接口。
+
+@faa29fdadafc
+定义：
+
+@aa3f19e1badc
+内部方法的<em>目标</em>（target）是在其上调用该内部方法的对象。
+
+@dbc8cc8103f4
+如果已观察到目标从其 [[IsExtensible]] 内部方法返回 *false*，或从其 [[PreventExtensions]] 内部方法返回 *true*，则该目标是<em>不可扩展的</em>（non-extensible）。
+
+@622a3d9d528d
+<em>不存在的</em>（non-existent）属性是指在不可扩展的目标上不作为自有属性存在的属性。
+
+@48831236a535
+所有对 <em>SameValue</em> 的引用都遵循 SameValue 算法的定义。
+
+@2f0f4aca16fc
+返回值：
+
+@4e63986a57a7
+内部方法返回的值必须是包含下面为该内部方法所示的“正常返回类型”值的正常完成，或者是其 [[Value]] 为 ECMAScript 语言值的抛出完成。
+
+@7995f9ea0c3f
+正常返回类型为 Object 或 Null。
+
+@11fc9cdad38b
+如果目标不可扩展，且 [[GetPrototypeOf]] 返回值 _proto_，则之后对 [[GetPrototypeOf]] 的任何调用都应当返回与 _proto_ 满足 SameValue 的值。
+
+@636dc62c4a34
+对象的原型链应当具有有限长度（也就是说，从任意对象出发，对其结果递归应用 [[GetPrototypeOf]] 内部方法最终应当到达 *null* 值）。然而，如果原型链包含任何不使用普通对象 [[GetPrototypeOf]] 定义的奇异对象，则该要求不能作为对象级不变量强制执行。这样的循环原型链在访问对象属性时可能会导致无限循环。
+
+@bb54a7e37c82
+正常返回类型为 Boolean。
+
+@2f3ef6516af3
+如果目标不可扩展，则 [[SetPrototypeOf]] 必须返回 *false*，除非 _proto_ 与目标已观察到的 [[GetPrototypeOf]] 值满足 SameValue。
+
+@aafc6ccad8e5
+如果 [[IsExtensible]] 返回 *false*，则之后在目标上对 [[IsExtensible]] 的所有调用都必须返回 *false*。
+
+@11f22b787e17
+如果 [[PreventExtensions]] 返回 *true*，则之后在目标上对 [[IsExtensible]] 的所有调用都必须返回 *false*，并且目标现在被视为不可扩展的。
+
+@af00d953b688
+正常返回类型为 Property Descriptor 或 Undefined。
+
+@bd15f829ef3a
+如果返回值是一个属性描述符，则它必须是一个完整填充的属性描述符。
+
+@6572315b44a3
+如果 _propertyKey_ 被描述为不可配置、不可写的自有数据属性，则之后对 [[GetOwnProperty]] ( _propertyKey_ ) 的所有调用都必须返回其 [[Value]] 与 _propertyKey_ 的 [[Value]] 特性满足 SameValue 的属性描述符。
+
+@e2d095a3a051
+如果 _propertyKey_ 除 [[Writable]] 和 [[Value]] 之外的特性可能会随时间变化，或者该属性可能会被删除，则 _propertyKey_ 的 [[Configurable]] 特性必须为 *true*。
+
+@b7c3adf07c9c
+如果 [[Writable]] 特性可能从 *false* 变为 *true*，则 [[Configurable]] 特性必须为 *true*。
+
+@339ab9d09e52
+如果目标不可扩展且 _propertyKey_ 不存在，则之后在目标上对 [[GetOwnProperty]] (_propertyKey_) 的所有调用都必须将 _propertyKey_ 描述为不存在（即 [[GetOwnProperty]] (_propertyKey_) 必须返回 *undefined*）。
+
+@ee3528f9c463
+作为第三条不变量的推论，如果一个属性被描述为数据属性并且它可能随时间返回不同的值，那么即使没有通过其他基本内部方法暴露更改该值的机制，其 [[Writable]] 和 [[Configurable]] 特性中也必须至少有一个为 *true*。
+
+@38d906835189
+如果 _propertyKey_ 先前已被观察到是目标的不可配置自有属性，则 [[DefineOwnProperty]] 必须返回 *false*，除非满足以下条件之一：
+
+@a3050d6a1a41
+_propertyKey_ 是可写的数据属性。不可配置的可写数据属性可以更改为不可配置的不可写数据属性。
+
+@1a5c78a0876d
+_propertyDesc_ 的所有特性与 _propertyKey_ 的对应特性均满足 SameValue。
+
+@28848d872c45
+如果目标不可扩展且 _propertyKey_ 是不存在的自有属性，则 [[DefineOwnProperty]] (_propertyKey_, _propertyDesc_) 必须返回 *false*。也就是说，不可扩展的目标对象不能通过新属性进行扩展。
+
+@4297551f3931
+如果 _propertyKey_ 先前已被观察到是目标的不可配置自有数据属性或自有访问器属性，则 [[HasProperty]] 必须返回 *true*。
+
+@1518ac01315c
+正常返回类型为任意 ECMAScript 语言类型。
+
+@d8c2af608fca
+如果 _propertyKey_ 先前已被观察到是目标的不可配置、不可写且值为 _value_ 的自有数据属性，则 [[Get]] 必须返回与 _value_ 满足 SameValue 的值。
+
+@10d9326227a8
+如果 _propertyKey_ 先前已被观察到是目标的不可配置自有访问器属性且其 [[Getter]] 特性为 *undefined*，则 [[Get]] 操作必须返回 *undefined*。
+
+@afe07e81173f
+如果 _propertyKey_ 先前已被观察到是目标的不可配置、不可写的自有数据属性，则 [[Set]] 必须返回 *false*，除非 _value_ 与 _propertyKey_ 的 [[Value]] 特性满足 SameValue。
+
+@605fca1e9ba5
+如果 _propertyKey_ 先前已被观察到是目标的不可配置自有访问器属性且其 [[Setter]] 特性为 *undefined*，则 [[Set]] 操作必须返回 *false*。
+
+@be9e3f942d2a
+如果 _propertyKey_ 先前已被观察到是目标的不可配置自有数据属性或自有访问器属性，则 [[Delete]] 必须返回 *false*。
+
+@cb09f98d5674
+正常返回类型为 List。
+
+@5e791d2d6588
+返回的列表不得包含任何重复条目。
+
+@c7725425c290
+返回列表的每个元素都必须是一个属性键。
+
+@d3e6335db24c
+返回的列表必须至少包含先前已观察到的所有不可配置自有属性的键。
+
+@01af2a789182
+如果目标不可扩展，则返回的列表必须只包含目标中通过 [[GetOwnProperty]] 可观察到的全部自有属性的键。
+
+@7e7c7cabdcc1
+正常返回类型为 Object。
+
+@9c759e14cbe7
+目标也必须具有 [[Call]] 内部方法。
+
+@cefa60bc5317
+知名内建对象
+
+@7b28e515eedf
+知名内建对象（well-known intrinsics）是本规范的算法显式引用的内置对象，通常具有特定于 Realm 的同一性。除非另有规定，每个内建对象实际上对应于一组相似的对象，每个 Realm 各有一个。
+
+@01c5f6edd9ee
+在本规范中，像 %name% 这样的引用表示与当前 Realm 关联、对应于该名称的内建对象。像 %name.a.b% 这样的引用表示如同在任何 ECMAScript 代码求值之前访问内建对象 %name% 的 *"a"* 属性值的 *"b"* 属性一样。当前 Realm 及其内建对象的确定见 <emu-xref href="#sec-execution-contexts"></emu-xref>。知名内建对象列于 <emu-xref href="#table-well-known-intrinsic-objects"></emu-xref>。
+
+@abb3ef93ac5e
+内建名称
+
+@6084b6ae02b5
+全局名称
+
+@13eda6dbbc60
+ECMAScript 语言关联
+
+@9b3560221fad
+`AggregateError` 构造函数（<emu-xref href="#sec-aggregate-error-constructor"></emu-xref>）
+
+@d092ac45938a
+`Array` 构造函数（<emu-xref href="#sec-array-constructor"></emu-xref>）
+
+@e9174379e91d
+`ArrayBuffer` 构造函数（<emu-xref href="#sec-arraybuffer-constructor"></emu-xref>）
+
+@c191cad13ec2
+Array 迭代器对象的原型（<emu-xref href="#sec-array-iterator-objects"></emu-xref>）
+
+@315b8584afc7
+`AsyncDisposableStack` 构造函数（<emu-xref href="#sec-asyncdisposablestack-constructor"></emu-xref>）
+
+@7da7fabdbed5
+Async-from-Sync 迭代器对象的原型（<emu-xref href="#sec-async-from-sync-iterator-objects"></emu-xref>）
+
+@bdd7f1eddcd7
+异步函数对象的构造函数（<emu-xref href="#sec-async-function-constructor"></emu-xref>）
+
+@2671f4ccee34
+异步生成器函数对象的构造函数（<emu-xref href="#sec-asyncgeneratorfunction-constructor"></emu-xref>）
+
+@036eca2e34c5
+异步生成器对象的原型（<emu-xref href="#sec-asyncgenerator-objects"></emu-xref>）
+
+@e4ed01392548
+所有标准内置异步迭代器对象都间接继承自的一个对象
+
+@c6d4e0728f03
+`Atomics` 对象（<emu-xref href="#sec-atomics-object"></emu-xref>）
+
+@973140ed4e61
+`BigInt` 构造函数（<emu-xref href="#sec-bigint-constructor"></emu-xref>）
+
+@e8303ae9bf25
+`BigInt64Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@00c0d7be7a10
+`BigUint64Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@1fb2d1f1e60d
+`Boolean` 构造函数（<emu-xref href="#sec-boolean-constructor"></emu-xref>）
+
+@3d8ad50ed57a
+`DataView` 构造函数（<emu-xref href="#sec-dataview-constructor"></emu-xref>）
+
+@957dc19be220
+`Date` 构造函数（<emu-xref href="#sec-date-constructor"></emu-xref>）
+
+@abdc31ba59d8
+`decodeURI` 函数（<emu-xref href="#sec-decodeuri-encodeduri"></emu-xref>）
+
+@8eb39c292ffe
+`decodeURIComponent` 函数（<emu-xref href="#sec-decodeuricomponent-encodeduricomponent"></emu-xref>）
+
+@b199444d68b0
+`DisposableStack` 构造函数（<emu-xref href="#sec-disposablestack-constructor"></emu-xref>）
+
+@d96421026506
+`encodeURI` 函数（<emu-xref href="#sec-encodeuri-uri"></emu-xref>）
+
+@690046a45f45
+`encodeURIComponent` 函数（<emu-xref href="#sec-encodeuricomponent-uricomponent"></emu-xref>）
+
+@0440fbb92d1f
+`Error` 构造函数（<emu-xref href="#sec-error-constructor"></emu-xref>）
+
+@bb0be0fbc200
+`eval` 函数（<emu-xref href="#sec-eval-x"></emu-xref>）
+
+@f6fa2e6b3428
+`EvalError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-evalerror"></emu-xref>）
+
+@833013bb47c7
+`FinalizationRegistry` 构造函数（<emu-xref href="#sec-finalization-registry-constructor"></emu-xref>）
+
+@543994841088
+`Float16Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@1326b0968bb9
+`Float32Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@742903bc3679
+`Float64Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@20a9bd988a22
+For-In 迭代器对象的原型（<emu-xref href="#sec-for-in-iterator-objects"></emu-xref>）
+
+@26e3fb84f87e
+`Function` 构造函数（<emu-xref href="#sec-function-constructor"></emu-xref>）
+
+@725d14b7c345
+生成器函数对象的构造函数（<emu-xref href="#sec-generatorfunction-constructor"></emu-xref>）
+
+@ffb8f27487db
+生成器对象的原型（<emu-xref href="#sec-generator-objects"></emu-xref>）
+
+@1a8358df2a3b
+`Int8Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@815bab59f1a8
+`Int16Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@6f619d75a1b3
+`Int32Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@50704c35d752
+`isFinite` 函数（<emu-xref href="#sec-isfinite-number"></emu-xref>）
+
+@14d2a45815a1
+`isNaN` 函数（<emu-xref href="#sec-isnan-number"></emu-xref>）
+
+@e82db40ac2c7
+`Iterator` 构造函数（<emu-xref href="#sec-iterator-constructor"></emu-xref>）
+
+@8f45786a3dd7
+迭代器辅助对象的原型（<emu-xref href="#sec-%iteratorhelperprototype%-object"></emu-xref>）
+
+@c7f3c7e827d0
+`JSON` 对象（<emu-xref href="#sec-json-object"></emu-xref>）
+
+@22b1f1cc796f
+`Map` 构造函数（<emu-xref href="#sec-map-constructor"></emu-xref>）
+
+@1bc500c9c653
+Map 迭代器对象的原型（<emu-xref href="#sec-map-iterator-objects"></emu-xref>）
+
+@53f5ed4d01d0
+`Math` 对象（<emu-xref href="#sec-math-object"></emu-xref>）
+
+@e459cdc73f8e
+`Number` 构造函数（<emu-xref href="#sec-number-constructor"></emu-xref>）
+
+@0df4fc17b94d
+`Object` 构造函数（<emu-xref href="#sec-object-constructor"></emu-xref>）
+
+@d384e132832b
+`parseFloat` 函数（<emu-xref href="#sec-parsefloat-string"></emu-xref>）
+
+@ea2e41ef14d8
+`parseInt` 函数（<emu-xref href="#sec-parseint-string-radix"></emu-xref>）
+
+@1a79b80e397f
+`Promise` 构造函数（<emu-xref href="#sec-promise-constructor"></emu-xref>）
+
+@97ab4ed7d7f3
+`Proxy` 构造函数（<emu-xref href="#sec-proxy-constructor"></emu-xref>）
+
+@f00e93d02d90
+`RangeError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-rangeerror"></emu-xref>）
+
+@5f5118a03121
+`ReferenceError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-referenceerror"></emu-xref>）
+
+@f456af6ece08
+`Reflect` 对象（<emu-xref href="#sec-reflect-object"></emu-xref>）
+
+@bbdfd60f8c8b
+`RegExp` 构造函数（<emu-xref href="#sec-regexp-constructor"></emu-xref>）
+
+@b518b816da4a
+RegExp 字符串迭代器对象的原型（<emu-xref href="#sec-regexp-string-iterator-objects"></emu-xref>）
+
+@c4170864c465
+`Set` 构造函数（<emu-xref href="#sec-set-constructor"></emu-xref>）
+
+@9f49e78b05b9
+Set 迭代器对象的原型（<emu-xref href="#sec-set-iterator-objects"></emu-xref>）
+
+@e0244539e1a4
+`SharedArrayBuffer` 构造函数（<emu-xref href="#sec-sharedarraybuffer-constructor"></emu-xref>）
+
+@45fc98f8cb08
+`String` 构造函数（<emu-xref href="#sec-string-constructor"></emu-xref>）
+
+@b58e8ac7be2c
+String 迭代器对象的原型（<emu-xref href="#sec-string-iterator-objects"></emu-xref>）
+
+@8c400623ab62
+`SuppressedError` 构造函数（<emu-xref href="#sec-suppressederror-constructor"></emu-xref>）
+
+@c2534cde1912
+`Symbol` 构造函数（<emu-xref href="#sec-symbol-constructor"></emu-xref>）
+
+@f9d1c126451a
+`SyntaxError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-syntaxerror"></emu-xref>）
+
+@defe95ca3b56
+一个无条件抛出新的 %TypeError% 实例的函数对象
+
+@97671fe20f7c
+所有类型化数组（TypedArray）构造函数的超类（<emu-xref href="#sec-%typedarray%-intrinsic-object"></emu-xref>）
+
+@a2ad34ee18ec
+`TypeError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-typeerror"></emu-xref>）
+
+@b8179c54593b
+`Uint8Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@32d4a40e7f17
+`Uint8ClampedArray` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@c797cdcf91aa
+`Uint16Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@ff53575d9b24
+`Uint32Array` 构造函数（<emu-xref href="#sec-typedarray-objects"></emu-xref>）
+
+@9fc37030875d
+`URIError` 构造函数（<emu-xref href="#sec-native-error-types-used-in-this-standard-urierror"></emu-xref>）
+
+@5d834b123c9d
+`WeakMap` 构造函数（<emu-xref href="#sec-weakmap-constructor"></emu-xref>）
+
+@37fd97a9ad1c
+`WeakRef` 构造函数（<emu-xref href="#sec-weak-ref-constructor"></emu-xref>）
+
+@37695f8d251d
+`WeakSet` 构造函数（<emu-xref href="#sec-weakset-constructor"></emu-xref>）
+
+@4a6bff6f59b5
+`Iterator.from` 所返回的包装迭代器对象的原型（<emu-xref href="#sec-%wrapforvaliditeratorprototype%-object"></emu-xref>）
+
+@3c1cd4e106cd
+其他条目见 <emu-xref href="#table-additional-well-known-intrinsic-objects"></emu-xref>。
+
+@cec519c48179
+ECMAScript 规范类型
+
+@4591bb4e23a0
+规范类型对应于算法中用于描述 ECMAScript 语言结构和 ECMAScript 语言类型语义的元值。规范类型包括 Reference Record、List、Completion Record、Property Descriptor、Environment Record、Abstract Closure 和 Data Block。规范类型的值是规范中的人为产物，不一定对应于 ECMAScript 实现中的任何特定实体。规范类型的值可用于描述 ECMAScript 表达式求值的中间结果，但这些值不能存储为对象的属性或 ECMAScript 语言变量的值。
+
+@f647bf47ba3a
+Enum 规范类型
+
+@ddf7ba3e5a8c
+<i>枚举</i>（Enums）是本规范内部的值，不能从 ECMAScript 代码直接观察到。枚举采用无衬线字体的短横线分隔形式（~sans-serif~）表示。例如，完成记录的 [[Type]] 字段取值为 ~normal~、~return~ 或 ~throw~ 等。枚举除了名称之外没有任何特征。枚举的名称除了用来将其与其他枚举区分开来之外没有任何其他用途，也不暗示其在上下文中的用法或含义。
+
+@7cbd99b0aeb1
+List 与 Record 规范类型
+
+@bb640a3b0083
+<i>列表</i>（List）类型用于说明 `new` 表达式中的参数列表（见 <emu-xref href="#sec-argument-lists"></emu-xref>）、函数调用以及其他需要简单有序值列表的算法的求值过程。List 类型的值就是包含各个独立值的列表元素的有序序列。这些序列可以是任意长度。列表元素可以使用从 0 开始的索引随机访问。为记法方便，可以使用类数组语法来访问列表元素。例如，_args_[2] 是“列表 _args_ 的第 3 个元素”的简写。
+
+@622485bbc471
+当算法遍历一个列表的元素而未指定顺序时，所用的顺序就是列表中元素的顺序。
+
+@597398bcd62e
+为本规范中的记法方便，可以使用字面量语法来表示一个新的列表值。例如，« 1, 2 » 定义一个包含两个元素的列表值，每个元素都初始化为指定的值。新的空列表可以表示为 « »。
+
+@9a18ba15c9fc
+在本规范中，短语“_A_、_B_、... 的<i>列表拼接</i>（list-concatenation）”（其中每个参数都是一个可能为空的列表）表示一个新的列表值，其元素是把（按顺序排列的）各个参数的元素（按顺序）拼接起来的结果。
+
+@5d16517c0db6
+应用于 String 列表时，短语“按<i>字典序码元顺序</i>（lexicographic code unit order）排序”指的是按每个码元的数值排序直至较短字符串的长度，如果全部相等则把较短的字符串排在较长的字符串之前，如抽象操作 IsLessThan 中所述。
+
+@5956e1b29062
+<i>记录</i>（Record）类型用于描述本规范算法中的数据聚合。Record 类型的值由一个或多个具名字段组成。每个字段的值是一个 ECMAScript 语言值或规范值。字段名总是用双方括号括起来，例如 [[Value]]。
+
+@bb1458e61694
+为本规范中的记法方便，可以使用类对象字面量语法来表示一个记录。例如，{ [[Field1]]: 42, [[Field2]]: *false*, [[Field3]]: ~empty~ } 定义一个具有三个字段的记录，每个字段都初始化为指定的值。字段名的顺序无关紧要。任何未显式列出的字段均视为不存在。
+
+@defef9e2331a
+在规范文本和算法中，可以使用点号记法来引用记录的特定字段。例如，如果 R 是上一段所示的记录，则 R.[[Field2]] 是“R 中名为 [[Field2]] 的字段”的简写。
+
+@31cbeb8e62cb
+常用记录字段组合的模式可以命名，该名称可以用作字面量记录的前缀，以标识正在描述的特定聚合种类。例如：PropertyDescriptor { [[Value]]: 42, [[Writable]]: *false*, [[Configurable]]: *true* }。
+
+@6364a20221f2
+Set 与 Relation 规范类型
+
+@2107f426b79c
+<em>集合</em>（Set）类型用于说明内存模型中使用的无序元素集合。它与同名的 ECMAScript 集合类型不同。为消除歧义，本规范中将 ECMAScript 集合的实例一律称为“Set 对象”。Set 类型的值是元素的简单集合，其中任何元素都不会出现超过一次。可以向集合添加元素和从集合移除元素。集合之间可以进行并、交或差运算。
+
+@4e36abbacc48
+<i>关系</i>（Relation）类型用于说明对集合的约束。Relation 类型的值是取自其值域的值的有序对组成的集合。例如，内存事件上的关系是内存事件有序对组成的集合。对于关系 _R_ 以及 _R_ 值域中的两个值 _a_ 和 _b_，_a_ _R_ _b_ 是“有序对 (_a_, _b_) 是 _R_ 的成员”的简写。如果一个关系是满足某些条件的最小关系，则称该关系是关于这些条件的<i>最小关系</i>（least Relation）。
+
+@9bcee8c64f08
+<i>严格偏序</i>（strict partial order）是指满足下列条件的关系值 _R_。
+
+@2f4ae6c1aba5
+对于 _R_ 定义域中的所有 _a_、_b_ 和 _c_：
+
+@bbe61364f6a1
+_a_ _R_ _a_ 不成立，且
+
+@9f9d79560681
+如果 _a_ _R_ _b_ 且 _b_ _R_ _c_，则 _a_ _R_ _c_。
+
+@86c127d5e80f
+上述两条性质分别称为反自反性和传递性。
+
+@474f5040d4be
+<i>严格全序</i>（strict total order）是指满足下列条件的关系值 _R_。
+
+@947dc8dfd373
+_a_ 是 _b_，或 _a_ _R_ _b_，或 _b_ _R_ _a_，且
+
+@47511ea8f9ef
+上述三条性质分别称为完全性、反自反性和传递性。
+
+@988f5aa32f44
+Completion Record 规范类型
+
+@6db1bed12ac9
+<i>完成记录</i>（Completion Record）规范类型用于说明运行时值和控制流的传播，例如执行非局部控制转移的语句（`break`、`continue`、`return` 和 `throw`）的行为。
+
+@a105a3c07674
+完成记录具有 <emu-xref href="#table-completion-record-fields"></emu-xref> 中定义的字段。
+
+@87f8b1103b96
+完成记录字段
+
+@aae2da294e74
+字段名
+
+@8dce170de238
+值
+
+@19cd7d185cfd
+含义
+
+@a7dbb13000d3
+~normal~、~break~、~continue~、~return~ 或 ~throw~
+
+@6fbdac6371f0
+所发生的完成的类型。
+
+@45eeca7c5543
+除完成记录以外的任意值
+
+@6c7588be6191
+产生的值。
+
+@6629a339b8eb
+String 或 ~empty~
+
+@f9de0c6ad899
+定向控制转移的目标标签。当 [[Type]] 既不是 ~break~ 也不是 ~continue~ 时，它必须为 ~empty~。
+
+@3b28c7505ff3
+以下简写术语有时用来指代完成记录。
+
+@6e3b7ddcd3c0
+<i>正常完成</i>（normal completion）指任何 [[Type]] 值为 ~normal~ 的完成记录。
+
+@c1dc774737c5
+<i>break 完成</i>（break completion）指任何 [[Type]] 值为 ~break~ 的完成记录。
+
+@1d71e143abca
+<i>continue 完成</i>（continue completion）指任何 [[Type]] 值为 ~continue~ 的完成记录。
+
+@27efe2207dd2
+<i>return 完成</i>（return completion）指任何 [[Type]] 值为 ~return~ 的完成记录。
+
+@f809270c7b8e
+<i>抛出完成</i>（throw completion）指任何 [[Type]] 值为 ~throw~ 的完成记录。
+
+@28ff13933d3a
+<i>突然完成</i>（abrupt completion）指任何 [[Type]] 值不是 ~normal~ 的完成记录。
+
+@e60fb9088d9d
+<i>包含某种类型值的正常完成</i>（normal completion containing）指 [[Value]] 字段中具有该类型值的正常完成。
+
+@baf170ff67a7
+本规范中定义的可调用对象只返回正常完成或抛出完成。返回任何其他种类的完成记录均视为编辑错误。
+
+@fc8f7f69390e
+实现定义的可调用对象必须返回正常完成或抛出完成。
+
+@f1fe13e1f691
+返回 Completion Record { [[Type]]: ~normal~, [[Value]]: _value_, [[Target]]: ~empty~ }。
+
+@3621cfbf93ad
+返回 Completion Record { [[Type]]: ~throw~, [[Value]]: _value_, [[Target]]: ~empty~ }。
+
+@2f7078b0c7fa
+返回 Completion Record { [[Type]]: ~return~, [[Value]]: _value_, [[Target]]: ~empty~ }。
+
+@fad8359b4d3f
+断言：如果 _completionRecord_ 是 return 完成或抛出完成，则 _completionRecord_.[[Value]] 不是 ~empty~。
+
+@b516a6939666
+如果 _completionRecord_.[[Value]] 不是 ~empty~，返回 ? _completionRecord_。
+
+@c27d55e80f31
+返回 Completion Record { [[Type]]: _completionRecord_.[[Type]], [[Value]]: _value_, [[Target]]: _completionRecord_.[[Target]] }。
+
+@5bbd36754334
+Reference Record 规范类型
+
+@e2d3567ea630
+<i>引用记录</i>（Reference Record）类型用于说明诸如 `delete`、`typeof`、赋值运算符、`super` 关键字及其他语言功能的行为。例如，赋值运算的左操作数预期会产生一个引用记录。
+
+@99c136355cc9
+引用记录是一个已解析的名称绑定或（可能尚未解析的）属性绑定；其字段由 <emu-xref href="#table-reference-record-fields"></emu-xref> 定义。
+
+@6c2af79ac522
+引用记录字段
+
+@2c1a4acda869
+ECMAScript 语言值、环境记录或 ~unresolvable~
+
+@6aa4f89447bf
+持有该绑定的值或环境记录。[[Base]] 为 ~unresolvable~ 表示该绑定无法解析。
+
+@51f95fc7619e
+ECMAScript 语言值或私有名
+
+@1f444c8fcef8
+绑定的名称。如果 [[Base]] 值是环境记录，则总是 String。否则，在执行 ToPropertyKey 之前可以是除 String 或 Symbol 之外的 ECMAScript 语言值。
+
+@c97daf21992f
+如果该引用记录源自严格模式代码则为 *true*，否则为 *false*。
+
+@358d10934a08
+ECMAScript 语言值或 ~empty~
+
+@927f4965b6f5
+如果不是 ~empty~，该引用记录表示使用 `super` 关键字表达的属性绑定；它称为<i>Super 引用记录</i>（Super Reference Record），其 [[Base]] 值永远不会是环境记录。在这种情况下，[[ThisValue]] 字段保存创建该引用记录时的 *this* 值。
+
+@68b00b978a0f
+本规范中使用下列抽象操作来操纵引用记录：
+
+@2263bf614e4b
+如果 _refRecord_.[[Base]] 是 ~unresolvable~，返回 *false*。
+
+@adc0e25525e1
+如果 _refRecord_.[[Base]] 是环境记录，返回 *false*。
+
+@ecc7399c1024
+如果 _refRecord_.[[Base]] 是 ~unresolvable~，返回 *true*。
+
+@b65dd6527b9d
+如果 _refRecord_.[[ThisValue]] 是 ~empty~，返回 *false*。
+
+@474db8daf185
+如果 _refRecord_.[[ReferencedName]] 是私有名，返回 *true*。
+
+@ef835b0ea6e4
+如果 _refRecord_ 不是引用记录，返回 _refRecord_。
+
+@d310e4614ad5
+如果 IsUnresolvableReference(_refRecord_) 是 *true*，抛出 *ReferenceError* 异常。
+
+@092d7b88d728
+如果 IsPropertyReference(_refRecord_) 是 *true*，则
+
+@ccdf2078b3ac
+令 _baseObj_ 为 ? ToObject(_refRecord_.[[Base]])。
+
+@2a2781956842
+如果 IsPrivateReference(_refRecord_) 是 *true*，则
+
+@39831f9a9af1
+返回 ? PrivateGet(_baseObj_, _refRecord_.[[ReferencedName]])。
+
+@51f70fcc1490
+如果 _refRecord_.[[ReferencedName]] 不是属性键，则
+
+@47057b7d7410
+将 _refRecord_.[[ReferencedName]] 设为 ? ToPropertyKey(_refRecord_.[[ReferencedName]])。
+
+@9240213dd3e1
+返回 ? <emu-meta effects="user-code">_baseObj_.[[Get]](_refRecord_.[[ReferencedName]], GetThisValue(_refRecord_))</emu-meta>。
+
+@a1dd3c4def94
+令 _base_ 为 _refRecord_.[[Base]]。
+
+@4daf986f2d96
+断言：_base_ 是一个环境记录。
+
+@943bbb43cfe5
+返回 ? <emu-meta effects="user-code">_base_.GetBindingValue(_refRecord_.[[ReferencedName]], _refRecord_.[[Strict]])</emu-meta>（见 <emu-xref href="#sec-environment-records"></emu-xref>）。
+
+@64db0ecdaa49
+步骤 <emu-xref href="#step-getvalue-toobject"></emu-xref> 中可能创建的对象在上述抽象操作和普通对象 [[Get]] 内部方法之外是不可访问的。实现可以选择避免实际创建该对象。
+
+@855e558f4b92
+如果 _refRecord_ 不是引用记录，抛出 *ReferenceError* 异常。
+
+@d4a2a824fc67
+如果 IsUnresolvableReference(_refRecord_) 是 *true*，则
+
+@d0522f029dd4
+如果 _refRecord_.[[Strict]] 是 *true*，抛出 *ReferenceError* 异常。
+
+@4fdba440464b
+令 _globalObj_ 为 GetGlobalObject()。
+
+@c361e5991387
+执行 ? Set(_globalObj_, _refRecord_.[[ReferencedName]], _value_, *false*)。
+
+@629b516f9d21
+返回 ~unused~。
+
+@173c417b2d6e
+返回 ? PrivateSet(_baseObj_, _refRecord_.[[ReferencedName]], _value_)。
+
+@f40faaeeb633
+令 _succeeded_ 为 ? <emu-meta effects="user-code">_baseObj_.[[Set]](_refRecord_.[[ReferencedName]], _value_, GetThisValue(_refRecord_))</emu-meta>。
+
+@aa3b1e28ea17
+如果 _succeeded_ 是 *false* 且 _refRecord_.[[Strict]] 是 *true*，抛出 *TypeError* 异常。
+
+@51c4a9eee2c1
+返回 ? <emu-meta effects="user-code">_base_.SetMutableBinding(_refRecord_.[[ReferencedName]], _value_, _refRecord_.[[Strict]])</emu-meta>（见 <emu-xref href="#sec-environment-records"></emu-xref>）。
+
+@141a95a75148
+步骤 <emu-xref href="#step-putvalue-toobject"></emu-xref> 中可能创建的对象在上述抽象操作和普通对象 [[Set]] 内部方法之外是不可访问的。实现可以选择避免实际创建该对象。
+
+@40eaafdacc72
+断言：IsPropertyReference(_refRecord_) 是 *true*。
+
+@b3ec68b37bcd
+如果 IsSuperReference(_refRecord_) 是 *true*，返回 _refRecord_.[[ThisValue]]。
+
+@57391c22f926
+返回 _refRecord_.[[Base]]。
+
+@4cf6e50257f2
+断言：IsUnresolvableReference(_refRecord_) 是 *false*。
+
+@563a3d39c490
+返回 ? _base_.InitializeBinding(_refRecord_.[[ReferencedName]], _value_)。
+
+@e8c6cbb9fb0b
+令 _privateEnv_ 为正在运行的执行上下文的 PrivateEnvironment。
+
+@9fc718969d4f
+断言：_privateEnv_ 不是 *null*。
+
+@52a5e18ca5d6
+令 _privateName_ 为 ResolvePrivateIdentifier(_privateEnv_, _privateIdentifier_)。
+
+@7c23777cf64a
+返回 Reference Record { [[Base]]: _baseValue_, [[ReferencedName]]: _privateName_, [[Strict]]: *true*, [[ThisValue]]: ~empty~ }。
+
+@e477aa4fe24e
+Property Descriptor 规范类型
+
+@ba4f3d80b0d1
+<i>属性描述符</i>（Property Descriptor）类型用于说明对象属性特性的操纵和具体化。属性描述符是一个具有零个或多个字段的记录，其中每个字段的名称是一个特性名，其值是 <emu-xref href="#sec-property-attributes"></emu-xref> 中规定的对应特性值。本规范中用来标记属性描述符记录字面量描述的模式名称为“PropertyDescriptor”。
+
+@413bbd3539e9
+根据某些字段的存在与使用情况，属性描述符值可以进一步分为数据属性描述符和访问器属性描述符。数据属性描述符是指包含名为 [[Value]] 或 [[Writable]] 的任意字段的描述符。访问器属性描述符是指包含名为 [[Getter]] 或 [[Setter]] 的任意字段的描述符。任何属性描述符都可以具有名为 [[Enumerable]] 和 [[Configurable]] 的字段。一个属性描述符值不能同时既是数据属性描述符又是访问器属性描述符；不过它可以两者都不是（在这种情况下它是通用属性描述符）。<i>完整填充的属性描述符</i>（fully populated Property Descriptor）是指要么是访问器属性描述符、要么是数据属性描述符，并且拥有 <emu-xref href="#table-object-property-attributes"></emu-xref> 中定义的所有对应字段的描述符。
+
+@1bfd6ce3a263
+本规范中使用下列抽象操作来操纵属性描述符值：
+
+@1bbbba3832bd
+如果 _propertyDesc_ 具有 [[Getter]] 字段，返回 *true*。
+
+@263f6550fafc
+如果 _propertyDesc_ 具有 [[Setter]] 字段，返回 *true*。
+
+@bc80029a1d52
+如果 _propertyDesc_ 具有 [[Value]] 字段，返回 *true*。
+
+@b9d1a8fff5ca
+如果 _propertyDesc_ 具有 [[Writable]] 字段，返回 *true*。
+
+@ab17004d6f39
+如果 IsAccessorDescriptor(_propertyDesc_) 是 *true*，返回 *false*。
+
+@c912f1ee5994
+如果 IsDataDescriptor(_propertyDesc_) 是 *true*，返回 *false*。
+
+@81cfe9e6fa0e
+如果 _propertyDesc_ 是 *undefined*，返回 *undefined*。
+
+@34f20415cf59
+令 _obj_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@2f3ccf93b8b0
+断言：_obj_ 是一个没有自有属性的可扩展普通对象。
+
+@b1a33522ad93
+如果 _propertyDesc_ 具有 [[Value]] 字段，则
+
+@711cf5fb429f
+执行 ! CreateDataPropertyOrThrow(_obj_, *"value"*, _propertyDesc_.[[Value]])。
+
+@8aa495c907fc
+如果 _propertyDesc_ 具有 [[Writable]] 字段，则
+
+@0517805cde32
+执行 ! CreateDataPropertyOrThrow(_obj_, *"writable"*, _propertyDesc_.[[Writable]])。
+
+@92c8a23cdbae
+如果 _propertyDesc_ 具有 [[Getter]] 字段，则
+
+@aec173646afe
+执行 ! CreateDataPropertyOrThrow(_obj_, *"get"*, _propertyDesc_.[[Getter]])。
+
+@27ea6fb64c14
+如果 _propertyDesc_ 具有 [[Setter]] 字段，则
+
+@f110f9013bbd
+执行 ! CreateDataPropertyOrThrow(_obj_, *"set"*, _propertyDesc_.[[Setter]])。
+
+@e7be912eb193
+如果 _propertyDesc_ 具有 [[Enumerable]] 字段，则
+
+@b9c901f23231
+执行 ! CreateDataPropertyOrThrow(_obj_, *"enumerable"*, _propertyDesc_.[[Enumerable]])。
+
+@a29fa933bdd9
+如果 _propertyDesc_ 具有 [[Configurable]] 字段，则
+
+@125d8cda74c8
+执行 ! CreateDataPropertyOrThrow(_obj_, *"configurable"*, _propertyDesc_.[[Configurable]])。
+
+@499f2269fd3a
+返回 _obj_。
+
+@3da50ab21cc9
+如果 _obj_ 不是 Object，抛出 *TypeError* 异常。
+
+@2d756e33c96b
+令 _propertyDesc_ 为一个初始没有任何字段的新属性描述符。
+
+@b9f266bb5b8e
+令 _hasEnumerable_ 为 ? HasProperty(_obj_, *"enumerable"*)。
+
+@b8479e6aab90
+如果 _hasEnumerable_ 是 *true*，则
+
+@e35debaee082
+令 _enumerable_ 为 ToBoolean(? Get(_obj_, *"enumerable"*))。
+
+@34545749a96d
+将 _propertyDesc_.[[Enumerable]] 设为 _enumerable_。
+
+@24fed6d9c7b1
+令 _hasConfigurable_ 为 ? HasProperty(_obj_, *"configurable"*)。
+
+@a8348ca02667
+如果 _hasConfigurable_ 是 *true*，则
+
+@d6fb94f0140e
+令 _configurable_ 为 ToBoolean(? Get(_obj_, *"configurable"*))。
+
+@0118894f10d4
+将 _propertyDesc_.[[Configurable]] 设为 _configurable_。
+
+@2fe904cd3e42
+令 _hasValue_ 为 ? HasProperty(_obj_, *"value"*)。
+
+@3e6790cdd819
+如果 _hasValue_ 是 *true*，则
+
+@eac72c8741fb
+令 _value_ 为 ? Get(_obj_, *"value"*)。
+
+@2bac8757c562
+将 _propertyDesc_.[[Value]] 设为 _value_。
+
+@41c259f66acb
+令 _hasWritable_ 为 ? HasProperty(_obj_, *"writable"*)。
+
+@4d1db56b38ca
+如果 _hasWritable_ 是 *true*，则
+
+@d546ce2870cc
+令 _writable_ 为 ToBoolean(? Get(_obj_, *"writable"*))。
+
+@1b45bfcbbc97
+将 _propertyDesc_.[[Writable]] 设为 _writable_。
+
+@83f967f209fd
+令 _hasGet_ 为 ? HasProperty(_obj_, *"get"*)。
+
+@75e48bfe38b5
+如果 _hasGet_ 是 *true*，则
+
+@692ea005f46b
+令 _getter_ 为 ? Get(_obj_, *"get"*)。
+
+@b61a66bd37bb
+如果 IsCallable(_getter_) 是 *false* 且 _getter_ 不是 *undefined*，抛出 *TypeError* 异常。
+
+@74679ad80db9
+将 _propertyDesc_.[[Getter]] 设为 _getter_。
+
+@13b7c8b4fac8
+令 _hasSet_ 为 ? HasProperty(_obj_, *"set"*)。
+
+@aff3ff8af7e4
+如果 _hasSet_ 是 *true*，则
+
+@26a00fde7700
+令 _setter_ 为 ? Get(_obj_, *"set"*)。
+
+@59f2b063f5bb
+如果 IsCallable(_setter_) 是 *false* 且 _setter_ 不是 *undefined*，抛出 *TypeError* 异常。
+
+@ee6b97992e3c
+将 _propertyDesc_.[[Setter]] 设为 _setter_。
+
+@24fb0a0d144f
+如果 _propertyDesc_ 具有 [[Getter]] 字段或 _propertyDesc_ 具有 [[Setter]] 字段，则
+
+@6c8714e834d8
+如果 _propertyDesc_ 具有 [[Value]] 字段或 _propertyDesc_ 具有 [[Writable]] 字段，抛出 *TypeError* 异常。
+
+@15b6831c7e3d
+返回 _propertyDesc_。
+
+@82c89589128f
+令 _like_ 为 Record { [[Value]]: *undefined*, [[Writable]]: *false*, [[Getter]]: *undefined*, [[Setter]]: *undefined*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@31fd35e2e98b
+如果 IsGenericDescriptor(_propertyDesc_) 是 *true* 或 IsDataDescriptor(_propertyDesc_) 是 *true*，则
+
+@ee075b5c046f
+如果 _propertyDesc_ 没有 [[Value]] 字段，将 _propertyDesc_.[[Value]] 设为 _like_.[[Value]]。
+
+@4c4453f29d0d
+如果 _propertyDesc_ 没有 [[Writable]] 字段，将 _propertyDesc_.[[Writable]] 设为 _like_.[[Writable]]。
+
+@3616c3d8ff20
+如果 _propertyDesc_ 没有 [[Getter]] 字段，将 _propertyDesc_.[[Getter]] 设为 _like_.[[Getter]]。
+
+@aaffccba8d65
+如果 _propertyDesc_ 没有 [[Setter]] 字段，将 _propertyDesc_.[[Setter]] 设为 _like_.[[Setter]]。
+
+@cc864ef3c258
+如果 _propertyDesc_ 没有 [[Enumerable]] 字段，将 _propertyDesc_.[[Enumerable]] 设为 _like_.[[Enumerable]]。
+
+@c14f6aa8b97d
+如果 _propertyDesc_ 没有 [[Configurable]] 字段，将 _propertyDesc_.[[Configurable]] 设为 _like_.[[Configurable]]。
+
+@113d97e8abd3
+Environment Record 规范类型
+
+@5e00239eb904
+Environment Record（环境记录）类型用于说明嵌套函数和块中的名称解析行为。该类型及其上的操作在 <emu-xref href="#sec-environment-records"></emu-xref> 中定义。
+
+@b25b6b6e2b6e
+Abstract Closure 规范类型
+
+@a5dadac22f5c
+<i>抽象闭包</i>（Abstract Closure）规范类型用于指代算法步骤连同一组值。抽象闭包是元值，使用函数应用风格调用，例如 _closure_(_arg1_, _arg2_)。与抽象操作一样，调用时会执行该抽象闭包所描述的算法步骤。
+
+@5279b757fcac
+在创建抽象闭包的算法步骤中，值通过动词“捕获”（capture）后跟别名列表来捕获。创建抽象闭包时，它会捕获当时与每个别名相关联的值。在规定调用抽象闭包时所要执行的算法的步骤中，每个被捕获的值都通过捕获该值时所用的别名来引用。
+
+@b4672aa7d3cf
+如果抽象闭包返回完成记录，则该完成记录必须是正常完成或抛出完成。
+
+@11203c758a9b
+抽象闭包作为其他算法的一部分内联创建，如下例所示。
+
+@e84c8660afec
+令 _addend_ 为 41。
+
+@7c8aac2f7c28
+令 _closure_ 为一个带参数 (_x_) 的新抽象闭包，捕获 _addend_ 并在调用时执行以下步骤：
+
+@348261ab19b8
+返回 _x_ + _addend_。
+
+@1f973e0696b9
+令 _value_ 为 _closure_(1)。
+
+@ba8151bae94f
+断言：_value_ 是 42。
+
+@75a7eadf800b
+数据块
+
+@e6ffcc0698fb
+<i>数据块</i>（Data Block）规范类型用于描述一个独立且可变的字节大小（8 位）数值序列。<i>字节值</i>（byte value）是从 0 到 255 闭区间内的整数。数据块值以固定字节数创建，每个字节的初始值均为 0。
+
+@1316dd5f38f3
+为本规范中的记法方便，可以使用类数组语法访问数据块值的各个字节。这种记法将数据块值表示为以 0 为起始的整数索引字节序列。例如，如果 _dataBlock_ 是一个 5 字节的数据块值，则可以用 _dataBlock_[2] 来访问它的第 3 个字节。
+
+@18e7651afc41
+驻留在可被多个代理并发引用的内存中的数据块称为<i>共享数据块</i>（Shared Data Block）。共享数据块具有<em>与地址无关的</em>（address-free）同一性（用于测试共享数据块值的相等性）：它不与该块在任意进程中映射到的虚拟地址绑定，而是与该块所表示的内存位置集合绑定。两个数据块相等当且仅当它们包含的位置集合相等；否则，它们不相等且它们所包含的位置集合的交集为空。最后，共享数据块可以与普通数据块区分开来。
+
+@a7df57ee0ff6
+共享数据块的语义由内存模型使用共享数据块事件来定义。下列抽象操作引入共享数据块事件，充当求值语义与内存模型事件语义之间的接口。这些事件构成一个候选执行，内存模型充当其上的过滤器。完整语义请参阅内存模型。
+
+@6d9b1bc714ab
+共享数据块事件由记录来建模，定义于内存模型中。
+
+@a218c3d1bbcc
+本规范中使用下列抽象操作来操纵数据块值：
+
+@2e8f058dba90
+如果 _size_ > 2<sup>53</sup> - 1，抛出 *RangeError* 异常。
+
+@e0320016dc45
+令 _dataBlock_ 为一个由 _size_ 个字节组成的新数据块值。如果无法创建这样的数据块，抛出 *RangeError* 异常。
+
+@6998081818d1
+将 _dataBlock_ 的所有字节设为 0。
+
+@daa3c63ffb37
+返回 _dataBlock_。
+
+@7e114fa1512e
+令 _dataBlock_ 为一个由 _size_ 个字节组成的新共享数据块值。如果无法创建这样的共享数据块，抛出 *RangeError* 异常。
+
+@1be66f31ef68
+令 _agentRecord_ 为外围代理的代理记录（Agent Record）。
+
+@9b9b997588bf
+令 _execution_ 为 _agentRecord_.[[CandidateExecution]]。
+
+@6a7f65365672
+令 _eventsRecord_ 为 _execution_.[[EventsRecords]] 中 [[AgentSignifier]] 为 AgentSignifier() 的代理事件记录（Agent Events Record）。
+
+@4f1fdb9e0f80
+令 _zero_ 为 « 0 »。
+
+@55fddacdf88b
+对于 _dataBlock_ 的每个索引 _index_，执行
+
+@df34f92a8256
+将 WriteSharedMemory { [[Order]]: ~init~, [[NoTear]]: *true*, [[Block]]: _dataBlock_, [[ByteIndex]]: _index_, [[ElementSize]]: 1, [[Payload]]: _zero_ } 追加到 _eventsRecord_.[[EventList]]。
+
+@5867673b3cad
+断言：_fromBlock_ 和 _toBlock_ 是不同的值。
+
+@1735bacf8472
+令 _fromSize_ 为 _fromBlock_ 中的字节数。
+
+@cb1ea6c63a6d
+断言：_fromIndex_ + _count_ ≤ _fromSize_。
+
+@18e42f377b4a
+令 _toSize_ 为 _toBlock_ 中的字节数。
+
+@5b3cf6c13478
+断言：_toIndex_ + _count_ ≤ _toSize_。
+
+@2db3dec25fcf
+重复，当 _count_ > 0 时，
+
+@56c383894b9f
+如果 _fromBlock_ 是共享数据块，则
+
+@f4e4d1a8e0ab
+令 _bytes_ 为一个仅包含单个非确定性选取的字节值的列表。
+
+@31bbc3301dae
+注：在实现中，_bytes_ 是底层硬件上非原子读指令的结果。这种非确定性是内存模型的一种语义规定，用于描述具有弱一致性的硬件的可观察行为。
+
+@2b4ca1d46013
+令 _readEvent_ 为 ReadSharedMemory { [[Order]]: ~unordered~, [[NoTear]]: *true*, [[Block]]: _fromBlock_, [[ByteIndex]]: _fromIndex_, [[ElementSize]]: 1 }。
+
+@251dc59f8848
+将 _readEvent_ 追加到 _eventsRecord_.[[EventList]]。
+
+@c51cf7fc2e9f
+将 Chosen Value Record { [[Event]]: _readEvent_, [[ChosenValue]]: _bytes_ } 追加到 _execution_.[[ChosenValues]]。
+
+@f87fda5987d3
+如果 _toBlock_ 是共享数据块，则
+
+@8e6617ab9eb6
+将 WriteSharedMemory { [[Order]]: ~unordered~, [[NoTear]]: *true*, [[Block]]: _toBlock_, [[ByteIndex]]: _toIndex_, [[ElementSize]]: 1, [[Payload]]: _bytes_ } 追加到 _eventsRecord_.[[EventList]]。
+
+@c88f2138c400
+将 _toBlock_[_toIndex_] 设为 _bytes_[0]。
+
+@44df6bf7697d
+断言：_toBlock_ 不是共享数据块。
+
+@7dcbc2a331da
+将 _toBlock_[_toIndex_] 设为 _fromBlock_[_fromIndex_]。
+
+@8fdd0f992b6a
+将 _toIndex_ 设为 _toIndex_ + 1。
+
+@1447adf018f1
+将 _fromIndex_ 设为 _fromIndex_ + 1。
+
+@595141ee3979
+将 _count_ 设为 _count_ - 1。
+
+@1d428b1bc253
+PrivateElement 规范类型
+
+@f34a01106d83
+PrivateElement 类型是一种用于规定私有类字段、方法和访问器的记录。尽管私有元素不与属性描述符相关联，也不是属性，但引用它们的表达式的运行时语义在某些方面类似于不可配置属性（私有字段类似于可写数据属性，私有方法类似于不可写数据属性，私有访问器类似于访问器属性），并且相应的记录字段用于类似的用途。
+
+@0c7e9f515a02
+PrivateElement 类型的值是其字段由 <emu-xref href="#table-privateelement-fields"></emu-xref> 定义的记录。这类值称为 <i>PrivateElement</i>。
+
+@71f494299448
+PrivateElement 字段
+
+@f300ce197636
+包含该字段的 [[Kind]] 字段值
+
+@6a72085653e4
+全部
+
+@a5809fd3d90a
+私有名
+
+@6b8ccf50b263
+字段、方法或访问器的名称。
+
+@c0f266f78d55
+~field~、~method~ 或 ~accessor~
+
+@aded462808b7
+元素的种类。
+
+@99b46fd2b73c
+~field~ 和 ~method~
+
+@1de5286d4ac7
+字段的值。
+
+@6f0b5ebc1128
+私有访问器的 getter。
+
+@a5c522736c06
+私有访问器的 setter。
+
+@f191243037da
+ClassFieldDefinition Record 规范类型
+
+@ea0efe9c99ad
+ClassFieldDefinition 类型是一种用于规定类字段的记录。
+
+@11787867aead
+ClassFieldDefinition 类型的值是其字段由 <emu-xref href="#table-classfielddefinition-fields"></emu-xref> 定义的记录。这类值称为 <i>ClassFieldDefinition Record</i>。
+
+@681860c052bf
+ClassFieldDefinition Record 字段
+
+@92944df7a31c
+私有名、String 或 Symbol
+
+@603c0a5d2c15
+字段的名称。
+
+@de7d4f279ebf
+ECMAScript 函数对象或 ~empty~
+
+@096ed8e2510d
+字段的初始化器（如果有）。
+
+@9d1a02724454
+私有名
+
+@40b29b03aea8
+<i>私有名</i>（Private Name）规范类型用于描述一个全局唯一的值（不同于任何其他私有名，即使它们在其他方面无法区分），用于表示私有类元素（字段、方法或访问器）的键。每个私有名都有一个不可变的 [[Description]] 内部槽，其类型为 String。可以通过 PrivateFieldAdd 或 PrivateMethodOrAccessorAdd 将私有名安装到任意 ECMAScript 对象上，然后使用 PrivateGet 和 PrivateSet 进行读写。
+
+@935e2eaadbb6
+ClassStaticBlockDefinition Record 规范类型
+
+@324941e2443a
+<i>ClassStaticBlockDefinition Record</i> 是一种用于封装类静态初始化块可执行代码的记录。
+
+@a4754cad4fa8
+ClassStaticBlockDefinition Record 具有 <emu-xref href="#table-classstaticblockdefinition-record-fields"></emu-xref> 中列出的字段。
+
+@700360749520
+ClassStaticBlockDefinition Record 字段
+
+@5d1e0051219e
+ECMAScript 函数对象
+
+@77cae65e9941
+在类的静态初始化期间调用的函数对象。
