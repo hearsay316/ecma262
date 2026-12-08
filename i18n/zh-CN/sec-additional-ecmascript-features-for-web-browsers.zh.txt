@@ -1,0 +1,645 @@
+# ECMA-262 简体中文译文 – 附录 B Web 浏览器的附加 ECMAScript 特性（sec-additional-ecmascript-features-for-web-browsers）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 69 个已复用单元已在前文处理，此处不重复。
+
+@65b4cfa3159d
+Web 浏览器的附加 ECMAScript 特性
+
+@2cd6e9f12692
+当 ECMAScript 宿主是 Web 浏览器时，必须实现本附录中定义的 ECMAScript 语言语法和语义。如果 ECMAScript 宿主不是 Web 浏览器，则本附录的内容为规范性但可选。
+
+@175bca45968f
+本附录中定义的特性，一部分在本附录中规定，另一部分在本文件正文中规定。
+
+@7f371b6afbc2
+当某特性在正文中规定时，它影响文档的每一处都用彩色框标出“Normative Optional”字样。此外，当该特性涉及算法或早期错误规则中的特定措辞时，这些措辞都以“<i>宿主支持</i>”（the host supports）相关特性这一条件加以保护。Web 浏览器必须支持所有此类特性。
+
+@5cdf54583905
+本附录描述了 Web 浏览器 ECMAScript 宿主的各种遗留特性及其他特征。本附录中规定的所有语言特性和行为都具有一项或多项不良特征，若没有历史遗留使用情况，本规范将会将其移除。然而，大量现有网页对这些特性的使用意味着 Web 浏览器必须继续支持它们。本附录中的规范定义了这些遗留特性的互操作实现要求。
+
+@425ed19494fb
+这些特性不被视为核心 ECMAScript 语言的一部分。程序员在编写新的 ECMAScript 代码时不应使用或假定这些特性和行为存在。除非 ECMAScript 实现属于 Web 浏览器的一部分，或需要运行与 Web 浏览器所遇相同的遗留 ECMAScript 代码，否则不鼓励实现这些特性。
+
+@ed23bb959e52
+附加语法
+
+@3b184cc0fe6e
+类 HTML 注释
+
+@1a050bff3364
+<emu-xref href="#sec-comments"></emu-xref> 的语法与语义按如下方式扩展，但在使用目标符号 |Module| 解析源文本时不允许此扩展：
+
+@bb2444ff9ac0
+与包含行终结符码点的 |MultiLineComment| 类似，在句法文法解析中，|SingleLineHTMLCloseComment| 被视为 |LineTerminator|。
+
+@065ca4f205e3
+正则表达式模式
+
+@ec9ab037fc10
+<emu-xref href="#sec-patterns"></emu-xref> 的语法按如下方式修改和扩展。这些修改引入了歧义，通过文法产生式的排列顺序以及上下文信息来消除歧义。使用以下文法解析时，仅当先前的产生式备选项不匹配时才考虑后续备选项。
+
+@b74f48d58e4f
+此替代模式文法及语义仅改变 BMP 模式的语法和语义。以下文法扩展包含以 [UnicodeMode] 参数参数化的产生式。然而，这些扩展均不改变在目标符号带有 [UnicodeMode] 参数时所识别的 Unicode 模式的语法。
+
+@90c4db68d841
+当同一左部同时带有 [+UnicodeMode] 和 [\~UnicodeMode] 守卫出现时，这是为了控制消歧优先级。
+
+@332c63b94af4
+<emu-xref href="#sec-patterns-static-semantics-early-errors"></emu-xref> 的语义按如下方式扩展：
+
+@1dcbf7cca883
+此外，以下产生式的规则通过添加<ins>高亮显示的</ins>文本进行了修改：
+
+@b72210b7333c
+如果第一个 |ClassAtom| 的 IsCharacterClass 为 *true* 或第二个 |ClassAtom| 的 IsCharacterClass 为 *true*<ins>且此产生式具有 <sub>[UnicodeMode]</sub> 参数</ins>，则为语法错误。
+
+@a6000f2b2f2b
+如果 |ClassAtomNoDash| 的 IsCharacterClass 为 *true* 或 |ClassAtom| 的 IsCharacterClass 为 *true*<ins>且此产生式具有 <sub>[UnicodeMode]</sub> 参数</ins>，则为语法错误。
+
+@28cc3d19924a
+静态语义：CountLeftCapturingParensWithin 和 CountLeftCapturingParensBefore
+
+@93cbfacaa437
+在 CountLeftCapturingParensWithin 和 CountLeftCapturingParensBefore 的定义中，对“<emu-grammar>Atom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> ”的引用应解释为指“<emu-grammar>Atom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> ”或“<emu-grammar>ExtendedAtom :: `(` GroupSpecifier? Disjunction `)`</emu-grammar> ”。
+
+@874ea27be432
+静态语义：IsCharacterClass
+
+@f527ae22affb
+IsCharacterClass 的语义按如下方式扩展：
+
+@10d6f66c25c0
+静态语义：CharacterValue
+
+@b66685e9bc40
+CharacterValue 的语义按如下方式扩展：
+
+@0c2f1d2f1f1f
+返回 U+005C (REVERSE SOLIDUS) 的数值。
+
+@ac24caac1f6c
+令 _codePoint_ 为 |ClassControlLetter| 匹配的码点。
+
+@6d63fa8d8b05
+返回 |LegacyOctalEscapeSequence| 的 MV（参见 <emu-xref href="#sec-string-literals-static-semantics-mv"></emu-xref>）。
+
+@a97725009d35
+运行时语义：CompileSubpattern
+
+@f3b226a2ea14
+带有参数 _regexpRecord_ 和 _direction_ 的 CompileSubpattern 的语义按如下方式扩展：
+
+@1f7be3adea11
+<emu-grammar>Term :: QuantifiableAssertion Quantifier</emu-grammar> 的规则与 <emu-grammar>Term :: Atom Quantifier</emu-grammar> 相同，但用 |QuantifiableAssertion| 替换 |Atom|。
+
+@5a2376bf7d95
+<emu-grammar>Term :: ExtendedAtom Quantifier</emu-grammar> 的规则与 <emu-grammar>Term :: Atom Quantifier</emu-grammar> 相同，但用 |ExtendedAtom| 替换 |Atom|。
+
+@1ec5d397388b
+<emu-grammar>Term :: ExtendedAtom</emu-grammar> 的规则与 <emu-grammar>Term :: Atom</emu-grammar> 相同，但用 |ExtendedAtom| 替换 |Atom|。
+
+@6c724ca28fd1
+运行时语义：CompileAssertion
+
+@4c3d2081af5f
+带有参数 _regexpRecord_ 的 CompileAssertion 的语义按如下方式扩展：
+
+@5116f9325616
+<emu-grammar>QuantifiableAssertion :: `(?=` Disjunction `)`</emu-grammar> 的规则与 <emu-grammar>Assertion :: `(?=` Disjunction `)`</emu-grammar> 相同，但用 |QuantifiableAssertion| 替换 |Assertion|。
+
+@56dd757680af
+<emu-grammar>QuantifiableAssertion :: `(?!` Disjunction `)`</emu-grammar> 的规则与 <emu-grammar>Assertion :: `(?!` Disjunction `)`</emu-grammar> 相同，但用 |QuantifiableAssertion| 替换 |Assertion|。
+
+@16e3ce426ce2
+运行时语义：CompileAtom
+
+@b697ce855521
+带有参数 _regexpRecord_ 和 _direction_ 的 CompileAtom 的语义按如下方式扩展：
+
+@c22a9240e4b0
+除 <emu-grammar>Atom :: PatternCharacter</emu-grammar> 之外的 |Atom| 产生式规则也用于 |ExtendedAtom| 产生式，但用 |ExtendedAtom| 替换 |Atom|。
+
+@3e2cb7e8a80c
+还添加了以下规则：
+
+@cf51f0e95ae9
+令 _charSet_ 为包含单个字符 `\\` U+005C (REVERSE SOLIDUS) 的 CharSet。
+
+@2d32817e3eea
+令 _char_ 为 |ExtendedPatternCharacter| 所表示的字符。
+
+@d4f0a8541c69
+运行时语义：CompileToCharSet
+
+@764742f7c966
+带有参数 _regexpRecord_ 的 CompileToCharSet 的语义按如下方式扩展：
+
+@b2125a4832c2
+替换了两条规则：
+
+@b8af3e747ae4
+令 _rangeSet_ 为 CharacterRangeOrUnion(_regexpRecord_, _charSet_, _otherSet_)。
+
+@40bb41e8e2d8
+返回包含单个字符 `\\` U+005C (REVERSE SOLIDUS) 的 CharSet。
+
+@f6ef915eeffe
+此产生式只能从字符类内未后跟可接受控制字符的 `\c` 序列到达。
+
+@b30f93223748
+如果 HasEitherUnicodeFlag(_regexpRecord_) 为 *false*，则
+
+@c5d65fed9aab
+如果 _charSet_ 不恰好包含一个字符或 _otherSet_ 不恰好包含一个字符，则
+
+@20746d61cf88
+令 _remainingSet_ 为包含单个字符 `-` U+002D (HYPHEN-MINUS) 的 CharSet。
+
+@1ad4c9556b07
+返回 CharSet _charSet_、_otherSet_ 与 _remainingSet_ 的并集。
+
+@4e0f0520ec4d
+返回 CharacterRange(_charSet_, _otherSet_)。
+
+@02d7556e534d
+静态语义：ParsePattern ( _patternText_, _u_, _v_ )
+
+@bf4e3f813e58
+带有参数 _patternText_、_u_ 和 _v_ 的 ParsePattern 的语义按如下方式扩展，修改之处已<ins>高亮显示</ins>：
+
+@ed9d1e9353ce
+<ins>令 _parseResult_ 为 ParseText(_patternText_, |Pattern[~UnicodeMode, ~UnicodeSetsMode, ~NamedCaptureGroups]|)。</ins>
+
+@4050aa8249dc
+<ins>如果 _parseResult_ 是解析节点且 _parseResult_ 包含 |GroupName|，则</ins>
+
+@92d8028e8c8e
+将 _parseResult_ 设为 ParseText(_patternText_, |Pattern[~UnicodeMode, ~UnicodeSetsMode, +NamedCaptureGroups]|)。
+
+@fc00b1bc5054
+附加内置属性
+
+@36b646070989
+当 ECMAScript 宿主是 Web 浏览器时，定义以下标准内置对象的附加属性。
+
+@65b444883481
+全局对象的附加属性
+
+@79ffb72ec564
+<emu-xref href="#table-additional-well-known-intrinsic-objects"></emu-xref> 中的条目添加到 <emu-xref href="#table-well-known-intrinsic-objects"></emu-xref>。
+
+@1617dfcc4cc8
+附加知名内在对象
+
+@b396cd3893b0
+`escape` 函数（<emu-xref href="#sec-escape-string"></emu-xref>）
+
+@3ed8c7785d7a
+`unescape` 函数（<emu-xref href="#sec-unescape-string"></emu-xref>）
+
+@9ac505cbae0e
+该函数是全局对象的一个属性。它计算一个 String 值的新版本，其中某些码元被十六进制转义序列替换。
+
+@4b860e89f2ed
+替换数值小于或等于 0x00FF 的码元时，使用 <code>%<var>xx</var></code> 形式的两位转义序列。替换数值严格大于 0x00FF 的码元时，使用 <code>%u<var>xxxx</var></code> 形式的四位转义序列。
+
+@44cc947c6563
+它是 <i>%escape%</i> 内在对象。
+
+@8e70a51f7357
+令 _unescapedSet_ 为 ASCII 单词字符与 *"@\*+-./"* 的字符串拼接。
+
+@f43540a8e5fe
+令 _nextPart_ 为 _codeUnit_。
+
+@eb4388eb8c42
+令 _codeUnitNumber_ 为 _codeUnit_ 的数值。
+
+@72b70a3d854c
+如果 _codeUnitNumber_ &lt; 256，则
+
+@e805d2502f45
+令 _hex_ 为 _codeUnitNumber_ 格式化为大写十六进制数的 String 表示。
+
+@24f2e713144a
+令 _nextPart_ 为 *"%"* 与 StringPad(_hex_, 2, *"0"*, ~start~) 的字符串拼接。
+
+@da224fcdca99
+令 _nextPart_ 为 *"%u"* 与 StringPad(_hex_, 4, *"0"*, ~start~) 的字符串拼接。
+
+@bd4b63338e22
+将 _result_ 设为 _result_ 与 _nextPart_ 的字符串拼接。
+
+@57f764dc0161
+该编码部分基于 RFC 1738 中描述的编码，但本标准规定的完整编码已在上文完整描述，无需参照 RFC 1738 的内容。此编码未反映 RFC 3986 对 RFC 1738 所做的变更。
+
+@0d23a67af4b1
+该函数是全局对象的一个属性。它计算一个 String 值的新版本，其中每个可能由 `escape` 函数引入的那类转义序列都被替换为其表示的码元。
+
+@ab443438938c
+它是 <i>%unescape%</i> 内在对象。
+
+@392324a6a4f3
+令 _hexDigits_ 为空 String。
+
+@36573bf87b83
+令 _optionalAdvance_ 为 0。
+
+@06ef19a08a58
+如果 _k_ + 5 &lt; _length_ 且 _string_ 中索引 _k_ + 1 处的码元是码元 0x0075 (LATIN SMALL LETTER U)，则
+
+@136ebbcb1201
+将 _hexDigits_ 设为 _string_ 从 _k_ + 2 到 _k_ + 6 的子串。
+
+@faa642cd95ac
+将 _optionalAdvance_ 设为 5。
+
+@a7fb420c9ea8
+否则如果 _k_ + 3 ≤ _length_，则
+
+@89a782928672
+将 _hexDigits_ 设为 _string_ 从 _k_ + 1 到 _k_ + 3 的子串。
+
+@b8d67b46201b
+将 _optionalAdvance_ 设为 2。
+
+@f7bc1dd5135f
+如果 _parseResult_ 是解析节点，则
+
+@80f185200dc8
+令 _codeUnitNumber_ 为 _parseResult_ 的 MV。
+
+@188ce9247b28
+将 _codeUnit_ 设为数值为 _codeUnitNumber_ 的码元。
+
+@eb840d73ce19
+将 _k_ 设为 _k_ + _optionalAdvance_。
+
+@9e54947295e7
+String.prototype 对象的附加属性
+
+@bca27d8c8ef5
+该方法返回将 *this* 值转换为 String 后的结果的某个子串，从索引 _start_ 开始，长度为 _length_ 个码元（如果 _length_ 为 *undefined*，则一直到该 String 末尾）。如果 _start_ 为负，则将其视为 <emu-eqn>_sourceLength_ + _start_</emu-eqn>，其中 _sourceLength_ 是该 String 的长度。结果是 String 值而非 String 对象。
+
+@066028fbc266
+令 _string_ 为 ? ToString(_obj_)。
+
+@54eca7be819d
+令 _intStart_ 为 ? ToClampedIndex(_start_, _size_)。
+
+@beec00abced6
+如果 _length_ 为 *undefined*，令 _intLength_ 为 _size_；否则令 _intLength_ 为将 ? ToIntegerOrInfinity(_length_) 钳制在 0 与 _size_ 之间的结果。
+
+@7f43b47b53ac
+令 _intEnd_ 为 min(_intStart_ + _intLength_, _size_)。
+
+@d22bba7c1744
+返回 _string_ 从 _intStart_ 到 _intEnd_ 的子串。
+
+@b881d9b9025e
+返回 ? CreateHTML(_string_, *"a"*, *"name"*, _name_)。
+
+@787c9fae7101
+执行 ? RequireObjectCoercible(_contents_)。
+
+@5a9d5106c05e
+令 _contentsString_ 为 ? ToString(_contents_)。
+
+@360a2b5f9669
+令 _part1_ 为 *"&lt;"* 与 _tag_ 的字符串拼接。
+
+@e67ce2857041
+如果 _attr_ 不是空 String，则
+
+@392985907e32
+令 _attrValueString_ 为 ? ToString(_attrValue_)。
+
+@e206b643f227
+令 _escapedAttrValue_ 为与 _attrValueString_ 相同的 String 值，但 _attrValueString_ 中每处码元 0x0022 (QUOTATION MARK) 均被替换为六码元序列 *"&amp;quot;"*。
+
+@984ac3bbc8f4
+将 _part1_ 设为以下内容的字符串拼接：
+
+@ca6599194197 keep
+
+@6f3137c66cad
+码元 0x0020 (SPACE)
+
+@087986bb6fbf keep
+
+@cefd638f3041
+码元 0x003D (EQUALS SIGN)
+
+@f17af2a73f97
+码元 0x0022 (QUOTATION MARK)
+
+@f92f8e5b1570 keep
+
+@49b2ef1f5666
+令 _part2_ 为 _part1_ 与 *">"* 的字符串拼接。
+
+@18cd7ecac978
+令 _part3_ 为 _part2_ 与 _contentsString_ 的字符串拼接。
+
+@dc6b178e8f2e
+令 _part4_ 为 _part3_、*"&lt;/"*、_tag_ 与 *">"* 的字符串拼接。
+
+@e5fca5092f2a
+返回 _part4_。
+
+@4744908f2b06
+返回 ? CreateHTML(_string_, *"big"*, *""*, *""*)。
+
+@47e2e5cbbff0
+返回 ? CreateHTML(_string_, *"blink"*, *""*, *""*)。
+
+@d7ae7d4f8cf0
+返回 ? CreateHTML(_string_, *"b"*, *""*, *""*)。
+
+@de06eb37686f
+返回 ? CreateHTML(_string_, *"tt"*, *""*, *""*)。
+
+@6aa0b7b290ed
+返回 ? CreateHTML(_string_, *"font"*, *"color"*, _colour_)。
+
+@d183fbe082d9
+返回 ? CreateHTML(_string_, *"font"*, *"size"*, _size_)。
+
+@5c1a952b69ed
+返回 ? CreateHTML(_string_, *"i"*, *""*, *""*)。
+
+@71ebc219cb70
+返回 ? CreateHTML(_string_, *"a"*, *"href"*, _url_)。
+
+@9f7ab777fd16
+返回 ? CreateHTML(_string_, *"small"*, *""*, *""*)。
+
+@ffa66d20c9bb
+返回 ? CreateHTML(_string_, *"strike"*, *""*, *""*)。
+
+@8b55cdc265ce
+返回 ? CreateHTML(_string_, *"sub"*, *""*, *""*)。
+
+@c181ebbd963c
+返回 ? CreateHTML(_string_, *"sup"*, *""*, *""*)。
+
+@ddf60ec15125
+推荐使用 *"trimStart"* 属性。*"trimLeft"* 属性主要是为了兼容旧代码而提供。建议在新的 ECMAScript 代码中使用 *"trimStart"* 属性。
+
+@46663b0722f3
+*"trimLeft"* 属性的初始值是 %String.prototype.trimStart%，定义于 <emu-xref href="#sec-string.prototype.trimstart"></emu-xref>。
+
+@94f8f2628597
+推荐使用 *"trimEnd"* 属性。*"trimRight"* 属性主要是为了兼容旧代码而提供。建议在新的 ECMAScript 代码中使用 *"trimEnd"* 属性。
+
+@fd1e77f7b5fc
+*"trimRight"* 属性的初始值是 %String.prototype.trimEnd%，定义于 <emu-xref href="#sec-string.prototype.trimend"></emu-xref>。
+
+@c7c8b4f58143
+Date.prototype 对象的附加属性
+
+@f5d4b3ba9971
+几乎在所有场景下都推荐使用 `getFullYear` 方法，因为它避免了“2000 年问题”。
+
+@c31b0794bb62
+返回 𝔽(YearFromTime(LocalTime(_tv_))) - *1900*<sub>𝔽</sub>。
+
+@2d41632351c3
+几乎在所有场景下都推荐使用 `setFullYear` 方法，因为它避免了“2000 年问题”。
+
+@0996d1754f7e
+令 _time_ 为 _dateObj_.[[DateValue]]。
+
+@b69f28ba3024
+如果 _time_ 为 *NaN*，将 _time_ 设为 *+0*<sub>𝔽</sub>；否则将 _time_ 设为 LocalTime(_time_)。
+
+@165f4e51be57
+令 _fullYear_ 为 MakeFullYear(? ToNumber(_year_))。
+
+@9fe0f9262e09
+令 _day_ 为 MakeDay(_fullYear_, 𝔽(MonthFromTime(_time_)), 𝔽(DateFromTime(_time_)))。
+
+@4bc1bf9b05c1
+令 _date_ 为 MakeDate(_day_, 𝔽(TimeWithinDay(_time_)))。
+
+@e6e821170773
+令 _utcTimestamp_ 为 TimeClip(UTC(_date_))。
+
+@35ee8d58f31c
+将 _dateObj_.[[DateValue]] 设为 _utcTimestamp_。
+
+@70d6008a17a7
+返回 _utcTimestamp_。
+
+@d0e675ae97f5
+推荐使用 `toUTCString` 方法。此方法主要是为了兼容旧代码而提供。
+
+@274903dc02d1
+*"toGMTString"* 属性的初始值是 %Date.prototype.toUTCString%，定义于 <emu-xref href="#sec-date.prototype.toutcstring"></emu-xref>。
+
+@7394c4dab86e
+RegExp.prototype 对象的附加属性
+
+@ff24ffd982da
+执行 ? RequireInternalSlot(_obj_, [[RegExpMatcher]])。
+
+@96ca33eb0cd1
+如果 _pattern_ 是对象且 _pattern_ 具有 [[RegExpMatcher]] 内部槽，则
+
+@7c1af8ba833a
+如果 _flags_ 不为 *undefined*，抛出 *TypeError* 异常。
+
+@124bce722dfd
+将 _flags_ 设为 _pattern_.[[OriginalFlags]]。
+
+@14705b813ead
+将 _pattern_ 设为 _pattern_.[[OriginalSource]]。
+
+@158abcdb6632
+该方法使用新的模式和标志完全重新初始化 *this* 值 RegExp。实现可以将对该方法的调用解释为一项断言：所得到的 RegExp 对象将被多次使用，因而可作为额外优化的候选对象。
+
+@c89183aa2e2f
+其他附加特性
+
+@b08635d65f90
+带标签的函数声明
+
+@371378acb61e
+在 ECMAScript 2015 之前，|LabelledStatement| 的规范不允许将语句标签与 |FunctionDeclaration| 关联。然而，带标签的 |FunctionDeclaration| 在非严格代码中是允许的扩展，且大多数浏览器宿主的 ECMAScript 实现都支持该扩展。在 ECMAScript 2015 及更高版本中，|LabelledStatement| 的文法产生式允许将 |FunctionDeclaration| 用作 |LabelledItem|，但 <emu-xref href="#sec-labelled-statements-static-semantics-early-errors"></emu-xref> 包含一条早期错误规则，若出现该情况则产生语法错误。该规则随后被修改为：如果宿主支持此特性，则在非严格代码中抑制该语法错误。
+
+@4b84edc56eaa
+|WithStatement|、|IfStatement| 和 |IterationStatement| 的早期错误规则会阻止这些语句在非严格代码中包含带标签的 |FunctionDeclaration|。
+
+@804f3485509b
+块级函数声明的 Web 遗留兼容语义
+
+@d42df46beff3
+在 ECMAScript 2015 之前，ECMAScript 规范并未定义 |FunctionDeclaration| 作为 |Block| 语句的 |StatementList| 元素出现的情况。然而，支持该形式的 |FunctionDeclaration| 是允许的扩展，且大多数浏览器宿主的 ECMAScript 实现都允许这种用法。不幸的是，此类声明的语义在各个实现之间存在差异。由于这些语义差异，使用 |Block| 级函数声明的现有 Web ECMAScript 源文本只有在仅依赖于所有浏览器实现对此类声明语义交集的情况下，才能在各浏览器实现之间移植。以下用例落在该交集语义范围内：
+
+@b3caa921b297
+函数在单个块内声明且仅在该块内引用。
+
+@f2ee1170b146
+一个或多个 |BindingIdentifier| 为名称 _f_ 的 |FunctionDeclaration| 出现在外围函数 _g_ 的函数代码中，且该声明嵌套在 |Block| 之内。
+
+@d886691efdf9
+在 _g_ 的函数代码中不存在其他非 `var` 声明的 _f_ 声明。
+
+@dc0e2718c729
+作为 |IdentifierReference| 出现的所有 _f_ 都位于包含 _f_ 声明的 |Block| 的 |StatementList| 之内。
+
+@90304d9022ac
+函数在单个 |Block| 内声明并可能在该块内使用，同时也被未包含于同一 |Block| 内的内部函数定义所引用。
+
+@d5d7822bf1f4
+在包含 _f_ 声明的 |Block| 的 |StatementList| 内可能存在作为 |IdentifierReference| 的 _f_。
+
+@fd99efcb7614
+在嵌套于 _g_ 内的另一函数 _h_ 中至少存在一处作为 |IdentifierReference| 的 _f_，且不存在其他 _f_ 声明遮蔽来自 _h_ 内部对 _f_ 的引用。
+
+@df7bb637a7ce
+对 _h_ 的所有调用均发生在 _f_ 的声明求值之后。
+
+@1726e9a47a7d
+函数在单个块内声明并可能在该块内使用，同时也被后续块中的代码引用。
+
+@5bb9674d929b
+一个或多个 |BindingIdentifier| 为名称 _f_ 的 |FunctionDeclaration| 出现在外围函数 _g_ 的函数代码中，且该声明嵌套在 |Block| 之内。
+
+@c11d34a600a6
+在 _g_ 的函数代码中，在包含 _f_ 声明的 |Block| 之后的词法位置上至少存在一处作为 |IdentifierReference| 的 _f_。
+
+@c0a397836161
+第一个用例与 ECMAScript 2015 提供的 |Block| 级函数声明语义互操作。任何采用该用例的既有 ECMAScript 源文本都将按照第 <emu-xref href="#sec-ordinary-and-exotic-objects-behaviours"></emu-xref> 条、第 <emu-xref href="#sec-ecmascript-language-statements-and-declarations"></emu-xref> 条和第 <emu-xref href="#sec-ecmascript-language-functions-and-classes"></emu-xref> 条所定义的块级函数声明语义运行。
+
+@9aa2659dcbcb
+第二个和第三个用例的 ECMAScript 2015 互操作性需要对第 <emu-xref href="#sec-ordinary-and-exotic-objects-behaviours"></emu-xref> 条、第 <emu-xref href="#sec-ecmascript-language-functions-and-classes"></emu-xref> 条、第 <emu-xref href="#sec-eval-x"></emu-xref> 条和第 <emu-xref href="#sec-globaldeclarationinstantiation"></emu-xref> 条的语义进行以下扩展。
+
+@62f82636f02f
+如果 ECMAScript 实现具有报告诊断警告消息的机制，当代码包含适用这些兼容语义且引入与非兼容语义可观察差异的 |FunctionDeclaration| 时，应当产生警告。例如，如果某个 var 绑定因引入它会导致早期错误而未被引入，则不应产生警告消息。
+
+@f0b90cb5edd2
+该特性在以下位置涉及特殊语义：
+
+@5477054fc417
+<emu-xref href="#sec-block-static-semantics-early-errors"></emu-xref> 中 <emu-grammar>Block : `{` StatementList `}`</emu-grammar> 的早期错误规则之一
+
+@3102a8f6ae01
+<emu-xref href="#sec-switch-statement-static-semantics-early-errors"></emu-xref> 中 <emu-grammar>SwitchStatement : `switch` `(` Expression `)` CaseBlock</emu-grammar> 的早期错误规则之一
+
+@5d47b676e195
+FunctionDeclarationInstantiation 中的步骤 <emu-xref href="#step-functiondeclarationinstantiation-web-compat-insertion-point"></emu-xref>
+
+@af6c2910405e
+BlockDeclarationInstantiation 中的步骤 <emu-xref href="#step-blockdeclarationinstantiation-createmutablebinding"></emu-xref>
+
+@81c6bc75edec
+BlockDeclarationInstantiation 中的步骤 <emu-xref href="#step-blockdeclarationinstantiation-initializebinding"></emu-xref>
+
+@1dcaf21a1876
+GlobalDeclarationInstantiation 中的步骤 <emu-xref href="#step-globaldeclarationinstantiation-web-compat-insertion-point"></emu-xref>
+
+@e19013e5a430
+EvalDeclarationInstantiation 中的步骤 <emu-xref href="#step-evaldeclarationinstantiation-web-compat-insertion-point"></emu-xref>
+
+@e22702c3a550
+IfStatement 语句子句中的 FunctionDeclaration
+
+@bfd0265f09a3
+以下内容扩充了 <emu-xref href="#sec-if-statement"></emu-xref> 中的 |IfStatement| 产生式：
+
+@f3bb41256e06
+此产生式仅在解析非严格代码时适用。由此产生式匹配的源文本按如下方式处理：仿佛每一处匹配的 |FunctionDeclaration[?Yield, ?Await, ~Default]| 都是占据该源文本位置的某个 |BlockStatement| 的唯一 |StatementListItem|。此类合成 |BlockStatement| 的语义包含 <emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics"></emu-xref> 中规定的 Web 遗留兼容语义。
+
+@1c7228c228f9
+Catch 块中的 VariableStatement
+
+@5390fddf7daf
+在此特性中，|Catch| 子句的 |Block| 可以包含绑定与 |CatchParameter| 所绑定名称相同名称的 `var` 声明。这是通过修改 <emu-xref href="#sec-try-statement-static-semantics-early-errors"></emu-xref> 中 <emu-grammar>Catch : `catch` `(` CatchParameter `)` Block</emu-grammar> 的一条早期错误规则实现的。
+
+@4f17e0bc408d
+在运行时，此类绑定在 VariableDeclarationEnvironment 中实例化。它们不会遮蔽由 |CatchParameter| 引入的同名绑定，因此此类 `var` 声明的 |Initializer| 将赋值给相应的 catch 形参而非该 `var` 绑定。
+
+@77bbfed866f0
+此修改后的行为同样适用于由包含在 |Catch| 子句的 |Block| 中的直接 eval 调用引入的 `var` 和 `function` 声明。此变更通过修改 EvalDeclarationInstantiation 中的步骤 <emu-xref href="#step-evaldeclarationinstantiation-throw-duplicate-binding"></emu-xref> 和步骤 <emu-xref href="#step-evaldeclarationinstantiation-web-compat-bindingexists"></emu-xref> 实现。
+
+@2eb425909d2c
+ForIn 语句头中的初始化器
+
+@9a27b6508b00
+以下内容扩充了 <emu-xref href="#sec-for-in-and-for-of-statements"></emu-xref> 中的 |ForInOfStatement| 产生式：
+
+@6f81b4a0e537
+此产生式仅在解析非严格代码时适用。
+
+@a0e696e4b4a9
+带有参数 _labelSet_ 的 ContainsDuplicateLabels 的静态语义扩充如下：
+
+@98fbdc9c9369
+带有参数 _labelSet_ 的 ContainsUndefinedBreakTarget 的静态语义扩充如下：
+
+@71a7555cbe44
+带有参数 _iterationSet_ 和 _labelSet_ 的 ContainsUndefinedContinueTarget 的静态语义扩充如下：
+
+@51bdd99930f3
+IsDestructuring 的静态语义扩充如下：
+
+@cf13c988b88e
+VarDeclaredNames 的静态语义扩充如下：
+
+@0c79e89703c9
+令 _names1_ 为 |BindingIdentifier| 的 BoundNames。
+
+@3371f48191f1
+VarScopedDeclarations 的静态语义扩充如下：
+
+@3725941a3cfd
+令 _decls1_ 为 « |BindingIdentifier| »。
+
+@4dea6f8b3c74
+带有参数 _labelSet_ 的 ForInOfLoopEvaluation 的运行时语义扩充如下：
+
+@8f9f13b4cac1
+返回 ? ForIn/OfBodyEvaluation(|BindingIdentifier|, |Statement|, _keyResult_, ~enumerate~, ~var-binding~, _labelSet_)。
+
+@a5431f127a88
+[[IsHTMLDDA]] 内部槽
+
+@7d061f11dfdf
+宿主定义的对象上可以存在 <i>[[IsHTMLDDA]] 内部槽</i>。具有 [[IsHTMLDDA]] 内部槽的对象在 <emu-xref href="#sec-toboolean">ToBoolean</emu-xref> 和 IsLooselyEqual 抽象操作中以及作为 <emu-xref href="#sec-typeof-operator">`typeof` 运算符</emu-xref>的操作数时，表现得像 *undefined*。
+
+@cac87fe0d28b
+本规范从不创建具有 [[IsHTMLDDA]] 内部槽的对象。不过，Web 浏览器中的 <a href="https://html.spec.whatwg.org/multipage/obsolete.html#dom-document-all"><code>document.all</code> 对象</a>是出于 Web 兼容性目的而存在的带有此槽的宿主定义奇异对象。目前没有此类对象的其他已知示例，除 `document.all` 外，实现不应创建任何此类对象。
+
+@426d31a27853
+ToBoolean 中的步骤 <emu-xref href="#step-to-boolean-web-compat-insertion-point"></emu-xref>
+
+@cf92e81e3228
+IsLooselyEqual 中的步骤 <emu-xref href="#step-abstract-equality-comparison-web-compat-insertion-point"></emu-xref>
+
+@183254d6866c
+`typeof` 求值语义中的步骤 <emu-xref href="#step-typeof-web-compat-insertion-point"></emu-xref>
+
+@ac6361025126
+HostMakeJobCallback 中的非默认行为
+
+@96092aff5c1a
+HostMakeJobCallback 抽象操作允许作为 Web 浏览器的宿主指定非默认行为。
+
+@de77e94f787a
+HostEnsureCanAddPrivateElement 中的非默认行为
+
+@b6357f8f484b
+HostEnsureCanAddPrivateElement 抽象操作允许作为 Web 浏览器的宿主指定非默认行为。
+
+@e7580cd5d2f9
+函数调用作为赋值目标时的运行时错误
+
+@68f97242103a
+在非严格代码中将函数调用（<emu-xref href="#sec-function-calls"></emu-xref>）用作赋值目标时，不会产生早期错误，而是在对赋值求值期间抛出 *ReferenceError* 异常。
+
+@c7247e9e7d96
+当赋值目标是 |AssignmentExpression| 的 |LeftHandSideExpression| 时，赋值运算符必须是 `=` 或 |AssignmentOperator|；特别地，此处的放宽不适用于逻辑赋值运算符（`??=`、`&&=`、`||=`）。
+
+@8fa577e832ee
+参见 <emu-grammar>CallExpression : CoverCallExpressionAndAsyncArrowHead</emu-grammar> 和 <emu-grammar>CallExpression : CallExpression Arguments</emu-grammar> 的 AssignmentTargetType 的步骤 <emu-xref href="#step-assignmenttargettype-web-compat"></emu-xref>。
