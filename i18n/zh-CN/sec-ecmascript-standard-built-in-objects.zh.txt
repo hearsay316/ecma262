@@ -1,0 +1,71 @@
+# ECMA-262 简体中文译文 – 第 18 条 ECMAScript 标准内置对象（sec-ecmascript-standard-built-in-objects）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@30e37e6e0720
+ECMAScript 标准内置对象
+
+@a2d1d5a78178
+<i>内置对象</i>（built-in object）是由 ECMAScript 实现提供的对象。<i>标准对象</i>（standard object）是其语义由本规范定义的对象。标准内置对象在本规范中定义；实现可以规定并提供额外种类的内置对象。
+
+@171dd6f10b14
+每当 ECMAScript |Script| 或 |Module| 开始执行时，都有若干标准内置对象可用。其中之一——全局对象——是正在执行程序的全局环境的一部分。其他标准内置对象则可作为全局对象的初始属性，或间接地作为可访问内置对象的属性来访问。
+
+@c52c757fb0a9
+除非另有规定，可作为函数调用的内置对象是一个具有 <emu-xref href="#sec-built-in-function-objects"></emu-xref> 所述特征的内置函数对象。除非另有规定，内置对象的 [[Extensible]] 内部槽初始值为 *true*。每个内置函数对象都具有一个 [[Realm]] 内部槽，其值为最初创建该对象时所属领域的领域记录。
+
+@ca3e73116105
+作为函数的内置对象称为<i>内置函数</i>（built-in function）。作为构造函数的内置函数称为<i>内置构造函数</i>（built-in constructor）。作为内置函数的方法称为<i>内置方法</i>（built-in method）。对于每个标准内置函数，本规范都描述了该函数所需的参数以及该函数对象的属性。对于每个标准内置构造函数，本规范还进一步描述了该构造函数的原型对象的属性，以及调用该构造函数的 `new` 表达式所返回的特定对象实例的属性。
+
+@837f9761a969
+内置函数的示例包括 `parseInt` 和 `Math.exp`。内置构造函数的示例包括 `Object` 和 `Function`。宿主和实现可以提供本规范未描述的附加内置函数、构造函数和方法。
+
+@7f1aecac7031
+除非在特定函数的描述中另有规定，如果向内置函数或构造函数传入的实参数量少于该函数规定所需的数量，则该函数或构造函数的行为应与传入了足够数量的额外实参（每个此类实参均为 *undefined* 值）时完全一致。此类缺失的实参被视为“未提供（not present）”，规范算法可以据此加以识别。在特定函数的描述中，术语“*this* 值”和“NewTarget”具有 <emu-xref href="#sec-built-in-function-objects"></emu-xref> 中给出的含义。
+
+@d7552846e86a
+除非在特定函数的描述中另有规定，如果向所描述的内置函数或构造函数传入的实参数量多于该函数规定允许的数量，则额外的实参会在调用时被求值，然后被函数忽略。但是，实现可以定义与这些实参相关的实现特定行为，只要该行为不是仅仅因为存在额外实参而抛出 *TypeError* 异常。
+
+@fde5b2d83954
+鼓励向内置函数集合添加额外能力的实现通过添加新函数来实现，而不是向现有函数添加新形参。
+
+@b06b606f5d0c
+除非另有规定，每个内置函数和每个内置构造函数都将 Function 原型对象——即表达式 `Function.prototype` 的初始值（<emu-xref href="#sec-properties-of-the-function-prototype-object"></emu-xref>）——作为其 [[Prototype]] 内部槽的值。
+
+@bd5205d3d742
+除非另有规定，除 Object 原型对象自身之外，每个内置原型对象都将 Object 原型对象——即表达式 `Object.prototype` 的初始值（<emu-xref href="#sec-properties-of-the-object-prototype-object"></emu-xref>）——作为其 [[Prototype]] 内部槽的值。
+
+@ddf850c6c147
+如果本规范通过算法步骤定义了某个内置构造函数的行为，那么这就是它在 [[Call]] 和 [[Construct]] 两种用途下的行为。如果此类算法需要区分这两种情况，它会检查 NewTarget 是否为 *undefined*，后者表示这是一次 [[Call]] 调用。
+
+@77a8c3c0ad4d
+除非在特定函数的描述中另有规定，未被标识为构造函数的内置函数对象不实现 [[Construct]] 内部方法。
+
+@dbf65ee3385d
+除非在特定函数的描述中另有规定，不是构造函数的内置函数对象没有 *"prototype"* 属性。
+
+@9e67a1a10001
+本规范中定义的每个内置函数都是通过调用 CreateBuiltinFunction 抽象操作（<emu-xref href="#sec-createbuiltinfunction"></emu-xref>）创建的。_length_ 和 _name_ 参数的值是下文讨论的 *"length"* 和 *"name"* 属性的初始值。_prefix_ 参数的值也在下文类似讨论。
+
+@27c2b73a151a
+每个内置函数对象（包括构造函数）都有一个 *"length"* 属性，其值是一个非负整数 Number。除非另有规定，此值等于函数描述所在子条款标题中显示的必需形参的数量。可选形参和剩余形参不计入该形参计数中。
+
+@4ca82a98f7be
+例如，作为 Array 原型对象的 *"map"* 属性初始值的函数对象描述于子条款标题 «Array.prototype.map (callback [ , thisArg])» 之下，该标题显示了两个具名实参 callback 和 thisArg，其中后者是可选的；因此该函数对象的 *"length"* 属性值为 *1*<sub>𝔽</sub>。
+
+@1fc40ae28e7e
+除非另有规定，内置函数对象的 *"length"* 属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@81c9edd2af91
+每个内置函数对象（包括构造函数）都有一个 *"name"* 属性，其值是一个 String。除非另有规定，此值是本规范赋予该函数的名称。被标识为匿名函数的函数使用空 String 作为 *"name"* 属性的值。对于被规定为对象属性的函数，其名称值是用于访问该函数的属性名字符串。对于被规定为内置属性的 get 或 set 访问器函数的函数，在调用 CreateBuiltinFunction 时分别向 _prefix_ 参数传递 *"get"* 或 *"set"*。
+
+@2657a1decf25
+对于属性键为 Symbol 值的每个内置函数，本规范都显式规定了其 *"name"* 属性的值。如果此类显式规定的值以前缀 *"get "* 或 *"set "* 开头，且该函数是内置属性的 get 或 set 访问器函数，则在调用 CreateBuiltinFunction 时，将去掉前缀的值传递给 _name_ 参数，并将 *"get"* 或 *"set"*（分别对应）传递给 _prefix_ 参数。
+
+@f3e93f2ace28
+除非另有规定，内置函数对象的 *"name"* 属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@14e5a583804c
+除非另有规定，条款 <emu-xref href="#sec-global-object"></emu-xref> 至 <emu-xref href="#sec-reflection"></emu-xref> 以及附录 <emu-xref href="#sec-additional-built-in-properties"></emu-xref> 中描述的所有其他数据属性均具有特性 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@c9d297187f4d
+除非另有规定，条款 <emu-xref href="#sec-global-object"></emu-xref> 至 <emu-xref href="#sec-reflection"></emu-xref> 以及附录 <emu-xref href="#sec-additional-built-in-properties"></emu-xref> 中描述的所有访问器属性均具有特性 { [[Enumerable]]: *false*, [[Configurable]]: *true* }。如果仅描述了 get 访问器函数，则 set 访问器函数为默认值 *undefined*。如果仅描述了 set 访问器，则 get 访问器为默认值 *undefined*。
