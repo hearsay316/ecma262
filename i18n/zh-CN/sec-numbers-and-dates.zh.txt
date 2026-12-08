@@ -1,0 +1,2514 @@
+# ECMA-262 简体中文译文 – 第 21 条 数字与日期（sec-numbers-and-dates）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 46 个已复用单元已在第 6–20 章翻译，此处不重复。
+
+@b6a50ad2b325
+数字与日期
+
+@c113c1ce38ed
+Number 对象
+
+@093d092a4510
+Number 构造函数
+
+@d4328ce8c3e0
+Number 构造函数：
+
+@a3e36b178b2d
+是 <i>%Number%</i>。
+
+@6c72947fb255
+是全局对象的 *"Number"* 属性的初始值。
+
+@584536191615
+作为构造函数调用时创建并初始化一个新的 Number 对象。
+
+@41f42add645a
+可以用作类定义中 `extends` 子句的值。意图继承规定 Number 行为的子类构造函数必须包含对 Number 构造函数的 `super` 调用，以创建并初始化带有 [[NumberData]] 内部槽的子类实例。
+
+@01523a184e3f
+如果提供了 _value_，则
+
+@d577e2ee83cd
+令 _primitive_ 为 ? ToNumeric(_value_)。
+
+@8a7635ead3aa
+如果 _primitive_ 是 BigInt，令 _n_ 为 𝔽(ℝ(_primitive_))。
+
+@fadca4a99145
+否则，令 _n_ 为 _primitive_。
+
+@15790b4839b5
+令 _n_ 为 *+0*<sub>𝔽</sub>。
+
+@2865597b2477
+如果 NewTarget 为 *undefined*，返回 _n_。
+
+@4beaad6a0879
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Number.prototype%"*, « [[NumberData]] »)。
+
+@ace5a2742be7
+将 _obj_.[[NumberData]] 设为 _n_。
+
+@274056187498
+Number 构造函数的属性
+
+@a742d56a3657 keep
+
+@ad83f626fc5f
+`Number.EPSILON` 的值是表示 1 与可表示为 Number 值的最小大于 1 的值之间差值大小的 Number 值，其值约为 2.2204460492503130808472633361816 × 10<sup>-16</sup>。
+
+@31b177229376
+如果 _number_ 是整数 Number，返回 *true*。
+
+@0d09d9d2a038
+如果 _number_ 不是 Number，返回 *false*。
+
+@fa6c499bb7d7
+此函数与全局 isNaN 函数（<emu-xref href="#sec-isnan-number"></emu-xref>）的不同之处在于，它在确定实参是否为 *NaN* 之前不会将实参转换为 Number。
+
+@d066da7ac295
+当且仅当表示整数 _n_ 的 Number 值不是表示任何其他整数的 Number 值时，_n_ 是一个“<i>安全整数</i>（safe integer）”。
+
+@074584aedf43
+如果 _number_ 是整数 Number，则
+
+@93fec00a0bf6
+如果 abs(ℝ(_number_)) ≤ 2<sup>53</sup> - 1，返回 *true*。
+
+@dd8c6b3cdabb keep
+
+@71ee32a9e6a6
+由于 IEEE 754-2019 精度限制所必需的舍入行为，每个大于 `Number.MAX_SAFE_INTEGER` 的整数对应的 Number 值都会与至少一个其他整数共享。因此，此类大幅值整数是不<emu-xref href="#safe-integer">安全</emu-xref>的，既不能保证精确表示为 Number 值，甚至也不能保证彼此区分。例如，`9007199254740992` 和 `9007199254740993` 都会求值为 Number 值 *9007199254740992*<sub>𝔽</sub>。
+
+@cb3755a1a78f
+`Number.MAX_SAFE_INTEGER` 的值是 *9007199254740991*<sub>𝔽</sub>（𝔽(2<sup>53</sup> - 1)）。
+
+@b69c92491996 keep
+
+@2a862c8d984a
+`Number.MAX_VALUE` 的值是最大的正有限 Number，约为 <emu-eqn>1.7976931348623157 × 10<sup>308</sup></emu-eqn>。
+
+@e3ff4a0e20a3 keep
+
+@7aa0b40eeebc
+由于 IEEE 754-2019 精度限制所必需的舍入行为，每个小于 `Number.MIN_SAFE_INTEGER` 的整数对应的 Number 值都会与至少一个其他整数共享。因此，此类大幅值整数是不<emu-xref href="#safe-integer">安全</emu-xref>的，既不能保证精确表示为 Number 值，甚至也不能保证彼此区分。例如，`-9007199254740992` 和 `-9007199254740993` 都会求值为 Number 值 *-9007199254740992*<sub>𝔽</sub>。
+
+@a05b81704959
+`Number.MIN_SAFE_INTEGER` 的值是 *-9007199254740991*<sub>𝔽</sub>（𝔽(-(2<sup>53</sup> - 1))）。
+
+@cab6bc3e7f66 keep
+
+@d19b569dfc00
+`Number.MIN_VALUE` 的值是 Number 类型的最小正值，约为 <emu-eqn>5 × 10<sup>-324</sup></emu-eqn>。
+
+@8da5df50aabc
+在 IEEE 754-2019 双精度二进制表示中，最小可能值是一个非规格化数。如果实现不支持非规格化值，则 `Number.MIN_VALUE` 的值必须是该实现实际能够表示的最小非零正值。
+
+@c94b096286ba keep
+
+@8029a23645d3
+`Number.NaN` 的值是 *NaN*。
+
+@5d85e9440a8e keep
+
+@ec3bd0f2d1cd
+`Number.NEGATIVE_INFINITY` 的值是 *-∞*<sub>𝔽</sub>。
+
+@de5b3d856392
+*"parseFloat"* 属性的初始值是 %parseFloat%。
+
+@fc28c012122a
+*"parseInt"* 属性的初始值是 %parseInt%。
+
+@8fa1bc0fbe58 keep
+
+@ce4d280d6c57
+`Number.POSITIVE_INFINITY` 的值是 *+∞*<sub>𝔽</sub>。
+
+@a6beedb203ce keep
+
+@1744b081edbc
+`Number.prototype` 的初始值是 Number 原型对象。
+
+@4251cc120f1e
+Number 原型对象的属性
+
+@8496e256f9e5
+<i>Number 原型对象</i>（Number prototype object）：
+
+@929606cf7e81
+是 <i>%Number.prototype%</i>。
+
+@5ae4539aa8a5
+自身是一个 Number 对象；它具有一个值为 *+0*<sub>𝔽</sub> 的 [[NumberData]] 内部槽。
+
+@29e15efc9eb2
+除非另有明确说明，下文定义的 Number 原型对象的方法都不是通用的，传递给它们的 *this* 值必须是 Number 值或具有已初始化为 Number 值的 [[NumberData]] 内部槽的对象。
+
+@fa771bf969a3
+在方法规范中，短语“此 Number 值（this Number value）”指以方法调用的 *this* 值作为实参调用抽象操作 ThisNumberValue 所返回的结果。
+
+@5db4b2fbb7e8 keep
+
+@ad42745920b6
+`Number.prototype.constructor` 的初始值是 %Number%。
+
+@37ab6182003b
+此方法返回一个 String，其中包含以十进制指数记法表示的此 Number 值：尾数小数点前有一位数字，小数点后有 _fractionDigits_ 位数字。如果 _fractionDigits_ 为 *undefined*，则包含唯一确定该 Number 所需的最少尾数位数（就像在 ToString 中一样，只不过此处始终以指数记法输出该 Number）。
+
+@fa3792b5843d
+令 _number_ 为 ? ThisNumberValue(*this* 值)。
+
+@7116c4e09815
+令 _fractionCount_ 为 ? ToIntegerOrInfinity(_fractionDigits_)。
+
+@50de2f1ddd18
+断言：如果 _fractionDigits_ 为 *undefined*，则 _fractionCount_ 为 0。
+
+@0bb5063fa608
+如果 _number_ 不是有限 Number，返回 Number::toString(_number_, 10)。
+
+@867c945b2f5c
+如果 _fractionCount_ 不是整数，抛出一个 *RangeError* 异常。
+
+@91aa1fd82305
+如果 _fractionCount_ &lt; 0 或 _fractionCount_ > 100，抛出一个 *RangeError* 异常。
+
+@ecfad336af88
+将 _number_ 设为 ℝ(_number_)。
+
+@bf55ea82c4ab
+令 _sign_ 为空 String。
+
+@e59d1dd50657
+如果 _number_ &lt; 0，则
+
+@e692d85b4a57
+将 _sign_ 设为 *"-"*。
+
+@9493a8e72bc6
+将 _number_ 设为 -_number_。
+
+@fb4deb770e4d
+如果 _number_ = 0，则
+
+@71279c707203
+令 _significand_ 为由 _fractionCount_ + 1 个码元 0x0030 (DIGIT ZERO) 组成的 String 值。
+
+@a5bb52d320e8
+令 _exponent_ 为 0。
+
+@4bcc88e662d2
+如果 _fractionDigits_ 不是 *undefined*，则
+
+@fdc28f3f9c1a
+令 _exponent_ 和 _intSignificand_ 为满足 10<sup>_fractionCount_</sup> ≤ _intSignificand_ &lt; 10<sup>_fractionCount_ + 1</sup> 且使 _intSignificand_ × 10<sup>_exponent_ - _fractionCount_</sup> - _number_ 尽可能接近零的整数。如果存在两组这样的 _exponent_ 和 _intSignificand_，则选择使 _intSignificand_ × 10<sup>_exponent_ - _fractionCount_</sup> 更大的那组 _exponent_ 和 _intSignificand_。
+
+@04e3eada84b0
+令 _exponent_、_intSignificand_ 和 _ff_ 为满足 _ff_ ≥ 0、10<sup>_ff_</sup> ≤ _intSignificand_ &lt; 10<sup>_ff_ + 1</sup>、𝔽(_intSignificand_ × 10<sup>_exponent_ - _ff_</sup>) 为 𝔽(_number_) 且 _ff_ 尽可能小的整数。注意 _intSignificand_ 的十进制表示有 _ff_ + 1 位数字，_intSignificand_ 不能被 10 整除，并且 _intSignificand_ 的最低有效数字不一定由这些条件唯一确定。
+
+@a1c14301b094
+将 _fractionCount_ 设为 _ff_。
+
+@fec25d060c06
+令 _significand_ 为由 _intSignificand_ 的十进制表示的各位数字（按顺序，不含前导零）组成的 String 值。
+
+@f03fd8c06b33
+如果 _fractionCount_ ≠ 0，则
+
+@22cba350e14f
+令 _intPart_ 为 _significand_ 的第一个码元。
+
+@044669069444
+令 _fractionalPart_ 为 _significand_ 的其余 _fractionCount_ 个码元。
+
+@65a50a8b9a04
+将 _significand_ 设为 _intPart_、*"."* 与 _fractionalPart_ 的字符串拼接。
+
+@29464db3274e
+如果 _exponent_ = 0，则
+
+@a3e5e179cd8e
+令 _exponentSign_ 为 *"+"*。
+
+@66613afbb8cc
+令 _exponentDigits_ 为 *"0"*。
+
+@bb7bef1e021a
+如果 _exponent_ > 0，则
+
+@df724332457b
+断言：_exponent_ &lt; 0。
+
+@4ea290347351
+令 _exponentSign_ 为 *"-"*。
+
+@7ccc6b47e3ce
+将 _exponent_ 设为 -_exponent_。
+
+@353e0d494b4e
+令 _exponentDigits_ 为由 _exponent_ 的十进制表示的各位数字（按顺序，不含前导零）组成的 String 值。
+
+@2db7db5cad87
+将 _significand_ 设为 _significand_、*"e"*、_exponentSign_ 与 _exponentDigits_ 的字符串拼接。
+
+@d23271f7a485
+返回 _sign_ 与 _significand_ 的字符串拼接。
+
+@bbad5572cf11
+对于提供比上述规则所要求更精确转换的实现，建议使用以下第 <emu-xref href="#step-number-proto-toexponential-intermediate-values"></emu-xref> 步的替代版本作为指南：
+
+@8e93da56aea0
+令 _exponent_、_intSignificand_ 和 _ff_ 为满足 _ff_ ≥ 0、10<sup>_ff_</sup> ≤ _intSignificand_ &lt; 10<sup>_ff_ + 1</sup>、𝔽(_intSignificand_ × 10<sup>_exponent_ - _ff_</sup>) 为 𝔽(_number_) 且 _ff_ 尽可能小的整数。如果 _intSignificand_ 存在多种可能，则选择使 𝔽(_intSignificand_ × 10<sup>_exponent_ - _ff_</sup>) 最接近 𝔽(_number_) 的 _intSignificand_。如果存在两个这样可能的 _intSignificand_ 值，则选择其中为偶数的那个。
+
+@02a25ce78abd
+此方法返回一个 String，其中包含以十进制小数点后带 _fractionDigits_ 位数字的定点记法表示的此 Number 值。如果 _fractionDigits_ 为 *undefined*，则假定为 0。
+
+@f351f8f7cfd7
+如果 _number_ ≥ 10<sup>21</sup>，则
+
+@08bb68837039
+令 _digitString_ 为 ! ToString(𝔽(_number_))。
+
+@33971a1c70e4
+令 _intValue_ 为使 _intValue_ / 10<sup>_fractionCount_</sup> - _number_ 尽可能接近零的整数。如果存在两个这样的 _intValue_，则选择较大的 _intValue_。
+
+@2497bff97619
+如果 _intValue_ = 0，令 _digitString_ 为 *"0"*；否则令 _digitString_ 为由 _intValue_ 的十进制表示的各位数字（按顺序，不含前导零）组成的 String 值。
+
+@6a95e9ad710f
+令 _digitCount_ 为 _digitString_ 的长度。
+
+@274d5b8ac4de
+如果 _digitCount_ ≤ _fractionCount_，则
+
+@cbc59c032845
+令 _zeroPad_ 为由 _fractionCount_ + 1 - _digitCount_ 个码元 0x0030 (DIGIT ZERO) 组成的 String 值。
+
+@01e44e9479c6
+将 _digitString_ 设为 _zeroPad_ 与 _digitString_ 的字符串拼接。
+
+@fbf557a21fa9
+将 _digitCount_ 设为 _fractionCount_ + 1。
+
+@65803c47bd49
+令 _intPart_ 为 _digitString_ 的前 _digitCount_ - _fractionCount_ 个码元。
+
+@4c5cda1400bb
+令 _fractionalPart_ 为 _digitString_ 的其余 _fractionCount_ 个码元。
+
+@fe6d43f7ddaa
+将 _digitString_ 设为 _intPart_、*"."* 与 _fractionalPart_ 的字符串拼接。
+
+@319f959ff82a
+返回 _sign_ 与 _digitString_ 的字符串拼接。
+
+@ad4e26da6679
+对于某些值，`toFixed` 的输出可能比 `toString` 更精确，因为 toString 只打印足以将该数值与相邻 Number 值区分开来的有效数字。例如，
+
+@3507029d3fe5
+`(1000000000000000128).toString()` 返回 *"1000000000000000100"*，而<br> `(1000000000000000128).toFixed(0)` 返回 *"1000000000000000128"*。
+
+@e6bfd0aa6217
+包含 ECMA-402 国际化 API 的 ECMAScript 实现必须按 ECMA-402 中的规定实现此方法。否则，使用以下关于此方法的规范：
+
+@fcc6368bd2cc
+此方法产生一个 String 值，表示按宿主环境当前区域设置的惯例格式化后的此 Number 值。此方法是实现定义的，允许（但不鼓励）其返回与 `toString` 相同的结果。
+
+@dccf4abb6cf5
+此方法的可选形参的含义定义在 ECMA-402 中；不包含 ECMA-402 支持的实现不得将这些形参位置用于任何其他目的。
+
+@d8973a60e797
+此方法返回一个 String，其中包含此 Number 值，其表示形式要么为小数点前一位数字且小数点后 <emu-eqn>_precision_ - 1</emu-eqn> 位数字的十进制指数记法，要么为具有 _precision_ 位有效数字的十进制固定记法。如果 _precision_ 为 *undefined*，则改为调用 ToString。
+
+@0c80f3aef9d7
+如果 _precision_ 为 *undefined*，返回 ! ToString(_number_)。
+
+@cbb0fa1f21db
+令 _precisionCount_ 为 ? ToIntegerOrInfinity(_precision_)。
+
+@e5a0f6c5c818
+如果 _precisionCount_ 不是整数，抛出一个 *RangeError* 异常。
+
+@bac6f39dd192
+如果 _precisionCount_ &lt; 1 或 _precisionCount_ > 100，抛出一个 *RangeError* 异常。
+
+@11de4d8f773e
+将 _sign_ 设为码元 0x002D (HYPHEN-MINUS)。
+
+@343c5015173c
+令 _significand_ 为由 _precisionCount_ 个码元 0x0030 (DIGIT ZERO) 组成的 String 值。
+
+@3f5d3d3ca200
+令 _exponent_ 和 _intSignificand_ 为满足 10<sup>_precisionCount_ - 1</sup> ≤ _intSignificand_ &lt; 10<sup>_precisionCount_</sup> 且使 _intSignificand_ × 10<sup>_exponent_ - _precisionCount_ + 1</sup> - _number_ 尽可能接近零的整数。如果存在两组这样的 _exponent_ 和 _intSignificand_，则选择使 _intSignificand_ × 10<sup>_exponent_ - _precisionCount_ + 1</sup> 更大的那组 _exponent_ 和 _intSignificand_。
+
+@a4bcba464ce2
+如果 _exponent_ &lt; -6 或 _exponent_ ≥ _precisionCount_，则
+
+@6695f2f4be64
+断言：_exponent_ ≠ 0。
+
+@43bacc3a7299
+如果 _precisionCount_ ≠ 1，则
+
+@956ec4ad8134
+令 _fractionalPart_ 为 _significand_ 的其余 _precisionCount_ - 1 个码元。
+
+@3b6ba940fb0c
+返回 _sign_、_significand_、码元 0x0065 (LATIN SMALL LETTER E)、_exponentSign_ 与 _exponentDigits_ 的字符串拼接。
+
+@f8cc0bb50ef9
+如果 _exponent_ = _precisionCount_ - 1，返回 _sign_ 与 _significand_ 的字符串拼接。
+
+@b7ec89b38c8d
+如果 _exponent_ ≥ 0，则
+
+@71a4444b12f2
+将 _significand_ 设为 _significand_ 的前 _exponent_ + 1 个码元、码元 0x002E (FULL STOP) 与 _significand_ 的其余 _precisionCount_ - (_exponent_ + 1) 个码元的字符串拼接。
+
+@e0f16d54603c
+将 _significand_ 设为码元 0x0030 (DIGIT ZERO)、码元 0x002E (FULL STOP)、-(_exponent_ + 1) 个码元 0x0030 (DIGIT ZERO) 与 String _significand_ 的字符串拼接。
+
+@d57b3c2c3729
+可选的 _radix_ 应为从 *2*<sub>𝔽</sub> 到 *36*<sub>𝔽</sub> 闭区间内的整数 Number 值。如果 _radix_ 为 *undefined*，则使用 *10*<sub>𝔽</sub> 作为 _radix_ 的值。
+
+@eb6cb882c88e
+令 _x_ 为 ? ThisNumberValue(*this* 值)。
+
+@d01704c39833
+如果 _radix_ 为 *undefined*，令 _radixMV_ 为 10。
+
+@65d9f02e7770
+否则，令 _radixMV_ 为 ? SnapToInteger(_radix_, ~truncate~, 2, 36)。
+
+@187371a12b12
+返回 Number::toString(_x_, _radixMV_)。
+
+@86011210327e
+此方法不是通用的；如果其 *this* 值不是 Number 或 Number 对象，它会抛出 *TypeError* 异常。因此，不能将其转移到其他种类的对象上作为方法使用。
+
+@db1529bf05f6
+此方法的 *"length"* 属性值为 *1*<sub>𝔽</sub>。
+
+@c03d081222f9
+返回 ? ThisNumberValue(*this* 值)。
+
+@720c44684eee
+如果 _arg_ 是 Object 且 _arg_ 具有 [[NumberData]] 内部槽，则
+
+@e0d23ece4cd3
+令 _number_ 为 _arg_.[[NumberData]]。
+
+@f8e2dbdd201d
+断言：_number_ 是 Number。
+
+@8ad558aded98
+返回 _number_。
+
+@5c041a2fd4e0
+Number 实例的属性
+
+@14d7f2d027e6
+<i>Number 对象</i>（Number object）是一个具有包含其所表示 Number 值的 [[NumberData]] 内部槽的 Object。Number 实例是继承自 Number 原型对象的普通对象。
+
+@3e4e31f0acbc
+Number 对象可以通过在 `new` 表达式中使用 Number 构造函数并提供一个 Number 值作为实参来创建。Number 对象可以通过将 Number 构造函数作为函数调用（<emu-xref href="#sec-number-constructor-number-value"></emu-xref>）来强制转换为 Number 值。
+
+@f341fc2934ed
+BigInt 对象
+
+@5edae3e82319
+BigInt 构造函数
+
+@3a33aa0318b4
+BigInt 构造函数：
+
+@7bc4c6d8d36c
+是 <i>%BigInt%</i>。
+
+@bec6354079ed
+是全局对象的 *"BigInt"* 属性的初始值。
+
+@d7c7fb9c1187
+不打算与 `new` 运算符一起使用，也不打算被子类化。它可以用作类定义中 `extends` 子句的值，但对 BigInt 构造函数执行 `super` 调用将会引发异常。
+
+@078e8fbf75ed
+令 _primitive_ 为 ? ToPrimitive(_value_, ~number~)。
+
+@ba7fd122dd20
+如果 _primitive_ 是 Number，返回 ? NumberToBigInt(_primitive_)。
+
+@37fdb1c8b7a4
+返回 ? <emu-meta suppress-effects="user-code">ToBigInt(_primitive_)</emu-meta>。
+
+@78c010650a36
+如果 _number_ 不是整数 Number，抛出一个 *RangeError* 异常。
+
+@bac01f45845d
+返回 ℤ(ℝ(_number_))。
+
+@032f3d756991
+BigInt 构造函数的属性
+
+@54f0a7a64b4d
+将 _bits_ 设为 ? ToIndex(_bits_)。
+
+@69a6c3566663
+将 _bigint_ 设为 ? ToBigInt(_bigint_)。
+
+@6550542a8b28
+令 _remainder_ 为 ℝ(_bigint_) modulo 2<sup>_bits_</sup>。
+
+@8b59f9ff9074
+如果 _remainder_ ≥ 2<sup>_bits_ - 1</sup>，返回 ℤ(_remainder_ - 2<sup>_bits_</sup>)。
+
+@d56e65e13380
+返回 ℤ(_remainder_)。
+
+@a2128e5c785d
+返回 ℤ(ℝ(_bigint_) modulo 2<sup>_bits_</sup>)。
+
+@82bd57168635 keep
+
+@6eb311328241
+`BigInt.prototype` 的初始值是 BigInt 原型对象。
+
+@efd19960d4c1
+BigInt 原型对象的属性
+
+@65d73a79ec5d
+<i>BigInt 原型对象</i>（BigInt prototype object）：
+
+@1ae71c982903
+是 <i>%BigInt.prototype%</i>。
+
+@76082b037de5
+不是 BigInt 对象；它没有 [[BigIntData]] 内部槽。
+
+@3292689dec94
+在方法规范中，短语“此 BigInt 值（this BigInt value）”指以方法调用的 *this* 值作为实参调用抽象操作 ThisBigIntValue 所返回的结果。
+
+@852582d4db33 keep
+
+@3f56ee8c4906
+`BigInt.prototype.constructor` 的初始值是 %BigInt%。
+
+@3c06fd480715
+此方法产生一个 String 值，表示按宿主环境当前区域设置的惯例格式化后的此 BigInt 值。此方法是实现定义的，允许（但不鼓励）其返回与 `toString` 相同的结果。
+
+@72a3e50bd8d5
+令 _x_ 为 ? ThisBigIntValue(*this* 值)。
+
+@ffb7ae0c3485
+返回 BigInt::toString(_x_, _radixMV_)。
+
+@dca8ce9dcb7f
+此方法不是通用的；如果其 *this* 值不是 BigInt 或 BigInt 对象，它会抛出 *TypeError* 异常。因此，不能将其转移到其他种类的对象上作为方法使用。
+
+@cf0f9e2abead
+返回 ? ThisBigIntValue(*this* 值)。
+
+@5a80b939daa3
+如果 _arg_ 是 BigInt，返回 _arg_。
+
+@c388c2c50ef8
+如果 _arg_ 是 Object 且 _arg_ 具有 [[BigIntData]] 内部槽，则
+
+@9d4e3e6b7412
+断言：_arg_.[[BigIntData]] 是 BigInt。
+
+@e2b890d55eb9
+返回 _arg_.[[BigIntData]]。
+
+@1cbd1879e94d keep
+
+@db4442010daa
+%Symbol.toStringTag% 属性的初始值是 String 值 *"BigInt"*。
+
+@749e89c7f72b
+BigInt 实例的属性
+
+@aeb8ed6cee38
+<i>BigInt 对象</i>（BigInt object）是一个具有包含其所表示 BigInt 值的 [[BigIntData]] 内部槽的 Object。BigInt 实例是继承自 BigInt 原型对象的普通对象。
+
+@fa1c39fed133
+Math 对象
+
+@84fe1811332c
+Math 对象：
+
+@316d4e800fac
+是 <i>%Math%</i>。
+
+@e4668fc99c1b
+是全局对象的 *"Math"* 属性的初始值。
+
+@697af20b4d26
+不是函数对象。
+
+@25f36c8876a6
+在本规范中，短语“表示 _x_ 的 Number 值（the Number value for it）”具有 <emu-xref href="#sec-ecmascript-language-types-number-type"></emu-xref> 中定义的技术含义。
+
+@739d46a32dd7
+Math 对象的值属性
+
+@7994c7a96c8e keep
+
+@2cefcba15022
+自然对数的底 <i>e</i> 的 Number 值，约为 2.7182818284590452354。
+
+@3329f1c1c01e keep
+
+@c8162966a89b
+10 的自然对数的 Number 值，约为 2.302585092994046。
+
+@58d87221f244 keep
+
+@b723ea78b4f9
+2 的自然对数的 Number 值，约为 0.6931471805599453。
+
+@ab0180df6c53 keep
+
+@606bc88893ed
+自然对数的底 <i>e</i> 以 10 为底的对数的 Number 值；此值约为 0.4342944819032518。
+
+@4008f7330073
+`Math.LOG10E` 的值约等于 `Math.LN10` 值的倒数。
+
+@6bb5f08d86e8 keep
+
+@3bbe9576fde6
+自然对数的底 <i>e</i> 以 2 为底的对数的 Number 值；此值约为 1.4426950408889634。
+
+@50de1f591ee0
+`Math.LOG2E` 的值约等于 `Math.LN2` 值的倒数。
+
+@8eb0aa2e2eaf keep
+
+@fcc3e8222a72
+圆周长与其直径之比 π 的 Number 值，约为 3.1415926535897932。
+
+@e2f0869dcdb5 keep
+
+@42736ee7efe4
+½ 的平方根的 Number 值，约为 0.7071067811865476。
+
+@0e17acd197c5
+`Math.SQRT1_2` 的值约等于 `Math.SQRT2` 值的倒数。
+
+@8021dd2c05a8 keep
+
+@b4e9ab64b25c
+2 的平方根的 Number 值，约为 1.4142135623730951。
+
+@72d10db3b069 keep
+
+@7835b7f9142d
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Math"*。
+
+@f5342bcaace9
+Math 对象的函数属性
+
+@361b829a8668
+函数 `acos`、`acosh`、`asin`、`asinh`、`atan`、`atanh`、`atan2`、`cbrt`、`cos`、`cosh`、`exp`、`expm1`、`hypot`、`log`、`log1p`、`log2`、`log10`、`pow`、`random`、`sin`、`sinh`、`tan` 和 `tanh` 的行为在此处未精确规定，仅对代表重要边界情况的特定实参值要求特定结果。对于其他实参值，这些函数旨在计算常见数学函数结果的近似值，但在近似算法的选择上允许一定自由度。总体意图是让实现者能够在任意给定硬件平台上为 ECMAScript 使用该平台上可供 C 程序员使用的同一数学库。
+
+@32ec99090cf8
+尽管算法的选择留给实现自行决定，但建议（本标准并未强制要求）实现使用 `fdlibm` 中包含的 IEEE 754-2019 算术近似算法，即 Sun Microsystems 提供的可自由分发的数学库（<a href="http://www.netlib.org/fdlibm">http://www.netlib.org/fdlibm</a>）。
+
+@822c6e013c74
+此函数返回 _x_ 的绝对值；结果与 _x_ 大小相同但符号为正。
+
+@dd7095c7a403
+令 _n_ 为 ? ToNumber(_x_)。
+
+@530df146f619
+如果 _n_ 为 *NaN*，返回 *NaN*。
+
+@576df889f738
+如果 _n_ 为 *-0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@ee03092a8094
+如果 _n_ 为 *-∞*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@553f1062434a
+如果 _n_ &lt; *-0*<sub>𝔽</sub>，返回 -_n_。
+
+@605b3e98d627
+此函数返回 _x_ 的反余弦。结果以弧度表示，位于从 *+0*<sub>𝔽</sub> 到 𝔽(π) 的闭区间内。
+
+@cd8c79650d7d
+如果 _n_ 为 *NaN*、_n_ > *1*<sub>𝔽</sub> 或 _n_ &lt; *-1*<sub>𝔽</sub>，返回 *NaN*。
+
+@f991997b4716
+如果 _n_ 为 *1*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@6908901a7471
+返回一个实现近似的、表示 ℝ(_n_) 反余弦的 Number 值。
+
+@33c4a0f43f38
+此函数返回 _x_ 的反双曲余弦。
+
+@34c55ed0e0a9
+如果 _n_ 为 *NaN* 或 *+∞*<sub>𝔽</sub>，返回 _n_。
+
+@a637c3174aea
+如果 _n_ &lt; *1*<sub>𝔽</sub>，返回 *NaN*。
+
+@74f9c0f25480
+返回一个实现近似的、表示 ℝ(_n_) 反双曲余弦的 Number 值。
+
+@fe4a1d3c3c70
+此函数返回 _x_ 的反正弦。结果以弧度表示，位于从 𝔽(-π / 2) 到 𝔽(π / 2) 的闭区间内。
+
+@95ba0d179e27
+如果 _n_ 为 *NaN*、*+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub> 之一，返回 _n_。
+
+@13470712cdc1
+如果 _n_ > *1*<sub>𝔽</sub> 或 _n_ &lt; *-1*<sub>𝔽</sub>，返回 *NaN*。
+
+@4299616ee8ec
+返回一个实现近似的、表示 ℝ(_n_) 反正弦的 Number 值。
+
+@fcd30b3a083a
+此函数返回 _x_ 的反双曲正弦。
+
+@802902e7f2e7
+如果 _n_ 不是非零有限 Number，返回 _n_。
+
+@0acb952bcb42
+返回一个实现近似的、表示 ℝ(_n_) 反双曲正弦的 Number 值。
+
+@9daf29e01048
+此函数返回 _x_ 的反正切。结果以弧度表示，位于从 𝔽(-π / 2) 到 𝔽(π / 2) 的闭区间内。
+
+@b06938602386
+如果 _n_ 为 *+∞*<sub>𝔽</sub>，返回一个实现近似的、表示 π / 2 的 Number 值。
+
+@201d9c8a7c87
+如果 _n_ 为 *-∞*<sub>𝔽</sub>，返回一个实现近似的、表示 -π / 2 的 Number 值。
+
+@ee54e7ed5919
+返回一个实现近似的、表示 ℝ(_n_) 反正切的 Number 值。
+
+@8e1d4f0f458a
+此函数返回 _x_ 的反双曲正切。
+
+@dbb11c3994d8
+如果 _n_ 为 *1*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@a38a44a94d07
+如果 _n_ 为 *-1*<sub>𝔽</sub>，返回 *-∞*<sub>𝔽</sub>。
+
+@7fd09217bf48
+返回一个实现近似的、表示 ℝ(_n_) 反双曲正切的 Number 值。
+
+@53c6fb4244eb
+此函数返回实参 _y_ 与 _x_ 之商 <emu-eqn>_y_ / _x_</emu-eqn> 的反正切，其中 _y_ 和 _x_ 的符号用于确定结果所在的象限。注意，双参数反正切函数将名为 _y_ 的实参放在第一位、将名为 _x_ 的实参放在第二位是有意且遵循传统的。结果以弧度表示，位于从 -π 到 +π 的闭区间内。
+
+@a8ba6327641f
+令 _ny_ 为 ? ToNumber(_y_)。
+
+@eb626b8ae573
+令 _nx_ 为 ? ToNumber(_x_)。
+
+@321eb8754c2c
+如果 _ny_ 为 *NaN* 或 _nx_ 为 *NaN*，返回 *NaN*。
+
+@8a59ae14c9cf
+如果 _ny_ 为 *+∞*<sub>𝔽</sub>，则
+
+@0a0bf877cddd
+如果 _nx_ 为 *+∞*<sub>𝔽</sub>，返回一个实现近似的、表示 π / 4 的 Number 值。
+
+@019eb3df6230
+如果 _nx_ 为 *-∞*<sub>𝔽</sub>，返回一个实现近似的、表示 3π / 4 的 Number 值。
+
+@b05561018de2
+返回一个实现近似的、表示 π / 2 的 Number 值。
+
+@b2f18aac8c73
+如果 _ny_ 为 *-∞*<sub>𝔽</sub>，则
+
+@489ad3466c46
+如果 _nx_ 为 *+∞*<sub>𝔽</sub>，返回一个实现近似的、表示 -π / 4 的 Number 值。
+
+@ffa0260d4452
+如果 _nx_ 为 *-∞*<sub>𝔽</sub>，返回一个实现近似的、表示 -3π / 4 的 Number 值。
+
+@3f71b32e4d5e
+返回一个实现近似的、表示 -π / 2 的 Number 值。
+
+@a8648e64cec4
+如果 _ny_ 为 *+0*<sub>𝔽</sub>，则
+
+@31e425586730
+如果 _nx_ > *+0*<sub>𝔽</sub> 或 _nx_ 为 *+0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@bb7e9bbc70e0
+返回一个实现近似的、表示 π 的 Number 值。
+
+@92340a5b41c2
+如果 _ny_ 为 *-0*<sub>𝔽</sub>，则
+
+@3939b1f2db8b
+如果 _nx_ > *+0*<sub>𝔽</sub> 或 _nx_ 为 *+0*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@cbc1f62011f1
+返回一个实现近似的、表示 -π 的 Number 值。
+
+@89accef5e3d0
+断言：_ny_ 是非零有限 Number。
+
+@a1dafcb4dd72
+如果 _ny_ > *+0*<sub>𝔽</sub>，则
+
+@1c44932e06ee
+如果 _nx_ 为 *+∞*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@28ac8979e43e
+如果 _nx_ 为 *-∞*<sub>𝔽</sub>，返回一个实现近似的、表示 π 的 Number 值。
+
+@a642050f294c
+如果 _nx_ 为 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回一个实现近似的、表示 π / 2 的 Number 值。
+
+@00e1702c057a
+如果 _ny_ &lt; *-0*<sub>𝔽</sub>，则
+
+@4156cc6b2806
+如果 _nx_ 为 *+∞*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@f33c940c9cb9
+如果 _nx_ 为 *-∞*<sub>𝔽</sub>，返回一个实现近似的、表示 -π 的 Number 值。
+
+@81e717a0e929
+如果 _nx_ 为 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回一个实现近似的、表示 -π / 2 的 Number 值。
+
+@1759a004f69c
+断言：_nx_ 是非零有限 Number。
+
+@2ff743d58ff0
+令 _result_ 为 abs(ℝ(_ny_) / ℝ(_nx_)) 的反正切。
+
+@8a143c1e4a05
+如果 _nx_ &lt; *-0*<sub>𝔽</sub>，则
+
+@8f8b7e73fc2f
+如果 _ny_ > *+0*<sub>𝔽</sub>，将 _result_ 设为 π - _result_。
+
+@c0a861e601a0
+否则，将 _result_ 设为 -π + _result_。
+
+@2e03ca4bb987
+如果 _ny_ &lt; *-0*<sub>𝔽</sub>，将 _result_ 设为 -_result_。
+
+@284dc7378e43
+返回一个实现近似的、表示 _result_ 的 Number 值。
+
+@9abe8f3af8c7
+此函数返回 _x_ 的立方根。
+
+@0d31f3c0dbb3
+返回一个实现近似的、表示 ℝ(_n_) 立方根的 Number 值。
+
+@ba67b6a3d5fc
+此函数返回不小于 _x_ 的最小（最接近 -∞）整数 Number 值。如果 _x_ 已经是整数 Number，则结果为 _x_。
+
+@d8293f4023f6
+如果 _n_ &lt; *-0*<sub>𝔽</sub> 且 _n_ > *-1*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@3a627211b981
+如果 _n_ 是整数 Number，返回 _n_。
+
+@fcd11e2e3336
+返回不小于 _n_ 的最小（最接近 -∞）整数 Number 值。
+
+@cda954125d93
+`Math.ceil(x)` 的值与 `-Math.floor(-x)` 的值相同。
+
+@6671d6a63f06
+令 _n_ 为 ? ToUint32(_x_)。
+
+@391d459bce48
+令 _p_ 为 _n_ 的无符号 32 位二进制表示中的前导零位数。
+
+@107a65792b62
+返回 𝔽(_p_)。
+
+@ce7f5651be9f
+如果 _n_ 为 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，此方法返回 *32*<sub>𝔽</sub>。如果 _n_ 的 32 位二进制编码的最高有效位为 1，此方法返回 *+0*<sub>𝔽</sub>。
+
+@8a17e9d3e4a9
+此函数返回 _x_ 的余弦。实参以弧度表示。
+
+@08d2a29cca1b
+如果 _n_ 不是有限 Number，返回 *NaN*。
+
+@07a520e5c555
+如果 _n_ 为 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *1*<sub>𝔽</sub>。
+
+@b933da2b323e
+返回一个实现近似的、表示 ℝ(_n_) 余弦的 Number 值。
+
+@bf9befe7525b
+此函数返回 _x_ 的双曲余弦。
+
+@1a3f87fddbf4
+如果 _n_ 为 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@bbdbb3b00a67
+返回一个实现近似的、表示 ℝ(_n_) 双曲余弦的 Number 值。
+
+@42634776e221
+对于实数 _x_，双曲余弦是 (e<sup>_x_</sup> + e<sup>-_x_</sup>) / 2。使用 `Math.exp` 计算此表达式可能会因舍入或溢出而产生与 `Math.cosh` 不同的结果。
+
+@ae4725bc193b
+此函数返回 _x_ 的指数函数（_e_ 的 _x_ 次幂，其中 _e_ 是自然对数的底）。
+
+@d43703a4bc29
+如果 _n_ 为 *-∞*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@17569b068b25
+返回一个实现近似的、表示 ℝ(_n_) 指数函数的 Number 值。
+
+@907e3d2bcdd4
+此函数返回从 _x_ 的指数函数（_e_ 的 _x_ 次幂，其中 _e_ 是自然对数的底）减去 1 的结果。即使当 _x_ 的值接近 0 时，该结果也能以精确方式计算出来。
+
+@6c30878f0a9b
+如果 _n_ 为 *NaN*、*+0*<sub>𝔽</sub>、*-0*<sub>𝔽</sub> 或 *+∞*<sub>𝔽</sub> 之一，返回 _n_。
+
+@9521f52ef878
+如果 _n_ 为 *-∞*<sub>𝔽</sub>，返回 *-1*<sub>𝔽</sub>。
+
+@be51e33249cb
+令 _exp_ 为 ℝ(_n_) 的指数函数。
+
+@91d323c272f1
+返回一个实现近似的、表示 _exp_ - 1 的 Number 值。
+
+@c3fb32a8aac3
+此函数返回不大于 _x_ 的最大（最接近 +∞）整数 Number 值。如果 _x_ 已经是整数 Number，则结果为 _x_。
+
+@3a9340c1e214
+如果 _n_ &lt; *1*<sub>𝔽</sub> 且 _n_ > *+0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@4138be59298d
+返回不大于 _n_ 的最大（最接近 +∞）整数 Number 值。
+
+@519bd9dba05e
+`Math.floor(x)` 的值与 `-Math.ceil(-x)` 的值相同。
+
+@5960a9207b4c
+如果 _n_ 为 *+0*<sub>𝔽</sub>、*-0*<sub>𝔽</sub>、*+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub> 之一，返回 _n_。
+
+@6320a04ae392
+令 _n32_ 为使用 roundTiesToEven 模式将 _n_ 转换为 IEEE 754-2019 binary32 格式的结果。
+
+@c56184f72407
+令 _n64_ 为将 _n32_ 转换为 IEEE 754-2019 binary64 格式的结果。
+
+@15927708cfa7
+返回与 _n64_ 对应的 ECMAScript Number 值。
+
+@736af9641629
+令 _n16_ 为使用 roundTiesToEven 模式将 _n_ 转换为 IEEE 754-2019 binary16 格式的结果。
+
+@61a546f647d8
+令 _n64_ 为将 _n16_ 转换为 IEEE 754-2019 binary64 格式的结果。
+
+@fda1d303ffc9
+由于存在双重舍入的可能性，此操作与先转换为 binary32 再转换为 binary16 并不相同：例如考虑数字 _k_ = *1.00048828125000022204*<sub>𝔽</sub>，对其而言 Math.f16round(_k_) 为 *1.0009765625*<sub>𝔽</sub>，但 Math.f16round(Math.fround(_k_)) 为 *1*<sub>𝔽</sub>。
+
+@05f6f65cb9a4
+并非所有平台都为从 binary64 转换为 binary16 提供原生支持。有许多库可以提供此功能，包括采用 MIT 许可证的 <a href="https://half.sourceforge.net/">half</a> 库。或者，也可以先在 roundTiesToEven 下从 binary64 转换为 binary32，再检查结果是否会导致错误的双重舍入。此类情况可以通过显式调整 binary32 值的尾数来处理，使其等于在 roundTiesToOdd 下执行初始转换本应产生的值。随后在 roundTiesToEven 下将调整后的值转换为 binary16 即可得到正确的值。
+
+@ad1840118031
+给定零个或多个实参，此函数返回其各实参平方和的平方根。
+
+@5dcbf0d974dc
+令 _coerced_ 为一个新的空列表。
+
+@8d199ee43226
+对于 _args_ 中的每个元素 _arg_，执行
+
+@d01fdc642f97
+令 _n_ 为 ? ToNumber(_arg_)。
+
+@1afe5279b3b7
+将 _n_ 追加到 _coerced_。
+
+@7e60975e2db3
+对于 _coerced_ 中的每个元素 _number_，执行
+
+@ef69fb9f61fe
+如果 _number_ 为 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 *+∞*<sub>𝔽</sub>。
+
+@e625a73ed1f3
+令 _onlyZero_ 为 *true*。
+
+@1a6c70305217
+如果 _number_ 既不是 *+0*<sub>𝔽</sub> 也不是 *-0*<sub>𝔽</sub>，将 _onlyZero_ 设为 *false*。
+
+@39a1335417cc
+如果 _onlyZero_ 为 *true*，返回 *+0*<sub>𝔽</sub>。
+
+@a0e4da94bac1
+返回一个实现近似的、表示 _coerced_ 各元素数学值平方和的平方根的 Number 值。
+
+@8bacb74b7710
+实现应当注意避免当以两个或更多实参调用此函数时，朴素实现容易因上溢和下溢造成的精度损失。
+
+@8a998143216d
+令 _a_ 为 ℝ(? ToUint32(_x_))。
+
+@dcedcd4c9cdc
+令 _b_ 为 ℝ(? ToUint32(_y_))。
+
+@8685ac0aa8cc
+令 _product_ 为 (_a_ × _b_) modulo 2<sup>32</sup>。
+
+@65da0450982d
+如果 _product_ ≥ 2<sup>31</sup>，返回 𝔽(_product_ - 2<sup>32</sup>)。
+
+@dd317baa9e54
+返回 𝔽(_product_)。
+
+@09279ed77b44
+此函数返回 _x_ 的自然对数。
+
+@66eca3090dc6
+如果 _n_ 为 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub>，返回 *-∞*<sub>𝔽</sub>。
+
+@c46ddfedfefa
+如果 _n_ &lt; *-0*<sub>𝔽</sub>，返回 *NaN*。
+
+@1805f792ee1e
+返回一个实现近似的、表示 ln(ℝ(_n_)) 的 Number 值。
+
+@580591b1897e
+此函数返回 1 + _x_ 的自然对数。即使当 x 的值接近零时，该结果也能以精确方式计算出来。
+
+@82774909b77b
+如果 _n_ &lt; *-1*<sub>𝔽</sub>，返回 *NaN*。
+
+@b5ac1908f7c0
+返回一个实现近似的、表示 ln(1 + ℝ(_n_)) 的 Number 值。
+
+@a14cdbba09e4
+此函数返回 _x_ 以 10 为底的对数。
+
+@848d9eeea127
+返回一个实现近似的、表示 log10(ℝ(_n_)) 的 Number 值。
+
+@c0f28c24fb7b
+此函数返回 _x_ 以 2 为底的对数。
+
+@7da48d70b296
+返回一个实现近似的、表示 log2(ℝ(_n_)) 的 Number 值。
+
+@38c55766794b
+给定零个或多个实参，此函数对每个实参调用 ToNumber，并返回所得值中最大的一个。
+
+@dd263f434d70
+令 _highest_ 为 *-∞*<sub>𝔽</sub>。
+
+@58676d2e40ec
+如果 _number_ 为 *+0*<sub>𝔽</sub> 且 _highest_ 为 *-0*<sub>𝔽</sub>，将 _highest_ 设为 *+0*<sub>𝔽</sub>。
+
+@5fe9da007d42
+如果 _number_ > _highest_，将 _highest_ 设为 _number_。
+
+@49aa2bc90f9b
+返回 _highest_。
+
+@c4781f70d0b5
+用于确定最大值的比较采用 IsLessThan 算法，但 *+0*<sub>𝔽</sub> 被视为大于 *-0*<sub>𝔽</sub>。
+
+@766029d2bb86
+给定零个或多个实参，此函数对每个实参调用 ToNumber，并返回所得值中最小的一个。
+
+@c4238f471629
+令 _lowest_ 为 *+∞*<sub>𝔽</sub>。
+
+@5289402cac5d
+如果 _number_ 为 *-0*<sub>𝔽</sub> 且 _lowest_ 为 *+0*<sub>𝔽</sub>，将 _lowest_ 设为 *-0*<sub>𝔽</sub>。
+
+@25a8d2207ebe
+如果 _number_ &lt; _lowest_，将 _lowest_ 设为 _number_。
+
+@21c7e2158be2
+返回 _lowest_。
+
+@6d2cace4f456
+用于确定最小值的比较采用 IsLessThan 算法，但 *+0*<sub>𝔽</sub> 被视为大于 *-0*<sub>𝔽</sub>。
+
+@504fae793892
+将 _base_ 设为 ? ToNumber(_base_)。
+
+@f70480d787e0
+将 _exponent_ 设为 ? ToNumber(_exponent_)。
+
+@401cc25b3180
+返回 Number::exponentiate(_base_, _exponent_)。
+
+@8013a2c6bcc8
+此函数返回一个符号为正、大于等于 *+0*<sub>𝔽</sub> 且严格小于 *1*<sub>𝔽</sub> 的 Number 值，该值使用实现定义的算法或策略在该范围内以近似均匀分布随机或伪随机选取。
+
+@7470743636d7
+为不同领域创建的每个 `Math.random` 函数在连续调用时必须产生不同的值序列。
+
+@37a20649d8c0
+此函数返回最接近 _x_ 的整数 Number 值。如果两个整数 Number 与 _x_ 距离相等，则结果为更接近 +∞ 的那个 Number 值。如果 _x_ 已经是整数，则结果为 _x_。
+
+@4f5da48f5009
+如果 _n_ 不是有限 Number 或 _n_ 是整数 Number，返回 _n_。
+
+@b130aa852346
+如果 _n_ &lt; *0.5*<sub>𝔽</sub> 且 _n_ > *+0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
+
+@c517f36de60a
+如果 _n_ &lt; *-0*<sub>𝔽</sub> 且 _n_ ≥ *-0.5*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@12ab1328da31
+返回最接近 _n_ 的整数 Number，平局时优先选择更接近 +∞ 的 Number。
+
+@2a863bac831c
+`Math.round(3.5)` 返回 4，但 `Math.round(-3.5)` 返回 -3。
+
+@6a7b5654e911
+`Math.round(x)` 的值并不总是与 `Math.floor(x + 0.5)` 的值相同。当 `x` 为 *-0*<sub>𝔽</sub>，或者 `x` 小于 *-0*<sub>𝔽</sub> 但大于等于 *-0.5*<sub>𝔽</sub> 时，`Math.round(x)` 返回 *-0*<sub>𝔽</sub>，而 `Math.floor(x + 0.5)` 返回 *+0*<sub>𝔽</sub>。由于计算 `x + 0.5` 时的内部舍入，`Math.round(x)` 也可能与 `Math.floor(x + 0.5)` 的值不同。
+
+@a72b65b318dc
+此函数返回 _x_ 的符号，指示 _x_ 是正数、负数还是零。
+
+@f9ca2235be0c
+如果 _n_ &lt; *-0*<sub>𝔽</sub>，返回 *-1*<sub>𝔽</sub>。
+
+@bf53b5d4f3d9
+返回 *1*<sub>𝔽</sub>。
+
+@eddc371f7396
+此函数返回 _x_ 的正弦。实参以弧度表示。
+
+@4548b71b9e60
+如果 _n_ 为 *+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub>，返回 *NaN*。
+
+@429143584ae8
+返回一个实现近似的、表示 ℝ(_n_) 正弦的 Number 值。
+
+@9c01c6f4ba55
+此函数返回 _x_ 的双曲正弦。
+
+@8e1f197f93fa
+返回一个实现近似的、表示 ℝ(_n_) 双曲正弦的 Number 值。
+
+@87678309ab8e
+对于实数 _x_，双曲正弦是 (e<sup>_x_</sup> - e<sup>-_x_</sup>) / 2。使用 `Math.exp` 计算此表达式可能会因舍入或溢出而产生与 `Math.sinh` 不同的结果。
+
+@e92db8cc5f31
+此函数返回 _x_ 的平方根。
+
+@07dc6a0cf442
+返回 𝔽(ℝ(_n_) 的平方根)。
+
+@973f724b7406
+给定一个 Number 的可迭代对象，此函数对该可迭代对象中的每个值求和并返回它们的和。如果其中任何值不是 Number，则抛出一个 *TypeError* 异常。
+
+@04b726a5f642
+令 _state_ 为 ~minus-zero~。
+
+@cad441a14cd4
+令 _sum_ 为 0。
+
+@c4cfba26f0b7
+令 _count_ 为 0。
+
+@bfb5535c2129
+令 _next_ 为 ~not-started~。
+
+@407048f57b9b
+重复，当 _next_ 不是 ~done~ 时，
+
+@81762de452bb
+如果 _count_ ≥ 2<sup>53</sup> - 1，则
+
+@d5cab1b8e328
+注：在实践中预计不会到达此步骤，包含此步骤仅是为了让实现可以依赖输入具有“合理大小”而不违反本规范。
+
+@e9ed0421a387
+令 _error_ 为 ThrowCompletion(一个新创建的 *RangeError* 对象)。
+
+@3353bf6360ec
+如果 _next_ 不是 Number，则
+
+@47b7c6c679b4
+令 _n_ 为 _next_。
+
+@6a56f2c971ff
+如果 _state_ 不是 ~not-a-number~，则
+
+@bfb676353dc3
+如果 _n_ 为 *NaN*，则
+
+@1a72f4a1484f
+将 _state_ 设为 ~not-a-number~。
+
+@dc80ec446371
+否则，如果 _n_ 为 *+∞*<sub>𝔽</sub>，则
+
+@3ded8b68714f
+如果 _state_ 为 ~minus-infinity~，将 _state_ 设为 ~not-a-number~。
+
+@495710570799
+否则，将 _state_ 设为 ~plus-infinity~。
+
+@c92746a77702
+否则，如果 _n_ 为 *-∞*<sub>𝔽</sub>，则
+
+@18020f794645
+如果 _state_ 为 ~plus-infinity~，将 _state_ 设为 ~not-a-number~。
+
+@0a16993bbeb4
+否则，将 _state_ 设为 ~minus-infinity~。
+
+@74d1966f2672
+否则，如果 _n_ 不是 *-0*<sub>𝔽</sub> 且 _state_ 为 ~minus-zero~ 或 ~finite~，则
+
+@8ea86feb4d92
+将 _state_ 设为 ~finite~。
+
+@aab609dd5291
+将 _sum_ 设为 _sum_ + ℝ(_n_)。
+
+@816e63aacc56
+将 _count_ 设为 _count_ + 1。
+
+@3481b6a9670c
+如果 _state_ 为 ~not-a-number~，返回 *NaN*。
+
+@3d10fbb1e107
+如果 _state_ 为 ~plus-infinity~，返回 *+∞*<sub>𝔽</sub>。
+
+@46d028777928
+如果 _state_ 为 ~minus-infinity~，返回 *-∞*<sub>𝔽</sub>。
+
+@0dcaa0d5a560
+如果 _state_ 为 ~minus-zero~，返回 *-0*<sub>𝔽</sub>。
+
+@5c6a8051b6a2
+返回 𝔽(_sum_)。
+
+@4b0250a983c9
+_sum_ 的值可以通过多种算法在不借助任意精度算术的情况下计算出来。其中之一是 Jonathan Richard Shewchuk 在 <i>Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates</i> 中给出的“Grow-Expansion”算法。较新的算法见“<a href="https://arxiv.org/abs/1505.05571">Fast exact summation using small and large superaccumulators</a>”，其代码可在 <a href="https://gitlab.com/radfordneal/xsum">https://gitlab.com/radfordneal/xsum</a> 获取。
+
+@5f3e951315a3
+此函数返回 _x_ 的正切。实参以弧度表示。
+
+@4ada30096ed1
+返回一个实现近似的、表示 ℝ(_n_) 正切的 Number 值。
+
+@222d3fbb6407
+此函数返回 _x_ 的双曲正切。
+
+@59ee8e6873aa
+如果 _n_ 为 *+∞*<sub>𝔽</sub>，返回 *1*<sub>𝔽</sub>。
+
+@6bf1969f39fd
+返回一个实现近似的、表示 ℝ(_n_) 双曲正切的 Number 值。
+
+@e7fb2e8bbf03
+对于实数 _x_，双曲正切是 (e<sup>_x_</sup> - e<sup>-_x_</sup>) / (e<sup>_x_</sup> + e<sup>-_x_</sup>)。使用 `Math.exp` 计算此表达式可能会因舍入或溢出而产生与 `Math.tanh` 不同的结果。
+
+@baae471b31bb
+此函数返回数字 _x_ 的整数部分，移除任何小数位。如果 _x_ 已经是整数，则结果为 _x_。
+
+@c95e1071c61d
+返回沿朝向 *+0*<sub>𝔽</sub> 方向最接近 _n_ 的整数 Number。
+
+@97d23ef930ac
+Date 对象
+
+@e87f3fe661a3
+Date 对象概述与抽象操作定义
+
+@01cca281e8ee
+以下抽象操作对时间值（定义于 <emu-xref href="#sec-time-values-and-time-range"></emu-xref>）进行运算。注意，在每种情况下，如果传递给这些函数之一的任何实参为 *NaN*，结果都将为 *NaN*。
+
+@5a6009cd55e6
+时间值与时间范围
+
+@4c1fe2b402cf
+ECMAScript 中的时间度量类似于 POSIX 中的时间度量，特别是共享基于外推格里高利历的定义、以 1970 年 1 月 1 日 UTC 零时为<i>纪元</i>（epoch），以及将每一天精确计为 86,400 秒（每秒长 1000 毫秒）。
+
+@c57b318a839b
+ECMAScript <i>时间值</i>（time value）是一个 Number：要么是表示毫秒精度时刻的整数 Number（称为<i>有限时间值</i>（finite time value）），要么是表示无特定时刻的 *NaN*。作为 MillisecondsPerDay 整数倍的有限时间值（即对某个整数 _d_ 为 MillisecondsPerDay × _d_）表示在纪元之后整整 _d_ 个 UTC 日的 UTC 起始时刻（负 _d_ 表示纪元之前）。其他每个有限时间值 _tv_ 均相对于在其之前最大的、满足该倍数的有限时间值 _s_ 来定义，表示发生在与 _s_ 相同的 UTC 日内但在其后 (_tv_ - _s_) 毫秒处的时刻。
+
+@710fcf8307b1
+时间值不计入 UTC 闰秒——既没有表示正闰秒内时刻的时间值，也存在表示因负闰秒而从 UTC 时间线上移除的时刻的时间值。不过，时间值的定义仍然与 UTC 保持分段对齐，仅在闰秒边界处存在不连续性，在闰秒之外差异为零。
+
+@fc8c2340374c
+Number 可以精确表示从 -9,007,199,254,740,992 到 9,007,199,254,740,992 的所有整数（<emu-xref href="#sec-number.min_safe_integer"></emu-xref> 和 <emu-xref href="#sec-number.max_safe_integer"></emu-xref>）。时间值支持稍小的范围，即 -8,640,000,000,000,000 到 8,640,000,000,000,000 毫秒。由此产生受支持的时间值范围恰好为相对于 1970 年 1 月 1 日 UTC 零时的 -100,000,000 天到 100,000,000 天。
+
+@66d7724733b9
+1970 年 1 月 1 日 UTC 零时的确切时刻由时间值 *+0*<sub>𝔽</sub> 表示。
+
+@5fad573645be
+在外推格里高利历中，闰年恰好是能被 4 整除，并且要么能被 400 整除要么不能被 100 整除的年份。
+
+@6c0eaaedf2ae
+外推格里高利历的 400 年周期包含 97 个闰年。由此得出平均每年 365.2425 天，即 31,556,952,000 毫秒。因此，Number 以毫秒精度所能精确表示的最大范围大约是相对于 1970 年的 -285,426 到 285,426 年。本节所规定时间值支持的较小范围大约是相对于 1970 年的 -273,790 到 273,790 年。
+
+@ee461cee0069
+时间相关常量
+
+@dbf35fe96fef
+以下各节的算法会引用这些常量。
+
+@50cd766d5be3
+它返回 _tv_ 所在日期的天数编号。
+
+@490ca389f908
+返回 floor(ℝ(_tv_) / MillisecondsPerDay)。
+
+@88e3e00cb094
+它返回自 _tv_ 所在日期开始以来的毫秒数。
+
+@baaa0013f025
+返回 ℝ(_tv_) modulo MillisecondsPerDay。
+
+@34024bf548db
+它返回年份 _y_ 第一天的天数编号。
+
+@7f2208b2f01a
+注：在以下步骤中，_numberYears1_、_numberYears4_、_numberYears100_ 和 _numberYears400_ 分别表示在纪元与年份 _y_ 起始之间能被 1、4、100 和 400 整除的年份数。如果 _y_ 在纪元之前，则该数为负。
+
+@447a72a483ae
+令 _numberYears1_ 为 (_y_ - 1970)。
+
+@15150f5c9a74
+令 _numberYears4_ 为 floor((_y_ - 1969) / 4)。
+
+@06ac3dc68d55
+令 _numberYears100_ 为 floor((_y_ - 1901) / 100)。
+
+@0ea0645db0a9
+令 _numberYears400_ 为 floor((_y_ - 1601) / 400)。
+
+@09823b585024
+返回 365 × _numberYears1_ + _numberYears4_ - _numberYears100_ + _numberYears400_。
+
+@c00904d6b299
+它返回年份 _y_ 起始处的时间值。
+
+@a688cee297cc
+返回 𝔽(MillisecondsPerDay × DayFromYear(_y_))。
+
+@553666bf179b
+它返回 _tv_ 所在的年份。
+
+@78e4f5c940ad
+返回满足 TimeFromYear(_y_) ≤ _tv_ 的最大整数 _y_（最接近 +∞）。
+
+@b90b4473a068
+返回 Day(_tv_) - DayFromYear(YearFromTime(_tv_))。
+
+@9d003d0983c9
+它返回 _y_ 是否为闰年。
+
+@ffaf1dd808bf
+如果 (_y_ modulo 400) = 0，返回 *true*。
+
+@caaf88355859
+如果 (_y_ modulo 100) = 0，返回 *false*。
+
+@bd5574b2aa36
+如果 (_y_ modulo 4) = 0，返回 *true*。
+
+@57932c8fa8c0
+它返回一个标识 _tv_ 所在月份的整数。月份值 0 表示一月；1 表示二月；2 表示三月；3 表示四月；4 表示五月；5 表示六月；6 表示七月；7 表示八月；8 表示九月；9 表示十月；10 表示十一月；11 表示十二月。注意 <emu-eqn>MonthFromTime(*+0*<sub>𝔽</sub>) = 0</emu-eqn>，对应于 1970 年 1 月 1 日星期四。
+
+@99060c25d309
+令 _y_ 为 YearFromTime(_tv_)。
+
+@e33bf53a8d0d
+如果 IsLeapYear(_y_) 为 *true*，令 _leapYearOffset_ 为 1；否则令 _leapYearOffset_ 为 0。
+
+@94d32fe3e2d9
+令 _dayWithinYear_ 为 DayWithinYear(_tv_)。
+
+@b244cb90d918
+如果 _dayWithinYear_ &lt; 31，返回 0。
+
+@b017f252fc4b
+如果 _dayWithinYear_ &lt; 59 + _leapYearOffset_，返回 1。
+
+@87159fe12c98
+如果 _dayWithinYear_ &lt; 90 + _leapYearOffset_，返回 2。
+
+@73b2b7134cd0
+如果 _dayWithinYear_ &lt; 120 + _leapYearOffset_，返回 3。
+
+@f7d726c6c68e
+如果 _dayWithinYear_ &lt; 151 + _leapYearOffset_，返回 4。
+
+@a779d04614f5
+如果 _dayWithinYear_ &lt; 181 + _leapYearOffset_，返回 5。
+
+@3122fe01726b
+如果 _dayWithinYear_ &lt; 212 + _leapYearOffset_，返回 6。
+
+@88c405492cd4
+如果 _dayWithinYear_ &lt; 243 + _leapYearOffset_，返回 7。
+
+@787a2d73b0b4
+如果 _dayWithinYear_ &lt; 273 + _leapYearOffset_，返回 8。
+
+@81524fb74ea9
+如果 _dayWithinYear_ &lt; 304 + _leapYearOffset_，返回 9。
+
+@1e962102533b
+如果 _dayWithinYear_ &lt; 334 + _leapYearOffset_，返回 10。
+
+@6dbd3a3320d8
+断言：_dayWithinYear_ &lt; 365 + _leapYearOffset_。
+
+@ed432c2c1d8f
+返回 11。
+
+@de5f01c0f3ec
+它返回 _tv_ 所在的月中日期。
+
+@f29b272486a4
+令 _month_ 为 MonthFromTime(_tv_)。
+
+@368280a8dfda
+如果 _month_ = 0，返回 _dayWithinYear_ + 1。
+
+@fc6806d10296
+如果 _month_ = 1，返回 _dayWithinYear_ - 30。
+
+@8744b4283d68
+如果 _month_ = 2，返回 _dayWithinYear_ - 58 - _leapYearOffset_。
+
+@4418d34377c7
+如果 _month_ = 3，返回 _dayWithinYear_ - 89 - _leapYearOffset_。
+
+@3decdf2f3c86
+如果 _month_ = 4，返回 _dayWithinYear_ - 119 - _leapYearOffset_。
+
+@527a41458130
+如果 _month_ = 5，返回 _dayWithinYear_ - 150 - _leapYearOffset_。
+
+@b4942fc5b6e6
+如果 _month_ = 6，返回 _dayWithinYear_ - 180 - _leapYearOffset_。
+
+@f830c5720564
+如果 _month_ = 7，返回 _dayWithinYear_ - 211 - _leapYearOffset_。
+
+@02d11ab92de8
+如果 _month_ = 8，返回 _dayWithinYear_ - 242 - _leapYearOffset_。
+
+@fd1f7cb3d259
+如果 _month_ = 9，返回 _dayWithinYear_ - 272 - _leapYearOffset_。
+
+@e24b8b791c73
+如果 _month_ = 10，返回 _dayWithinYear_ - 303 - _leapYearOffset_。
+
+@5b7f00e6e0e5
+断言：_month_ = 11。
+
+@11a55f4eeae3
+返回 _dayWithinYear_ - 333 - _leapYearOffset_。
+
+@9a6dc3fc790e
+它返回一个标识 _tv_ 所在星期几的整数。星期值 0 表示星期日；1 表示星期一；2 表示星期二；3 表示星期三；4 表示星期四；5 表示星期五；6 表示星期六。注意 <emu-eqn>WeekDay(*+0*<sub>𝔽</sub>) = 4</emu-eqn>，对应于 1970 年 1 月 1 日星期四。
+
+@2c3dfdfc288f
+返回 (Day(_tv_) + 4) modulo 7。
+
+@d1ef9dc72a4e
+它返回 _tv_ 所在日的小时数。
+
+@e22c8e0c477a
+返回 floor(ℝ(_tv_) / MillisecondsPerHour) modulo HoursPerDay。
+
+@be2b41083a6c
+它返回 _tv_ 所在小时的分钟数。
+
+@98a1f52957dd
+返回 floor(ℝ(_tv_) / MillisecondsPerMinute) modulo MinutesPerHour。
+
+@3ba59a2c79f5
+它返回 _tv_ 所在分钟的秒数。
+
+@448a663f9bea
+返回 floor(ℝ(_tv_) / MillisecondsPerSecond) modulo SecondsPerMinute。
+
+@e7c8b96f41ea
+它返回 _tv_ 所在秒的毫秒数。
+
+@1510f519bb4e
+返回 ℝ(_tv_) modulo MillisecondsPerSecond。
+
+@c3f4459407e6
+纪元纳秒与范围
+
+@47ce94f526ee
+<i>纪元纳秒计数</i>（epoch nanoseconds count）是一个表示纳秒精度时刻的整数。它支持与时间值相同的范围，但以纳秒表示，从 MinEpochNanoseconds 到 MaxEpochNanoseconds。没有与时间值 *NaN* 等价的纳秒值；没有针对无特定时刻的表示。
+
+@c3704f5eacd8
+1970 年 1 月 1 日 UTC 零时的确切时刻由值 0 表示。最大值为 MaxEpochNanoseconds，最小值为 MinEpochNanoseconds。
+
+@cb15e3e6c3ba
+返回值是与给定 ISO 8601 日历日期和 UTC 挂钟时间对应的纪元纳秒计数。
+
+@8c47fdbd9377
+令 _date_ 为 MakeDay(𝔽(_year_), 𝔽(_month_ - 1), 𝔽(_day_))。
+
+@db5778f3cb7c
+令 _time_ 为 MakeTime(𝔽(_hour_), 𝔽(_minute_), 𝔽(_second_), 𝔽(_millisecond_))。
+
+@accc7f234952
+令 _epochMilliseconds_ 为 MakeDate(_date_, _time_)。
+
+@4eeb5d00012f
+断言：_epochMilliseconds_ 是整数 Number。
+
+@5f769e2c4faa
+返回 ℝ(_epochMilliseconds_) × NanosecondsPerMillisecond + _microsecond_ × NanosecondsPerMicrosecond + _nanosecond_。
+
+@21ed94397909
+时区标识符
+
+@b8dbed8cb2b5
+ECMAScript 中的时区由<i>时区标识符</i>（time zone identifiers）表示，它们是完全由从 0x0000 到 0x007F 闭区间内码元组成的 String。ECMAScript 实现支持的时区可以是<i>可用命名时区</i>（available named time zones），由 AvailableNamedTimeZoneIdentifiers 返回的 Time Zone Identifier Record 的 [[Identifier]] 字段表示；或者是<i>偏移时区</i>（offset time zones），由使 IsTimeZoneOffsetString 返回 *true* 的 String 表示。
+
+@f55667daf212
+<i>主时区标识符</i>（primary time zone identifier）是可用命名时区的首选标识符。<i>非主时区标识符</i>（non-primary time zone identifier）是可用命名时区中非主时区标识符的标识符。<i>可用命名时区标识符</i>（available named time zone identifier）要么是主时区标识符，要么是非主时区标识符。每个可用命名时区标识符恰好关联到一个可用命名时区。每个可用命名时区恰好关联到一个主时区标识符和零个或多个非主时区标识符。
+
+@6e09f0c551e0
+ECMAScript 实现必须支持标识符为 *"UTC"* 的可用命名时区，它必须是 UTC 时区的主时区标识符。此外，实现还可以支持任意数量的其他可用命名时区。
+
+@6078e803cd8b
+遵循 ECMA-402 国际化 API 规范中时区要求的实现称为<i>时区感知</i>（time zone aware）实现。时区感知实现必须支持与 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>中的“Zone”和“Link”名称对应的可用命名时区，且仅支持此类名称。在时区感知实现中，除非由 ECMA-402 规定的 AvailableNamedTimeZoneIdentifiers 明确覆盖，否则主时区标识符是 IANA 时区数据库中的“Zone”名称，而非主时区标识符分别是其中的“Link”名称。仍建议不支持整个 IANA 时区数据库的实现使用 IANA 时区数据库名称作为标识符来表示时区。
+
+@15679bcb83e3
+返回列表中的每个值都表示一个纪元纳秒计数，对应于由 _timeZoneIdentifier_ 标识的命名时区中给定的 ISO 8601 日历日期和挂钟时间。
+
+@99e47e574720
+当输入表示因负向时区转换（例如夏令时结束或因时区规则变更导致时区偏移减小）而出现不止一次的本地时间时，返回的列表将包含不止一个元素并按数值升序排列。当输入表示因正向时区转换（例如夏令时开始或因时区规则变更导致时区偏移增大）而被跳过的本地时间时，返回的列表将为空。否则，返回的列表将包含一个元素。
+
+@27c687c6556b
+供不包含任何时区本地政治规则的 ECMAScript 实现使用的 GetNamedTimeZoneEpochNanoseconds 默认实现在被调用时执行以下步骤：
+
+@d623b9a14cd9
+断言：_timeZoneIdentifier_ 为 *"UTC"*。
+
+@e388c1f6397d
+令 _epochNanoseconds_ 为 GetUTCEpochNanoseconds(_year_, _month_, _day_, _hour_, _minute_, _second_, _millisecond_, _microsecond_, _nanosecond_)。
+
+@d1f10eba712f
+返回 « _epochNanoseconds_ »。
+
+@2f3709111dd3
+要求时区感知实现（并建议所有其他实现）使用 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>的时区信息。
+
+@a8ad52f744b3
+America/New_York 中 2017 年 11 月 5 日凌晨 1:30 重复出现两次，因此 GetNamedTimeZoneEpochNanoseconds(*"America/New_York"*, 2017, 11, 5, 1, 30, 0, 0, 0, 0) 将返回一个长度为 2 的列表，其中第一个元素表示 05:30 UTC（对应于 UTC 偏移 -04:00 的美国东部夏令时间 01:30），第二个元素表示 06:30 UTC（对应于 UTC 偏移 -05:00 的美国东部标准时间 01:30）。
+
+@022fa332dd11
+America/New_York 中 2017 年 3 月 12 日凌晨 2:30 不存在，因此 GetNamedTimeZoneEpochNanoseconds(*"America/New_York"*, 2017, 3, 12, 2, 30, 0, 0, 0, 0) 将返回一个空列表。
+
+@76a17ddbbd85
+返回的整数表示在对应于纪元纳秒计数 _epochNanoseconds_ 的时刻，由 _timeZoneIdentifier_ 标识的命名时区相对于 UTC 的偏移量（以纳秒为单位）。
+
+@0c863a77e77e
+供不包含任何时区本地政治规则的 ECMAScript 实现使用的 GetNamedTimeZoneOffsetNanoseconds 默认实现在被调用时执行以下步骤：
+
+@6a8bfe3f0af6
+时区偏移值可以为正或为负。
+
+@541e442feef9
+时区标识符记录
+
+@4143e3a62927
+<i>时区标识符记录</i>（Time Zone Identifier Record）是用于描述可用命名时区标识符及其对应主时区标识符的记录。
+
+@36a72a01444e
+时区标识符记录具有 <emu-xref href="#table-time-zone-identifier-record-fields"></emu-xref> 中列出的字段。
+
+@8a0892dfd860
+时区标识符记录字段
+
+@63ad3969161a
+受实现支持的可用命名时区标识符。
+
+@3f84defb7d82
+[[Identifier]] 解析到的主时区标识符。
+
+@d95703c6683b
+如果 [[Identifier]] 是主时区标识符，则 [[Identifier]] 即为 [[PrimaryIdentifier]]。
+
+@a4c9e86bd66a
+其结果描述此实现中所有可用的命名时区标识符，以及与每个可用命名时区标识符对应的主时区标识符。该列表根据每个 Time Zone Identifier Record 的 [[Identifier]] 字段排序。
+
+@9da1a0b7874f
+时区感知实现（包括实现 ECMA-402 国际化 API 的所有实现）必须按 ECMA-402 的规定实现 AvailableNamedTimeZoneIdentifiers 抽象操作。否则，AvailableNamedTimeZoneIdentifiers 在被调用时执行以下步骤：
+
+@975dcb033e8a
+如果实现不包含任何时区的本地政治规则，则
+
+@b8e250a98702
+返回 « Time Zone Identifier Record { [[Identifier]]: *"UTC"*, [[PrimaryIdentifier]]: *"UTC"* } »。
+
+@4bf9d79f1b0a
+令 _identifiers_ 为按码元字典序排序的唯一可用命名时区标识符列表。
+
+@7a8b36192f99
+令 _result_ 为一个新的空列表。
+
+@d5b8c8a3d0d4
+对于 _identifiers_ 中的每个元素 _identifier_，执行
+
+@0236b1948098
+令 _primary_ 为 _identifier_。
+
+@ad66048bf397
+如果 _identifier_ 在此实现中是非主时区标识符且 _identifier_ 不是 *"UTC"*，则
+
+@6b384e365c3b
+将 _primary_ 设为与 _identifier_ 关联的主时区标识符。
+
+@7947474d2199
+注：实现可能需要迭代地解析 _identifier_ 以获取主时区标识符。
+
+@1620347fc4ed
+令 _record_ 为 Time Zone Identifier Record { [[Identifier]]: _identifier_, [[PrimaryIdentifier]]: _primary_ }。
+
+@5977f7a1c3cb
+将 _record_ 追加到 _result_。
+
+@79509cca5cc4
+断言：_result_ 包含一个 Time Zone Identifier Record _record_，使得 _record_.[[Identifier]] 为 *"UTC"* 且 _record_.[[PrimaryIdentifier]] 为 *"UTC"*。
+
+@eb3aef24cfdb
+它返回一个表示宿主环境当前时区的 String，它要么是使 IsTimeZoneOffsetString 返回 *true* 的表示 UTC 偏移的 String，要么是主时区标识符。
+
+@c30d6ed8023e
+如果实现仅支持 UTC 时区，返回 *"UTC"*。
+
+@73b344b4d867
+令 _systemTimeZoneString_ 为表示宿主环境当前时区的 String，即主时区标识符或偏移时区标识符。
+
+@4aae45b71263
+返回 _systemTimeZoneString_。
+
+@46890b2e88e1
+为确保实现通常在 Date 对象方法中提供的功能级别，建议 SystemTimeZoneIdentifier 返回与宿主环境时区设置对应的 IANA 时区名称（如果存在）。GetNamedTimeZoneEpochNanoseconds 和 GetNamedTimeZoneOffsetNanoseconds 必须反映该时区关于标准时间和夏令时的本地政治规则（如果存在此类规则）。
+
+@8954c3de27f8
+例如，如果宿主环境是运行在用户选择了美国东部时间作为其时区的系统上的浏览器，则 SystemTimeZoneIdentifier 返回 *"America/New_York"*。
+
+@aa679d521510
+它将 _tv_ 从 UTC 转换为本地时间。应使用 _tv_ 时生效的关于标准时间和夏令时的本地政治规则，按本节规定的方式确定结果。
+
+@26f481b9b484
+令 _systemTimeZoneIdentifier_ 为 SystemTimeZoneIdentifier()。
+
+@3a2324b83ce5
+如果 IsTimeZoneOffsetString(_systemTimeZoneIdentifier_) 为 *true*，则
+
+@7cf3fe4d08cc
+令 _offsetNanoseconds_ 为 ParseTimeZoneOffsetString(_systemTimeZoneIdentifier_)。
+
+@66482d420966
+令 _offsetNanoseconds_ 为 GetNamedTimeZoneOffsetNanoseconds(_systemTimeZoneIdentifier_, ℝ(_tv_) × NanosecondsPerMillisecond)。
+
+@bd611b02097f
+令 _offsetMilliseconds_ 为 truncate(_offsetNanoseconds_ / NanosecondsPerMillisecond)。
+
+@f088dc50ab5f
+返回 _tv_ + 𝔽(_offsetMilliseconds_)。
+
+@ca8610255d0c
+如果实现中不存在本地时间 _tv_ 的政治规则，则结果为 _tv_，因为 SystemTimeZoneIdentifier 返回 *"UTC"* 且 GetNamedTimeZoneOffsetNanoseconds 返回 0。
+
+@f0aaa2ce5e72
+要求时区感知实现（并建议所有其他实现）使用 IANA 时区数据库 <a href="https://www.iana.org/time-zones/">https://www.iana.org/time-zones/</a> 的时区信息。
+
+@04a386d345b1
+在存在重复时间的负向时区转换处（例如夏令时结束或时区调整减小时），两个不同的输入时间值 <emu-eqn>_tv_<sub>UTC</sub></emu-eqn> 会被转换为相同的本地时间 <emu-eqn>t<sub>local</sub></emu-eqn>。
+
+@a0863d7852dc
+<emu-eqn>LocalTime(UTC(_tv_<sub>local</sub>))</emu-eqn> 不一定总是等于 <emu-eqn>_tv_<sub>local</sub></emu-eqn>。相应地，<emu-eqn>UTC(LocalTime(_tv_<sub>UTC</sub>))</emu-eqn> 不一定总是等于 <emu-eqn>_tv_<sub>UTC</sub></emu-eqn>。
+
+@54cb7487fce1
+它将 _t_ 从本地时间转换为 UTC 时间值。应使用 _t_ 时生效的关于标准时间和夏令时的本地政治规则，按本节规定的方式确定结果。
+
+@b70ae2bbb476
+如果 _t_ 不是有限 Number，返回 *NaN*。
+
+@740b48eff170
+令 _possibleInstants_ 为 GetNamedTimeZoneEpochNanoseconds(_systemTimeZoneIdentifier_, YearFromTime(_t_), MonthFromTime(_t_) + 1, DateFromTime(_t_), HourFromTime(_t_), MinuteFromTime(_t_), SecondFromTime(_t_), MillisecondFromTime(_t_), 0, 0)。
+
+@518451aa1703
+注：以下步骤确保当 _t_ 表示在负向时区转换处重复多次的本地时间（例如夏令时结束或因时区规则变更导致时区偏移减小）或在正向时区转换处被跳过的本地时间（例如夏令时开始或因时区规则变更导致时区偏移增大）时，使用转换之前的时区偏移来解释 _t_。
+
+@364a538e9f5c
+如果 _possibleInstants_ 非空，则
+
+@6218105b0142
+令 _disambiguatedInstant_ 为 _possibleInstants_[0]。
+
+@5c661fb9be97
+注：_t_ 表示在正向时区转换处被跳过的本地时间（例如由于夏令时开始或时区规则变更增加了 UTC 偏移）。
+
+@3cc481032c61
+令 _possibleInstantsBefore_ 为 GetNamedTimeZoneEpochNanoseconds(_systemTimeZoneIdentifier_, YearFromTime(_tBefore_), MonthFromTime(_tBefore_) + 1, DateFromTime(_tBefore_), HourFromTime(_tBefore_), MinuteFromTime(_tBefore_), SecondFromTime(_tBefore_), MillisecondFromTime(_tBefore_), 0, 0)，其中 _tBefore_ 是满足 _possibleInstantsBefore_ 非空的最大整数 Number &lt; _t_（即 _tBefore_ 表示转换之前的最后一个本地时间）。
+
+@8c2d7d9a8ea9
+令 _disambiguatedInstant_ 为 _possibleInstantsBefore_ 的最后一个元素。
+
+@08adcdfe27d2
+令 _offsetNanoseconds_ 为 GetNamedTimeZoneOffsetNanoseconds(_systemTimeZoneIdentifier_, _disambiguatedInstant_)。
+
+@3b3a0cc1a19f
+返回 _t_ - 𝔽(_offsetMilliseconds_)。
+
+@1e9053533f89
+输入 _t_ 名义上是时间值，但可以是任意 Number 值。该算法不得将 _t_ 限制在时间值范围内，以便无论本地 UTC 偏移如何都能支持与时间值范围边界对应的输入。例如，最大时间值是 8.64 × 10<sup>15</sup>，对应于 *"+275760-09-13T00:00:00Z"*。在本地时区偏移于该时刻比 UTC 快 1 小时的环境中，它由更大的输入 8.64 × 10<sup>15</sup> + 3.6 × 10<sup>6</sup> 表示，对应于 *"+275760-09-13T01:00:00+01:00"*。
+
+@31de3d988706
+如果实现中不存在本地时间 _t_ 的政治规则，则结果为 _t_，因为 SystemTimeZoneIdentifier 返回 *"UTC"* 且 GetNamedTimeZoneOffsetNanoseconds 返回 0。
+
+@442de2ad015c
+America/New_York 中 2017 年 11 月 5 日凌晨 1:30 重复出现两次（向后回拨），但它必须被解释为 1:30 AM UTC-04 而不是 1:30 AM UTC-05。在 UTC(TimeClip(MakeDate(MakeDay(2017, 10, 5), MakeTime(1, 30, 0, 0)))) 中，_offsetMilliseconds_ 的值为 <emu-eqn>-4 × MillisecondsPerHour</emu-eqn>。
+
+@367bfa5e3dca
+America/New_York 中 2017 年 3 月 12 日凌晨 2:30 不存在，但它必须被解释为 2:30 AM UTC-05（等价于 3:30 AM UTC-04）。在 UTC(TimeClip(MakeDate(MakeDay(2017, 2, 12), MakeTime(2, 30, 0, 0)))) 中，_offsetMilliseconds_ 的值为 <emu-eqn>-5 × MillisecondsPerHour</emu-eqn>。
+
+@29df7d6e923c
+<emu-eqn>UTC(LocalTime(_t_<sub>UTC</sub>))</emu-eqn> 不一定总是等于 <emu-eqn>_t_<sub>UTC</sub></emu-eqn>。相应地，<emu-eqn>LocalTime(UTC(_t_<sub>local</sub>))</emu-eqn> 不一定总是等于 <emu-eqn>_t_<sub>local</sub></emu-eqn>。
+
+@6bfe75965d96
+它计算一个毫秒数。
+
+@d83719e319ee
+如果 _hour_ 不是有限 Number、_minute_ 不是有限 Number、_second_ 不是有限 Number 或 _millisecond_ 不是有限 Number，返回 *NaN*。
+
+@9838a6bb1877
+令 _hourMV_ 为 ! ToIntegerOrInfinity(_hour_)。
+
+@62b265e1160a
+令 _minuteMV_ 为 ! ToIntegerOrInfinity(_minute_)。
+
+@da4ae221365f
+令 _secondMV_ 为 ! ToIntegerOrInfinity(_second_)。
+
+@f9e6beb6b73b
+令 _millisecondMV_ 为 ! ToIntegerOrInfinity(_millisecond_)。
+
+@e04bcb06027a
+返回 ((𝔽(_hourMV_) × 𝔽(MillisecondsPerHour) + 𝔽(_minuteMV_) × 𝔽(MillisecondsPerMinute)) + 𝔽(_secondMV_) × 𝔽(MillisecondsPerSecond)) + 𝔽(_millisecondMV_)。
+
+@ec4f32602e60
+MakeTime 中的算术运算是浮点算术运算，它不满足结合律，因此必须按正确的顺序执行这些运算。
+
+@7ab1edba1de2
+它计算一个天数。
+
+@bca5c11871a4
+如果 _year_ 不是有限 Number、_month_ 不是有限 Number 或 _day_ 不是有限 Number，返回 *NaN*。
+
+@2d91c6383dbd
+令 _yearMV_ 为 ! ToIntegerOrInfinity(_year_)。
+
+@424206542c0d
+令 _monthMV_ 为 ! ToIntegerOrInfinity(_month_)。
+
+@f2b73b3f9849
+令 _dayMV_ 为 ! ToIntegerOrInfinity(_day_)。
+
+@e5ef2df275e3
+令 _balancedYear_ 为 𝔽(_yearMV_) + 𝔽(floor(_monthMV_ / 12))。
+
+@3bb1e3642596
+如果 _balancedYear_ 不是有限 Number，返回 *NaN*。
+
+@e90022912354
+令 _balancedMonthMV_ 为 _monthMV_ modulo 12。
+
+@afa244cfaa71
+查找一个有限时间值 _tv_ 使得 YearFromTime(_tv_) = ℝ(_balancedYear_)、MonthFromTime(_tv_) = _balancedMonthMV_ 且 DateFromTime(_tv_) = 1；但如果无法做到（因为某些实参超出范围），返回 *NaN*。
+
+@850fbe83b567
+返回 𝔽(Day(_tv_)) + 𝔽(_dayMV_) - *1*<sub>𝔽</sub>。
+
+@bb079e987795
+如果 _day_ 不是有限 Number 或 _time_ 不是有限 Number，返回 *NaN*。
+
+@ecb78e305b16
+令 _tv_ 为 _day_ × 𝔽(MillisecondsPerDay) + _time_。
+
+@143514248ae1
+如果 _tv_ 不是有限 Number，返回 *NaN*。
+
+@8d5b7300f77b
+返回 _tv_。
+
+@3f1c27929cb9
+它返回与 _year_ 的整数部分相关联的完整年份，将从 0 到 99 闭区间内的任何值解释为自 1900 年开始的年数。为了与外推格里高利历对齐，“完整年份”定义为自 0 年（公元前 1 年）开始以来的带符号完整年数。
+
+@b1a1b3612f66
+如果 _year_ 为 *NaN*、*+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub> 之一，返回 *NaN*。
+
+@619197fc65b1
+令 _truncated_ 为 ! ToIntegerOrInfinity(_year_)。
+
+@a1d64bd9e153
+如果 _truncated_ 在从 0 到 99 的闭区间内，返回 *1900*<sub>𝔽</sub> + 𝔽(_truncated_)。
+
+@b6c285d2e848
+返回 𝔽(_truncated_)。
+
+@91e1b4ac6632
+如果 _time_ 不是有限 Number，返回 *NaN*。
+
+@bdb8de8bfac8
+如果 abs(ℝ(_time_)) > 8.64 × 10<sup>15</sup>，返回 *NaN*。
+
+@e9f7c7902e31
+返回 𝔽(! ToIntegerOrInfinity(_time_))。
+
+@a884921ab75b
+日期时间字符串格式
+
+@73842bc3ed58
+ECMAScript 定义了一种日期时间的字符串交换格式，它改编自 ISO 8601 日历日期扩展格式。该格式如下：`YYYY-MM-DDTHH:mm:ss.sssZ`
+
+@47a56c20f0c7
+其中各元素如下：
+
+@4d019b254773
+是外推格里高利历中的年份，表示为从 0000 到 9999 的四位十进制数字，或者表示为带 *"+"* 或 *"-"* 前缀的六位十进制数字的扩展年份。
+
+@04847dd81bfd
+*"-"*（连字符）在字符串中按字面出现两次。
+
+@20b98aa57041
+是一年中的月份，表示为从 01（一月）到 12（十二月）的两位十进制数字。
+
+@32c330a9dc59
+是月中的日期，表示为从 01 到 31 的两位十进制数字。
+
+@987e0ff9a0e0
+*"T"* 在字符串中按字面出现，用于指示时间元素的开始。
+
+@e9fb8e6fd3e5
+是自午夜以来已经过的完整小时数，表示为从 00 到 24 的两位十进制数字。
+
+@233e90510210
+*":"*（冒号）在字符串中按字面出现两次。
+
+@81873670d298
+是自该小时开始以来的完整分钟数，表示为从 00 到 59 的两位十进制数字。
+
+@e7bfe0563612
+是自该分钟开始以来的完整秒数，表示为从 00 到 59 的两位十进制数字。
+
+@fd7dc4b4b62b
+*"."*（点）在字符串中按字面出现。
+
+@9d23e198b487
+是自该秒开始以来的完整毫秒数，表示为三位十进制数字。
+
+@f954f10c8f68
+是 UTC 偏移表示，指定为 *"Z"*（表示无偏移的 UTC），或者指定为 *"+"* 或 *"-"* 后跟时间表达式 `HH:mm`（它是<emu-xref href="#sec-time-zone-offset-strings">时区偏移字符串格式</emu-xref>的一个子集，分别用于指示本地时间比 UTC 超前或落后）
+
+@3e722f6a3066
+此格式包括仅日期的形式：
+
+@2eaf0e1714c2
+它还包括“日期-时间”形式，由上述某个仅日期形式紧接以下某个时间形式组成，并可选择附加 UTC 偏移表示：
+
+@b4a0fda6d481
+包含越界或不合规元素的字符串不是此格式的有效实例。
+
+@d864d965b9a4
+由于每一天都以午夜开始并以午夜结束，因此可以使用 `00:00` 和 `24:00` 两种记法来区分可能与同一日期相关联的两个午夜。这意味着以下两种记法指向完全相同的时刻：`1995-02-04T24:00` 和 `1995-02-05T00:00`。
+
+@95b2564594bd
+此格式不支持 RFC 9557 中定义的带时区名称的注解，仅支持时区偏移的数值表示。
+
+@3f37598ccaeb
+扩展年份
+
+@68275c69814e
+要覆盖从 1970 年 1 月 1 日向前或向后约 273,790 年的完整时间值范围（<emu-xref href="#sec-time-values-and-time-range"></emu-xref>），需要表示 0 年之前或 9999 年之后的年份。ISO 8601 允许扩展年份表示，但仅限于信息交换的双方经共同约定方可使用。在简化的 ECMAScript 格式中，此类<i>扩展年份</i>（expanded year）表示必须为 6 位数字，并且始终带有 + 或 - 符号前缀。0 年被视为正数，必须带有 + 符号前缀。将 0 年表示为 -000000 是无效的。带有扩展年份且表示的时间超出时间值范围的、符合<emu-xref href="#sec-date-time-string-format">日期时间字符串格式</emu-xref>的字符串，会被 <emu-xref href="#sec-date.parse">`Date.parse`</emu-xref> 视为无法识别，并使该函数返回 *NaN*，而不回退到实现特定的行为或启发式方法。
+
+@aef2224f24b2
+带有扩展年份的日期值示例：
+
+@0523a0e89c55
+时区偏移字符串格式
+
+@c06572416cc2
+ECMAScript 定义了一种用于 UTC 偏移的字符串交换格式，它派生自 ISO 8601。该格式由以下文法描述。
+
+@8d6176f81baa
+返回值指示 _offsetString_ 是否符合由 |UTCOffset| 给出的文法。
+
+@b5d87dbfaf86
+令 _parseResult_ 为 ParseText(_offsetString_, |UTCOffset|)。
+
+@52533e888512
+如果 _parseResult_ 是一个错误列表，返回 *false*。
+
+@b1fbfed32a0b
+返回值是与 String _offsetString_ 对应的 UTC 偏移量（以纳秒为单位）。
+
+@d24a477918a6
+断言：_parseResult_ 不是错误列表。
+
+@252ff3beacf3
+断言：_parseResult_ 包含一个 |ASCIISign| 解析节点。
+
+@dd767387010a
+令 _parsedSign_ 为 _parseResult_ 中所含 |ASCIISign| 解析节点所匹配的源文本。
+
+@fa882cd357e3
+如果 _parsedSign_ 是单个码点 U+002D (HYPHEN-MINUS)，则
+
+@9d8ca6c96b39
+令 _sign_ 为 -1。
+
+@2fe61d627e32
+注：下文对 StringToNumber 的调用不会损失精度，因为可以保证每个解析得到的值都是足够短的十进制数字字符串。
+
+@2c5d06429ad1
+断言：_parseResult_ 包含一个 |Hour| 解析节点。
+
+@ed30ad6862c4
+令 _parsedHours_ 为 _parseResult_ 中所含 |Hour| 解析节点所匹配的源文本。
+
+@04c49aa89ce7
+令 _hours_ 为 ℝ(StringToNumber(CodePointsToString(_parsedHours_)))。
+
+@4253d372d5b7
+如果 _parseResult_ 不包含 |MinuteSecond| 解析节点，则
+
+@2497d620481f
+令 _minutes_ 为 0。
+
+@5f382b1fc59d
+令 _parsedMinutes_ 为 _parseResult_ 中所含第一个 |MinuteSecond| 解析节点所匹配的源文本。
+
+@2b36fff7f0ad
+令 _minutes_ 为 ℝ(StringToNumber(CodePointsToString(_parsedMinutes_)))。
+
+@b0ae502efd94
+如果 _parseResult_ 不包含两个 |MinuteSecond| 解析节点，则
+
+@c3bfc45065b1
+令 _seconds_ 为 0。
+
+@526aa2c44d7c
+令 _parsedSeconds_ 为 _parseResult_ 中所含第二个 |MinuteSecond| 解析节点所匹配的源文本。
+
+@da671614711a
+令 _seconds_ 为 ℝ(StringToNumber(CodePointsToString(_parsedSeconds_)))。
+
+@eab1f92222d8
+如果 _parseResult_ 不包含 |TemporalDecimalFraction| 解析节点，则
+
+@d6826a0c8b40
+令 _nanoseconds_ 为 0。
+
+@43800c288388
+令 _parsedFraction_ 为 _parseResult_ 中所含 |TemporalDecimalFraction| 解析节点所匹配的源文本。
+
+@2df51a04fdca
+令 _fraction_ 为 CodePointsToString(_parsedFraction_) 与 *"000000000"* 的字符串拼接。
+
+@e6ee99544ac0
+令 _nanosecondsString_ 为 _fraction_ 从 1 到 10 的子串。
+
+@8d6cec0c3b98
+令 _nanoseconds_ 为 ℝ(StringToNumber(_nanosecondsString_))。
+
+@368bb3dfed7a
+返回 _sign_ × (((_hours_ × MinutesPerHour + _minutes_) × SecondsPerMinute + _seconds_) × NanosecondsPerSecond + _nanoseconds_)。
+
+@d199dcb12019
+Date 构造函数
+
+@d4b0c3755e01
+Date 构造函数：
+
+@4ce28f25f450
+是 <i>%Date%</i>。
+
+@e4adf5a85e2d
+是全局对象的 *"Date"* 属性的初始值。
+
+@04f1ba1dd2e8
+作为构造函数调用时创建并初始化一个新的 Date。
+
+@b4ca2cd88157
+作为函数而非构造函数调用时返回一个表示当前时间（UTC）的 String。
+
+@e263d296a29a
+是一个其行为根据其实参的数量和类型而不同的函数。
+
+@e272dacc1610
+可以用作类定义中 `extends` 子句的值。意图继承规定 Date 行为的子类构造函数必须包含对 Date 构造函数的 `super` 调用，以创建并初始化带有 [[DateValue]] 内部槽的子类实例。
+
+@6a4aca67cdf6
+如果 NewTarget 为 *undefined*，则
+
+@84a88954a241
+令 _now_ 为标识当前时间的时间值（UTC）。
+
+@58c499af3f56
+返回 ToDateString(_now_)。
+
+@824ac1f21462
+令 _numberOfArgs_ 为 _values_ 中的元素数量。
+
+@dc98eb22bc13
+如果 _numberOfArgs_ = 0，则
+
+@9b35ba10c90e
+令 _dv_ 为标识当前时间的时间值（UTC）。
+
+@e9a644c6ad94
+否则，如果 _numberOfArgs_ = 1，则
+
+@9533ff2e431d
+令 _value_ 为 _values_[0]。
+
+@7c5f11f2cd95
+如果 _value_ 是 Object 且 _value_ 具有 [[DateValue]] 内部槽，则
+
+@8c1cd861677d
+令 _tv_ 为 _value_.[[DateValue]]。
+
+@b6b694f278d4
+令 _primitive_ 为 ? ToPrimitive(_value_)。
+
+@13b19f8f2f9f
+如果 _primitive_ 是 String，则
+
+@8de3207e90fb
+断言：下一步永远不会返回突然完成，因为 _primitive_ 是 String。
+
+@96184507f908
+令 _tv_ 为以与 `parse` 方法（<emu-xref href="#sec-date.parse"></emu-xref>）完全相同的方式将 _primitive_ 解析为日期的结果。
+
+@4c5af436ffff
+令 _tv_ 为 ? ToNumber(_primitive_)。
+
+@62618fe766a0
+令 _dv_ 为 TimeClip(_tv_)。
+
+@47e64057805b
+断言：_numberOfArgs_ ≥ 2。
+
+@ee4f595ce383
+令 _yearNumber_ 为 ? ToNumber(_values_[0])。
+
+@799ce58b3b2d
+令 _monthNumber_ 为 ? ToNumber(_values_[1])。
+
+@fbcce8a51be9
+如果 _numberOfArgs_ > 2，令 _dayNumber_ 为 ? ToNumber(_values_[2])；否则令 _dayNumber_ 为 *1*<sub>𝔽</sub>。
+
+@ee658c155813
+如果 _numberOfArgs_ > 3，令 _hourNumber_ 为 ? ToNumber(_values_[3])；否则令 _hourNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@754e359edfcc
+如果 _numberOfArgs_ > 4，令 _minuteNumber_ 为 ? ToNumber(_values_[4])；否则令 _minuteNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@8313c6f145b3
+如果 _numberOfArgs_ > 5，令 _secondNumber_ 为 ? ToNumber(_values_[5])；否则令 _secondNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@772cf712e575
+如果 _numberOfArgs_ > 6，令 _millisecondNumber_ 为 ? ToNumber(_values_[6])；否则令 _millisecondNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@933bc29e5568
+将 _yearNumber_ 设为 MakeFullYear(_yearNumber_)。
+
+@31e3824d59c5
+令 _finalDate_ 为 MakeDate(MakeDay(_yearNumber_, _monthNumber_, _dayNumber_), MakeTime(_hourNumber_, _minuteNumber_, _secondNumber_, _millisecondNumber_))。
+
+@4e9202a964d8
+令 _dv_ 为 TimeClip(UTC(_finalDate_))。
+
+@81205e9f1e65
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Date.prototype%"*, « [[DateValue]] »)。
+
+@f2be719ee25f
+将 _obj_.[[DateValue]] 设为 _dv_。
+
+@9704401da547
+Date 构造函数的属性
+
+@8947e2e97796
+具有一个值为 *7*<sub>𝔽</sub> 的 *"length"* 属性。
+
+@783f8dc8a3b1
+此函数返回标识调用它时那一刻的 UTC 日期和时间的时间值。
+
+@505ef4684e18
+此函数对其实参应用 ToString 操作。如果 ToString 的结果是突然完成，则立即返回该 Completion Record。否则，此函数将所得 String 解释为日期和时间；它返回一个 Number，即与该日期和时间对应的 UTC 时间值。根据 String 的内容，该 String 可能被解释为本地时间、UTC 时间或某个其他时区的时间。此函数首先尝试按日期时间字符串格式（<emu-xref href="#sec-date-time-string-format"></emu-xref>）所描述的格式（包括扩展年份）解析该 String。如果该 String 不符合该格式，此函数可以回退到任何实现特定的启发式方法或实现特定的日期格式。无法识别的或包含越界格式元素值的 String 应使此函数返回 *NaN*。
+
+@4ff91159b3ec
+如果 String 符合<emu-xref href="#sec-date-time-string-format">日期时间字符串格式</emu-xref>，则以替代值取代缺失的格式元素。当 `MM` 或 `DD` 元素缺失时，使用 *"01"*。当 `HH`、`mm` 或 `ss` 元素缺失时，使用 *"00"*。当 `sss` 元素缺失时，使用 *"000"*。当 UTC 偏移表示缺失时，仅日期形式被解释为 UTC 时间，而日期-时间形式被解释为本地时间。
+
+@1236fd66181b
+如果 `x` 是任一在特定 ECMAScript 实现中毫秒数为零的 Date，则在所有被引用属性均保持其初始值的前提下，以下所有表达式在该实现中都应产生相同的数值：
+
+@122bac56ce7c
+然而，表达式
+
+@841abda03ae8
+不要求产生与前面各表达式相同的 Number 值，并且，通常当给定任何不符合日期时间字符串格式（<emu-xref href="#sec-date-time-string-format"></emu-xref>）、且在该实现中无法由 `toString` 或 `toUTCString` 方法产生的 String 值时，此函数产生的值是实现定义的。
+
+@26621c1d28b3 keep
+
+@863973755f49
+`Date.prototype` 的初始值是 Date 原型对象。
+
+@0e191c3eede3
+令 _yearNumber_ 为 ? ToNumber(_year_)。
+
+@0d8c931999ea
+如果提供了 _month_，令 _monthNumber_ 为 ? ToNumber(_month_)；否则令 _monthNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@807988ac2051
+如果提供了 _day_，令 _dayNumber_ 为 ? ToNumber(_day_)；否则令 _dayNumber_ 为 *1*<sub>𝔽</sub>。
+
+@9ebacc798519
+如果提供了 _hour_，令 _hourNumber_ 为 ? ToNumber(_hour_)；否则令 _hourNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@e21c542e6e5e
+如果提供了 _minute_，令 _minuteNumber_ 为 ? ToNumber(_minute_)；否则令 _minuteNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@40fa52805917
+如果提供了 _second_，令 _secondNumber_ 为 ? ToNumber(_second_)；否则令 _secondNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@1f35779f3258
+如果提供了 _millisecond_，令 _millisecondNumber_ 为 ? ToNumber(_millisecond_)；否则令 _millisecondNumber_ 为 *+0*<sub>𝔽</sub>。
+
+@ff57ce3512b9
+返回 TimeClip(MakeDate(MakeDay(_yearNumber_, _monthNumber_, _dayNumber_), MakeTime(_hourNumber_, _minuteNumber_, _secondNumber_, _millisecondNumber_)))。
+
+@1d8e54c6e29e
+此函数的 *"length"* 属性值为 *7*<sub>𝔽</sub>。
+
+@552476693098
+此函数在两个方面与 Date 构造函数不同：它以 Number 形式返回时间值而非创建 Date，并且它将实参解释为 UTC 而非本地时间。
+
+@92f947e8ad17
+Date 原型对象的属性
+
+@aec3cdcf9219
+<i>Date 原型对象</i>（Date prototype object）：
+
+@751d72235da5
+是 <i>%Date.prototype%</i>。
+
+@5217707d5e7c
+自身是一个普通对象。
+
+@99d78f5f7b0d
+不是 Date 实例，且没有 [[DateValue]] 内部槽。
+
+@1371896931cb
+除非另有明确定义，下文定义的 Date 原型对象的方法都不是通用的，传递给它们的 *this* 值必须是具有已初始化为时间值的 [[DateValue]] 内部槽的对象。
+
+@dede53d0cbf4 keep
+
+@a544c54a2ea2
+`Date.prototype.constructor` 的初始值是 %Date%。
+
+@630964a1306d
+令 _dateObj_ 为 *this* 值。
+
+@76d711ed8b8a
+执行 ? RequireInternalSlot(_dateObj_, [[DateValue]])。
+
+@04b714466415
+令 _tv_ 为 _dateObj_.[[DateValue]]。
+
+@49b0bc9ac475
+如果 _tv_ 为 *NaN*，返回 *NaN*。
+
+@eb3138ced969
+返回 𝔽(DateFromTime(LocalTime(_tv_)))。
+
+@8f871b2e9366
+返回 𝔽(WeekDay(LocalTime(_tv_)))。
+
+@5d3e9513cf3a
+返回 𝔽(YearFromTime(LocalTime(_tv_)))。
+
+@b6977610a87d
+返回 𝔽(HourFromTime(LocalTime(_tv_)))。
+
+@2da3de722d7c
+返回 𝔽(MillisecondFromTime(LocalTime(_tv_)))。
+
+@7120fe299dcf
+返回 𝔽(MinuteFromTime(LocalTime(_tv_)))。
+
+@303c4d1923e1
+返回 𝔽(MonthFromTime(LocalTime(_tv_)))。
+
+@539b80eb72d0
+返回 𝔽(SecondFromTime(LocalTime(_tv_)))。
+
+@107980a036d7
+返回 _dateObj_.[[DateValue]]。
+
+@10ea6cb7c8ea
+返回 (_tv_ - LocalTime(_tv_)) / 𝔽(MillisecondsPerMinute)。
+
+@590845cc25ed
+返回 𝔽(DateFromTime(_tv_))。
+
+@1b1cbe6148d4
+返回 𝔽(WeekDay(_tv_))。
+
+@f17ad2f1bfd0
+返回 𝔽(YearFromTime(_tv_))。
+
+@54662d0f491a
+返回 𝔽(HourFromTime(_tv_))。
+
+@45d0566ff704
+返回 𝔽(MillisecondFromTime(_tv_))。
+
+@c50d547cde32
+返回 𝔽(MinuteFromTime(_tv_))。
+
+@eebcec38f5b3
+返回 𝔽(MonthFromTime(_tv_))。
+
+@25ac11c6b6cf
+返回 𝔽(SecondFromTime(_tv_))。
+
+@7de69aec6491
+令 _dayNumber_ 为 ? ToNumber(_day_)。
+
+@a701ca496a25
+将 _tv_ 设为 LocalTime(_tv_)。
+
+@fc6d915ca986
+令 _newDate_ 为 MakeDate(MakeDay(𝔽(YearFromTime(_tv_)), 𝔽(MonthFromTime(_tv_)), _dayNumber_), 𝔽(TimeWithinDay(_tv_)))。
+
+@a709c134ed8b
+令 _u_ 为 TimeClip(UTC(_newDate_))。
+
+@9e29c7cc35c4
+将 _dateObj_.[[DateValue]] 设为 _u_。
+
+@efe2771f3b23
+返回 _u_。
+
+@a7913e2c8372
+如果 _tv_ 为 *NaN*，将 _tv_ 设为 *+0*<sub>𝔽</sub>；否则将 _tv_ 设为 LocalTime(_tv_)。
+
+@52e55cce5bf1
+如果提供了 _month_，令 _monthNumber_ 为 ? ToNumber(_month_)；否则令 _monthNumber_ 为 𝔽(MonthFromTime(_tv_))。
+
+@ec80faf041bc
+如果提供了 _day_，令 _dayNumber_ 为 ? ToNumber(_day_)；否则令 _dayNumber_ 为 𝔽(DateFromTime(_tv_))。
+
+@3b72d8da867a
+令 _newDate_ 为 MakeDate(MakeDay(_yearNumber_, _monthNumber_, _dayNumber_), 𝔽(TimeWithinDay(_tv_)))。
+
+@0e8627a9baab
+此方法的 *"length"* 属性值为 *3*<sub>𝔽</sub>。
+
+@218b3d6753c6
+如果未提供 _month_，此方法的行为如同提供了值为 `getMonth()` 的 _month_。如果未提供 _day_，其行为如同提供了值为 `getDate()` 的 _day_。
+
+@82723626aacf
+令 _hourNumber_ 为 ? ToNumber(_hour_)。
+
+@8c2884b09c47
+如果提供了 _minute_，令 _minuteNumber_ 为 ? ToNumber(_minute_)。
+
+@b44134580d9e
+如果提供了 _second_，令 _secondNumber_ 为 ? ToNumber(_second_)。
+
+@740169b778bd
+如果提供了 _millisecond_，令 _millisecondNumber_ 为 ? ToNumber(_millisecond_)。
+
+@fa45c6b26c45
+如果未提供 _minute_，令 _minuteNumber_ 为 𝔽(MinuteFromTime(_tv_))。
+
+@b85c106b95e2
+如果未提供 _second_，令 _secondNumber_ 为 𝔽(SecondFromTime(_tv_))。
+
+@c1898e052bae
+如果未提供 _millisecond_，令 _millisecondNumber_ 为 𝔽(MillisecondFromTime(_tv_))。
+
+@f4312e6fb5ea
+令 _date_ 为 MakeDate(𝔽(Day(_tv_)), MakeTime(_hourNumber_, _minuteNumber_, _secondNumber_, _millisecondNumber_))。
+
+@d22ef9b5f526
+令 _u_ 为 TimeClip(UTC(_date_))。
+
+@44a8c02fc9e3
+此方法的 *"length"* 属性值为 *4*<sub>𝔽</sub>。
+
+@165e58ae6554
+如果未提供 _minute_，此方法的行为如同提供了值为 `getMinutes()` 的 _minute_。如果未提供 _second_，其行为如同提供了值为 `getSeconds()` 的 _second_。如果未提供 _millisecond_，其行为如同提供了值为 `getMilliseconds()` 的 _millisecond_。
+
+@ef4cbe40a912
+令 _millisecondNumber_ 为 ? ToNumber(_millisecond_)。
+
+@22dc669150ae
+令 _time_ 为 MakeTime(𝔽(HourFromTime(_tv_)), 𝔽(MinuteFromTime(_tv_)), 𝔽(SecondFromTime(_tv_)), _millisecondNumber_)。
+
+@3165f4be74fb
+令 _u_ 为 TimeClip(UTC(MakeDate(𝔽(Day(_tv_)), _time_)))。
+
+@c545a273f986
+令 _minuteNumber_ 为 ? ToNumber(_minute_)。
+
+@63aeb9f0dc99
+令 _date_ 为 MakeDate(𝔽(Day(_tv_)), MakeTime(𝔽(HourFromTime(_tv_)), _minuteNumber_, _secondNumber_, _millisecondNumber_))。
+
+@6518f83af90c
+如果未提供 _second_，此方法的行为如同提供了值为 `getSeconds()` 的 _second_。如果未提供 _millisecond_，其行为如同提供了值为 `getMilliseconds()` 的 _millisecond_。
+
+@4c5dcda4461f
+令 _monthNumber_ 为 ? ToNumber(_month_)。
+
+@42c41873c591
+如果提供了 _day_，令 _dayNumber_ 为 ? ToNumber(_day_)。
+
+@3adacc8e98ce
+如果未提供 _day_，令 _dayNumber_ 为 𝔽(DateFromTime(_tv_))。
+
+@5e986981eb9e
+令 _newDate_ 为 MakeDate(MakeDay(𝔽(YearFromTime(_tv_)), _monthNumber_, _dayNumber_), 𝔽(TimeWithinDay(_tv_)))。
+
+@e1fec8092863
+此方法的 *"length"* 属性值为 *2*<sub>𝔽</sub>。
+
+@b89e3e22d114
+如果未提供 _day_，此方法的行为如同提供了值为 `getDate()` 的 _day_。
+
+@18f8888badee
+令 _secondNumber_ 为 ? ToNumber(_second_)。
+
+@d2bc9e7b77b7
+令 _date_ 为 MakeDate(𝔽(Day(_tv_)), MakeTime(𝔽(HourFromTime(_tv_)), 𝔽(MinuteFromTime(_tv_)), _secondNumber_, _millisecondNumber_))。
+
+@b7ce6493a0ab
+如果未提供 _millisecond_，此方法的行为如同提供了值为 `getMilliseconds()` 的 _millisecond_。
+
+@b0036a122f58
+令 _t_ 为 ? ToNumber(_time_)。
+
+@75e5925363ea
+令 _v_ 为 TimeClip(_t_)。
+
+@084e884d2f5e
+将 _dateObj_.[[DateValue]] 设为 _v_。
+
+@486c6edec2e7
+返回 _v_。
+
+@dddf537b31c2
+令 _v_ 为 TimeClip(_newDate_)。
+
+@160aee84dcd2
+如果 _tv_ 为 *NaN*，将 _tv_ 设为 *+0*<sub>𝔽</sub>。
+
+@1d32a0fd6449
+如果未提供 _month_，此方法的行为如同提供了值为 `getUTCMonth()` 的 _month_。如果未提供 _day_，其行为如同提供了值为 `getUTCDate()` 的 _day_。
+
+@a81a8b2f012f
+令 _v_ 为 TimeClip(_date_)。
+
+@1a181481c08e
+如果未提供 _minute_，此方法的行为如同提供了值为 `getUTCMinutes()` 的 _minute_。如果未提供 _second_，其行为如同提供了值为 `getUTCSeconds()` 的 _second_。如果未提供 _millisecond_，其行为如同提供了值为 `getUTCMilliseconds()` 的 _millisecond_。
+
+@ca3da73b8cb0
+令 _v_ 为 TimeClip(MakeDate(𝔽(Day(_tv_)), _time_))。
+
+@e003f6d1ab5e
+如果未提供 _second_，此方法的行为如同提供了值为 `getUTCSeconds()` 的 _second_。如果未提供 _millisecond_，其行为如同提供了值为 `getUTCMilliseconds()` 返回值的 _millisecond_。
+
+@32d1fb8d10a0
+如果未提供 _day_，此方法的行为如同提供了值为 `getUTCDate()` 的 _day_。
+
+@cf766513dc01
+如果未提供 _millisecond_，此方法的行为如同提供了值为 `getUTCMilliseconds()` 的 _millisecond_。
+
+@0cd95a05c3ad
+如果 _tv_ 为 *NaN*，返回 *"Invalid Date"*。
+
+@84289265ffcf
+令 _t_ 为 LocalTime(_tv_)。
+
+@4dc0cc4ddba2
+返回 DateString(_t_)。
+
+@503e65915b28
+如果 _tv_ 为 *NaN*，抛出一个 *RangeError* 异常。
+
+@a20335b581b7
+断言：_tv_ 是整数 Number。
+
+@9aca1dd43843
+如果 _tv_ 对应的年份无法在<emu-xref href="#sec-date-time-string-format">日期时间字符串格式</emu-xref>中表示，抛出一个 *RangeError* 异常。
+
+@15216da799c4
+返回 _tv_ 在 UTC 时间标度上的<emu-xref href="#sec-date-time-string-format">日期时间字符串格式</emu-xref> String 表示，包括所有格式元素以及 UTC 偏移表示 *"Z"*。
+
+@1f7e3b58b203
+此方法提供 Date 的 String 表示，供 `JSON.stringify`（<emu-xref href="#sec-json.stringify"></emu-xref>）使用。
+
+@2f57505ed441
+令 _tv_ 为 ? ToPrimitive(_obj_, ~number~)。
+
+@fb799ba8c444
+如果 _tv_ 是 Number 且 _tv_ 不是有限 Number，返回 *null*。
+
+@83b87f0cefea
+返回 ? Invoke(_obj_, *"toISOString"*)。
+
+@dbd2970a7648
+此方法有意设计为通用的；它不要求其 *this* 值是 Date。因此，它可以转移到其他种类的对象上作为方法使用。但是，它确实要求任何此类对象都具有 `toISOString` 方法。
+
+@9cbc5fc40c04
+此方法返回一个 String 值。该 String 的内容是实现定义的，但旨在以便于阅读的形式表示当前时区中该 Date 的“日期”部分，并符合宿主环境当前区域设置的惯例。
+
+@85b2e53e3b6d
+此方法的可选形参的含义定义在 ECMA-402 中；不包含 ECMA-402 支持的实现不得将这些形参位置用于任何其他目的。
+
+@5e90628d099e
+此方法返回一个 String 值。该 String 的内容是实现定义的，但旨在以便于阅读的形式表示当前时区中的 Date，并符合宿主环境当前区域设置的惯例。
+
+@02267c014c0b
+此方法返回一个 String 值。该 String 的内容是实现定义的，但旨在以便于阅读的形式表示当前时区中该 Date 的“时间”部分，并符合宿主环境当前区域设置的惯例。
+
+@abece694fa7e
+返回 ToDateString(_tv_)。
+
+@851e9fd6bd4f
+对于任何满足 `d.[[DateValue]]` 能被 1000 整除的 Date `d`，都有 `Date.parse(d.toString())` = `d.valueOf()`。见 <emu-xref href="#sec-date.parse"></emu-xref>。
+
+@2d73308829bf
+此方法不是通用的；如果其 *this* 值不是 Date，它会抛出 *TypeError* 异常。因此，不能将其转移到其他种类的对象上作为方法使用。
+
+@cfb7267bfeb1
+令 _hour_ 为 ToZeroPaddedDecimalString(HourFromTime(_tv_), 2)。
+
+@e14f909430f5
+令 _minute_ 为 ToZeroPaddedDecimalString(MinuteFromTime(_tv_), 2)。
+
+@a8997d39aac1
+令 _second_ 为 ToZeroPaddedDecimalString(SecondFromTime(_tv_), 2)。
+
+@116a33464ba0
+返回 _hour_、*":"*、_minute_、*":"*、_second_、码元 0x0020 (SPACE) 与 *"GMT"* 的字符串拼接。
+
+@d57d171a44a0
+令 _weekday_ 为 <emu-xref href="#sec-todatestring-day-names"></emu-xref> 中满足 WeekDay Index = WeekDay(_tv_) 的条目的 Name。
+
+@a41e46b43293
+令 _month_ 为 <emu-xref href="#sec-todatestring-month-names"></emu-xref> 中满足 Month Index = MonthFromTime(_tv_) 的条目的 Name。
+
+@0ecefde30e49
+令 _day_ 为 ToZeroPaddedDecimalString(DateFromTime(_tv_), 2)。
+
+@f84544c1138c
+令 _yv_ 为 YearFromTime(_tv_)。
+
+@a06f319c68b4
+如果 _yv_ ≥ 0，令 _yearSign_ 为空 String；否则令 _yearSign_ 为 *"-"*。
+
+@1ce2226d3ea1
+令 _paddedYear_ 为 ToZeroPaddedDecimalString(abs(_yv_), 4)。
+
+@e0c6e562173b
+返回 _weekday_、码元 0x0020 (SPACE)、_month_、码元 0x0020 (SPACE)、_day_、码元 0x0020 (SPACE)、_yearSign_ 与 _paddedYear_ 的字符串拼接。
+
+@04b448690b89
+星期几的名称
+
+@3a561cfd7853
+WeekDay 索引
+
+@edea76badf8c
+一年中各月份的名称
+
+@dcc6ddbe3ff1
+Month 索引
+
+@4e16673d8d4c
+如果 _offsetMilliseconds_ ≥ 0，则
+
+@8ebfecf50fc9
+令 _offsetSign_ 为 *"+"*。
+
+@6349a2ba72bf
+令 _absOffsetMilliseconds_ 为 _offsetMilliseconds_。
+
+@abdd3fbf4ebf
+令 _offsetSign_ 为 *"-"*。
+
+@63224bac48b3
+令 _absOffsetMilliseconds_ 为 -_offsetMilliseconds_。
+
+@a6c994013307
+令 _offsetMinute_ 为 ToZeroPaddedDecimalString(MinuteFromTime(𝔽(_absOffsetMilliseconds_)), 2)。
+
+@ceceaa8da4a6
+令 _offsetHour_ 为 ToZeroPaddedDecimalString(HourFromTime(𝔽(_absOffsetMilliseconds_)), 2)。
+
+@958ab25ec033
+令 _timeZoneName_ 为一个实现定义的字符串，它要么是空 String，要么是码元 0x0020 (SPACE)、码元 0x0028 (LEFT PARENTHESIS)、实现定义的时区名称与码元 0x0029 (RIGHT PARENTHESIS) 的字符串拼接。
+
+@4619ff7b7609
+返回 _offsetSign_、_offsetHour_、_offsetMinute_ 与 _timeZoneName_ 的字符串拼接。
+
+@83439c6a9172
+令 _localTime_ 为 LocalTime(_tv_)。
+
+@6917630e95f1
+返回 DateString(_localTime_)、码元 0x0020 (SPACE)、TimeString(_localTime_) 与 TimeZoneString(_tv_) 的字符串拼接。
+
+@d621933f559e
+返回 TimeString(_localTime_) 与 TimeZoneString(_tv_) 的字符串拼接。
+
+@fdf703f368a1
+此方法返回一个 String 值，表示与 *this* 值对应的时刻。该 String 的格式基于 RFC 7231 中的 <code>HTTP-date</code>，并经推广以支持 ECMAScript Date 所支持的完整时间范围。
+
+@972a9a6d5a20
+返回 _weekday_、*","*、码元 0x0020 (SPACE)、_day_、码元 0x0020 (SPACE)、_month_、码元 0x0020 (SPACE)、_yearSign_、_paddedYear_、码元 0x0020 (SPACE) 与 TimeString(_tv_) 的字符串拼接。
+
+@b1caf78d7e3e
+此方法由 ECMAScript 语言运算符调用，用于将 Date 转换为原始值。_hint_ 的允许值为 *"default"*、*"number"* 和 *"string"*。Date 在内置 ECMAScript 对象中独一无二，它将 *"default"* 视为等价于 *"string"*；所有其他内置 ECMAScript 对象都将 *"default"* 视为等价于 *"number"*。
+
+@f30130802e34
+将 _hint_ 设为 ? ValidateStringOption(_hint_, ~reject~, « *"string"*, *"number"*, *"default"* », ~required~)。
+
+@0793fe7d2b63
+如果 _hint_ 为 *"number"*，令 _tryFirst_ 为 ~number~。否则，令 _tryFirst_ 为 ~string~。
+
+@540b9849327b
+返回 ? OrdinaryToPrimitive(_obj_, _tryFirst_)。
+
+@35ec92448360
+Date 实例的属性
+
+@3cbbee569a78
+Date 实例是继承自 Date 原型对象的普通对象。Date 实例还具有 [[DateValue]] 内部槽。[[DateValue]] 内部槽即此 Date 所表示的时间值。
