@@ -1,0 +1,32 @@
+# ECMA-262 简体中文译文 – 附录 E ECMAScript 2015 中可能具有兼容性影响的勘误与澄清（sec-corrections-and-clarifications-in-ecmascript-2015-with-possible-compatibility-impact）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@c7a702710085
+ECMAScript 2015 中可能具有兼容性影响的勘误与澄清
+
+@715fd540994c
+<emu-xref href="#sec-candeclareglobalvar"></emu-xref>-<emu-xref href="#sec-createglobalfunctionbinding"></emu-xref> 第 5 版与第 5.1 版使用属性存在性测试来确定与新的全局声明对应的全局对象属性是否已经存在。ECMAScript 2015 改用自有属性存在性测试。这与 Web 浏览器最普遍的实现相符。
+
+@0a7c4550eced
+<emu-xref href="#sec-array-exotic-objects-defineownproperty-p-desc"></emu-xref>：5<sup>th</sup> 版将当前数组长度的捕获移到了数组索引或新长度值的整数转换之前。但是，如果转换过程带有改变数组长度的副作用，所捕获的长度值可能会失效。ECMAScript 2015 规定必须在可能发生此类副作用之后再捕获当前数组长度。
+
+@c51403af3a1a
+<emu-xref href="#sec-timeclip"></emu-xref>：先前版本允许 TimeClip 抽象操作返回 *+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub> 来表示时间值 0。ECMAScript 2015 规定始终返回 *+0*<sub>𝔽</sub>。这意味着在 ECMAScript 2015 中，Date 的时间值绝不会可观察地为 *-0*<sub>𝔽</sub>，返回时间值的方法也绝不会返回 *-0*<sub>𝔽</sub>。
+
+@7de843f024f9
+<emu-xref href="#sec-date-time-string-format"></emu-xref>：如果未提供 UTC 偏移量表示，则使用本地时区。第 5.1 版曾错误地指出缺失时区应被解释为 *"z"*。
+
+@e1806104be60
+<emu-xref href="#sec-date.prototype.toisostring"></emu-xref>：如果年份无法使用 <emu-xref href="#sec-date-time-string-format"></emu-xref> 中规定的日期时间字符串格式表示，则抛出 RangeError 异常。先前版本未规定该情况的行为。
+
+@67f6ac023982
+<emu-xref href="#sec-date.prototype.tostring"></emu-xref>：先前版本未规定当时间值为 *NaN* 时 `Date.prototype.toString` 的返回值。ECMAScript 2015 规定结果为 String 值 *"Invalid Date"*。
+
+@c85c05b6858a
+<emu-xref href="#sec-regexp-pattern-flags"></emu-xref>、<emu-xref href="#sec-escaperegexppattern"></emu-xref>：RegExp 实例的 *"source"* 属性值中的任何 LineTerminator 码点都必须使用转义序列表示。第 5.1 版仅要求转义 `/`。
+
+@95fe0da751f2
+<emu-xref href="#sec-regexp.prototype-%symbol.match%"></emu-xref>、<emu-xref href="#sec-regexp.prototype-%symbol.replace%"></emu-xref>：在先前版本中，当模式参数是设置了 `global` 标志的 RegExp 值时，`String.prototype.match` 和 `String.prototype.replace` 的规范存在错误。先前的规范规定，每次尝试匹配该模式时，如果 `lastIndex` 未改变，则应将其递增 1。正确的行为是：仅当模式匹配了空 String 时，才应将 `lastIndex` 递增 1。
+
+@cf38b8997a5a
+<emu-xref href="#sec-array.prototype.sort"></emu-xref>：先前版本未规定 `Array.prototype.sort` 如何解释由 _comparator_ 返回的 *NaN* 值。ECMAScript 2015 规定将该值视同由 _comparator_ 返回了 *+0*<sub>𝔽</sub>。ECMAScript 2015 还规定对 _comparator_ 返回的结果应用 ToNumber。在先前版本中，当 _comparator_ 的结果不是 Number 值时其效果是实现定义的。在实践中，各实现都会调用 ToNumber。
