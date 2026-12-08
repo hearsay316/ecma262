@@ -1,0 +1,2073 @@
+# ECMA-262 简体中文译文 – 第 13 条 ECMAScript 语言：表达式（sec-ecmascript-language-expressions）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 80 个已复用单元已在第 5–12 章翻译，此处不重复。
+
+@b157b2964190
+ECMAScript 语言：表达式
+
+@649d2864df18
+标识符
+
+@3243921f1be7
+文法允许 `yield` 和 `await` 作为 |BindingIdentifier|，并在下面的静态语义中加以禁止，以便在如下情形中阻止自动分号插入：
+
+@3c326e0fd32e
+如果 IsStrict(此产生式) 是 *true* 且 |Identifier| 的 StringValue 是 *"arguments"* 或 *"eval"*，则是语法错误（Syntax Error）。
+
+@4f44e4471325
+如果语法文法的目标符是 |Module|，则是语法错误（Syntax Error）。
+
+@0a8af4590149
+如果此产生式带有 <sub>[Yield]</sub> 参数，则是语法错误（Syntax Error）。
+
+@b68aa67cb501
+如果此产生式带有 <sub>[Await]</sub> 参数，则是语法错误（Syntax Error）。
+
+@74149e4d2187
+如果此产生式带有 <sub>[Yield]</sub> 参数且 |Identifier| 的 StringValue 是 *"yield"*，则是语法错误（Syntax Error）。
+
+@6d759d2d1022
+如果此产生式带有 <sub>[Await]</sub> 参数且 |Identifier| 的 StringValue 是 *"await"*，则是语法错误（Syntax Error）。
+
+@cd907055002c
+如果 IsStrict(此短语) 是 *true* 且 |IdentifierName| 的 StringValue 是 *"implements"*、*"interface"*、*"let"*、*"package"*、*"private"*、*"protected"*、*"public"*、*"static"* 或 *"yield"* 之一，则是语法错误（Syntax Error）。
+
+@5617e47a11c4
+如果语法文法的目标符是 |Module| 且 |IdentifierName| 的 StringValue 是 *"await"*，则是语法错误（Syntax Error）。
+
+@f7e6f7810997
+如果 |IdentifierName| 的 StringValue 与除 `yield` 或 `await` 之外的任何 |ReservedWord| 的 StringValue 相同，则是语法错误（Syntax Error）。
+
+@ec496b2a88e5
+|IdentifierName| 的 StringValue 会规范化 |IdentifierName| 中的所有 Unicode 转义序列，因此不能使用此类转义来写出码点序列与 |ReservedWord| 相同的 |Identifier|。
+
+@d6c8ce43d65c
+令 _nameUnescaped_ 为对 |IdentifierName| 的 IdentifierCodePoints。
+
+@308e4f875f14
+返回 CodePointsToString(_nameUnescaped_)。
+
+@0f84af142f75
+返回 *"yield"*。
+
+@0bd2fb9f71f6
+返回 *"await"*。
+
+@11f59db5c1e3
+返回 0x0023 (NUMBER SIGN) 与对 |IdentifierName| 的 StringValue 的字符串拼接。
+
+@a87321a2da38
+返回 ? ResolveBinding(对 |Identifier| 的 StringValue)。
+
+@f06536d1d45c
+返回 ? ResolveBinding(*"yield"*)。
+
+@2bdd81a9eb98
+返回 ? ResolveBinding(*"await"*)。
+
+@f485355e4e01
+对 |IdentifierReference| 求值的结果始终是 Reference 类型的值。
+
+@ca09ccc1ef67
+在非严格代码中，关键字 `yield` 可以用作标识符。对 |IdentifierReference| 求值时会像对待 |Identifier| 一样解析 `yield` 的绑定。早期错误限制确保此类求值仅可能发生在非严格代码中。
+
+@f1e51a805cc5
+主表达式
+
+@5f49c69edfb4
+补充语法
+
+@2112e90236ea
+处理产生式<br> <emu-grammar>PrimaryExpression[Yield, Await] : CoverParenthesizedExpressionAndArrowParameterList[?Yield, ?Await]</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverParenthesizedExpressionAndArrowParameterList| 的解释：
+
+@e6a77f82fb6f
+`this` 关键字
+
+@ea3f7c63d708
+返回 ? ResolveThisBinding()。
+
+@a33de4c029c0
+标识符引用
+
+@28ac32bf36cc
+关于 |IdentifierReference| 见 <emu-xref href="#sec-identifiers"></emu-xref>。
+
+@f166baed47c7
+如果 |BooleanLiteral| 是记号 `false`，返回 *false*。
+
+@45a3f9f44d7e
+如果 |BooleanLiteral| 是记号 `true`，返回 *true*。
+
+@6827d461a38e
+返回按 <emu-xref href="#sec-literals-numeric-literals"></emu-xref> 所定义的对 |NumericLiteral| 的 NumericValue。
+
+@ff72ca037ac6
+返回按 <emu-xref href="#sec-static-semantics-sv"></emu-xref> 所定义的对 |StringLiteral| 的 SV。
+
+@ce8ecddc135a
+数组初始化器
+
+@16ef130a5174
+|ArrayLiteral| 是描述 Array 初始化的表达式，使用由方括号括起来的零个或多个表达式组成的列表，其中每个表达式表示一个数组元素。元素不必是字面量；每次对数组初始化器求值时都会对它们求值。
+
+@20bf7866c5f8
+数组元素可以在元素列表的开头、中间或末尾省略。每当元素列表中的逗号前面没有 |AssignmentExpression|（即位于开头的逗号或紧跟在另一个逗号之后的逗号）时，缺失的数组元素会计入 Array 的长度并使后续元素的索引递增。被省略的数组元素不会被定义。如果在数组末尾省略元素，该元素不计入 Array 的长度。
+
+@7ea5b1d4d7b8
+令 _length_ 为 _nextIndex_ + 1。
+
+@85f8b5a10cc0
+执行 ? Set(_array_, *"length"*, 𝔽(_length_), *true*)。
+
+@2b8732e1ca7b
+注：如果 _length_ 超过 2<sup>32</sup> - 1，上述步骤会抛出异常。
+
+@113f45dd25ff
+返回 _length_。
+
+@c7345e31d414
+返回 ? 带参数 _array_ 和 (_nextIndex_ + 1) 对 |Elision| 的 ArrayAccumulation。
+
+@16dbb918c7e2
+将 _nextIndex_ 设为 ? 带参数 _array_ 和 _nextIndex_ 对 |Elision| 的 ArrayAccumulation。
+
+@0362a03d1d53
+令 _initResult_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@af87f4d3014c
+令 _initValue_ 为 ? GetValue(_initResult_)。
+
+@508d51aa5bf9
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_nextIndex_)), _initValue_)。
+
+@40eef7af2886
+返回 _nextIndex_ + 1。
+
+@7983ef280529
+返回 ? 带参数 _array_ 和 _nextIndex_ 对 |SpreadElement| 的 ArrayAccumulation。
+
+@5447614baae7
+将 _nextIndex_ 设为 ? 带参数 _array_ 和 _nextIndex_ 对派生 |ElementList| 的 ArrayAccumulation。
+
+@e154ea3357ee
+令 _spreadRef_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@a3cf7a007c3d
+令 _spreadObj_ 为 ? GetValue(_spreadRef_)。
+
+@5247d84992f6
+令 _iteratorRecord_ 为 ? GetIterator(_spreadObj_, ~sync~)。
+
+@0386f0f8be31
+如果 _next_ 是 ~done~，返回 _nextIndex_。
+
+@a05190876ee1
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_nextIndex_)), _next_)。
+
+@72843deadd6e
+将 _nextIndex_ 设为 _nextIndex_ + 1。
+
+@a70ee9937c06
+使用 CreateDataPropertyOrThrow 是为了确保即使标准内置 Array 原型对象已被以阻止通过 [[Set]] 创建新自有属性的方式修改，仍会为数组定义自有属性。
+
+@ca370a723838
+执行 ? 带参数 _array_ 和 0 对 |Elision| 的 ArrayAccumulation。
+
+@8612bf8f8b71
+执行 ? 带参数 _array_ 和 0 对 |ElementList| 的 ArrayAccumulation。
+
+@5f76575aa79e
+令 _nextIndex_ 为 ? 带参数 _array_ 和 0 对 |ElementList| 的 ArrayAccumulation。
+
+@2758d2ef6e74
+执行 ? 带参数 _array_ 和 _nextIndex_ 对 |Elision| 的 ArrayAccumulation。
+
+@1ee54cc017da
+对象初始化器
+
+@61a9889578c8
+对象初始化器是描述 Object 初始化的表达式，写作类似字面量的形式。它是由花括号括起来的零个或多个属性键及关联值对组成的列表。值不必是字面量；每次对对象初始化器求值时都会对它们求值。
+
+@556ec12ff62b
+|MethodDefinition| 定义于 <emu-xref href="#sec-method-definitions"></emu-xref>。
+
+@7b87aeb6ab48
+关于 |CoverInitializedName| 的意义见下一节。
+
+@435044553135
+如果 |PropertyDefinitionList| 的 PropertyNameList 包含任何重复的 *"__proto__"* 条目，且其中至少有两个条目来自形如 <emu-grammar>PropertyDefinition : PropertyName `:` AssignmentExpression</emu-grammar> 的产生式，则是语法错误（Syntax Error）。如果此 |ObjectLiteral| 包含在正在为 ParseJSON 解析的 |Script| 中（见 ParseJSON 的步骤 <emu-xref href="#step-json-parse-parse"></emu-xref>），则不应用此规则。
+
+@d63adce20d0c
+PropertyNameList 返回的列表不包含使用 |ComputedPropertyName| 定义的属性名。
+
+@887caa0a596f
+如果对 |MethodDefinition| 的 HasDirectSuper 是 *true*，则是语法错误（Syntax Error）。
+
+@07a68ec8f5cc
+如果对 |MethodDefinition| 的 PrivateBoundIdentifiers 非空，则是语法错误（Syntax Error）。
+
+@bba13e2d5886
+如果任何源文本匹配此产生式，则是语法错误（Syntax Error）。
+
+@46b21d588944
+在本规范的其他地方，存在某些早期错误规则在特定情况下要求 |LeftHandSideExpression| 必须覆盖一个 |AssignmentPattern|。因此，|ObjectLiteral| 充当 |ObjectAssignmentPattern| 的覆盖文法。|CoverInitializedName| 产生式对于完整覆盖 |AssignmentProperty| 是必需的，但在实际的对象初始化器中无效。
+
+@2b194d9e7f89
+具体而言，在期望实际 |ObjectLiteral| 的上下文中，上述早期错误规则禁止使用 |CoverInitializedName|。但在 |ObjectLiteral| 用作覆盖文法的情况下，“必须覆盖”的语义表明 |ObjectLiteral| 内的解析节点不受早期错误规则约束，因此允许 |CoverInitializedName|。
+
+@8190f04d38d0
+例如，考虑：
+
+@da610642685f
+`{f = 1}` 被解析为一个带有 |CoverInitializedName| 的 |ObjectLiteral|，通过这条早期错误规则导致语法错误。
+
+@ca98fd3cac2a
+相比之下，考虑：
+
+@be7f5f4aa6cf
+在这里，`{f = 1}` 最初同样被解析为带有 |CoverInitializedName| 的 |ObjectLiteral|，但由于它是 |AssignmentExpression| 的 |LeftHandSideExpression|，它必须覆盖一个 |AssignmentPattern|，因此该 |ObjectLiteral| 和 |CoverInitializedName| 不受早期错误规则约束。相反，`{f = 1}` 会被重新解析为带有 |AssignmentProperty| 的 |ObjectAssignmentPattern|，不会发生语法错误。
+
+@15bded6c30e4
+返回 « |PropertyDefinition| »。
+
+@300203160158
+令 _head_ 为对派生 |PropertyDefinitionList| 的 PropertyDefinitionNodes。
+
+@d7553f970d3c
+返回 _head_ 与 « |PropertyDefinition| » 的列表拼接。
+
+@e8a23e56b829
+令 _propertyName_ 为对 |PropertyDefinition| 的 PropName。
+
+@fde433c536ce
+如果 _propertyName_ 是 ~empty~，返回一个新的空列表。
+
+@5d3b92b3c587
+返回 « _propertyName_ »。
+
+@41ca778dc485
+令 _list_ 为对 |PropertyDefinitionList| 的 PropertyNameList。
+
+@cec3c47ff641
+如果 _propertyName_ 是 ~empty~，返回 _list_。
+
+@05c2805af720
+返回 _list_ 与 « _propertyName_ » 的列表拼接。
+
+@9010e5de75aa
+返回 OrdinaryObjectCreate(%Object.prototype%)。
+
+@58f910304ca2
+执行 ? 带参数 _obj_ 对 |PropertyDefinitionList| 的 PropertyDefinitionEvaluation。
+
+@43f0c636e4e1
+令 _exprValue_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@ec1209fceac7
+令 _propertyName_ 为 ? GetValue(_exprValue_)。
+
+@5c44aa462704
+返回 ? ToPropertyKey(_propertyName_)。
+
+@d539e95ff0ca
+执行 ? 带参数 _obj_ 对 |PropertyDefinition| 的 PropertyDefinitionEvaluation。
+
+@c27ff3a649b8
+令 _fromValue_ 为 ? GetValue(_exprValue_)。
+
+@073b4af70b9d
+执行 ? CopyDataProperties(_obj_, _fromValue_, _excludedNames_)。
+
+@b7c3260aa1e6
+令 _propertyName_ 为对 |IdentifierReference| 的 StringValue。
+
+@f45ec6f449e2
+令 _exprValue_ 为 ? 对 |IdentifierReference| 的 Evaluation。
+
+@cb1156c0e5fc
+令 _propertyValue_ 为 ? GetValue(_exprValue_)。
+
+@4989a20629d4
+执行 ! CreateDataPropertyOrThrow(_obj_, _propertyName_, _propertyValue_)。
+
+@9732215710b4
+令 _propertyKey_ 为 ? 对 |PropertyName| 的 Evaluation。
+
+@428e860d1870
+如果此 |PropertyDefinition| 包含在正在为 ParseJSON 求值的 |Script| 中（见 ParseJSON 的步骤 <emu-xref href="#step-json-parse-eval"></emu-xref>），则
+
+@b8f1b301b57b
+令 _isProtoSetter_ 为 *false*。
+
+@33a071cc7732
+否则，如果 _propertyKey_ 是 *"__proto__"* 且对 |PropertyName| 的 IsComputedPropertyKey 是 *false*，则
+
+@0af7c4ef260f
+令 _isProtoSetter_ 为 *true*。
+
+@59d6a51f1187
+如果 IsAnonymousFunctionDefinition(|AssignmentExpression|) 是 *true* 且 _isProtoSetter_ 是 *false*，则
+
+@9600b09b2275
+令 _propertyValue_ 为 ? 带参数 _propertyKey_ 对 |AssignmentExpression| 的 NamedEvaluation。
+
+@3f77a29c7f2d
+令 _exprValueRef_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@b6206eacd8ad
+令 _propertyValue_ 为 ? GetValue(_exprValueRef_)。
+
+@b47f18c8aeca
+如果 _isProtoSetter_ 是 *true*，则
+
+@1ec39b92faa9
+如果 _propertyValue_ 是 Object 或 _propertyValue_ 是 *null*，则
+
+@24756eb58baa
+执行 ! <emu-meta effects="user-code">_obj_.[[SetPrototypeOf]](_propertyValue_)</emu-meta>。
+
+@6886191725cc
+执行 ! CreateDataPropertyOrThrow(_obj_, _propertyKey_, _propertyValue_)。
+
+@33c7f3d9efe3
+令 _result_ 为 ? 带参数 _obj_ 和 *true* 对 |MethodDefinition| 的 MethodDefinitionEvaluation。
+
+@52d91e6071c7
+断言：_result_ 是 ~empty~。
+
+@78c1e1884a63
+定义函数的表达式
+
+@3309cc4343bf
+关于 <emu-grammar>PrimaryExpression : FunctionExpression</emu-grammar> 见 <emu-xref href="#sec-function-definitions"></emu-xref>。
+
+@66d386acbbba
+关于 <emu-grammar>PrimaryExpression : GeneratorExpression</emu-grammar> 见 <emu-xref href="#sec-generator-function-definitions"></emu-xref>。
+
+@f6928cd7a211
+关于 <emu-grammar>PrimaryExpression : ClassExpression</emu-grammar> 见 <emu-xref href="#sec-class-definitions"></emu-xref>。
+
+@bc3df4cc4da0
+关于 <emu-grammar>PrimaryExpression : AsyncFunctionExpression</emu-grammar> 见 <emu-xref href="#sec-async-function-definitions"></emu-xref>。
+
+@ce0e52a3567a
+关于 <emu-grammar>PrimaryExpression : AsyncGeneratorExpression</emu-grammar> 见 <emu-xref href="#sec-async-generator-function-definitions"></emu-xref>。
+
+@fe5f43dca2ce
+见 <emu-xref href="#sec-literals-regular-expression-literals"></emu-xref>。
+
+@b0401cd22bb6
+如果 IsValidRegularExpressionLiteral(|RegularExpressionLiteral|) 是 *false*，则是语法错误（Syntax Error）。
+
+@7549403bc65f
+判断其参数是否为有效的正则表达式字面量。
+
+@392226f07ad3
+令 _flags_ 为对 _literal_ 的 FlagText。
+
+@1fde30633931
+如果 _flags_ 包含除 `d`、`g`、`i`、`m`、`s`、`u`、`v` 或 `y` 之外的任何码点，返回 *false*。
+
+@b0608d3bcc22
+如果 _flags_ 包含任何出现不止一次的码点，返回 *false*。
+
+@b3f413bf3e4c
+如果 _flags_ 包含 `u`，令 _u_ 为 *true*；否则令 _u_ 为 *false*。
+
+@82e1043a6d9f
+如果 _flags_ 包含 `v`，令 _v_ 为 *true*；否则令 _v_ 为 *false*。
+
+@6fc2efc5ea0d
+令 _patternText_ 为对 _literal_ 的 BodyText。
+
+@d87fc1537d5c
+如果 _u_ 是 *false* 且 _v_ 是 *false*，则
+
+@adb0bc597c66
+令 _stringValue_ 为 CodePointsToString(_patternText_)。
+
+@fb3a04048c55
+将 _patternText_ 设为将 _stringValue_ 的每个 16 位元素解释为一个 Unicode BMP 码点所得到的码点序列。不对这些元素应用 UTF-16 解码。
+
+@706caeb38b83
+令 _parseResult_ 为 ParsePattern(_patternText_, _u_, _v_)。
+
+@78a34e6660ac
+如果 _parseResult_ 是解析节点，返回 *true*。
+
+@cd9613fd0a63
+令 _pattern_ 为 CodePointsToString(对 |RegularExpressionLiteral| 的 BodyText)。
+
+@5ec52cb5484d
+令 _flags_ 为 CodePointsToString(对 |RegularExpressionLiteral| 的 FlagText)。
+
+@d43c25b57000
+返回 ! RegExpCreate(_pattern_, _flags_)。
+
+@e38484fc1bbb
+模板字面量
+
+@8da9ed1fef78
+如果未设置 <sub>[Tagged]</sub> 参数且带参数 ~cooked~ 对 |TemplateLiteral| 的 TemplateStrings 包含 *undefined*，则是语法错误（Syntax Error）。
+
+@ac4b09a0b3af
+如果带参数 ~cooked~ 对 |TemplateLiteral| 的 TemplateStrings 中的元素个数大于或等于 2<sup>32</sup>，则是语法错误（Syntax Error）。
+
+@398f9b282c64
+返回 « TemplateString(|NoSubstitutionTemplate|, _escapes_) »。
+
+@0679a0c53f50
+令 _head_ 为 « TemplateString(|TemplateHead|, _escapes_) »。
+
+@ef32d2cda4bb
+令 _tail_ 为带参数 _escapes_ 对 |TemplateSpans| 的 TemplateStrings。
+
+@a458caabbbe6
+返回 _head_ 与 _tail_ 的列表拼接。
+
+@a7a746f9ae74
+返回 « TemplateString(|TemplateTail|, _escapes_) »。
+
+@01f217b7c21a
+令 _middle_ 为带参数 _escapes_ 对 |TemplateMiddleList| 的 TemplateStrings。
+
+@3b6761c91e54
+令 _tail_ 为 « TemplateString(|TemplateTail|, _escapes_) »。
+
+@dc84c9478b6b
+返回 _middle_ 与 _tail_ 的列表拼接。
+
+@96c3a56a962d
+返回 « TemplateString(|TemplateMiddle|, _escapes_) »。
+
+@0d0e7de9e697
+令 _front_ 为带参数 _escapes_ 对 |TemplateMiddleList| 的 TemplateStrings。
+
+@90849eedaf1e
+令 _last_ 为 « TemplateString(|TemplateMiddle|, _escapes_) »。
+
+@8ad121aafa65
+返回 _front_ 与 _last_ 的列表拼接。
+
+@2a0619036acd
+如果 _escapes_ 是 ~raw~，返回对 _templateToken_ 的 TRV。
+
+@001a008222d8
+返回对 _templateToken_ 的 TV。
+
+@c5c2afcd88a5
+如果 _escapes_ 是 ~cooked~ 且 _templateToken_ 包含 |NotEscapeSequence|，此操作返回 *undefined*。在所有其他情况下，它返回一个 String。
+
+@f5d5506e4571
+令 _realm_ 为当前 Realm Record。
+
+@ab6226b87341
+令 _templateRegistry_ 为 _realm_.[[TemplateMap]]。
+
+@8f5665304a05
+对于 _templateRegistry_ 中的每个元素 _element_，执行
+
+@38a9346a3c6f
+如果 _element_.[[Site]] 与 _templateLiteral_ 是同一个解析节点，则
+
+@d80c376b21fe
+返回 _element_.[[Array]]。
+
+@e0ffe7bb13fa
+令 _rawStrings_ 为带参数 ~raw~ 对 _templateLiteral_ 的 TemplateStrings。
+
+@63b48b7bf83f
+断言：_rawStrings_ 是 String 列表。
+
+@16be212da6a5
+令 _cookedStrings_ 为带参数 ~cooked~ 对 _templateLiteral_ 的 TemplateStrings。
+
+@2880f2992e60
+令 _count_ 为列表 _cookedStrings_ 中的元素个数。
+
+@39cbd61ef6f1
+断言：_count_ ≤ 2<sup>32</sup> - 1。
+
+@bb0fbb75ae03
+令 _template_ 为 ! ArrayCreate(_count_)。
+
+@4211a03c9415
+令 _rawObj_ 为 ! ArrayCreate(_count_)。
+
+@080b7feede69
+重复，当 _index_ &lt; _count_ 时，
+
+@369ec31ffd33
+令 _propertyKey_ 为 ! ToString(𝔽(_index_))。
+
+@3f5a67cf83a9
+令 _cookedValue_ 为 _cookedStrings_[_index_]。
+
+@9be9df80e1e0
+执行 ! DefinePropertyOrThrow(_template_, _propertyKey_, PropertyDescriptor { [[Value]]: _cookedValue_, [[Writable]]: *false*, [[Enumerable]]: *true*, [[Configurable]]: *false* })。
+
+@7b5c4bd55a63
+令 _rawValue_ 为 String 值 _rawStrings_[_index_]。
+
+@9b855c539077
+执行 ! DefinePropertyOrThrow(_rawObj_, _propertyKey_, PropertyDescriptor { [[Value]]: _rawValue_, [[Writable]]: *false*, [[Enumerable]]: *true*, [[Configurable]]: *false* })。
+
+@ef2506e9a324
+执行 ! SetIntegrityLevel(_rawObj_, ~frozen~)。
+
+@2a3cec6f7bc7
+执行 ! DefinePropertyOrThrow(_template_, *"raw"*, PropertyDescriptor { [[Value]]: _rawObj_, [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@3738c6085abc
+执行 ! SetIntegrityLevel(_template_, ~frozen~)。
+
+@b5f6d3066278
+将 Record { [[Site]]: _templateLiteral_, [[Array]]: _template_ } 追加到 _realm_.[[TemplateMap]]。
+
+@1329fd2280ed
+返回 _template_。
+
+@32760b71d9d8
+模板对象的创建不会导致突然完成。
+
+@07ff8d634df6
+一个 Realm 程序代码中的每个 |TemplateLiteral| 都关联着一个唯一的模板对象，用于带标签模板（<emu-xref href="#sec-template-literals-runtime-semantics-evaluation"></emu-xref>）的求值。模板对象是冻结的，并且每次对同一个带标签模板求值时都使用相同的模板对象。模板对象是在首次对 |TemplateLiteral| 求值时惰性创建，还是在首次求值之前预先创建，是 ECMAScript 代码不可观测的实现选择。
+
+@d5761a8e4e97
+本规范的未来版本可能会定义模板对象的额外不可枚举属性。
+
+@a92ef93adf95
+返回 ? 对 |TemplateMiddleList| 的 SubstitutionEvaluation。
+
+@875f49b2762f
+令 _subRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@a186a35d64c1
+令 _sub_ 为 ? GetValue(_subRef_)。
+
+@bf56c9efb788
+返回 « _sub_ »。
+
+@103ca65569ff
+令 _preceding_ 为 ? 对 |TemplateMiddleList| 的 SubstitutionEvaluation。
+
+@00d1e622143f
+令 _nextRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@0196cab9f0a7
+令 _next_ 为 ? GetValue(_nextRef_)。
+
+@665210d1e5ca
+返回 _preceding_ 与 « _next_ » 的列表拼接。
+
+@2ee99ed5342a
+返回按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |NoSubstitutionTemplate| 的 TV。
+
+@9762c2787924
+令 _head_ 为按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |TemplateHead| 的 TV。
+
+@d6b188bb02ec
+令 _middle_ 为 ? ToString(_sub_)。
+
+@ee0c9b58b941
+令 _tail_ 为 ? 对 |TemplateSpans| 的 Evaluation。
+
+@4f6437b5963a
+返回 _head_、_middle_ 和 _tail_ 的字符串拼接。
+
+@1291039b687d
+应用于 |Expression| 值的字符串转换语义类似于 `String.prototype.concat`，而不是 `+` 运算符。
+
+@105100b5e450
+返回按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |TemplateTail| 的 TV。
+
+@98166fedbc5d
+令 _head_ 为 ? 对 |TemplateMiddleList| 的 Evaluation。
+
+@1cb05f066e55
+令 _tail_ 为按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |TemplateTail| 的 TV。
+
+@e2c145505777
+返回 _head_ 与 _tail_ 的字符串拼接。
+
+@2beafa6c7235
+令 _head_ 为按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |TemplateMiddle| 的 TV。
+
+@18c6ce0b884c
+返回 _head_ 与 _middle_ 的字符串拼接。
+
+@a6c8b78da8b3
+令 _rest_ 为 ? 对 |TemplateMiddleList| 的 Evaluation。
+
+@919d2ed0575a
+令 _middle_ 为按 <emu-xref href="#sec-template-literal-lexical-components"></emu-xref> 所定义的对 |TemplateMiddle| 的 TV。
+
+@2f70a3088a87
+令 _last_ 为 ? ToString(_sub_)。
+
+@81d22488b869
+返回 _rest_、_middle_ 和 _last_ 的字符串拼接。
+
+@1f356ee0f27d
+分组运算符
+
+@03cd9fc0836e
+|CoverParenthesizedExpressionAndArrowParameterList| 必须覆盖一个 |ParenthesizedExpression|。
+
+@a80d168c31ba
+返回 ? 对 _expr_ 的 Evaluation。
+
+@bbfbf77ffdd9
+返回 ? 对 |Expression| 的 Evaluation。这可能是 Reference 类型。
+
+@a1781de9cad5
+此算法不对 |Expression| 的 Evaluation 应用 GetValue。这样做的主要动机是允许将 `delete` 和 `typeof` 等运算符应用于括号表达式。
+
+@3349418e3744
+左值表达式
+
+@9c8260706d28
+处理产生式<br> <emu-grammar>CallExpression : CoverCallExpressionAndAsyncArrowHead</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverCallExpressionAndAsyncArrowHead| 的解释：
+
+@3d6bc65e2430
+此产生式的存在是为了防止自动分号插入规则（<emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）应用于如下代码：
+
+@d72ddd28f5d9
+从而导致其被解释为两条有效语句。目的是与不使用可选链的类似代码保持一致：
+
+@57dbc732a41a
+它是一条有效语句，且不适用自动分号插入。
+
+@39c5498031b3
+如果语法目标符不是 |Module|，则是语法错误（Syntax Error）。
+
+@30b9a4b09fd8
+属性访问器
+
+@4bfe5893ae66
+属性通过名称访问，使用点记法：
+
+@e2dbce7b99f7
+或方括号记法：
+
+@9e36de1bc801
+点记法由以下语法转换解释：
+
+@e23db908f890
+在行为上等同于
+
+@0b1166ee735b
+类似地
+
+@195210064f21
+其中 &lt;<i>identifier-name-string</i>> 是 |IdentifierName| 的 StringValue。
+
+@58d499436ca1
+令 _baseRef_ 为 ? 对 |MemberExpression| 的 Evaluation。
+
+@a5e3d87e4811
+令 _baseValue_ 为 ? GetValue(_baseRef_)。
+
+@4ca8a36eca0f
+令 _strict_ 为 IsStrict(此 |MemberExpression|)。
+
+@22dcd107e042
+返回 ? EvaluatePropertyAccessWithExpressionKey(_baseValue_, |Expression|, _strict_)。
+
+@3e72f329c17d
+返回 EvaluatePropertyAccessWithIdentifierKey(_baseValue_, |IdentifierName|, _strict_)。
+
+@022004504dba
+令 _fieldNameString_ 为对 |PrivateIdentifier| 的 StringValue。
+
+@cf56002b8fc2
+返回 MakePrivateReference(_baseValue_, _fieldNameString_)。
+
+@0fe722fc95f6
+令 _baseRef_ 为 ? 对 |CallExpression| 的 Evaluation。
+
+@2fe610c870bc
+令 _strict_ 为 IsStrict(此 |CallExpression|)。
+
+@1f2bf8c399b7
+令 _propertyNameRef_ 为 ? 对 _expr_ 的 Evaluation。
+
+@ec795b4fb659
+令 _propertyNameValue_ 为 ? GetValue(_propertyNameRef_)。
+
+@edff7035be1a
+注：在大多数情况下，此步骤之后会立即对 _propertyNameValue_ 执行 ToPropertyKey。不过，在 `a[b] = c` 的情况下，直到对 `c` 求值之后才会执行。
+
+@f37e7c6d414d
+返回 Reference Record { [[Base]]: _baseValue_, [[ReferencedName]]: _propertyNameValue_, [[Strict]]: _strict_, [[ThisValue]]: ~empty~ }。
+
+@71655a8bd3db
+令 _propertyNameString_ 为对 _identifierName_ 的 StringValue。
+
+@3775bce8bb42
+返回 Reference Record { [[Base]]: _baseValue_, [[ReferencedName]]: _propertyNameString_, [[Strict]]: _strict_, [[ThisValue]]: ~empty~ }。
+
+@848d16298c31
+`new` 运算符
+
+@4f124d0238f9
+返回 ? EvaluateNew(|NewExpression|, ~empty~)。
+
+@3a49802b279f
+返回 ? EvaluateNew(|MemberExpression|, |Arguments|)。
+
+@dc3bd6521746
+令 _ref_ 为 ? 对 _constructExpr_ 的 Evaluation。
+
+@e21b8582a651
+令 _ctor_ 为 ? GetValue(_ref_)。
+
+@b5ad128e1abf
+如果 _argumentsNode_ 是 ~empty~，则
+
+@2c4a0c14375b
+令 _argList_ 为一个新的空列表。
+
+@f78f29521993
+令 _argList_ 为 ? 对 _argumentsNode_ 的 ArgumentListEvaluation。
+
+@84fc14753636
+返回 ? Construct(_ctor_, _argList_)。
+
+@d8cdf10face4
+函数调用
+
+@403554cd49a4
+令 _expr_ 为被 |CoverCallExpressionAndAsyncArrowHead| 覆盖的 |CallMemberExpression|。
+
+@4e33f92e461a
+令 _memberExpr_ 为 _expr_ 的 |MemberExpression|。
+
+@ba914cdf9f7f
+令 _args_ 为 _expr_ 的 |Arguments|。
+
+@b48dfe76f16d
+令 _ref_ 为 ? 对 _memberExpr_ 的 Evaluation。
+
+@802fb6f09f6e
+令 _func_ 为 ? GetValue(_ref_)。
+
+@17f24ee5e769
+如果 _ref_ 是引用记录、IsPropertyReference(_ref_) 是 *false* 且 _ref_.[[ReferencedName]] 是 *"eval"*，则
+
+@fce86ffd5db8
+如果 SameValue(_func_, %eval%) 是 *true*，则
+
+@c5f898f3d9b6
+令 _argList_ 为 ? 对 _args_ 的 ArgumentListEvaluation。
+
+@4c7ff84c31b0
+如果 _argList_ 没有元素，返回 *undefined*。
+
+@d2ada0a84362
+令 _evalArg_ 为 _argList_ 的第一个元素。
+
+@d2828709712b
+如果 IsStrict(此 |CallExpression|) 是 *true*，令 _strictCaller_ 为 *true*；否则令 _strictCaller_ 为 *false*。
+
+@b35011aa92ff
+返回 ? PerformEval(_evalArg_, _strictCaller_, ~direct-eval~)。
+
+@7c89e4a328da
+令 _thisCall_ 为此 |CallExpression|。
+
+@68580f68b505
+令 _tailCall_ 为 IsInTailPosition(_thisCall_)。
+
+@c1a95f3384ca
+返回 ? EvaluateCall(_func_, _ref_, _args_, _tailCall_)。
+
+@77d7ded73e43
+执行步骤 <emu-xref href="#step-callexpression-evaluation-direct-eval"></emu-xref> 的 |CallExpression| 求值称为<i>直接 eval</i>（direct eval）。
+
+@a100cb7127f3
+令 _ref_ 为 ? 对 |CallExpression| 的 Evaluation。
+
+@fba09ca7b761
+返回 ? EvaluateCall(_func_, _ref_, |Arguments|, _tailCall_)。
+
+@4d13b21d482b
+如果 _thisValueRef_ 是引用记录，则
+
+@fe8184712e37
+如果 IsPropertyReference(_thisValueRef_) 是 *true*，则
+
+@4efac2c87400
+令 _thisValue_ 为 GetThisValue(_thisValueRef_)。
+
+@4fd7e8e76619
+令 _refEnv_ 为 _thisValueRef_.[[Base]]。
+
+@61ad79042660
+断言：_refEnv_ 是环境记录。
+
+@0e5f7634eb15
+令 _thisValue_ 为 _refEnv_.WithBaseObject()。
+
+@2b00d85f29cd
+令 _thisValue_ 为 *undefined*。
+
+@aecda0c5c2de
+令 _argList_ 为 ? 对 _argumentListNode_ 的 ArgumentListEvaluation。
+
+@04095afa526c
+如果 _func_ 不是 Object，抛出 *TypeError* 异常。
+
+@50507e83c873
+如果 _tailPosition_ 是 *true*，执行 PrepareForTailCall()。
+
+@b75e2e021e8f
+返回 ? Call(_func_, _thisValue_, _argList_)。
+
+@5f07e3fc227c
+`super` 关键字
+
+@bc221db1fb25
+令 _actualThis_ 为 ? _envRecord_.GetThisBinding()。
+
+@6bf3d1da79f9
+令 _propertyNameRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@a59d6890ae8d
+令 _strict_ 为 IsStrict(此 |SuperProperty|)。
+
+@ab70a13a1f66
+注：在大多数情况下，此步骤之后会立即对 _propertyNameValue_ 执行 ToPropertyKey。不过，在 `super[b] = c` 的情况下，直到对 `c` 求值之后才会执行。
+
+@0f402e925bb3
+返回 MakeSuperPropertyReference(_actualThis_, _propertyNameValue_, _strict_)。
+
+@076b150c145b
+令 _propertyKey_ 为对 |IdentifierName| 的 StringValue。
+
+@ea0e434b04d5
+返回 MakeSuperPropertyReference(_actualThis_, _propertyKey_, _strict_)。
+
+@4cc386df4ee7
+令 _newTarget_ 为 GetNewTarget()。
+
+@cc6f055e7ee1
+断言：_newTarget_ 是构造函数。
+
+@c1a513931f60
+令 _superCtor_ 为 GetSuperConstructor()。
+
+@60f57bc1dfef
+令 _argList_ 为 ? 对 |Arguments| 的 ArgumentListEvaluation。
+
+@1a1f1a120f21
+如果 IsConstructor(_superCtor_) 是 *false*，抛出 *TypeError* 异常。
+
+@57b2410377d6
+令 _result_ 为 ? Construct(_superCtor_, _argList_, _newTarget_)。
+
+@0967e1a31d7d
+令 _thisER_ 为 GetThisEnvironment()。
+
+@6f434efb5c02
+断言：_thisER_ 是函数环境记录。
+
+@0fa1652b8420
+执行 ? BindThisValue(_thisER_, _result_)。
+
+@fdc7ef972780
+令 _funcObj_ 为 _thisER_.[[FunctionObject]]。
+
+@77f77734e1a1
+断言：_funcObj_ 是 ECMAScript 函数对象。
+
+@e80491f4e3e1
+执行 ? InitializeInstanceElements(_result_, _funcObj_)。
+
+@321ad38370a1
+断言：_envRecord_ 是函数环境记录。
+
+@c1488bc92e02
+令 _activeFunc_ 为 _envRecord_.[[FunctionObject]]。
+
+@feb2f961b5c0
+断言：_activeFunc_ 是 ECMAScript 函数对象。
+
+@8f97b232538b
+令 _superCtor_ 为 ! _activeFunc_.[[GetPrototypeOf]]()。
+
+@92c508dd7624
+返回 _superCtor_。
+
+@0853edf0b7fb
+断言：_envRecord_.HasSuperBinding() 是 *true*。
+
+@a361da42b7d1
+令 _baseValue_ 为 GetSuperBase(_envRecord_)。
+
+@6252b7753c47
+返回 Reference Record { [[Base]]: _baseValue_, [[ReferencedName]]: _propertyKey_, [[Strict]]: _strict_, [[ThisValue]]: _actualThis_ }。
+
+@8eab0ada095a
+实参列表
+
+@d020ebfdd4fd
+对实参列表的求值产生一个值列表。
+
+@bf6b4b5070f2
+令 _ref_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@74a346559424
+令 _arg_ 为 ? GetValue(_ref_)。
+
+@bebe4f0fbb83
+返回 « _arg_ »。
+
+@98a1025d4e75
+如果 _next_ 是 ~done~，返回 _list_。
+
+@6cc5e2c48109
+令 _precedingArgs_ 为 ? 对 |ArgumentList| 的 ArgumentListEvaluation。
+
+@5a17c6bea88d
+返回 _precedingArgs_ 与 « _arg_ » 的列表拼接。
+
+@18823ce9f965
+令 _iteratorRecord_ 为 ? GetIterator(? GetValue(_spreadRef_), ~sync~)。
+
+@28e49137b12e
+如果 _next_ 是 ~done~，返回 _precedingArgs_。
+
+@36cd2eedd2a5
+将 _next_ 追加到 _precedingArgs_。
+
+@9429c4467ce8
+令 _templateLiteral_ 为此 |TemplateLiteral|。
+
+@42f67b5cce4d
+令 _siteObj_ 为 GetTemplateObject(_templateLiteral_)。
+
+@7dbd91a4a4d4
+返回 « _siteObj_ »。
+
+@628913c093d6
+令 _remaining_ 为 ? 对 |SubstitutionTemplate| 的 ArgumentListEvaluation。
+
+@32f967bf12c4
+返回 « _siteObj_ » 与 _remaining_ 的列表拼接。
+
+@ee0d166b5879
+令 _firstSubRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@03d911d44595
+令 _firstSub_ 为 ? GetValue(_firstSubRef_)。
+
+@809599ab9123
+令 _restSub_ 为 ? 对 |TemplateSpans| 的 SubstitutionEvaluation。
+
+@f9dbc078c6e5
+断言：_restSub_ 是一个可能为空的列表。
+
+@1c1f9fe46a0d
+返回 « _firstSub_ » 与 _restSub_ 的列表拼接。
+
+@cc7ba0e142be
+可选链
+
+@c42bed3c3d68
+可选链是一个由一次或多次属性访问和函数调用组成的链条，其中第一次以记号 `?.` 开头。
+
+@3bf4b97a9b50
+如果 _baseValue_ 是 *undefined* 或 *null*，则
+
+@e6424e5348a9
+返回 ? 带参数 _baseValue_ 和 _baseRef_ 对 |OptionalChain| 的 ChainEvaluation。
+
+@bebb4dfbe1a1
+令 _baseRef_ 为 ? 对 |OptionalExpression| 的 Evaluation。
+
+@a503fb6ef600
+令 _thisChain_ 为此 |OptionalChain|。
+
+@7232c244122a
+令 _tailCall_ 为 IsInTailPosition(_thisChain_)。
+
+@f2782f5a9cca
+返回 ? EvaluateCall(_baseValue_, _baseRef_, |Arguments|, _tailCall_)。
+
+@9a0aac0f3ffe
+令 _strict_ 为 IsStrict(此 |OptionalChain|)。
+
+@a27ab844331a
+令 _optionalChain_ 为 |OptionalChain|。
+
+@00297150064a
+令 _newRef_ 为 ? 带参数 _baseValue_ 和 _baseRef_ 对 _optionalChain_ 的 ChainEvaluation。
+
+@fb60f3904420
+令 _newValue_ 为 ? GetValue(_newRef_)。
+
+@6bfacf372b63
+返回 ? EvaluateCall(_newValue_, _newRef_, |Arguments|, _tailCall_)。
+
+@49e397876e37
+返回 ? EvaluatePropertyAccessWithExpressionKey(_newValue_, |Expression|, _strict_)。
+
+@e08b828e1db5
+返回 EvaluatePropertyAccessWithIdentifierKey(_newValue_, |IdentifierName|, _strict_)。
+
+@24190d95ab86
+返回 MakePrivateReference(_newValue_, _fieldNameString_)。
+
+@d9db3746f366
+Import 调用
+
+@492ce5db3c62
+返回 ? EvaluateImportCall(|AssignmentExpression|)。
+
+@ce54ac3f43e6
+返回 ? EvaluateImportCall(第一个 |AssignmentExpression|, 第二个 |AssignmentExpression|)。
+
+@07b69bee20ea
+令 _referrer_ 为 GetActiveScriptOrModule()。
+
+@fbb1b0cd4905
+如果 _referrer_ 是 *null*，将 _referrer_ 设为当前 Realm Record。
+
+@a3a1fa1bc03a
+令 _specifierRef_ 为 ? 对 _specifierExpr_ 的 Evaluation。
+
+@0ad8f606c70e
+令 _specifier_ 为 ? GetValue(_specifierRef_)。
+
+@8f965a41d4fb
+如果传入了 _optionsExpr_，则
+
+@070ee575aa95
+令 _optionsRef_ 为 ? 对 _optionsExpr_ 的 Evaluation。
+
+@c80906fa0083
+令 _options_ 为 ? GetValue(_optionsRef_)。
+
+@58618a89049e
+令 _options_ 为 *undefined*。
+
+@eb8e47a8336a
+令 _specifierString_ 为 Completion(ToString(_specifier_))。
+
+@f03326147c3a
+IfAbruptRejectPromise(_specifierString_, _promiseCapability_)。
+
+@051fc31d6a9c
+令 _attrs_ 为一个新的空列表。
+
+@73c23bc6e401
+如果 _options_ 不是 *undefined*，则
+
+@6ce597695d34
+如果 _options_ 不是 Object，则
+
+@6b5ea5273d5e
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « 一个新创建的 *TypeError* 对象 »)。
+
+@44c669b60a26
+令 _attrsObj_ 为 Completion(Get(_options_, *"with"*))。
+
+@9c79b894a191
+IfAbruptRejectPromise(_attrsObj_, _promiseCapability_)。
+
+@13cd074ca5a3
+如果 _attrsObj_ 不是 *undefined*，则
+
+@bfa75ffea8c2
+如果 _attrsObj_ 不是 Object，则
+
+@49aec05216e6
+令 _entries_ 为 Completion(EnumerableOwnProperties(_attrsObj_, ~key+value~))。
+
+@7ccb553fd636
+IfAbruptRejectPromise(_entries_, _promiseCapability_)。
+
+@aa841b2bbbe4
+对于 _entries_ 中的每个元素 _entry_，执行
+
+@68e3d688ad22
+令 _key_ 为 ! Get(_entry_, *"0"*)。
+
+@88c9612ab9f6
+令 _value_ 为 ! Get(_entry_, *"1"*)。
+
+@93726bbb18df
+如果 _value_ 不是 String，则
+
+@57e88c5e00b8
+将 ImportAttribute Record { [[Key]]: _key_, [[Value]]: _value_ } 追加到 _attrs_。
+
+@46026af8ad0c
+如果 AllImportAttributesSupported(_attrs_) 是 *false*，则
+
+@74a4a44bf4f6
+按 [[Key]] 字段的字典序对 _attrs_ 排序，将每个该字段的值视为 UTF-16 码元值序列。注：这种排序仅在禁止宿主根据属性枚举顺序改变行为这一意义上是可观测的。
+
+@35a15671e1d5
+令 _moduleRequest_ 为一个新的 ModuleRequest Record { [[Specifier]]: _specifierString_, [[Attributes]]: _attrs_ }。
+
+@adaac8636bc9
+执行 HostLoadImportedModule(_referrer_, _moduleRequest_, ~empty~, _promiseCapability_)。
+
+@340408795f11
+完成最初由 <emu-xref href="#sec-import-calls">`import()`</emu-xref> 调用发起的动态导入过程，视情况兑现或拒绝该调用返回的 Promise。
+
+@d42af4c1689c
+如果 _moduleCompletion_ 是突然完成，则
+
+@93f392dfc5f9
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _moduleCompletion_.[[Value]] »)。
+
+@470ef748c70e
+令 _module_ 为 _moduleCompletion_.[[Value]]。
+
+@4dc53a588adc
+令 _loadPromise_ 为 _module_.LoadRequestedModules()。
+
+@4fd8fc53b4a1
+令 _rejectedClosure_ 为一个新的带参数 (_reason_) 的抽象闭包，它捕获 _promiseCapability_ 并在被调用时执行以下步骤：
+
+@3c37814204d4
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _reason_ »)。
+
+@5112f6253951
+令 _onRejected_ 为 CreateBuiltinFunction(_rejectedClosure_, 1, *""*, « »)。
+
+@8f7998805993
+令 _linkAndEvaluateClosure_ 为一个新的无参数抽象闭包，它捕获 _module_、_promiseCapability_ 和 _onRejected_，并在被调用时执行以下步骤：
+
+@d51e77a8dd92
+令 _link_ 为 Completion(_module_.Link())。
+
+@8ca74eecf84a
+如果 _link_ 是突然完成，则
+
+@4e0f3dfbe09f
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _link_.[[Value]] »)。
+
+@42a163e23ebb
+令 _evaluatePromise_ 为 _module_.Evaluate()。
+
+@5f2e5cc7d9b7
+令 _fulfilledClosure_ 为一个新的无参数抽象闭包，它捕获 _module_ 和 _promiseCapability_，并在被调用时执行以下步骤：
+
+@1f71907ed60c
+令 _namespace_ 为 GetModuleNamespace(_module_)。
+
+@94f97df1f57e
+执行 ! <emu-meta effects="user-code">Call(_promiseCapability_.[[Resolve]], *undefined*, « _namespace_ »)</emu-meta>。
+
+@e0decd4fa2a9
+令 _onFulfilled_ 为 CreateBuiltinFunction(_fulfilledClosure_, 0, *""*, « »)。
+
+@18f561ae99ea
+执行 PerformPromiseThen(_evaluatePromise_, _onFulfilled_, _onRejected_)。
+
+@549d011fd60e
+令 _linkAndEvaluate_ 为 CreateBuiltinFunction(_linkAndEvaluateClosure_, 0, *""*, « »)。
+
+@e36718ac3f2b
+执行 PerformPromiseThen(_loadPromise_, _linkAndEvaluate_, _onRejected_)。
+
+@0a0cc4592046
+带标签模板
+
+@201bb56fae66
+带标签模板是一种函数调用，其调用实参派生自 |TemplateLiteral|（<emu-xref href="#sec-template-literals"></emu-xref>）。实际实参包括一个模板对象（<emu-xref href="#sec-gettemplateobject"></emu-xref>）以及对嵌入在 |TemplateLiteral| 中的表达式求值所产生的值。
+
+@bf0296dc2851
+令 _tagRef_ 为 ? 对 |MemberExpression| 的 Evaluation。
+
+@72957cad90fc
+令 _tagFunc_ 为 ? GetValue(_tagRef_)。
+
+@43e2a1a6e642
+令 _thisCall_ 为此 |MemberExpression|。
+
+@c82d268c48ce
+返回 ? EvaluateCall(_tagFunc_, _tagRef_, |TemplateLiteral|, _tailCall_)。
+
+@c5e535000914
+令 _tagRef_ 为 ? 对 |CallExpression| 的 Evaluation。
+
+@369013ddd1fd
+元属性
+
+@7f210ae34293
+返回 GetNewTarget()。
+
+@c01f39378325
+令 _module_ 为 GetActiveScriptOrModule()。
+
+@aae1bd7ed86b
+断言：_module_ 是源文本模块记录（Source Text Module Record）。
+
+@ff0277d00fc1
+令 _importMeta_ 为 _module_.[[ImportMeta]]。
+
+@5a35910ac75a
+如果 _importMeta_ 是 ~empty~，则
+
+@0eb4ed6d5bcc
+将 _importMeta_ 设为 OrdinaryObjectCreate(*null*)。
+
+@fcd3c4c3f2b7
+令 _importMetaValues_ 为 HostGetImportMetaProperties(_module_)。
+
+@9d998279b82f
+对于 _importMetaValues_ 中的每个 Record { [[Key]], [[Value]] } _entry_，执行
+
+@5a0d51eedbf7
+执行 ! CreateDataPropertyOrThrow(_importMeta_, _entry_.[[Key]], _entry_.[[Value]])。
+
+@fcda7b5b606c
+执行 HostFinalizeImportMeta(_importMeta_, _module_)。
+
+@99c56640566b
+将 _module_.[[ImportMeta]] 设为 _importMeta_。
+
+@d111ab51ed71
+返回 _importMeta_。
+
+@aca6731d318d
+断言：_importMeta_ 是 Object。
+
+@30f69aae86a4
+允许宿主为从 `import.meta` 返回的对象提供属性键和值。
+
+@ead2b0464640
+HostGetImportMetaProperties 的默认实现是返回一个新的空列表。
+
+@5722bc185164
+允许宿主执行任何特殊操作来准备从 `import.meta` 返回的对象。
+
+@aa1cc4d7fcfc
+大多数宿主只需简单地定义 HostGetImportMetaProperties，并保留 HostFinalizeImportMeta 的默认行为。不过，HostFinalizeImportMeta 为那些需要在该对象暴露给 ECMAScript 代码之前直接操纵它的宿主提供了一个“逃生通道”。
+
+@b5c8d5c55f09
+HostFinalizeImportMeta 的默认实现是返回 ~unused~。
+
+@89b9d4fc0ac0
+更新表达式
+
+@751b2fd7b31c
+如果对 |LeftHandSideExpression| 的 AssignmentTargetType 是 ~invalid~，则是早期语法错误（Syntax Error）。
+
+@04267389f01c
+如果对 |UnaryExpression| 的 AssignmentTargetType 是 ~invalid~，则是早期语法错误（Syntax Error）。
+
+@ac9d8419dd20
+后缀自增运算符
+
+@95878064954f
+令 _lhs_ 为 ? 对 |LeftHandSideExpression| 的 Evaluation。
+
+@06c7e725f0c8
+如果对 |LeftHandSideExpression| 的 AssignmentTargetType 是 ~web-compat~，抛出 *ReferenceError* 异常。
+
+@363291503ed9
+令 _oldValue_ 为 ? ToNumeric(? GetValue(_lhs_))。
+
+@76d6b48149d7
+如果 _oldValue_ 是 Number，则
+
+@b4937085b69e
+令 _newValue_ 为 Number::add(_oldValue_, *1*<sub>𝔽</sub>)。
+
+@0324efd43749
+断言：_oldValue_ 是 BigInt。
+
+@19a746636544
+令 _newValue_ 为 BigInt::add(_oldValue_, *1*<sub>ℤ</sub>)。
+
+@060bd6948244
+执行 ? PutValue(_lhs_, _newValue_)。
+
+@2e828b6b8ca9
+返回 _oldValue_。
+
+@f404c81e6870
+后缀自减运算符
+
+@8d6592fd8843
+令 _newValue_ 为 Number::subtract(_oldValue_, *1*<sub>𝔽</sub>)。
+
+@01678c57fe72
+令 _newValue_ 为 BigInt::subtract(_oldValue_, *1*<sub>ℤ</sub>)。
+
+@819b57460874
+前缀自增运算符
+
+@835edebd451e
+令 _expr_ 为 ? 对 |UnaryExpression| 的 Evaluation。
+
+@cec3ba594c17
+如果对 |UnaryExpression| 的 AssignmentTargetType 是 ~web-compat~，抛出 *ReferenceError* 异常。
+
+@f62a73eeeb7c
+令 _oldValue_ 为 ? ToNumeric(? GetValue(_expr_))。
+
+@aff9e101bd4f
+执行 ? PutValue(_expr_, _newValue_)。
+
+@37f5f336e201
+返回 _newValue_。
+
+@7bfb2b76da4a
+前缀自减运算符
+
+@be4c6f650182
+一元运算符
+
+@6b0a0a079f65
+处理产生式<br> <emu-grammar>UnaryExpression : CoverAwaitExpressionAndAwaitUsingDeclarationHead</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverAwaitExpressionAndAwaitUsingDeclarationHead| 的解释：
+
+@a4f38e21e366
+`delete` 运算符
+
+@1e10471502dd
+如果 IsStrict(|UnaryExpression|) 是 *true* 且派生的 |UnaryExpression| 是 <emu-grammar>PrimaryExpression : IdentifierReference</emu-grammar>、<emu-grammar>MemberExpression : MemberExpression `.` PrivateIdentifier</emu-grammar>、<emu-grammar>CallExpression : CallExpression `.` PrivateIdentifier</emu-grammar>、<emu-grammar>OptionalChain : `?.` PrivateIdentifier</emu-grammar> 或 <emu-grammar>OptionalChain : OptionalChain `.` PrivateIdentifier</emu-grammar>，则是语法错误（Syntax Error）。
+
+@af552d65c8bc
+如果派生的 |UnaryExpression| 是<br> <emu-grammar>PrimaryExpression : CoverParenthesizedExpressionAndArrowParameterList</emu-grammar><br> 且 |CoverParenthesizedExpressionAndArrowParameterList| 最终派生出一个若用于替代 |UnaryExpression| 就会根据这些规则产生语法错误的短语，则是语法错误（Syntax Error）。此规则递归应用。
+
+@9103874cbfcc
+最后一条规则意味着由于第一条规则的递归应用，诸如 `delete (((foo)))` 之类的表达式也会产生早期错误。
+
+@4b8686575c10
+令 _ref_ 为 ? 对 |UnaryExpression| 的 Evaluation。
+
+@b2be28340956
+如果 _ref_ 不是引用记录，返回 *true*。
+
+@2bd389e0fb98
+如果 IsUnresolvableReference(_ref_) 是 *true*，则
+
+@48c47038a152
+断言：_ref_.[[Strict]] 是 *false*。
+
+@d21c693de731
+如果 IsPropertyReference(_ref_) 是 *true*，则
+
+@1cf8de1ac584
+断言：IsPrivateReference(_ref_) 是 *false*。
+
+@4f8581735255
+如果 IsSuperReference(_ref_) 是 *true*，抛出 *ReferenceError* 异常。
+
+@df2e079e073a
+令 _baseObj_ 为 ? ToObject(_ref_.[[Base]])。
+
+@3c375a9823f6
+如果 _ref_.[[ReferencedName]] 不是属性键，则
+
+@eb8c89b7b82e
+将 _ref_.[[ReferencedName]] 设为 ? ToPropertyKey(_ref_.[[ReferencedName]])。
+
+@c55b392a90c7
+令 _deleteStatus_ 为 ? <emu-meta effects="user-code">_baseObj_.[[Delete]](_ref_.[[ReferencedName]])</emu-meta>。
+
+@a5592ed3eda7
+如果 _deleteStatus_ 是 *false* 且 _ref_.[[Strict]] 是 *true*，抛出 *TypeError* 异常。
+
+@9015552082ac
+返回 _deleteStatus_。
+
+@07e2d9736c99
+令 _base_ 为 _ref_.[[Base]]。
+
+@6bdd4f8567d0
+返回 ? <emu-meta effects="user-code">_base_.DeleteBinding(_ref_.[[ReferencedName]])</emu-meta>。
+
+@d7ede252d9f3
+当 `delete` 运算符出现在严格模式代码中时，如果其 |UnaryExpression| 是对变量、函数实参或函数名的直接引用，则会抛出 *SyntaxError* 异常。此外，如果 `delete` 运算符出现在严格模式代码中且要删除的属性具有特性 { [[Configurable]]: *false* }（或因其他原因不能被删除），则会抛出 *TypeError* 异常。
+
+@74bd3ac92066
+在步骤 <emu-xref href="#step-delete-operator-toobject"></emu-xref> 中可能创建的对象在上述抽象操作和普通对象 [[Delete]] 内部方法之外是不可访问的。实现可以选择避免实际创建该对象。
+
+@7729614aaa7f
+`void` 运算符
+
+@a32af69c69f8
+执行 ? GetValue(_expr_)。
+
+@eef1ce526fb8
+即使不使用其值也必须调用 GetValue，因为它可能具有可观测的副作用。
+
+@c8ca24b8f6f6
+`typeof` 运算符
+
+@2b6d9b371380
+令 _value_ 为 ? 对 |UnaryExpression| 的 Evaluation。
+
+@0ef3b5753a61
+如果 _value_ 是引用记录，则
+
+@26350ce067d7
+如果 IsUnresolvableReference(_value_) 是 *true*，返回 *"undefined"*。
+
+@2150e78e197d
+将 _value_ 设为 ? GetValue(_value_)。
+
+@ed75ee49cda9
+如果 _value_ 是 *undefined*，返回 *"undefined"*。
+
+@79a54252defd
+如果 _value_ 是 *null*，返回 *"object"*。
+
+@4803f597d8d9
+如果 _value_ 是 String，返回 *"string"*。
+
+@63f553b6b85d
+如果 _value_ 是 Symbol，返回 *"symbol"*。
+
+@c87c526e1662
+如果 _value_ 是 Boolean，返回 *"boolean"*。
+
+@fd9795404c44
+如果 _value_ 是 Number，返回 *"number"*。
+
+@934e984c8da4
+如果 _value_ 是 BigInt，返回 *"bigint"*。
+
+@721827ab79a6
+断言：_value_ 是 Object。
+
+@5172bc6f70ac
+如果 _value_ 具有 [[IsHTMLDDA]] 内部槽，返回 *"undefined"*。
+
+@9412bfd4a5c1
+如果 _value_ 具有 [[Call]] 内部方法，返回 *"function"*。
+
+@50773535133f
+返回 *"object"*。
+
+@83d985b9e283
+一元 `+` 运算符
+
+@e5f698b71c57
+一元 + 运算符将其操作数转换为 Number 类型。
+
+@18a393ee6d44
+返回 ? ToNumber(? GetValue(_expr_))。
+
+@606095931d98
+一元 `-` 运算符
+
+@17d40ea479f6
+一元 `-` 运算符将其操作数转换为数值，然后取相反数。对 *+0*<sub>𝔽</sub> 取相反数产生 *-0*<sub>𝔽</sub>，对 *-0*<sub>𝔽</sub> 取相反数产生 *+0*<sub>𝔽</sub>。
+
+@e48163d3bedd
+如果 _oldValue_ 是 Number，返回 Number::unaryMinus(_oldValue_)。
+
+@710eb98f2db7
+返回 BigInt::unaryMinus(_oldValue_)。
+
+@364c18771239
+按位非运算符（`~`）
+
+@99af34da4a86
+如果 _oldValue_ 是 Number，返回 Number::bitwiseNOT(_oldValue_)。
+
+@eb33c0c91895
+返回 BigInt::bitwiseNOT(_oldValue_)。
+
+@e1749b30d902
+逻辑非运算符（`!`）
+
+@fa767204fbcf
+令 _oldValue_ 为 ToBoolean(? GetValue(_expr_))。
+
+@1799c15752e9
+如果 _oldValue_ 是 *true*，返回 *false*。
+
+@7e04d76827a9
+指数运算符
+
+@ceec5d9b9cf4
+返回 ? EvaluateStringOrNumericBinaryExpression(|UpdateExpression|, `**`, |ExponentiationExpression|)。
+
+@150be49d038f
+乘法类运算符
+
+@143536e7ddaa
+`*` 运算符执行乘法运算，产生其操作数的积。
+
+@b4ca22c68f30
+`/` 运算符执行除法运算，产生其操作数的商。
+
+@0522f2dd1ddc
+`%` 运算符得出其操作数经隐含除法所得的余数。
+
+@da3f30de1ed7
+令 _opText_ 为 |MultiplicativeOperator| 所匹配的源文本。
+
+@f66301bd361c
+返回 ? EvaluateStringOrNumericBinaryExpression(|MultiplicativeExpression|, _opText_, |ExponentiationExpression|)。
+
+@bf73559c4180
+加法类运算符
+
+@ea56389fcc90
+加法运算符（`+`）
+
+@f6e75e2a35f9
+加法运算符执行字符串拼接或数值加法。
+
+@696318b2adee
+返回 ? EvaluateStringOrNumericBinaryExpression(|AdditiveExpression|, `+`, |MultiplicativeExpression|)。
+
+@e0f4aca77b55
+减法运算符（`-`）
+
+@7f286d79e050
+`-` 运算符执行减法运算，产生其操作数的差。
+
+@b00912e22b38
+返回 ? EvaluateStringOrNumericBinaryExpression(|AdditiveExpression|, `-`, |MultiplicativeExpression|)。
+
+@6e1c790c3134
+按位移位运算符
+
+@016457ee299a
+左移运算符（`&lt;&lt;`）
+
+@0403fb6a8abc
+将左操作数按右操作数指定的位数执行按位左移操作。
+
+@ad9abfcd18ab
+返回 ? EvaluateStringOrNumericBinaryExpression(|ShiftExpression|, `&lt;&lt;`, |AdditiveExpression|)。
+
+@8f713c7fa71c
+有符号右移运算符（`>>`）
+
+@de2d11463423
+将左操作数按右操作数指定的位数执行符号填充的按位右移操作。
+
+@f61af1162f9f
+返回 ? EvaluateStringOrNumericBinaryExpression(|ShiftExpression|, `>>`, |AdditiveExpression|)。
+
+@2a18a7a55cf2
+无符号右移运算符（`>>>`）
+
+@f62c5f0a04fb
+将左操作数按右操作数指定的位数执行零填充的按位右移操作。
+
+@4417ec044378
+返回 ? EvaluateStringOrNumericBinaryExpression(|ShiftExpression|, `>>>`, |AdditiveExpression|)。
+
+@354032ada697
+关系运算符
+
+@60a201c853b1
+关系运算符的求值结果始终为 Boolean 类型，反映运算符所指明的关系在其两个操作数之间是否成立。
+
+@edbe6e47adc5
+需要 <sub>[In]</sub> 文法参数来避免将关系表达式中的 `in` 运算符与 `for` 语句中的 `in` 运算符混淆。
+
+@bc24b8ad350c
+令 _leftRef_ 为 ? 对 |RelationalExpression| 的 Evaluation。
+
+@6f1edb865567
+令 _leftValue_ 为 ? GetValue(_leftRef_)。
+
+@e8f0c31d6032
+令 _rightRef_ 为 ? 对 |ShiftExpression| 的 Evaluation。
+
+@6cade0dc766b
+令 _rightValue_ 为 ? GetValue(_rightRef_)。
+
+@ff4b80ea0e30
+令 _result_ 为 ? IsLessThan(_leftValue_, _rightValue_, *true*)。
+
+@6c537828d906
+如果 _result_ 是 *undefined*，返回 *false*。
+
+@f34846e2fe91
+令 _result_ 为 ? IsLessThan(_rightValue_, _leftValue_, *false*)。
+
+@7baf2802f84b
+如果 _result_ 是 *true* 或 *undefined*，返回 *false*。
+
+@baa99f1ef3a6
+返回 ? InstanceofOperator(_leftValue_, _rightValue_)。
+
+@f04cbeda508c
+如果 _rightValue_ 不是 Object，抛出 *TypeError* 异常。
+
+@5747ea2a991d
+返回 ? HasProperty(_rightValue_, ? ToPropertyKey(_leftValue_))。
+
+@aecb6231b249
+令 _privateIdentifier_ 为对 |PrivateIdentifier| 的 StringValue。
+
+@ff7e2df2dd1e
+如果 PrivateElementFind(_rightValue_, _privateName_) 是 ~empty~，返回 *false*。
+
+@570ca9757c54
+实现用于判断 _value_ 是否为 _target_ 实例的通用算法：要么查询 _target_ 的 %Symbol.hasInstance% 方法，要么在该方法不存在时判断 _target_ 的 *"prototype"* 属性的值是否出现在 _value_ 的原型链中。
+
+@d802cbb899d0
+令 _instOfHandler_ 为 ? GetMethod(_target_, %Symbol.hasInstance%)。
+
+@0151c941ea41
+如果 _instOfHandler_ 不是 *undefined*，则
+
+@aba72f7020c7
+返回 ToBoolean(? Call(_instOfHandler_, _target_, « _value_ »))。
+
+@de2c46e7c9c8
+如果 IsCallable(_target_) 是 *false*，抛出 *TypeError* 异常。
+
+@232af7c8d40d
+返回 ? OrdinaryHasInstance(_target_, _value_)。
+
+@0366657d89bf
+步骤 <emu-xref href="#step-instanceof-check-function"></emu-xref> 和 <emu-xref href="#step-instanceof-fallback"></emu-xref> 提供与未使用 %Symbol.hasInstance% 方法来定义 `instanceof` 运算符语义的早期版本 ECMAScript 的兼容性。如果对象没有定义或继承 %Symbol.hasInstance%，则使用默认的 `instanceof` 语义。
+
+@7264243f4aea
+相等运算符
+
+@46dc9a3c1170
+相等运算符的求值结果始终为 Boolean 类型，反映运算符所指明的关系在其两个操作数之间是否成立。
+
+@243ed33f9b7d
+令 _leftRef_ 为 ? 对 |EqualityExpression| 的 Evaluation。
+
+@0a88b4e95ded
+令 _rightRef_ 为 ? 对 |RelationalExpression| 的 Evaluation。
+
+@ca7edc8dd7e8
+返回 ? IsLooselyEqual(_rightValue_, _leftValue_)。
+
+@bc97d4d16b8f
+令 _result_ 为 ? IsLooselyEqual(_rightValue_, _leftValue_)。
+
+@eecf829e5a5a
+如果 _result_ 是 *true*，返回 *false*。
+
+@f864af2d38c9
+返回 IsStrictlyEqual(_rightValue_, _leftValue_)。
+
+@5c563bc1d3e0
+令 _result_ 为 IsStrictlyEqual(_rightValue_, _leftValue_)。
+
+@6fb10c89b3ed
+相等运算符维持以下不变量：
+
+@7fe44546842b
+`A != B` 等价于 `!(A == B)`。
+
+@8f3b52eceffe
+除 `A` 与 `B` 的求值顺序外，`A == B` 等价于 `B == A`。
+
+@a03e3a32ba6c
+相等运算符并非总是具有传递性。例如，可能存在两个不同的 String 对象各自表示相同的 String 值；每个 String 对象在 `==` 运算符下都被视为等于该 String 值，但这两个 String 对象彼此并不相等。例如：
+
+@d8362e8e86bd
+`new String("a") == "a"` 和 `"a" == new String("a")` 均为 *true*。
+
+@e9ea5e793950
+`new String("a") == new String("a")` 为 *false*。
+
+@8f6a53205a6a
+字符串的比较使用的是对码元值序列的简单相等性测试。并不尝试使用 Unicode 规范中定义的更复杂、面向语义的字符或字符串相等性及排序顺序定义。因此，根据 Unicode 标准规范相等的 String 值可能会测试为不相等。实际上，此算法假定两个 String 均已处于规范化形式。
+
+@81e384f7c1d8
+二元按位运算符
+
+@6ea47c675fb3
+返回 ? EvaluateStringOrNumericBinaryExpression(|BitwiseANDExpression|, `&amp;`, |EqualityExpression|)。
+
+@511ae21013ee
+返回 ? EvaluateStringOrNumericBinaryExpression(|BitwiseXORExpression|, `^`, |BitwiseANDExpression|)。
+
+@8329e937e0ac
+返回 ? EvaluateStringOrNumericBinaryExpression(|BitwiseORExpression|, `|`, |BitwiseXORExpression|)。
+
+@9801fcd2fa5f
+二元逻辑运算符
+
+@b012e1795edd
+`&amp;&amp;` 或 `||` 运算符产生的值不一定是 Boolean 类型。所产生的值始终是两个操作数表达式之一的值。
+
+@4427f9fc91e9
+令 _leftRef_ 为 ? 对 |LogicalANDExpression| 的 Evaluation。
+
+@484896490f30
+如果 ToBoolean(_leftValue_) 是 *false*，返回 _leftValue_。
+
+@273c6f865e2b
+令 _rightRef_ 为 ? 对 |BitwiseORExpression| 的 Evaluation。
+
+@17978c4f59fd
+返回 ? GetValue(_rightRef_)。
+
+@f6d4a772d5ff
+令 _leftRef_ 为 ? 对 |LogicalORExpression| 的 Evaluation。
+
+@24da04ad0c9f
+如果 ToBoolean(_leftValue_) 是 *true*，返回 _leftValue_。
+
+@81f74e6bd5fd
+令 _rightRef_ 为 ? 对 |LogicalANDExpression| 的 Evaluation。
+
+@913dd979f3bb
+令 _leftRef_ 为 ? 对 |CoalesceExpressionHead| 的 Evaluation。
+
+@a11be21ea89e
+如果 _leftValue_ 既不是 *undefined* 也不是 *null*，返回 _leftValue_。
+
+@73ae3e190029
+条件运算符（`? :`）
+
+@4dfc15cfa3b3
+ECMAScript 中 |ConditionalExpression| 的文法与 C 和 Java 略有不同，后者允许第二个子表达式为 |Expression|，而将第三个表达式限制为 |ConditionalExpression|。ECMAScript 中做出这种差异的动机是允许条件运算符的任一分支都包含赋值表达式，并消除将逗号表达式作为中间表达式这种令人困惑且几乎无用的情形。
+
+@c88fdfc2ed54
+令 _leftRef_ 为 ? 对 |ShortCircuitExpression| 的 Evaluation。
+
+@3d09a7221d6f
+令 _leftValue_ 为 ToBoolean(? GetValue(_leftRef_))。
+
+@c5d97890d0be
+如果 _leftValue_ 是 *true*，则
+
+@a72460634789
+令 _trueRef_ 为 ? 对第一个 |AssignmentExpression| 的 Evaluation。
+
+@28b9f6c1599c
+返回 ? GetValue(_trueRef_)。
+
+@72288368afac
+令 _falseRef_ 为 ? 对第二个 |AssignmentExpression| 的 Evaluation。
+
+@86dc24343c5b
+返回 ? GetValue(_falseRef_)。
+
+@7bec00ae6795
+赋值运算符
+
+@095f7945bbd5
+如果 |LeftHandSideExpression| 是 |ObjectLiteral| 或 |ArrayLiteral|，则 |LeftHandSideExpression| 必须覆盖一个 |AssignmentPattern|。
+
+@2828ee768f41
+如果 |LeftHandSideExpression| 既不是 |ObjectLiteral| 也不是 |ArrayLiteral|，则当对 |LeftHandSideExpression| 的 AssignmentTargetType 是 ~invalid~ 时为语法错误（Syntax Error）。
+
+@0322361fd5a3
+如果对 |LeftHandSideExpression| 的 AssignmentTargetType 是 ~invalid~，则是语法错误（Syntax Error）。
+
+@7516c234e5b1
+如果对 |LeftHandSideExpression| 的 AssignmentTargetType 不是 ~simple~，则是语法错误（Syntax Error）。
+
+@19b736ff0afe
+如果 |LeftHandSideExpression| 既不是 |ObjectLiteral| 也不是 |ArrayLiteral|，则
+
+@1a60beb1ca8c
+令 _leftRef_ 为 ? 对 |LeftHandSideExpression| 的 Evaluation。
+
+@b3c9079f18e8
+如果 IsAnonymousFunctionDefinition(|AssignmentExpression|) 是 *true* 且对 |LeftHandSideExpression| 的 IsIdentifierRef 是 *true*，则
+
+@69ad2891ed37
+令 _lhs_ 为对 |LeftHandSideExpression| 的 StringValue。
+
+@2705e64fb05f
+令 _rightValue_ 为 ? 带参数 _lhs_ 对 |AssignmentExpression| 的 NamedEvaluation。
+
+@dedbf99e2cfe
+令 _rightRef_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@7274eb87bd33
+执行 ? PutValue(_leftRef_, _rightValue_)。
+
+@1beca6ea35fc
+返回 _rightValue_。
+
+@e0c9c1a69be6
+令 _assignmentPattern_ 为被 |LeftHandSideExpression| 覆盖的 |AssignmentPattern|。
+
+@ed68385b14a3
+执行 ? 带参数 _rightValue_ 对 _assignmentPattern_ 的 DestructuringAssignmentEvaluation。
+
+@e5f5a1e42ba9
+令 _assignmentOpText_ 为 |AssignmentOperator| 所匹配的源文本。
+
+@dcd02f7c214d
+令 _opText_ 为下表中与 _assignmentOpText_ 关联的 Unicode 码点序列：
+
+@13e1b9a7d0c9
+令 _result_ 为 ? ApplyStringOrNumericBinaryOperator(_leftValue_, _opText_, _rightValue_)。
+
+@4fa847ae4a50
+执行 ? PutValue(_leftRef_, _result_)。
+
+@2966928d8846
+当此表达式出现在严格模式代码中时，如果步骤 <emu-xref href="#step-assignmentexpression-evaluation-simple-putvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-compound-getvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-and-getvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-or-getvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-nullish-getvalue"></emu-xref> 中的 _leftRef_ 是不可解析引用，则是运行时错误，会抛出 *ReferenceError* 异常。此外，如果步骤 <emu-xref href="#step-assignmentexpression-evaluation-compound-putvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-and-putvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-or-putvalue"></emu-xref>、<emu-xref href="#step-assignmentexpression-evaluation-lgcl-nullish-putvalue"></emu-xref> 中的 _leftRef_ 是对具有特性值 { [[Writable]]: *false* } 的数据属性、对具有特性值 { [[Setter]]: *undefined* } 的访问器属性、或对 IsExtensible 谓词返回 *false* 的对象上不存在属性的引用，同样是运行时错误。在这些情况下会抛出 *TypeError* 异常。
+
+@c6590fde06eb
+如果 _opText_ 是 `+`，则
+
+@16dc6a183680
+令 _leftPrimitive_ 为 ? ToPrimitive(_leftValue_)。
+
+@fcf56e973036
+令 _rightPrimitive_ 为 ? ToPrimitive(_rightValue_)。
+
+@f34b20742106
+如果 _leftPrimitive_ 是 String 或 _rightPrimitive_ 是 String，则
+
+@12b16470b737
+令 _leftString_ 为 ? ToString(_leftPrimitive_)。
+
+@af56d1f77106
+令 _rightString_ 为 ? ToString(_rightPrimitive_)。
+
+@af080cb0540b
+返回 _leftString_ 与 _rightString_ 的字符串拼接。
+
+@ff25f1184fce
+将 _leftValue_ 设为 _leftPrimitive_。
+
+@73ea63df80c6
+将 _rightValue_ 设为 _rightPrimitive_。
+
+@e745aa634d97
+注：此时必定是数值运算。
+
+@b7a5892ba46c
+令 _leftNumber_ 为 ? ToNumeric(_leftValue_)。
+
+@4ae988af1378
+令 _rightNumber_ 为 ? ToNumeric(_rightValue_)。
+
+@be6653db38fd
+如果 SameType(_leftNumber_, _rightNumber_) 是 *false*，抛出 *TypeError* 异常。
+
+@340e75f37038
+如果 _leftNumber_ 是 BigInt，则
+
+@ebea8ac34490
+如果 _opText_ 是 `**`，返回 ? BigInt::exponentiate(_leftNumber_, _rightNumber_)。
+
+@9983faebbed3
+如果 _opText_ 是 `/`，返回 ? BigInt::divide(_leftNumber_, _rightNumber_)。
+
+@72c1d235836f
+如果 _opText_ 是 `%`，返回 ? BigInt::remainder(_leftNumber_, _rightNumber_)。
+
+@a71b3a075668
+如果 _opText_ 是 `>>>`，返回 ? BigInt::unsignedRightShift(_leftNumber_, _rightNumber_)。
+
+@55a64b005785
+令 _operation_ 为下表中与 _opText_ 关联的抽象操作：
+
+@4e320ac6077a
+断言：_leftNumber_ 是 Number。
+
+@70a7471a35a9
+返回 _operation_(_leftNumber_, _rightNumber_)。
+
+@b6ef3aa5b1bd
+在步骤 <emu-xref href="#step-binary-op-toprimitive-lval"></emu-xref> 和 <emu-xref href="#step-binary-op-toprimitive-rval"></emu-xref> 中调用 ToPrimitive 时未提供提示。除 Date 之外的所有标准对象都将缺少提示视同给出了 ~number~；Date 将缺少提示视同给出了 ~string~。奇异对象可以按其他方式处理缺少提示的情况。
+
+@6935ac914f17
+步骤 <emu-xref href="#step-binary-op-string-check"></emu-xref> 与 IsLessThan 算法的步骤 <emu-xref href="#step-arc-string-check"></emu-xref> 的不同之处在于它使用了逻辑或运算而不是逻辑与运算。
+
+@afddbc796166
+令 _leftRef_ 为 ? 对 _leftOperand_ 的 Evaluation。
+
+@4cae85fcbe89
+令 _rightRef_ 为 ? 对 _rightOperand_ 的 Evaluation。
+
+@67254f975c5b
+返回 ? ApplyStringOrNumericBinaryOperator(_leftValue_, _opText_, _rightValue_)。
+
+@3971221e4434
+解构赋值
+
+@438a569d138f
+在某些情况下，处理产生式<br> <emu-grammar>AssignmentExpression : LeftHandSideExpression `=` AssignmentExpression</emu-grammar><br> 的实例时，使用以下文法细化对 |LeftHandSideExpression| 的解释：
+
+@5cd8c7a825b7
+如果对 |IdentifierReference| 的 AssignmentTargetType 不是 ~simple~，则是语法错误（Syntax Error）。
+
+@1f1ceff59060
+如果 |DestructuringAssignmentTarget| 是 |ArrayLiteral| 或 |ObjectLiteral|，则是语法错误（Syntax Error）。
+
+@6083a70bd6bd
+如果 |LeftHandSideExpression| 既不是 |ObjectLiteral| 也不是 |ArrayLiteral|，则当对 |LeftHandSideExpression| 的 AssignmentTargetType 不是 ~simple~ 时为语法错误（Syntax Error）。
+
+@7a2cb8499572
+执行 ? 带参数 _value_ 对 |AssignmentPropertyList| 的 PropertyDestructuringAssignmentEvaluation。
+
+@47d8fa81e34e
+返回 ? 带参数 _value_ 和 _excludedNames_ 对 |AssignmentRestProperty| 的 RestDestructuringAssignmentEvaluation。
+
+@e7ab1a289a16
+令 _excludedNames_ 为 ? 带参数 _value_ 对 |AssignmentPropertyList| 的 PropertyDestructuringAssignmentEvaluation。
+
+@aaa0563c9539
+返回 ? IteratorClose(_iteratorRecord_, NormalCompletion(~unused~))。
+
+@d9408b235e66
+令 _result_ 为 Completion(带参数 _iteratorRecord_ 对 |Elision| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@7d76be0c6908
+令 _status_ 为 Completion(带参数 _iteratorRecord_ 对 |Elision| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@a3ad73ecd504
+如果 _status_ 是突然完成，则
+
+@ff96f814160a
+断言：_iteratorRecord_.[[Done]] 是 *true*。
+
+@e67953a55391
+返回 ? _status_。
+
+@2257f18185c0
+令 _result_ 为 Completion(带参数 _iteratorRecord_ 对 |AssignmentRestElement| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@30bb2e354919
+令 _result_ 为 Completion(带参数 _iteratorRecord_ 对 |AssignmentElementList| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@1ce7bc53baaf
+令 _status_ 为 Completion(带参数 _iteratorRecord_ 对 |AssignmentElementList| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@7a882bce5846
+如果 _iteratorRecord_.[[Done]] 是 *false*，返回 ? IteratorClose(_iteratorRecord_, _status_)。
+
+@f1cfd2df687d
+将 _status_ 设为 Completion(带参数 _iteratorRecord_ 对 |Elision| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@c70419f4f33d
+如果 |AssignmentRestElement| 存在，则
+
+@c1d486ae764e
+将 _status_ 设为 Completion(带参数 _iteratorRecord_ 对 |AssignmentRestElement| 的 IteratorDestructuringAssignmentEvaluation)。
+
+@2d4c886c0759
+收集所有已解构属性键的列表。
+
+@8ab0bd107540
+令 _propertyNames_ 为 ? 带参数 _value_ 对 |AssignmentPropertyList| 的 PropertyDestructuringAssignmentEvaluation。
+
+@befaa7c44d21
+令 _nextNames_ 为 ? 带参数 _value_ 对 |AssignmentProperty| 的 PropertyDestructuringAssignmentEvaluation。
+
+@cd981645e748
+返回 _propertyNames_ 与 _nextNames_ 的列表拼接。
+
+@50aca43cb412
+令 _leftRef_ 为 ? ResolveBinding(_propertyName_)。
+
+@d8a602c43e00
+将 _value_ 设为 ? GetV(_value_, _propertyName_)。
+
+@39c2610cc09a
+将 _value_ 设为 ? 带参数 _propertyName_ 对 |Initializer| 的 NamedEvaluation。
+
+@930b5b235ba2
+执行 ? PutValue(_leftRef_, _value_)。
+
+@71d3b6d461f0
+令 _name_ 为 ? 对 |PropertyName| 的 Evaluation。
+
+@370a150cbf63
+执行 ? 带参数 _value_ 和 _name_ 对 |AssignmentElement| 的 KeyedDestructuringAssignmentEvaluation。
+
+@243428d927b1
+返回 « _name_ »。
+
+@1b590a83399e
+令 _leftRef_ 为 ? 对 |DestructuringAssignmentTarget| 的 Evaluation。
+
+@76cd418b6eca
+令 _restObj_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@2c783ea226f3
+执行 ? CopyDataProperties(_restObj_, _value_, _excludedNames_)。
+
+@98e60f77f370
+返回 ? PutValue(_leftRef_, _restObj_)。
+
+@21f0b8366de7
+返回 ? 带参数 _iteratorRecord_ 对 |AssignmentElisionElement| 的 IteratorDestructuringAssignmentEvaluation。
+
+@a4136d6ecd17
+执行 ? 带参数 _iteratorRecord_ 对 |AssignmentElementList| 的 IteratorDestructuringAssignmentEvaluation。
+
+@e85a746c4674
+返回 ? 带参数 _iteratorRecord_ 对 |AssignmentElement| 的 IteratorDestructuringAssignmentEvaluation。
+
+@68ddb094ba8a
+执行 ? IteratorStep(_iteratorRecord_)。
+
+@d7590360c696
+如果 |DestructuringAssignmentTarget| 既不是 |ObjectLiteral| 也不是 |ArrayLiteral|，则
+
+@afd2809cf058
+如果 IsAnonymousFunctionDefinition(|Initializer|) 是 *true* 且对 |DestructuringAssignmentTarget| 的 IsIdentifierRef 是 *true*，则
+
+@ce59b0931eea
+令 _target_ 为对 |DestructuringAssignmentTarget| 的 StringValue。
+
+@09674f0cf36b
+将 _value_ 设为 ? 带参数 _target_ 对 |Initializer| 的 NamedEvaluation。
+
+@cc043e37f69f
+如果 |DestructuringAssignmentTarget| 是 |ObjectLiteral| 或 |ArrayLiteral|，则
+
+@aa3ec43a7fde
+令 _nestedAssignmentPattern_ 为被 |DestructuringAssignmentTarget| 覆盖的 |AssignmentPattern|。
+
+@f8d518d8c614
+返回 ? 带参数 _value_ 对 _nestedAssignmentPattern_ 的 DestructuringAssignmentEvaluation。
+
+@771f4b359530
+返回 ? PutValue(_leftRef_, _value_)。
+
+@40a38461dabf
+通过在访问迭代器或求值 |Initializer| 之前先对不是解构模式的 |DestructuringAssignmentTarget| 求值，维持了从左到右的求值顺序。
+
+@00921aaa94df
+重复，当 _iteratorRecord_.[[Done]] 是 *false* 时，
+
+@29bdbee3bd85
+返回 ? PutValue(_leftRef_, _array_)。
+
+@97fba0dc046f
+返回 ? 带参数 _array_ 对 _nestedAssignmentPattern_ 的 DestructuringAssignmentEvaluation。
+
+@b0e4d8a1e258
+令 _rhsValue_ 为 ? 带参数 _target_ 对 |Initializer| 的 NamedEvaluation。
+
+@3232a447d893
+令 _rhsValue_ 为 ? GetValue(_defaultValue_)。
+
+@3c48248826f2
+令 _rhsValue_ 为 _value_。
+
+@623f208f5155
+令 _assignmentPattern_ 为被 |DestructuringAssignmentTarget| 覆盖的 |AssignmentPattern|。
+
+@48c0a4136d73
+返回 ? 带参数 _rhsValue_ 对 _assignmentPattern_ 的 DestructuringAssignmentEvaluation。
+
+@19d2dd732bf1
+返回 ? PutValue(_leftRef_, _rhsValue_)。
+
+@06ff20bc5413
+逗号运算符（`,`）
+
+@677c22beb003
+令 _leftRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@b9b0d0a18a7d
+执行 ? GetValue(_leftRef_)。
