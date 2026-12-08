@@ -1,0 +1,2185 @@
+# ECMA-262 简体中文译文 – 第 7 条 抽象操作（sec-abstract-operations）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 第 7 章前 26 个已复用单元（如标题“抽象操作”、Else,、Return *true*. 等）已在前序章节中翻译，此处不重复。
+
+@3e5a0d93f820
+这些操作不属于 ECMAScript 语言的一部分；它们在此定义纯粹是为了辅助规定 ECMAScript 语言的语义。其他更专门的抽象操作在本规范的各个部分中定义。
+
+@5e1573953474
+类型转换
+
+@d20177e3c1a1
+ECMAScript 语言会根据需要隐式执行自动类型转换。为了阐明某些语言结构的语义，定义一组类型转换抽象操作很有帮助。这些类型转换抽象操作是多态的；它们可以接受任意 ECMAScript 语言类型的值，但不用于任何其他规范类型。
+
+@9c7be936e012
+BigInt 类型在 ECMAScript 语言中没有隐式转换；程序员必须显式调用 BigInt 来把其他类型的值转换为 BigInt。
+
+@154cf9e3a3ce
+它将参数 _input_ 转换为非 Object 类型。如果一个对象能够转换为多种原始类型，它可以使用可选提示 _preferredType_ 来偏向该类型。
+
+@410fb7e2742a
+如果 _input_ 是 Object，则
+
+@d15aa32064ac
+令 _exoticToPrimitive_ 为 ? GetMethod(_input_, %Symbol.toPrimitive%)。
+
+@cc0da7e93a3b
+如果 _exoticToPrimitive_ 不是 *undefined*，则
+
+@827f11bd8869
+如果 _preferredType_ 未传入，则
+
+@b258144024c1
+令 _hint_ 为 *"default"*。
+
+@88aa43f82139
+否则，如果 _preferredType_ 是 ~string~，则
+
+@90c495ef9f8e
+令 _hint_ 为 *"string"*。
+
+@93919b22fd13
+断言：_preferredType_ 是 ~number~。
+
+@b433b0b3fe0e
+令 _hint_ 为 *"number"*。
+
+@e0b705de1f85
+令 _result_ 为 ? Call(_exoticToPrimitive_, _input_, « _hint_ »)。
+
+@f937e97735ff
+如果 _result_ 不是 Object，返回 _result_。
+
+@2fd2eaff00f5
+如果 _preferredType_ 未传入，将 _preferredType_ 设为 ~number~。
+
+@0d9b0cccb854
+返回 ? OrdinaryToPrimitive(_input_, _preferredType_)。
+
+@59ceef57c509
+返回 _input_。
+
+@5b43e8c71c6f
+当不带提示调用 ToPrimitive 时，它通常表现为如同提示为 ~number~ 一样。不过，对象可以通过定义 %Symbol.toPrimitive% 方法来覆盖此行为。在本规范定义的对象中，只有 Date 对象（见 <emu-xref href="#sec-date.prototype-%symbol.toprimitive%"></emu-xref>）和 Symbol 对象（见 <emu-xref href="#sec-symbol.prototype-%symbol.toprimitive%"></emu-xref>）覆盖了默认的 ToPrimitive 行为。Date 对象把缺少提示当作提示为 ~string~ 来处理。
+
+@2962f1aed22e
+如果 _hint_ 是 ~string~，则
+
+@b1eb7af70cff
+令 _methodNames_ 为 « *"toString"*, *"valueOf"* »。
+
+@6efb0b74feca
+令 _methodNames_ 为 « *"valueOf"*, *"toString"* »。
+
+@6d50523b6835
+对于 _methodNames_ 中的每个元素 _name_，执行
+
+@03da6f4e9f32
+令 _method_ 为 ? Get(_obj_, _name_)。
+
+@4cb2718b0b73
+如果 IsCallable(_method_) 是 *true*，则
+
+@4267c1ee0773
+令 _result_ 为 ? Call(_method_, _obj_)。
+
+@345c875a7306
+它将 _arg_ 转换为 Boolean 类型的值。
+
+@c766efab90ed
+如果 _arg_ 是 Boolean，返回 _arg_。
+
+@a23639cdfb58
+如果 _arg_ 是 *undefined*、*null*、*+0*<sub>𝔽</sub>、*-0*<sub>𝔽</sub>、*NaN*、*0*<sub>ℤ</sub> 或空 String 之一，返回 *false*。
+
+@10c6a64cddd7
+如果宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-IsHTMLDDA-internal-slot" title></emu-xref>，则
+
+@3abcc00c295f
+如果 _arg_ 是 Object 且 _arg_ 具有 [[IsHTMLDDA]] 内部槽，返回 *false*。
+
+@e43ec92f9170
+它返回转换为 Number 或 BigInt 后的 _arg_。
+
+@da6431a9eb8e
+令 _primitiveValue_ 为 ? ToPrimitive(_arg_, ~number~)。
+
+@44644602fdf7
+如果 _primitiveValue_ 是 BigInt，返回 _primitiveValue_。
+
+@b7bbea8a29fd
+返回 ? <emu-meta suppress-effects="user-code">ToNumber(_primitiveValue_)</emu-meta>。
+
+@e8eca53abe35
+它将 _arg_ 转换为 Number 类型的值。
+
+@7238b811012f
+如果 _arg_ 是 Number，返回 _arg_。
+
+@f5b3055a73ab
+如果 _arg_ 是 Symbol 或 BigInt，抛出 *TypeError* 异常。
+
+@83152457e5e3
+如果 _arg_ 是 *undefined*，返回 *NaN*。
+
+@dec105f77f9b
+如果 _arg_ 是 *null* 或 *false*，返回 *+0*<sub>𝔽</sub>。
+
+@4c447ae92b10
+如果 _arg_ 是 *true*，返回 *1*<sub>𝔽</sub>。
+
+@19c12a3c242d
+如果 _arg_ 是 String，返回 StringToNumber(_arg_)。
+
+@47f84445ad2d
+断言：_arg_ 是 Object。
+
+@45c0d8e3ef51
+断言：_primitiveValue_ 不是 Object。
+
+@0deaad84a831
+返回 ? ToNumber(_primitiveValue_)。
+
+@0c76f29aafa6
+应用于 String 类型的 ToNumber
+
+@561627c23348
+抽象操作 StringToNumber 使用以下文法规定如何将 String 值转换为 Number 值。
+
+@17c7ba7676ad
+语法
+
+@a2d4af84ed04
+上述未显式定义的所有文法符号都使用数值字面量词法文法中的定义（<emu-xref href="#sec-literals-numeric-literals"></emu-xref>）
+
+@ecfa010e4a8e
+应当注意 |StringNumericLiteral| 与 |NumericLiteral| 在语法上的一些差异：
+
+@6d63bbbe8eb7
+|StringNumericLiteral| 可以包含前导和/或尾随的空白字符和/或行终止符。
+
+@3e7e8b648880
+十进制的 |StringNumericLiteral| 可以包含任意数量的前导 `0` 数字。
+
+@4df0ebcf4afc
+十进制的 |StringNumericLiteral| 可以包含 `+` 或 `-` 来指示其符号。
+
+@b9e18c0c32d8
+为空或仅包含空白字符的 |StringNumericLiteral| 会被转换为 *+0*<sub>𝔽</sub>。
+
+@82e9549cc9f5
+`Infinity` 和 `-Infinity` 被识别为 |StringNumericLiteral|，但不被识别为 |NumericLiteral|。
+
+@dd12a60aabea
+|StringNumericLiteral| 不能包含 |BigIntLiteralSuffix|。
+
+@631033a19e6d
+|StringNumericLiteral| 不能包含 |NumericLiteralSeparator|。
+
+@96bb78a36ab3
+令 _literal_ 为 ParseText(_string_, |StringNumericLiteral|)。
+
+@34f259266985
+如果 _literal_ 是错误列表，返回 *NaN*。
+
+@03bfeb1315aa
+返回对 _literal_ 的 StringNumericValue。
+
+@2aacdb9dd5e6
+将 |StringNumericLiteral| 转换为 Number 值总体上类似于确定 |NumericLiteral| 的 NumericValue（见 <emu-xref href="#sec-literals-numeric-literals"></emu-xref>），但某些细节有所不同。
+
+@c5fdd23ed236
+返回对 |StrNumericLiteral| 的 StringNumericValue。
+
+@cd4b9c1a9260
+返回 𝔽(对 |NonDecimalIntegerLiteral| 的 MV)。
+
+@66d118d4da62
+令 _a_ 为对 |StrUnsignedDecimalLiteral| 的 StringNumericValue。
+
+@d6259602c497
+如果 _a_ 是 *+0*<sub>𝔽</sub>，返回 *-0*<sub>𝔽</sub>。
+
+@a1f18ef9b178
+返回 -_a_。
+
+@06de036d3133
+令 _a_ 为对第一个 |DecimalDigits| 的 MV。
+
+@8cc697fef0ab
+如果第二个 |DecimalDigits| 存在，则
+
+@2cf2f0972e2d
+令 _b_ 为对第二个 |DecimalDigits| 的 MV。
+
+@514ed10e88d0
+令 _n_ 为第二个 |DecimalDigits| 中的码点数量。
+
+@67e75cb10aaf
+令 _b_ 为 0。
+
+@8b72c1d646e3
+令 _n_ 为 0。
+
+@a0772f1370cb
+如果 |ExponentPart| 存在，令 _e_ 为对 |ExponentPart| 的 MV；否则令 _e_ 为 0。
+
+@b7290082e049
+返回 RoundMVResult((_a_ + (_b_ × 10<sup>-_n_</sup>)) × 10<sup>_e_</sup>)。
+
+@cd8109944ecb
+令 _b_ 为对 |DecimalDigits| 的 MV。
+
+@f54d5dc9c70a
+令 _n_ 为 |DecimalDigits| 中的码点数量。
+
+@5826e6e1ff2f
+返回 RoundMVResult(_b_ × 10<sup>_e_ - _n_</sup>)。
+
+@8d9cb562d8ba
+令 _a_ 为对 |DecimalDigits| 的 MV。
+
+@831536a2c9b1
+返回 RoundMVResult(_a_ × 10<sup>_e_</sup>)。
+
+@ce20d3838d1d
+它以实现定义的方式将 _n_ 转换为 Number。就本抽象操作而言，如果一个数字不是零，或者其左侧有非零数字且其右侧也有非零数字，则称该数字是有效数字。就本抽象操作而言，某数学值表示“所表示的数学值”是某数学值“的十进制表示”的逆操作。
+
+@834c8de96fc9
+如果 _n_ 的十进制表示包含 20 位或更少的有效数字，返回 𝔽(_n_)。
+
+@ac341829233c
+令 _option1_ 为将 _n_ 的十进制表示中第 20 位之后的每个有效数字都替换为数字 0 后的结果所表示的数学值。
+
+@8b73771bb72d
+令 _option2_ 为将 _n_ 的十进制表示中第 20 位之后的每个有效数字都替换为数字 0、然后在第 20 位上加一（必要时进位）后的结果所表示的数学值。
+
+@6528db54c73b
+令 _chosen_ 为在 _option1_ 和 _option2_ 之间按实现定义作出的选择。
+
+@5bfff3139f91
+返回 𝔽(_chosen_)。
+
+@e310b975cb51
+它将 _arg_ 转换为一个整数，表示其 Number 值截断小数部分后的结果；或者当该 Number 值为无穷大时转换为 +∞ 或 -∞。
+
+@d18665129383
+令 _number_ 为 ? ToNumber(_arg_)。
+
+@961a141f2745
+如果 _number_ 是 *NaN*、*+0*<sub>𝔽</sub> 或 *-0*<sub>𝔽</sub> 之一，返回 0。
+
+@8031eeace588
+如果 _number_ 是 *+∞*<sub>𝔽</sub>，返回 +∞。
+
+@66243b58674a
+如果 _number_ 是 *-∞*<sub>𝔽</sub>，返回 -∞。
+
+@ba9abe73fbc7
+返回 truncate(ℝ(_number_))。
+
+@be8e5c552a12
+对于任意 _x_ 值，𝔽(ToIntegerOrInfinity(_x_)) 永远不会返回 *-0*<sub>𝔽</sub>。小数部分的截断是在将 _x_ 转换为数学值之后执行的。
+
+@9fe90cedc59b
+它将 _arg_ 转换为表示其 Number 值的整数，拒绝非有限值，并通过拒绝或截断来处理有限非<emu-xref href="#integral-number">整数值</emu-xref>，并可选地施加闭区间边界约束。
+
+@93b87fa49684
+如果 _number_ 是 *NaN*、*+∞*<sub>𝔽</sub> 或 *-∞*<sub>𝔽</sub> 之一，抛出 *RangeError* 异常。
+
+@95f4b4228ba5
+令 _mv_ 为 ℝ(_number_)。
+
+@86142e5db425
+如果 _nonIntHandling_ 是 ~truncate~，将 _mv_ 设为 truncate(_mv_)。
+
+@d02cf54ebf4f
+如果 _mv_ 不是整数，抛出 *RangeError* 异常。
+
+@61a297f470cf
+如果 _minimum_ 已传入且 _mv_ &lt; _minimum_，抛出 *RangeError* 异常。
+
+@327efd5defee
+如果 _maximum_ 已传入且 _mv_ > _maximum_，抛出 *RangeError* 异常。
+
+@2b9dd0c12da1
+返回 _mv_。
+
+@6164f5576a1d
+它将 _int_ 映射到从 0 到 2<sup>_bitWidth_</sup> - 1（若 _signed_ 为 ~unsigned~）或从 -2<sup>_bitWidth_ - 1</sup> 到 2<sup>_bitWidth_ - 1</sup> - 1（若 _signed_ 为 ~signed~）闭区间内的 2<sup>_bitWidth_</sup> 个整数之一。
+
+@c19c55ec3d1a
+如果 _int_ = +∞ 或 _int_ = -∞，返回 0。
+
+@a81a1c4fed55
+令 _fixedInt_ 为 _int_ modulo 2<sup>_bitWidth_</sup>。
+
+@9e44719723b7
+注：下一步不会改变 _fixedInt_ 的二进制补码表示。
+
+@4aff27d5aa95
+如果 _signed_ 是 ~signed~ 且 _fixedInt_ ≥ 2<sup>_bitWidth_ - 1</sup>，将 _fixedInt_ 设为 _fixedInt_ - 2<sup>_bitWidth_</sup>。
+
+@3afb237c2531
+返回 _fixedInt_。
+
+@f3b214d7cde9
+ToFixedSizeInteger 是幂等的：对于任何 ECMAScript 语言值 _x_，ToFixedSizeInteger(ToFixedSizeInteger(_x_, _signed_, _bitWidth_), _signed_, _bitWidth_) 与 ToFixedSizeInteger(_x_, _signed_, _bitWidth_) 相同。事实上，由于 +∞ 和 -∞ 都被映射为 0，这个不变量甚至在反转 _signed_ 后仍然成立（例如 ToFixedSizeInteger(ToFixedSizeInteger(_x_, ~signed~, 32), ~unsigned~, 32) 与 ToFixedSizeInteger(_x_, ~unsigned~, 32) 相同）。
+
+@040b77c50ef9
+它将 _arg_ 转换为从 𝔽(-2<sup>31</sup>) 到 𝔽(2<sup>31</sup> - 1) 闭区间内（不含 *-0*<sub>𝔽</sub>）的 2<sup>32</sup> 个整数值的 Number 之一。
+
+@b14136c6a2df
+令 _int_ 为 ? ToIntegerOrInfinity(_arg_)。
+
+@b2d471bf93d8
+返回 𝔽(ToFixedSizeInteger(_int_, ~signed~, 32))。
+
+@9caf29b28e3d
+它将 _arg_ 转换为从 *+0*<sub>𝔽</sub> 到 𝔽(2<sup>32</sup> - 1) 闭区间内的 2<sup>32</sup> 个整数值的 Number 之一。
+
+@e2af42b002fa
+返回 𝔽(ToFixedSizeInteger(_int_, ~unsigned~, 32))。
+
+@7e71dd1c26d0
+它将 _arg_ 转换为从 𝔽(-2<sup>15</sup>) 到 𝔽(2<sup>15</sup> - 1) 闭区间内（不含 *-0*<sub>𝔽</sub>）的 2<sup>16</sup> 个整数值的 Number 之一。
+
+@836274f23382
+返回 𝔽(ToFixedSizeInteger(_int_, ~signed~, 16))。
+
+@c73d2e841176
+它将 _arg_ 转换为从 *+0*<sub>𝔽</sub> 到 𝔽(2<sup>16</sup> - 1) 闭区间内的 2<sup>16</sup> 个整数值的 Number 之一。
+
+@f19c2a79b20a
+返回 𝔽(ToFixedSizeInteger(_int_, ~unsigned~, 16))。
+
+@1888abc3772c
+它将 _arg_ 转换为从 *-128*<sub>𝔽</sub> 到 *127*<sub>𝔽</sub> 闭区间内（不含 *-0*<sub>𝔽</sub>）的 2<sup>8</sup> 个整数值的 Number 之一。
+
+@064982e3534e
+返回 𝔽(ToFixedSizeInteger(_int_, ~signed~, 8))。
+
+@bfd13f156ec4
+它将 _arg_ 转换为从 *+0*<sub>𝔽</sub> 到 *255*<sub>𝔽</sub> 闭区间内的 2<sup>8</sup> 个整数值的 Number 之一。
+
+@2f3869fac99b
+返回 𝔽(ToFixedSizeInteger(_int_, ~unsigned~, 8))。
+
+@61436c1c5878
+它将 _arg_ 钳制并舍入到从 *+0*<sub>𝔽</sub> 到 *255*<sub>𝔽</sub> 闭区间内的 2<sup>8</sup> 个整数值的 Number 之一。
+
+@27382190d000
+如果 _number_ 是 *NaN*，返回 *+0*<sub>𝔽</sub>。
+
+@0024d34bd5bf
+令 _mv_ 为 _number_ 的扩展数学值。
+
+@69edc437ea3b
+令 _clamped_ 为把 _mv_ 钳制在 0 和 255 之间的结果。
+
+@3443a3cc2b9f
+令 _f_ 为 floor(_clamped_)。
+
+@b7ac49831cb6
+如果 _clamped_ &lt; _f_ + 0.5，返回 𝔽(_f_)。
+
+@75ab6f451a0b
+如果 _clamped_ > _f_ + 0.5，返回 𝔽(_f_ + 1)。
+
+@d048b54ac04c
+如果 _f_ 是偶数，返回 𝔽(_f_)。
+
+@18669245d39a
+返回 𝔽(_f_ + 1)。
+
+@af10fa883f82
+与大多数其他 ECMAScript 整数转换操作不同，ToUint8Clamp 对非整数值执行舍入而不是截断。它还使用“四舍六入五留双”（round half to even）的平局决胜规则，这与 <emu-xref href="#sec-math.round">`Math.round`</emu-xref> 的“半值向上舍入”（round half up）规则不同。
+
+@da0664f97a7e
+它将 _arg_ 转换为 BigInt 值；如果需要进行从 Number 出发的隐式转换，则抛出异常。
+
+@6c96a6476c5a
+令 _primitive_ 为 ? ToPrimitive(_arg_, ~number~)。
+
+@ef80a2477f78
+返回 <emu-xref href="#table-tobigint"></emu-xref> 中 _primitive_ 对应的值。
+
+@e15b4f80bf47
+BigInt 转换
+
+@54486629b769
+参数类型
+
+@0646f4afd90c keep
+
+@109085beaaa8 keep
+
+@9765f79cea0b
+如果 _primitive_ 是 *true* 则返回 `1n`，如果 _primitive_ 是 *false* 则返回 `0n`。
+
+@6a1df8cb6f4c
+返回 _primitive_。
+
+@95f0f27845b9
+令 _n_ 为 StringToBigInt(_primitive_)。
+
+@666edc97999c
+如果 _n_ 是 *undefined*，抛出 *SyntaxError* 异常。
+
+@ae1c96c887ff
+返回 _n_。
+
+@3f84ef531f9d keep
+
+@48de4da165da
+令 _literal_ 为 ParseText(_string_, |StringIntegerLiteral|)。
+
+@580bbd337faf
+如果 _literal_ 是错误列表，返回 *undefined*。
+
+@023083e60d32
+令 _mv_ 为对 _literal_ 的 MV。
+
+@c9412b2d3d3a
+断言：_mv_ 是整数。
+
+@787b6689cfe8
+返回 ℤ(_mv_)。
+
+@4b0c435241ad
+StringIntegerLiteral 文法
+
+@3ec85101c439
+StringToBigInt 使用以下文法。
+
+@dc377fcab65b
+运行时语义：MV
+
+@55d7c205a376
+对 <emu-grammar>StringIntegerLiteral ::: StrWhiteSpace?</emu-grammar> 的 MV 为 0。
+
+@7eeff4386d49
+对 <emu-grammar>StringIntegerLiteral ::: StrWhiteSpace? StrIntegerLiteral StrWhiteSpace?</emu-grammar> 的 MV 为对 |StrIntegerLiteral| 的 MV。
+
+@c1f9afdea5c8
+它将 _arg_ 转换为从 ℤ(-2<sup>63</sup>) 到 ℤ(2<sup>63</sup> - 1) 闭区间内的 2<sup>64</sup> 个 BigInt 值之一。
+
+@dcbaa9339ff8
+令 _int_ 为 ℝ(? ToBigInt(_arg_))。
+
+@ec924f19db22
+返回 ℤ(ToFixedSizeInteger(_int_, ~signed~, 64))。
+
+@c523b2c60308
+它将 _arg_ 转换为从 *0*<sub>ℤ</sub> 到 ℤ(2<sup>64</sup> - 1) 闭区间内的 2<sup>64</sup> 个 BigInt 值之一。
+
+@ed04b3d7515f
+返回 ℤ(ToFixedSizeInteger(_int_, ~unsigned~, 64))。
+
+@40cc6227faf1
+它将 _arg_ 转换为 String 类型的值。
+
+@9f6b05d1ff19
+如果 _arg_ 是 String，返回 _arg_。
+
+@6a670498ce9a
+如果 _arg_ 是 Symbol，抛出 *TypeError* 异常。
+
+@b17dc56061de
+如果 _arg_ 是 *undefined*，返回 *"undefined"*。
+
+@7694c102cdb7
+如果 _arg_ 是 *null*，返回 *"null"*。
+
+@c239dbb19c7b
+如果 _arg_ 是 *true*，返回 *"true"*。
+
+@ab549703ecb1
+如果 _arg_ 是 *false*，返回 *"false"*。
+
+@0d88941af7dc
+如果 _arg_ 是 Number，返回 Number::toString(_arg_, 10)。
+
+@d8362137bbb4
+如果 _arg_ 是 BigInt，返回 BigInt::toString(_arg_, 10)。
+
+@4e746423f32e
+令 _primitiveValue_ 为 ? ToPrimitive(_arg_, ~string~)。
+
+@36b003ea5ea7
+返回 ? ToString(_primitiveValue_)。
+
+@fa55cbb614f4
+它将 _arg_ 转换为 Object 类型的值。
+
+@b35cfcd0d154
+如果 _arg_ 是 *undefined* 或 *null*，抛出 *TypeError* 异常。
+
+@69c0f8a84747
+如果 _arg_ 是 Boolean，返回一个新的 Boolean 对象，其 [[BooleanData]] 内部槽设为 _arg_。关于 Boolean 对象的说明见 <emu-xref href="#sec-boolean-objects"></emu-xref>。
+
+@e8ec6ec25bfe
+如果 _arg_ 是 Number，返回一个新的 Number 对象，其 [[NumberData]] 内部槽设为 _arg_。关于 Number 对象的说明见 <emu-xref href="#sec-number-objects"></emu-xref>。
+
+@f930978056ce
+如果 _arg_ 是 String，返回一个新的 String 对象，其 [[StringData]] 内部槽设为 _arg_。关于 String 对象的说明见 <emu-xref href="#sec-string-objects"></emu-xref>。
+
+@1f3759dcfb15
+如果 _arg_ 是 Symbol，返回一个新的 Symbol 对象，其 [[SymbolData]] 内部槽设为 _arg_。关于 Symbol 对象的说明见 <emu-xref href="#sec-symbol-objects"></emu-xref>。
+
+@4d931b571de3
+如果 _arg_ 是 BigInt，返回一个新的 BigInt 对象，其 [[BigIntData]] 内部槽设为 _arg_。关于 BigInt 对象的说明见 <emu-xref href="#sec-bigint-objects"></emu-xref>。
+
+@93f22e6e40ae
+返回 _arg_。
+
+@afd44ae69083
+它将 _arg_ 转换为可用作属性键的值。
+
+@efd29b9e0239
+令 _key_ 为 ? ToPrimitive(_arg_, ~string~)。
+
+@2c57af637ecc
+如果 _key_ 是 Symbol，则
+
+@9860176a6df6
+返回 _key_。
+
+@3051f22a278b
+返回 ! ToString(_key_)。
+
+@9b0bc97a7763
+它将 _arg_ 钳制并截断为一个适合用作类数组对象长度的非负整数值的 Number。
+
+@0c1b7e1911d4
+令 _length_ 为 ? ToIntegerOrInfinity(_arg_)。
+
+@15e380e2263a
+令 _clampedLength_ 为把 _length_ 钳制在 0 和 2<sup>53</sup> - 1 之间的结果。
+
+@093d42b31f4c
+返回 𝔽(_clampedLength_)。
+
+@097978c2e88c
+如果 _arg_ 是 *"-0"* 或者恰好等于某个 Number 值 _n_ 的 ToString(_n_)，它返回相应的 Number 值。否则，返回 *undefined*。
+
+@8f025c284e1b
+如果 _arg_ 是 *"-0"*，返回 *-0*<sub>𝔽</sub>。
+
+@25868fdb580e
+令 _n_ 为 ! ToNumber(_arg_)。
+
+@48defe5c76c5
+如果 ! ToString(_n_) 是 _arg_，返回 _n_。
+
+@b68a9576b635
+返回 *undefined*。
+
+@2972b2cba87f
+<i>规范数字字符串</i>（canonical numeric string）是指抽象操作 CanonicalNumericIndexString 不返回 *undefined* 的任何 String。
+
+@dd90214f8672
+它将 _arg_ 转换为一个整数，如果该整数非负且对应于一个整数索引则返回该整数。否则，抛出异常。
+
+@f124a19141ab
+如果 _int_ 不在从 0 到 2<sup>53</sup> - 1 的闭区间内，抛出 *RangeError* 异常。
+
+@465e4651433f
+返回 _int_。
+
+@815c1ea16888
+它将 _value_ 转换为整数、+∞ 或 -∞，并将负值按相对于 _length_ 解释。
+
+@6f8b920e4ac6
+令 _int_ 为 ? ToIntegerOrInfinity(_value_)。
+
+@b9fbc2985fbb
+如果 _int_ 有限且 _int_ &lt; 0，将 _int_ 设为 _length_ + _int_。
+
+@4f1c6dae4f43
+它将 _value_ 转换为整数（将负值按相对于 _length_ 解释），并将结果钳制到从 0 到 _length_ 的闭区间内。
+
+@aee9a7aee414
+令 _index_ 为 ? ToAbsoluteIndex(_value_, _length_)。
+
+@ef5d5079a666
+返回把 _index_ 钳制在 0 和 _length_ 之间的结果。
+
+@b629c30631bd
+测试与比较操作
+
+@083c1c5bae47
+如果 _arg_ 是无法用 ToObject 转换为 Object 的值，它抛出错误。
+
+@be94abaff8fc
+如果 _arg_ 不是 Object，返回 *false*。
+
+@890e0f69d336
+如果 _arg_ 是 Array 奇异对象，返回 *true*。
+
+@7878a3ee8d11
+如果 _arg_ 是 Proxy 奇异对象，则
+
+@e6102edf7f6b
+执行 ? ValidateNonRevokedProxy(_arg_)。
+
+@aa19547ea0f9
+令 _proxyTarget_ 为 _arg_.[[ProxyTarget]]。
+
+@ea5a4439b9bc
+返回 ? IsArray(_proxyTarget_)。
+
+@58929c3045ca
+它确定 _arg_ 是否是具有 [[Call]] 内部方法的可调用函数。
+
+@825f8a78b0af
+如果 _arg_ 具有 [[Call]] 内部方法，返回 *true*。
+
+@23eb6745c8a0
+它确定 _arg_ 是否是具有 [[Construct]] 内部方法的函数对象。
+
+@a681a0fe2e41
+如果 _arg_ 具有 [[Construct]] 内部方法，返回 *true*。
+
+@70ba57a3a645
+它用于确定是否可以向 _obj_ 添加额外属性。
+
+@4f148b063793
+返回 ? <emu-meta effects="user-code">_obj_.[[IsExtensible]]()</emu-meta>。
+
+@2c16e7abe661
+令 _matcher_ 为 ? Get(_arg_, %Symbol.match%)。
+
+@4f731dde7a61
+如果 _matcher_ 不是 *undefined*，返回 ToBoolean(_matcher_)。
+
+@fcfec57b9ee4
+如果 _arg_ 具有 [[RegExpMatcher]] 内部槽，返回 *true*。
+
+@4e6fb11c6960
+它按照 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 _string_ 解释为 UTF-16 编码的码点序列，并确定它是否是<a href="http://www.unicode.org/glossary/#well_formed_code_unit_sequence">良构的</a> UTF-16 序列。
+
+@2f25a535985d
+令 _k_ 为 0。
+
+@2f0a1d7256b7
+重复，当 _k_ &lt; _length_ 时，
+
+@4886601b34b1
+令 _codePoint_ 为 CodePointAt(_string_, _k_)。
+
+@e417665f168e
+如果 _codePoint_.[[IsUnpairedSurrogate]] 是 *true*，返回 *false*。
+
+@bbe522b0c8c2
+将 _k_ 设为 _k_ + _codePoint_.[[CodeUnitCount]]。
+
+@d32ea35e2ade
+它确定两个参数是否属于同一类型。
+
+@bfa22aa910e9
+如果 _x_ 是 *undefined* 且 _y_ 是 *undefined*，返回 *true*。
+
+@e23e9b51797f
+如果 _x_ 是 *null* 且 _y_ 是 *null*，返回 *true*。
+
+@0459d7deaaee
+如果 _x_ 是 Boolean 且 _y_ 是 Boolean，返回 *true*。
+
+@e112e7138115
+如果 _x_ 是 Number 且 _y_ 是 Number，返回 *true*。
+
+@71bfaec7f2c7
+如果 _x_ 是 BigInt 且 _y_ 是 BigInt，返回 *true*。
+
+@8bbeb609e097
+如果 _x_ 是 Symbol 且 _y_ 是 Symbol，返回 *true*。
+
+@8ad036606059
+如果 _x_ 是 String 且 _y_ 是 String，返回 *true*。
+
+@3c0d1152e3de
+如果 _x_ 是 Object 且 _y_ 是 Object，返回 *true*。
+
+@31892af3f864
+它确定两个参数是否是同一个值。
+
+@1d9eee1a5e6c
+如果 SameType(_x_, _y_) 是 *false*，返回 *false*。
+
+@5cd3cee13001
+如果 _x_ 是 Number，则
+
+@37e3d3666252
+返回 Number::sameValue(_x_, _y_)。
+
+@7400a5b03ad8
+返回 SameValueNonNumber(_x_, _y_)。
+
+@da6a9e00734e
+本算法与 IsStrictlyEqual 算法的区别在于，它将所有 *NaN* 值视为等价，并且区分 *+0*<sub>𝔽</sub> 与 *-0*<sub>𝔽</sub>。
+
+@7dedc4f20ba9
+它确定两个参数是否是同一个值（忽略 *+0*<sub>𝔽</sub> 与 *-0*<sub>𝔽</sub> 之间的差异）。
+
+@b68948a6fc5f
+返回 Number::sameValueZero(_x_, _y_)。
+
+@7dc68f1cd001
+SameValueZero 与 SameValue 的唯一区别在于它将 *+0*<sub>𝔽</sub> 和 *-0*<sub>𝔽</sub> 视为等价。
+
+@69bc0d8dd76a
+断言：SameType(_x_, _y_) 是 *true*。
+
+@7d9171c39c8f
+如果 _x_ 是 *undefined* 或 *null*，返回 *true*。
+
+@2952a4f0a3a3
+如果 _x_ 是 BigInt，则
+
+@73b407107d8a
+返回 BigInt::equal(_x_, _y_)。
+
+@0309201ad598
+如果 _x_ 是 String，则
+
+@d4222131f3f3
+如果 _x_ 和 _y_ 长度相同且对应位置上的码元相同，返回 *true*。
+
+@01247c1e00e4
+如果 _x_ 是 Boolean，则
+
+@c387b741e3f3
+如果 _x_ 是 *true* 且 _y_ 是 *true*，返回 *true*。
+
+@4fd7765ff658
+如果 _x_ 是 *false* 且 _y_ 是 *false*，返回 *true*。
+
+@a6a9afbadf30
+注：所有其他 ECMAScript 语言值都按同一性进行比较。
+
+@f2b01ebdee8d
+出于说明目的，即使没有必要，本算法中也对某些情况进行了单独处理。
+
+@50b0754c01d1
+“_x_ 是 _y_”的具体含义详见 <emu-xref href="#sec-identity"></emu-xref>。
+
+@c870d92f1a3e
+它为比较 _x_ &lt; _y_ 提供语义，返回 *true*、*false* 或 *undefined*（表示操作数无法强制转换为同一数值类型的可比较值）。_leftFirst_ 标志用于控制在 _x_ 和 _y_ 上执行可能产生可见副作用的操作的顺序。这是必要的，因为 ECMAScript 规定表达式按从左到右求值。如果 _leftFirst_ 是 *true*，参数 _x_ 对应的表达式出现在参数 _y_ 对应表达式的左侧；如果 _leftFirst_ 是 *false*，情况相反，必须先对 _y_ 执行操作再对 _x_ 执行操作。
+
+@6ca112485be8
+如果 _leftFirst_ 是 *true*，则
+
+@c88653f17455
+令 _px_ 为 ? ToPrimitive(_x_, ~number~)。
+
+@2a2dde414678
+令 _py_ 为 ? ToPrimitive(_y_, ~number~)。
+
+@959c8d898fe3
+注：需要反转求值顺序以保持从左到右的求值顺序。
+
+@0071003b83c8
+如果 _px_ 是 String 且 _py_ 是 String，则
+
+@f83a20fdb34a
+令 _lx_ 为 _px_ 的长度。
+
+@193d30207ffe
+令 _ly_ 为 _py_ 的长度。
+
+@a76f88e525af
+对于满足 0 ≤ _i_ &lt; min(_lx_, _ly_) 的每个整数 _i_，按升序执行
+
+@4ef63e07f818
+令 _cx_ 为 _px_ 中索引 _i_ 处码元的数值。
+
+@fcd35783339a
+令 _cy_ 为 _py_ 中索引 _i_ 处码元的数值。
+
+@fc5c6e9a7157
+如果 _cx_ &lt; _cy_，返回 *true*。
+
+@f1d3799cdcbd
+如果 _cx_ > _cy_，返回 *false*。
+
+@689e1b2b942a
+如果 _lx_ &lt; _ly_，返回 *true*。
+
+@9b3a1d7c3c69
+如果 _px_ 是 BigInt 且 _py_ 是 String，则
+
+@2a59ec903073
+令 _ny_ 为 StringToBigInt(_py_)。
+
+@bfa8db9c0e17
+如果 _ny_ 是 *undefined*，返回 *undefined*。
+
+@f0dfbf53f8db
+返回 BigInt::lessThan(_px_, _ny_)。
+
+@c12a5c3d3397
+如果 _px_ 是 String 且 _py_ 是 BigInt，则
+
+@c425191e4d62
+令 _nx_ 为 StringToBigInt(_px_)。
+
+@f40732d10160
+如果 _nx_ 是 *undefined*，返回 *undefined*。
+
+@c05356dcf6a4
+返回 BigInt::lessThan(_nx_, _py_)。
+
+@8fcd7a85735d
+注：因为 _px_ 和 _py_ 是原始值，求值顺序无关紧要。
+
+@87f507aa7789
+令 _nx_ 为 ? <emu-meta suppress-effects="user-code">ToNumeric(_px_)</emu-meta>。
+
+@d57ffd3dc7af
+令 _ny_ 为 ? <emu-meta suppress-effects="user-code">ToNumeric(_py_)</emu-meta>。
+
+@2a93b649e3b2
+如果 SameType(_nx_, _ny_) 是 *true*，则
+
+@58086d42ea89
+如果 _nx_ 是 Number，返回 Number::lessThan(_nx_, _ny_)。
+
+@f6a349b681b2
+断言：_nx_ 是 BigInt。
+
+@d27e58d5e077
+返回 BigInt::lessThan(_nx_, _ny_)。
+
+@ad64a4270724
+断言：_nx_ 是 BigInt 且 _ny_ 是 Number，或者 _nx_ 是 Number 且 _ny_ 是 BigInt。
+
+@8747b5e1a88f
+如果 _nx_ 是 *NaN* 或 _ny_ 是 *NaN*，返回 *undefined*。
+
+@55e03b26e18d
+如果 _nx_ 是 *-∞*<sub>𝔽</sub> 或 _ny_ 是 *+∞*<sub>𝔽</sub>，返回 *true*。
+
+@5ddbac82014f
+如果 _nx_ 是 *+∞*<sub>𝔽</sub> 或 _ny_ 是 *-∞*<sub>𝔽</sub>，返回 *false*。
+
+@46c6eb1e7903
+如果 ℝ(_nx_) &lt; ℝ(_ny_)，返回 *true*。
+
+@8b6244817880
+步骤 <emu-xref href="#step-arc-string-check"></emu-xref> 与处理加法运算符 `+`（<emu-xref href="#sec-applystringornumericbinaryoperator"></emu-xref>）的算法中的步骤 <emu-xref href="#step-binary-op-string-check"></emu-xref> 的区别在于，前者使用逻辑与运算而不是逻辑或运算。
+
+@28438aa16460
+String 的比较使用对 UTF-16 码元值序列的简单字典序排序，不会尝试使用 Unicode 规范中定义的更复杂、面向语义的字符或字符串相等性及排序规则。因此，根据 Unicode 标准规范等价但不处于同一规范化形式的 String 值可能会比较为不相等。另请注意，对于包含代理对的 String，按<em>码元</em>的字典序排序不同于按<em>码点</em>的排序。
+
+@83b53adf3ad7
+它为 `==` 运算符提供语义。
+
+@a414dcb531b6
+如果 SameType(_x_, _y_) 是 *true*，则
+
+@314a9127a842
+返回 IsStrictlyEqual(_x_, _y_)。
+
+@a96c8fced583
+如果 _x_ 是 *null* 且 _y_ 是 *undefined*，返回 *true*。
+
+@e5e624f6061c
+如果 _x_ 是 *undefined* 且 _y_ 是 *null*，返回 *true*。
+
+@596c66b63c08
+如果 _x_ 是 Object、_x_ 具有 [[IsHTMLDDA]] 内部槽，且 _y_ 是 *undefined* 或 *null*，返回 *true*。
+
+@6d2ec9113a70
+如果 _x_ 是 *undefined* 或 *null*、_y_ 是 Object，且 _y_ 具有 [[IsHTMLDDA]] 内部槽，返回 *true*。
+
+@55fac456b46d
+如果 _x_ 是 Number 且 _y_ 是 String，返回 ! IsLooselyEqual(_x_, ! ToNumber(_y_))。
+
+@c98e1d5b9d5e
+如果 _x_ 是 String 且 _y_ 是 Number，返回 ! IsLooselyEqual(! ToNumber(_x_), _y_)。
+
+@4a4d75620f28
+如果 _x_ 是 BigInt 且 _y_ 是 String，则
+
+@9af9cca451cb
+令 _n_ 为 StringToBigInt(_y_)。
+
+@b5867e0385c1
+如果 _n_ 是 *undefined*，返回 *false*。
+
+@4f921a3f4fed
+返回 ! IsLooselyEqual(_x_, _n_)。
+
+@37d04341ecaf
+如果 _x_ 是 String 且 _y_ 是 BigInt，返回 ! IsLooselyEqual(_y_, _x_)。
+
+@4bf4b7a1e0ac
+如果 _x_ 是 Boolean，返回 ? IsLooselyEqual(! ToNumber(_x_), _y_)。
+
+@95a94a81b0d5
+如果 _y_ 是 Boolean，返回 ? IsLooselyEqual(_x_, ! ToNumber(_y_))。
+
+@483f36159f3e
+如果 _x_ 是 String、Number、BigInt 或 Symbol 之一且 _y_ 是 Object，返回 ! IsLooselyEqual(_x_, ? ToPrimitive(_y_))。
+
+@19624d82f701
+如果 _x_ 是 Object 且 _y_ 是 String、Number、BigInt 或 Symbol 之一，返回 ! IsLooselyEqual(? ToPrimitive(_x_), _y_)。
+
+@2411b9c61bcf
+如果 _x_ 是 BigInt 且 _y_ 是有限 Number，或者 _x_ 是有限 Number 且 _y_ 是 BigInt，则
+
+@c1702a5a74c5
+它为 `===` 运算符提供语义。
+
+@bbe4e51614ef
+返回 Number::equal(_x_, _y_)。
+
+@b671f0fb657d
+本算法与 SameValue 算法的区别在于它对带符号零和 NaN 的处理方式。
+
+@b8d275d68685
+对象操作
+
+@eb6d23dd5e9d
+它是通过算法创建的所有 ECMAScript 对象（包括普通对象和奇异对象）的来源。它提取出创建所有对象的公共步骤，集中管理对象创建。
+
+@edd6ebb7b451
+将 _internalSlotsList_ 设为 _internalSlotsList_ 与 « [[PrivateElements]] » 的列表拼接。
+
+@15cb27c3e190
+令 _obj_ 为一个新创建的对象，为 _internalSlotsList_ 中的每个名称各配一个内部槽。
+
+@5b3fef37fc2b
+注：如 <emu-xref href="#sec-object-internal-methods-and-internal-slots" title></emu-xref> 所述，除非另有规定，每个此类内部槽的初始值为 *undefined*。
+
+@a67b0a06cde6
+将 _obj_.[[PrivateElements]] 设为一个新的空列表。
+
+@9178cae89760
+将 _obj_ 的基本内部方法设为 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中规定的默认普通对象定义。
+
+@16c40c52da8e
+断言：如果调用者不会同时覆盖 _obj_ 的 [[GetPrototypeOf]] 和 [[SetPrototypeOf]] 基本内部方法，则 _internalSlotsList_ 包含 [[Prototype]]。
+
+@c42abbf7ca9c
+断言：如果调用者不会同时覆盖 _obj_ 的 [[SetPrototypeOf]]、[[IsExtensible]] 和 [[PreventExtensions]] 全部三个基本内部方法，则 _internalSlotsList_ 包含 [[Extensible]]。
+
+@a27f2f3b09d8
+如果 _internalSlotsList_ 包含 [[Extensible]]，将 _obj_.[[Extensible]] 设为 *true*。
+
+@2e70127653a3
+在本规范中，奇异对象是在诸如 ArrayCreate 和 BoundFunctionCreate 等抽象操作中创建的：先调用 MakeBasicObject 获得一个基础对象，然后覆盖该对象的部分或全部内部方法。为了封装奇异对象的创建过程，绝不在这些操作之外修改对象的基本内部方法。
+
+@8cc6659e88a2
+它用于检索对象特定属性的值。
+
+@f3dd88cc2933
+返回 ? <emu-meta effects="user-code">_obj_.[[Get]](_propertyKey_, _obj_)</emu-meta>。
+
+@e428a9274783
+它用于检索 ECMAScript 语言值特定属性的值。如果该值不是对象，则使用适合该值类型的包装对象执行属性查找。
+
+@7861ac0c78eb
+令 _obj_ 为 ? ToObject(_value_)。
+
+@637cd43dbd0c
+返回 ? <emu-meta effects="user-code">_obj_.[[Get]](_propertyKey_, _value_)</emu-meta>。
+
+@b45fd746e0da
+它用于设置对象特定属性的值。_value_ 是该属性的新值。
+
+@39e040b41def
+令 _success_ 为 ? <emu-meta effects="user-code">_obj_.[[Set]](_propertyKey_, _value_, _obj_)</emu-meta>。
+
+@e392e023c8ff
+如果 _success_ 是 *false* 且 _throw_ 是 *true*，抛出 *TypeError* 异常。
+
+@e267e2b26fba
+它用于创建对象的新自有属性。
+
+@f89e67dabf74
+令 _newDesc_ 为 PropertyDescriptor { [[Value]]: _value_, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: *true* }。
+
+@ce3f47d63b5c
+返回 ? <emu-meta effects="user-code">_obj_.[[DefineOwnProperty]](_propertyKey_, _newDesc_)</emu-meta>。
+
+@3aad3a04b78d
+本抽象操作创建一个属性，其特性设置为与 ECMAScript 语言赋值运算符创建属性相同的默认值。通常该属性原先并不存在。如果它已经存在且不可配置，或者如果 _obj_ 不可扩展，则 [[DefineOwnProperty]] 将返回 *false*。
+
+@92a2546ed6f8
+它用于创建对象的新自有属性。如果无法执行请求的属性更新，则抛出 *TypeError* 异常。
+
+@69f789b99090
+令 _success_ 为 ? CreateDataProperty(_obj_, _propertyKey_, _value_)。
+
+@76e081a2fca5
+如果 _success_ 是 *false*，抛出 *TypeError* 异常。
+
+@ab78b55e4b37
+本抽象操作创建一个属性，其特性设置为与 ECMAScript 语言赋值运算符创建属性相同的默认值。通常该属性原先并不存在。如果它已经存在且不可配置，或者如果 _obj_ 不可扩展，则 [[DefineOwnProperty]] 将返回 *false*，导致本操作抛出 *TypeError* 异常。
+
+@a80c4a881624
+它用于创建普通对象的新不可枚举自有属性。
+
+@517350624126
+断言：_obj_ 是一个没有不可配置属性的普通可扩展对象。
+
+@bc9e1bf2aadb
+令 _newDesc_ 为 PropertyDescriptor { [[Value]]: _value_, [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@8a23e8e8eee9
+执行 ! DefinePropertyOrThrow(_obj_, _propertyKey_, _newDesc_)。
+
+@055ec924b765
+本抽象操作创建一个属性，其特性除了不可枚举外，与 ECMAScript 语言赋值运算符创建属性所用的默认值相同。通常该属性原先并不存在。即使它已经存在，DefinePropertyOrThrow 也保证正常完成。
+
+@791a63428c63
+它用于调用对象的 [[DefineOwnProperty]] 内部方法，如果无法执行请求的属性更新则抛出 *TypeError* 异常。
+
+@27b4a2616c9f
+令 _success_ 为 ? <emu-meta effects="user-code">_obj_.[[DefineOwnProperty]](_propertyKey_, _propertyDesc_)</emu-meta>。
+
+@617ff116e1dd
+它用于移除对象的特定自有属性。如果该属性不可配置，则抛出异常。
+
+@31e5aa5190c5
+令 _success_ 为 ? <emu-meta effects="user-code">_obj_.[[Delete]](_propertyKey_)</emu-meta>。
+
+@d3c455c6118a
+它用于获取 ECMAScript 语言值中预期值为函数的特定属性的值。
+
+@54f80e0631b7
+令 _func_ 为 ? GetV(_value_, _propertyKey_)。
+
+@307ece07de2e
+如果 _func_ 是 *undefined* 或 *null*，返回 *undefined*。
+
+@2d83955f8788
+如果 IsCallable(_func_) 是 *false*，抛出 *TypeError* 异常。
+
+@df071c8f60f2
+返回 _func_。
+
+@41b8f752f72b
+它用于确定对象是否具有指定属性键的属性。该属性可以是自有属性或继承属性。
+
+@97dc3cffaba0
+返回 ? <emu-meta effects="user-code">_obj_.[[HasProperty]](_propertyKey_)</emu-meta>。
+
+@1f043e1e44b3
+它用于确定对象是否具有指定属性键的自有属性。
+
+@c75c683760ef
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@29cef5556c13
+如果 _propertyDesc_ 是 *undefined*，返回 *false*。
+
+@f27c03b6be56
+它用于调用函数对象的 [[Call]] 内部方法。_func_ 是函数对象，_thisValue_ 是作为 [[Call]] 的 *this* 值的 ECMAScript 语言值，_argList_ 是传给该内部方法对应参数的值。如果未传入 _argList_，则使用一个新的空列表作为其值。
+
+@b81e1da4f612
+如果 _argList_ 未传入，将 _argList_ 设为一个新的空列表。
+
+@5be372fe1947
+返回 ? <emu-meta effects="user-code">_func_.[[Call]](_thisValue_, _argList_)</emu-meta>。
+
+@853db92ee763
+它用于调用函数对象的 [[Construct]] 内部方法。_argList_ 和 _newTarget_ 是传给该内部方法对应参数的值。如果未传入 _argList_，则使用一个新的空列表作为其值。如果未传入 _newTarget_，则使用 _ctor_ 作为其值。
+
+@fb7e142a70a2
+如果 _newTarget_ 未传入，将 _newTarget_ 设为 _ctor_。
+
+@875042c9551e
+返回 ? <emu-meta effects="user-code">_ctor_.[[Construct]](_argList_, _newTarget_)</emu-meta>。
+
+@17ff983c5d6c
+如果未传入 _newTarget_，本操作等价于：`new F(...argumentsList)`
+
+@b7b080748b32
+它用于固定对象的自有属性集合。
+
+@138993918a1d
+令 _status_ 为 ? _obj_.[[PreventExtensions]]()。
+
+@e02273682223
+如果 _status_ 是 *false*，返回 *false*。
+
+@3b9604052457
+令 _keys_ 为 ? _obj_.[[OwnPropertyKeys]]()。
+
+@be49be99c008
+如果 _level_ 是 ~sealed~，则
+
+@98ec3a9e8ec0
+对于 _keys_ 中的每个元素 _key_，执行
+
+@beefbed4c473
+执行 ? DefinePropertyOrThrow(_obj_, _key_, PropertyDescriptor { [[Configurable]]: *false* })。
+
+@dc22b901824a
+断言：_level_ 是 ~frozen~。
+
+@869f91813fd9
+令 _currentDesc_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_key_)</emu-meta>。
+
+@9fc7f4aa8c50
+如果 _currentDesc_ 不是 *undefined*，则
+
+@d5e4c706c40c
+如果 IsAccessorDescriptor(_currentDesc_) 是 *true*，则
+
+@0e1366b10684
+令 _propertyDesc_ 为 PropertyDescriptor { [[Configurable]]: *false* }。
+
+@7c205993e398
+令 _propertyDesc_ 为 PropertyDescriptor { [[Configurable]]: *false*, [[Writable]]: *false* }。
+
+@3c9b6aa63850
+执行 ? DefinePropertyOrThrow(_obj_, _key_, _propertyDesc_)。
+
+@de9d7bb5ea0b
+它用于确定对象的自有属性集合是否已固定。
+
+@70f729d09155
+令 _extensible_ 为 ? IsExtensible(_obj_)。
+
+@b2576c15e4cd
+如果 _extensible_ 是 *true*，返回 *false*。
+
+@68fb232df5d4
+注：如果对象是可扩展的，则不会检查其任何属性。
+
+@b71f14cf7d79
+如果 _currentDesc_.[[Configurable]] 是 *true*，返回 *false*。
+
+@5effa52ec919
+如果 _level_ 是 ~frozen~ 且 IsDataDescriptor(_currentDesc_) 是 *true*，则
+
+@f5e31cad4a42
+如果 _currentDesc_.[[Writable]] 是 *true*，返回 *false*。
+
+@f9827ad2bbc9
+它用于创建一个元素由 _elements_ 提供的 Array。
+
+@b9b70d90dbe6
+令 _array_ 为 ! ArrayCreate(0)。
+
+@eafd3b2fb297
+对于 _elements_ 中的每个元素 _element_，执行
+
+@3c5c2efb389d
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_n_)), _element_)。
+
+@1dbf0911a151
+将 _n_ 设为 _n_ + 1。
+
+@bfc30a2e9b84
+返回 _array_。
+
+@ba90be8022d9
+它返回类数组对象 *"length"* 属性的值。
+
+@9de39cfe9e6b
+返回 ℝ(? ToLength(? Get(_obj_, *"length"*)))。
+
+@fb287bfe6e91
+<i>类数组对象</i>（array-like object）是指使本操作返回正常完成的任意对象。
+
+@592ed019589e
+通常，类数组对象还会拥有一些以整数索引为名的属性。不过，这不是该定义的要求。
+
+@88e2a9ee1020
+Array 和 String 对象都是类数组对象的例子。
+
+@412b3e136179
+它用于创建一个列表值，其元素由 _obj_ 的索引属性提供。_validElementTypes_ 指示允许作为元素的值类型。
+
+@b82a77729876
+如果 _validElementTypes_ 未传入，将 _validElementTypes_ 设为 ~any~。
+
+@4783e3f23bc6
+令 _length_ 为 ? LengthOfArrayLike(_obj_)。
+
+@73bea6f74491
+令 _list_ 为一个新的空列表。
+
+@3ac2c3086a14
+令 _index_ 为 0。
+
+@3f257b76e44f
+重复，当 _index_ &lt; _length_ 时，
+
+@df676ef847c8
+令 _indexName_ 为 ! ToString(𝔽(_index_))。
+
+@dec64c2e499f
+令 _next_ 为 ? Get(_obj_, _indexName_)。
+
+@33799a4940d3
+如果 _validElementTypes_ 是 ~property-key~ 且 _next_ 不是属性键，抛出 *TypeError* 异常。
+
+@1ce1f8307f5a
+将 _next_ 追加到 _list_。
+
+@0984d5a1ba74
+将 _index_ 设为 _index_ + 1。
+
+@ae59f0b7783d
+返回 _list_。
+
+@93d90bf97eab
+它用于调用 ECMAScript 语言值的方法属性。_value_ 既作为该属性的查找起点，也作为此次调用的 *this* 值。_argList_ 是传给该方法的参数值列表。如果未传入 _argList_，则使用一个新的空列表作为其值。
+
+@b7b77bb24821
+返回 ? Call(_func_, _value_, _argList_)。
+
+@8ec593c204a0
+它实现了默认算法，用于确定 _instance_ 是否继承自 _ctor_ 提供的实例对象继承路径。
+
+@fafa03987cba
+如果 IsCallable(_ctor_) 是 *false*，返回 *false*。
+
+@7b239dda4389
+如果 _ctor_ 具有 [[BoundTargetFunction]] 内部槽，则
+
+@13e921a28028
+令 _boundCtor_ 为 _ctor_.[[BoundTargetFunction]]。
+
+@3f09ed8a5d4c
+返回 ? InstanceofOperator(_instance_, _boundCtor_)。
+
+@e23b51cd2c1b
+如果 _instance_ 不是 Object，返回 *false*。
+
+@1d2a45fdc0bb
+令 _proto_ 为 ? Get(_ctor_, *"prototype"*)。
+
+@a359627b8da7
+如果 _proto_ 不是 Object，抛出 *TypeError* 异常。
+
+@0e48439cead3
+重复，
+
+@098a5c9c400d
+将 _instance_ 设为 ? <emu-meta effects="user-code">_instance_.[[GetPrototypeOf]]()</emu-meta>。
+
+@67da00ea491a
+如果 _instance_ 是 *null*，返回 *false*。
+
+@c7ece098a561
+如果 SameValue(_proto_, _instance_) 是 *true*，返回 *true*。
+
+@05dfd2539d2c
+它用于检索应当用来创建派生自 _obj_ 的新对象的构造函数。如果从 _obj_ 出发找不到构造函数的 %Symbol.species% 属性，则使用 _defaultCtor_ 作为构造函数。
+
+@2b96ce39d2f2
+令 _ctor_ 为 ? Get(_obj_, *"constructor"*)。
+
+@03be5b64bace
+如果 _ctor_ 是 *undefined*，返回 _defaultCtor_。
+
+@836fe8912acc
+如果 _ctor_ 不是 Object，抛出 *TypeError* 异常。
+
+@882085ff25b9
+令 _species_ 为 ? Get(_ctor_, %Symbol.species%)。
+
+@269664a8bc14
+如果 _species_ 是 *undefined* 或 *null*，返回 _defaultCtor_。
+
+@cdb841db691d
+如果 IsConstructor(_species_) 是 *true*，返回 _species_。
+
+@252dcae76d1e
+令 _ownKeys_ 为 ? <emu-meta effects="user-code">_obj_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@ef75412bb605
+令 _results_ 为一个新的空列表。
+
+@3f0f784f3034
+对于 _ownKeys_ 中的每个元素 _key_，执行
+
+@ed7eebb88069
+如果 _key_ 是 String，则
+
+@5e440d874050
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_key_)</emu-meta>。
+
+@37573368b72a
+如果 _propertyDesc_ 不是 *undefined* 且 _propertyDesc_.[[Enumerable]] 是 *true*，则
+
+@1280e9c2e7a8
+如果 _kind_ 是 ~key~，则
+
+@4fef47590b7b
+将 _key_ 追加到 _results_。
+
+@d4a97e42969b
+令 _value_ 为 ? Get(_obj_, _key_)。
+
+@30c671283bf6
+如果 _kind_ 是 ~value~，则
+
+@36b2461968ee
+将 _value_ 追加到 _results_。
+
+@aaa15c7135ff
+断言：_kind_ 是 ~key+value~。
+
+@192538b4ffb9
+令 _entry_ 为 CreateArrayFromList(« _key_, _value_ »)。
+
+@b41076d1c397
+将 _entry_ 追加到 _results_。
+
+@6f43e778cb2c
+返回 _results_。
+
+@cc0fb816729d
+如果 _func_ 具有 [[Realm]] 内部槽，则
+
+@5fb36e97c38e
+返回 _func_.[[Realm]]。
+
+@ccdf1a8dd058
+如果 _func_ 是绑定函数奇异对象，则
+
+@33fde157c44e
+令 _boundTargetFunc_ 为 _func_.[[BoundTargetFunction]]。
+
+@60050b42611b
+返回 ? GetFunctionRealm(_boundTargetFunc_)。
+
+@4a2938cc0480
+如果 _func_ 是 Proxy 奇异对象，则
+
+@2b10bd33a1f4
+执行 ? ValidateNonRevokedProxy(_func_)。
+
+@0b18f74b14d8
+令 _proxyTarget_ 为 _func_.[[ProxyTarget]]。
+
+@9b15d0a202fb
+断言：_proxyTarget_ 是函数对象。
+
+@99efc533d3c4
+返回 ? GetFunctionRealm(_proxyTarget_)。
+
+@119269403358
+返回当前的 Realm 记录（Realm Record）。
+
+@cc9fe659c97a
+只有当 _func_ 是不具有 [[Realm]] 内部槽的非标准函数奇异对象时，才会到达步骤 <emu-xref href="#step-getfunctionrealm-default-return"></emu-xref>。
+
+@f9ed9bbe0ca3
+如果 _source_ 是 *undefined* 或 *null*，返回 ~unused~。
+
+@716e43949ae3
+令 _from_ 为 ! ToObject(_source_)。
+
+@ecdd43f9b2f5
+令 _keys_ 为 ? <emu-meta effects="user-code">_from_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@6b2d8a69c9b3
+对于 _keys_ 中的每个元素 _nextKey_，执行
+
+@25fd30dadcc7
+令 _excluded_ 为 *false*。
+
+@06d503bf792d
+对于 _excludedItems_ 中的每个元素 _element_，执行
+
+@acd2231c8913
+如果 SameValue(_element_, _nextKey_) 是 *true*，则
+
+@b8a347aacb47
+将 _excluded_ 设为 *true*。
+
+@47517d99bd1c
+如果 _excluded_ 是 *false*，则
+
+@7375836f6e74
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_from_.[[GetOwnProperty]](_nextKey_)</emu-meta>。
+
+@935cfbaa8d15
+令 _propertyValue_ 为 ? Get(_from_, _nextKey_)。
+
+@8618e6b5a064
+执行 ! CreateDataPropertyOrThrow(_target_, _nextKey_, _propertyValue_)。
+
+@58720455e126
+此处传入的目标总是一个新创建的对象，在抛出错误的情况下无法被直接访问。
+
+@17ec61e53e69
+如果 _obj_.[[PrivateElements]] 包含满足 _entry_.[[Key]] 为 _privateName_ 的 PrivateElement _entry_，则
+
+@1f85c38d74e1
+返回 _entry_。
+
+@41084a68caa8
+返回 ~empty~。
+
+@d0c42820ffd7
+如果宿主是 Web 浏览器，则
+
+@4b82527d44ff
+执行 ? HostEnsureCanAddPrivateElement(_obj_)。
+
+@bda48ed6ba9d
+令 _entry_ 为 PrivateElementFind(_obj_, _privateName_)。
+
+@fea178d0564f
+如果 _entry_ 不是 ~empty~，抛出 *TypeError* 异常。
+
+@974c136fab6f
+将 PrivateElement { [[Key]]: _privateName_, [[Kind]]: ~field~, [[Value]]: _value_ } 追加到 _obj_.[[PrivateElements]]。
+
+@bf1abe71074b
+断言：_method_.[[Kind]] 是 ~method~ 或 ~accessor~。
+
+@be6bc8ad35dd
+令 _entry_ 为 PrivateElementFind(_obj_, _method_.[[Key]])。
+
+@41ec0d992c51
+将 _method_ 追加到 _obj_.[[PrivateElements]]。
+
+@f40d66d28fac
+私有方法和访问器的值在各实例之间共享。本操作不会创建方法或访问器的新副本。
+
+@3ce3c33549cc
+它允许宿主环境阻止向特定的宿主定义奇异对象添加私有元素。
+
+@473e3b784f7a
+HostEnsureCanAddPrivateElement 的实现必须符合以下要求：
+
+@dc2066e97ea9
+如果 _obj_ 不是宿主定义的奇异对象，本抽象操作必须返回 NormalCompletion(~unused~) 且不执行其他步骤。
+
+@085c6eacedd4
+使用相同参数对本抽象操作进行的任意两次调用必须返回同一种类的完成记录。
+
+@d9cf81b89715
+HostEnsureCanAddPrivateElement 的默认实现是返回 NormalCompletion(~unused~)。
+
+@55f7a9d10377
+本抽象操作仅由作为 Web 浏览器的 ECMAScript 宿主调用。
+
+@a406950b9089
+如果 _entry_ 是 ~empty~，抛出 *TypeError* 异常。
+
+@072c4464e6f5
+如果 _entry_.[[Kind]] 是 ~field~ 或 ~method~，则
+
+@a6f5400b0c50
+返回 _entry_.[[Value]]。
+
+@9e537b46ddf9
+断言：_entry_.[[Kind]] 是 ~accessor~。
+
+@aff863952c71
+如果 _entry_.[[Getter]] 是 *undefined*，抛出 *TypeError* 异常。
+
+@8de819aea958
+令 _getter_ 为 _entry_.[[Getter]]。
+
+@277eab039131
+返回 ? Call(_getter_, _obj_)。
+
+@3d6d7b1885bc
+如果 _entry_.[[Kind]] 是 ~method~，抛出 *TypeError* 异常。
+
+@5164c3e47a86
+如果 _entry_.[[Kind]] 是 ~field~，则
+
+@8c9ddf6a31f5
+将 _entry_.[[Value]] 设为 _value_。
+
+@0eae8dd1e31e
+如果 _entry_.[[Setter]] 是 *undefined*，抛出 *TypeError* 异常。
+
+@eecaf8a96afc
+令 _setter_ 为 _entry_.[[Setter]]。
+
+@7676fa7bcf67
+执行 ? Call(_setter_, _obj_, « _value_ »)。
+
+@dcfae95310fb
+令 _fieldName_ 为 _fieldRecord_.[[Name]]。
+
+@cc30dec744e0
+令 _initializer_ 为 _fieldRecord_.[[Initializer]]。
+
+@211a8c597818
+如果 _initializer_ 不是 ~empty~，则
+
+@85e3b02f2c2d
+令 _initValue_ 为 ? Call(_initializer_, _receiver_)。
+
+@eafb0109595f
+令 _initValue_ 为 *undefined*。
+
+@3aff8e66b6f8
+如果 _fieldName_ 是私有名，则
+
+@079f7d301f57
+执行 ? PrivateFieldAdd(_receiver_, _fieldName_, _initValue_)。
+
+@5c67704cb257
+断言：_fieldName_ 是属性键。
+
+@cd5bc528ac45
+执行 ? CreateDataPropertyOrThrow(_receiver_, _fieldName_, _initValue_)。
+
+@0e8362cf3fe9
+令 _methods_ 为 _ctor_.[[PrivateMethods]]。
+
+@3c1b4ffcbd9f
+对于 _methods_ 中的每个 PrivateElement _method_，执行
+
+@56cd6921f643
+执行 ? PrivateMethodOrAccessorAdd(_obj_, _method_)。
+
+@6c89d9b6e108
+令 _fields_ 为 _ctor_.[[Fields]]。
+
+@cca29460f049
+对于 _fields_ 中的每个元素 _fieldRecord_，执行
+
+@4fbc56ba8a46
+执行 ? DefineField(_obj_, _fieldRecord_)。
+
+@194db93c9f10
+对于 _groups_ 中的每个 Record { [[Key]], [[Elements]] } _group_，执行
+
+@dd827a59726d
+如果 SameValue(_group_.[[Key]], _key_) 是 *true*，则
+
+@4fc2a46a2dbf
+断言：_groups_ 中恰好有一个元素满足此条件。
+
+@b662f2985f82
+将 _value_ 追加到 _group_.[[Elements]]。
+
+@a00a5a586385
+令 _group_ 为 Record { [[Key]]: _key_, [[Elements]]: « _value_ » }。
+
+@c3614484c750
+将 _group_ 追加到 _groups_。
+
+@28788042ec7a
+执行 ? RequireObjectCoercible(_items_)。
+
+@43ea28823478
+如果 IsCallable(_callback_) 是 *false*，抛出 *TypeError* 异常。
+
+@3122200adadc
+令 _groups_ 为一个新的空列表。
+
+@24b5270932b5
+令 _iteratorRecord_ 为 ? GetIterator(_items_, ~sync~)。
+
+@8a08e56ed7f7
+如果 _k_ ≥ 2<sup>53</sup> - 1，则
+
+@0a9dab902f6d
+令 _error_ 为 ThrowCompletion(一个新创建的 *TypeError* 对象)。
+
+@9a0f6db0a549
+返回 ? IteratorClose(_iteratorRecord_, _error_)。
+
+@7b83a797e7c5
+令 _next_ 为 ? IteratorStepValue(_iteratorRecord_)。
+
+@a5ef64e83607
+如果 _next_ 是 ~done~，则
+
+@05cd21e58940
+返回 _groups_。
+
+@a8f20ce690c6
+令 _value_ 为 _next_。
+
+@1d749cb66664
+令 _key_ 为 Completion(Call(_callback_, *undefined*, « _value_, 𝔽(_k_) »))。
+
+@3457d7219b8e keep
+
+@d26873a1c747
+如果 _keyCoercion_ 是 ~property~，则
+
+@bc19d2f31b22
+将 _key_ 设为 Completion(ToPropertyKey(_key_))。
+
+@49156b750983
+断言：_keyCoercion_ 是 ~collection~。
+
+@4640f6d7b6cd
+将 _key_ 设为 CanonicalizeKeyedCollectionKey(_key_)。
+
+@6579744382ce
+执行 AddValueToKeyedGroup(_groups_, _key_, _value_)。
+
+@80398c573c4f
+将 _k_ 设为 _k_ + 1。
+
+@56320dfbe3ea
+如果 _options_ 是 *undefined*，则
+
+@ef6953c39073
+返回 OrdinaryObjectCreate(*null*)。
+
+@f8f2e34227ac
+如果 _options_ 是 Object，则
+
+@3f665e34ba34
+返回 _options_。
+
+@4f2e2abb0de2
+令 _value_ 为 ? Get(_options_, _propertyKey_)。
+
+@55c6f17bf81e
+如果 _value_ 是 *undefined*，则
+
+@306d6aa09111
+如果 _defaultValue_ 是 ~required~，抛出 *TypeError* 异常。
+
+@a9807e3a24b6
+返回 _defaultValue_。
+
+@a701240cabc6
+如果 _typeMismatchHandling_ 是 ~reject~ 且 _value_ 不是 Boolean，抛出 *TypeError* 异常。
+
+@01c81a7a5b19
+返回 ToBoolean(_value_)。
+
+@ba2b04e2082d
+返回 ? ValidateStringOption(_value_, _typeMismatchHandling_, _allowedValues_, _defaultValue_)。
+
+@97969b8c1e75
+如果 _typeMismatchHandling_ 是 ~reject~ 且 _value_ 不是 String，抛出 *TypeError* 异常。
+
+@40bab703948f
+将 _value_ 设为 ? ToString(_value_)。
+
+@4c7e5dca5390
+如果 _allowedValues_ 不是 ~any~ 且 _allowedValues_ 不包含 _value_，则
+
+@3b77a8edf1c6
+如果 _typeMismatchHandling_ 是 ~reject~，抛出 *TypeError* 异常。
+
+@805fed7b07b3
+否则，抛出 *RangeError* 异常。
+
+@7f77e14c7deb
+返回 _value_。
+
+@cbef3a318eaa
+如果 _thisValue_ 不是 Object，则
+
+@73f705d7dd9d
+如果 SameValue(_thisValue_, _home_) 是 *true*，则
+
+@23e3c673aa51
+注：此处抛出异常模拟了严格模式代码中对 _home_ 对象上不可写数据属性的赋值行为。
+
+@489dcc71e73a
+令 _propertyDesc_ 为 ? _thisValue_.[[GetOwnProperty]](_propertyKey_)。
+
+@3b92006389d8
+如果 _propertyDesc_ 是 *undefined*，则
+
+@dbcb0cba10e4
+执行 ? CreateDataPropertyOrThrow(_thisValue_, _propertyKey_, _value_)。
+
+@380fbf48dcee
+执行 ? Set(_thisValue_, _propertyKey_, _value_, *true*)。
+
+@886089ff7830
+迭代器对象操作
+
+@080b86de43b1
+参见公共迭代接口（<emu-xref href="#sec-iteration"></emu-xref>）。
+
+@b262ed361949
+Iterator Record
+
+@226ade5972db
+<i>Iterator Record</i>（迭代器记录）是一种用于封装迭代器或异步迭代器及其 `next` 方法的记录。
+
+@37a0b0a43d99
+Iterator Record 具有 <emu-xref href="#table-iterator-record-fields"></emu-xref> 中列出的字段。
+
+@6f58032fdcbb
+Iterator Record 字段
+
+@a0cbfac0d2b7
+Object
+
+@9e2eaa592bbd
+符合迭代器接口或异步迭代器接口的对象。
+
+@e46d57cc2254
+[[Iterator]] 对象的 `next` 方法。
+
+@052cdc20a662
+迭代器是否已完成或已关闭。
+
+@d105fb5bda2b
+令 _nextMethod_ 为 ? Get(_obj_, *"next"*)。
+
+@5d47aeafe68b
+令 _iteratorRecord_ 为 Iterator Record { [[Iterator]]: _obj_, [[NextMethod]]: _nextMethod_, [[Done]]: *false* }。
+
+@137dfa1ec84d
+返回 _iteratorRecord_。
+
+@a36bf201fdfa
+令 _iterator_ 为 ? Call(_method_, _obj_)。
+
+@868d4bd8146a
+如果 _iterator_ 不是 Object，抛出 *TypeError* 异常。
+
+@2ab5c550e484
+返回 ? GetIteratorDirect(_iterator_)。
+
+@b1383751c431
+如果 _kind_ 是 ~async~，则
+
+@36dfe3d637f5
+令 _method_ 为 ? GetMethod(_obj_, %Symbol.asyncIterator%)。
+
+@f2905a10b0b4
+如果 _method_ 是 *undefined*，则
+
+@2b73dd538f73
+令 _syncMethod_ 为 ? GetMethod(_obj_, %Symbol.iterator%)。
+
+@94c00a122bc3
+如果 _syncMethod_ 是 *undefined*，抛出 *TypeError* 异常。
+
+@1a56cea2cea1
+令 _syncIteratorRecord_ 为 ? GetIteratorFromMethod(_obj_, _syncMethod_)。
+
+@96934267305a
+返回 CreateAsyncFromSyncIterator(_syncIteratorRecord_)。
+
+@0442657e56e9
+令 _method_ 为 ? GetMethod(_obj_, %Symbol.iterator%)。
+
+@f11b0d24c8ba
+如果 _method_ 是 *undefined*，抛出 *TypeError* 异常。
+
+@bf840d9ef6d4
+返回 ? GetIteratorFromMethod(_obj_, _method_)。
+
+@d54664028fa8
+如果 _obj_ 不是 Object，则
+
+@231251e07acf
+如果 _primitiveHandling_ 是 ~reject-primitives~，抛出 *TypeError* 异常。
+
+@a8252428e512
+断言：_primitiveHandling_ 是 ~iterate-string-primitives~。
+
+@1036735ef570
+如果 _obj_ 不是 String，抛出 *TypeError* 异常。
+
+@918d9ee1c9de
+令 _iterator_ 为 _obj_。
+
+@2841720a4918
+如果 _value_ 未传入，则
+
+@dff148c86d23
+令 _result_ 为 Completion(Call(_iteratorRecord_.[[NextMethod]], _iteratorRecord_.[[Iterator]]))。
+
+@6d6cb0bd63ad
+令 _result_ 为 Completion(Call(_iteratorRecord_.[[NextMethod]], _iteratorRecord_.[[Iterator]], « _value_ »))。
+
+@94653e1793ed
+如果 _result_ 是抛出完成，则
+
+@c413947f39ca
+将 _iteratorRecord_.[[Done]] 设为 *true*。
+
+@4ff22009db1d
+返回 ? _result_。
+
+@4218ceebfb40
+将 _result_ 设为 ! _result_。
+
+@412940fc77e1
+如果 _result_ 不是 Object，则
+
+@8bf18cfd7eab
+返回 _result_。
+
+@f13074c24157
+返回 ToBoolean(? Get(_iteratorResult_, *"done"*))。
+
+@aca60f7b8ff3
+返回 ? Get(_iteratorResult_, *"value"*)。
+
+@3eba0bdcc8ad
+它通过调用 _iteratorRecord_.[[NextMethod]] 向 _iteratorRecord_.[[Iterator]] 请求下一个值，如果迭代器已到达末尾则返回 ~done~，如果还有下一个值可用则返回 IteratorResult 对象。
+
+@cd368194f7b1
+令 _result_ 为 ? IteratorNext(_iteratorRecord_)。
+
+@b9671e48ee5a
+令 _done_ 为 Completion(IteratorComplete(_result_))。
+
+@8f8d7ac300d4
+如果 _done_ 是抛出完成，则
+
+@fd14ad4c6303
+返回 ? _done_。
+
+@3fa34718f512
+将 _done_ 设为 ! _done_。
+
+@c37fc1ea501f
+如果 _done_ 是 *true*，则
+
+@b31368fe305b
+返回 ~done~。
+
+@098fa0365652
+它通过调用 _iteratorRecord_.[[NextMethod]] 向 _iteratorRecord_.[[Iterator]] 请求下一个值，如果迭代器已到达末尾则返回 ~done~，如果还有下一个值可用则返回 IteratorResult 对象中的值。
+
+@f483895aa1a6
+令 _result_ 为 ? IteratorStep(_iteratorRecord_)。
+
+@c5b0266b13dc
+如果 _result_ 是 ~done~，则
+
+@8d02ce50c930
+令 _value_ 为 Completion(IteratorValue(_result_))。
+
+@9d1dd0d10501
+如果 _value_ 是抛出完成，则
+
+@e602dd3ca881
+返回 ? _value_。
+
+@30c12b7e92d8
+它用于通知迭代器应当执行其到达完成状态时通常会执行的任何操作。
+
+@4fbc20cf90f8
+断言：_iteratorRecord_.[[Iterator]] 是 Object。
+
+@93c87f6eceb0
+令 _iterator_ 为 _iteratorRecord_.[[Iterator]]。
+
+@50b5545b0015
+令 _innerResult_ 为 Completion(GetMethod(_iterator_, *"return"*))。
+
+@aafa14407aee
+如果 _innerResult_ 是正常完成，则
+
+@d5d06db6c182
+令 _return_ 为 _innerResult_.[[Value]]。
+
+@66884772b1fb
+如果 _return_ 是 *undefined*，返回 ? _completion_。
+
+@6ab46716c0f1
+将 _innerResult_ 设为 Completion(Call(_return_, _iterator_))。
+
+@bc9fde544921
+如果 _completion_ 是抛出完成，返回 ? _completion_。
+
+@08409b6e5777
+如果 _innerResult_ 是抛出完成，返回 ? _innerResult_。
+
+@9d8e45efd91d
+如果 _innerResult_.[[Value]] 不是 Object，抛出 *TypeError* 异常。
+
+@f510b037a920
+对于 _iterators_ 中的每个元素 _iterator_，按列表逆序执行
+
+@8c7d502ff18e
+将 _completion_ 设为 Completion(IteratorClose(_iterator_, _completion_))。
+
+@281f9c9b7362 keep
+
+@728a073470f9
+IfAbruptCloseIterator 是使用 Iterator Record 的一组算法步骤的简写。形如下式的算法步骤：
+
+@2140794698b7 keep
+
+@5f49400a37c6
+与下式含义相同：
+
+@a484201d8939
+断言：_value_ 是一个完成记录。
+
+@b1bb59f6bd1c
+如果 _value_ 是突然完成，返回 ? IteratorClose(_iteratorRecord_, _value_)。
+
+@58a936a5a927
+将 _value_ 设为 ! _value_。
+
+@b2540404bd50 keep
+
+@79fdeef5217a
+IfAbruptCloseIterators 是使用 Iterator Record 列表的一组算法步骤的简写。形如下式的算法步骤：
+
+@08e647e71417 keep
+
+@9bd50336e031
+如果 _value_ 是突然完成，返回 ? IteratorCloseAll(_iteratorRecords_, _value_)。
+
+@4a3e94512978
+它用于通知异步迭代器应当执行其到达完成状态时通常会执行的任何操作。
+
+@5c247cd925ad
+如果 _innerResult_ 是正常完成，将 _innerResult_ 设为 Completion(Await(_innerResult_.[[Value]]))。
+
+@99f8c2b84aca keep
+
+@afe9c3549457
+IfAbruptCloseAsyncIterator 是使用 Iterator Record 的一组算法步骤的简写。形如下式的算法步骤：
+
+@e1e6b0e0506d keep
+
+@c416a0fdae7b
+如果 _value_ 是突然完成，返回 ? AsyncIteratorClose(_iteratorRecord_, _value_)。
+
+@ca9737f8a943
+它创建一个符合 IteratorResult 接口的对象。
+
+@f2f65c18bf85
+执行 ! CreateDataPropertyOrThrow(_obj_, *"value"*, _value_)。
+
+@2773bc82cb5e
+执行 ! CreateDataPropertyOrThrow(_obj_, *"done"*, _done_)。
+
+@76d6d63432b5
+它创建一个 Iterator Record，其 [[NextMethod]] 依次返回 _list_ 的各个元素。
+
+@7afecf10446c
+令 _closure_ 为一个无参数的新抽象闭包，捕获 _list_ 并在调用时执行以下步骤：
+
+@0096ba56ab28
+对于 _list_ 中的每个元素 _value_，执行
+
+@5150f5602c11
+执行 ? GeneratorYield(CreateIteratorResultObject(_value_, *false*))。
+
+@60ed2a3a07e7
+返回 NormalCompletion(*undefined*)。
+
+@280c61ab233b
+令 _iterator_ 为 CreateIteratorFromClosure(_closure_, ~empty~, %Iterator.prototype%)。
+
+@cbe7457673e7
+返回 Iterator Record { [[Iterator]]: _iterator_, [[NextMethod]]: %GeneratorPrototype.next%, [[Done]]: *false* }。
+
+@163602f74ba7
+列表迭代器对象绝不可被 ECMAScript 代码直接访问。
+
+@73fa8a44a9bf
+令 _values_ 为一个新的空列表。
+
+@25f508601700
+返回 _values_。
+
+@55f6794d0a7f
+将 _next_ 追加到 _values_。
+
+@9186dae2e966
+可释放对象操作
+
+@99a37d4502da
+参见公共资源管理接口（<emu-xref href="#sec-common-resource-management-interfaces"></emu-xref>）。
+
+@350b2c17d03b
+DisposableResource Record
+
+@5b5b6843ce00
+<i>DisposableResource Record</i>（可释放资源记录）是一种用于封装可释放对象及其释放方法的记录值。DisposableResource Record 由抽象操作 AddDisposableResource 创建。
+
+@6ea0f70640cb
+DisposableResource Record 具有 <emu-xref href="#table-disposableresource-record-fields"></emu-xref> 中列出的字段：
+
+@ddc3c1c4b323
+DisposableResource Record 字段
+
+@39dbf4e62191
+Object 或 *undefined*
+
+@248c71fe6a4c
+要释放的值。
+
+@172f06af8bad
+~sync-dispose~ 或 ~async-dispose~
+
+@5708b156fbed
+指示该资源是由 `using` 声明或 DisposableStack 对象添加的（~sync-dispose~），还是由 `await using` 声明或 AsyncDisposableStack 对象添加的（~async-dispose~）。
+
+@ae5d86b742d0
+一个函数对象，在释放该资源时将以 [[ResourceValue]] 作为其 *this* 值调用。
+
+@c66710182a05
+如果 _method_ 已传入，则
+
+@f23401e2e572
+断言：_value_ 是 *undefined*。
+
+@e75767f4b98f
+令 _resource_ 为 DisposableResource Record { [[ResourceValue]]: *undefined*, [[Kind]]: _kind_, [[DisposeMethod]]: _method_ }。
+
+@6b03daf21089
+否则，如果 _value_ 是 *null* 或 *undefined*，则
+
+@29049922bea9
+如果 _kind_ 是 ~sync-dispose~，返回 ~unused~。
+
+@3fcd4ec286a4
+注：当 _value_ 是 *null* 或 *undefined* 且 _kind_ 是 ~async-dispose~ 时，我们记录该资源已被求值，以确保稍后释放资源时仍会执行一次 Await。
+
+@a05eb33550af
+令 _resource_ 为 DisposableResource Record { [[ResourceValue]]: *undefined*, [[Kind]]: ~async-dispose~, [[DisposeMethod]]: *undefined* }。
+
+@4e72b8568b34
+将 _method_ 设为 ? GetDisposeMethod(_value_, _kind_)。
+
+@bcca16a681e2
+令 _resource_ 为 DisposableResource Record { [[ResourceValue]]: _value_, [[Kind]]: _kind_, [[DisposeMethod]]: _method_ }。
+
+@f11e9bbe3d34
+将 _resource_ 追加到 _disposableResourceStack_。
+
+@125d470d281d
+如果 _value_ 不是 Object，抛出 *TypeError* 异常。
+
+@83fbfdc24b8d
+如果 _kind_ 是 ~sync-dispose~，返回 ? GetMethod(_value_, %Symbol.dispose%)。
+
+@bb644ffcd682
+断言：_kind_ 是 ~async-dispose~。
+
+@5eb9e0991636
+令 _asyncMethod_ 为 ? GetMethod(_value_, %Symbol.asyncDispose%)。
+
+@d2bd6b33e113
+如果 _asyncMethod_ 不是 *undefined*，返回 _asyncMethod_。
+
+@73d9258136a8
+令 _syncMethod_ 为 ? GetMethod(_value_, %Symbol.dispose%)。
+
+@50a3b3b58f93
+如果 _syncMethod_ 是 *undefined*，返回 *undefined*。
+
+@a9bebd440a8c
+令 _closure_ 为一个无参数的新抽象闭包，捕获 _syncMethod_ 并在调用时执行以下步骤：
+
+@7457a4672195
+令 _obj_ 为 *this* 值。
+
+@f53b1042345c
+令 _promiseCapability_ 为 ! NewPromiseCapability(%Promise%)。
+
+@89f7f8064861
+令 _result_ 为 Completion(Call(_syncMethod_, _obj_))。
+
+@8284f1381f14 keep
+
+@fcabee4f69c1
+执行 ! Call(_promiseCapability_.[[Resolve]], *undefined*, « *undefined* »)。
+
+@6ba9c3269742
+返回 _promiseCapability_.[[Promise]]。
+
+@076bdcd41ce4
+注：此函数对用户代码不可观察。它用于确保同步 `%Symbol.dispose%` 方法返回的 Promise 不会被等待，并且同步异常会被转换为被拒绝的 Promise。
+
+@e030eb595c8b
+返回 CreateBuiltinFunction(_closure_, 0, *""*, « »)。
+
+@ea5d11a0d389
+令 _needsAwait_ 为 *false*。
+
+@e9b5519fa967
+令 _hasAwaited_ 为 *false*。
+
+@902ee397522a
+令 _outputCompletion_ 为 _completion_。
+
+@ab7466cc8153
+对于 _disposableResourceStack_ 中的每个元素 _resource_，按列表逆序执行
+
+@310b046b2dd0
+令 _value_ 为 _resource_.[[ResourceValue]]。
+
+@19ea1cc598dd
+令 _kind_ 为 _resource_.[[Kind]]。
+
+@b756d502331a
+令 _method_ 为 _resource_.[[DisposeMethod]]。
+
+@d4253f1cf834
+如果 _kind_ 是 ~sync-dispose~、_needsAwait_ 是 *true* 且 _hasAwaited_ 是 *false*，则
+
+@54a9bc4c66a0
+执行 ! Await(*undefined*)。
+
+@047d526d4aad
+将 _needsAwait_ 设为 *false*。
+
+@300566078213
+如果 _method_ 不是 *undefined*，则
+
+@1189153db23d
+令 _result_ 为 Completion(Call(_method_, _value_))。
+
+@60253110801a
+如果 _result_ 是正常完成且 _kind_ 是 ~async-dispose~，则
+
+@3a9e64a4b7ac
+将 _result_ 设为 Completion(Await(_result_.[[Value]]))。
+
+@f8f673d457ef
+将 _hasAwaited_ 设为 *true*。
+
+@a0879c28aff0
+如果 _outputCompletion_ 是抛出完成，则
+
+@7e9ffb6424a8
+将 _result_ 设为 _result_.[[Value]]。
+
+@0a2b9ef72de1
+令 _suppressed_ 为 _outputCompletion_.[[Value]]。
+
+@b44fceea459a
+令 _error_ 为一个新创建的 *SuppressedError* 对象。
+
+@481517b0fe98
+执行 CreateNonEnumerableDataPropertyOrThrow(_error_, *"error"*, _result_)。
+
+@818904b18aae
+执行 CreateNonEnumerableDataPropertyOrThrow(_error_, *"suppressed"*, _suppressed_)。
+
+@cf984c450e1b
+将 _outputCompletion_ 设为 ThrowCompletion(_error_)。
+
+@c2502bc04af7
+将 _outputCompletion_ 设为 _result_。
+
+@80b34b6260b8
+将 _needsAwait_ 设为 *true*。
+
+@ebfe02f137f1
+注：这仅表示 `await using` 声明的初始化值为 *null* 或 *undefined* 的情形。
+
+@c6463f1a4cca
+如果 _needsAwait_ 是 *true* 且 _hasAwaited_ 是 *false*，则
+
+@a8e972aafa2c
+注：此时 _disposableResourceStack_ 将不再被使用。实现可以丢弃 _disposableResourceStack_ 的内容，例如通过垃圾回收。
+
+@812ba53572b4
+返回 ? _outputCompletion_。
