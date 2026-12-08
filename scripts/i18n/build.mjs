@@ -486,6 +486,15 @@ function postProcess(html, mode) {
     el.appendChild(zhEl);
   }
 
+  // Normalize Windows path separators in generated asset links/scripts so web deploys work cross-platform.
+  for (const el of doc.querySelectorAll('link[href], script[src], img[src]')) {
+    const attr = el.hasAttribute('href') ? 'href' : 'src';
+    const val = el.getAttribute(attr);
+    if (val && val.includes('\\') && !/^[a-z]+:/i.test(val)) {
+      el.setAttribute(attr, val.replace(/\\/g, '/'));
+    }
+  }
+
   // 4e. notice, styles, language switch
   const style = doc.createElement('style');
   style.textContent = fs.readFileSync(path.join(ASSETS, 'i18n.css'), 'utf8');
@@ -493,7 +502,11 @@ function postProcess(html, mode) {
   const notice = doc.createElement('div');
   notice.id = 'i18n-notice';
   notice.setAttribute('lang', 'zh-CN');
-  notice.innerHTML = site.noticeZh;
+  const dlBar =
+    mode === 'bi'
+      ? '<span class="i18n-downloads">离线版本：<a href="zh.html">纯中文单页</a> · <a href="ECMA-262-zh.epub" download>EPUB（纯中文）</a> · <a href="ECMA-262-bilingual.epub" download>EPUB（双语）</a> · <a href="ECMA-262-zh.pdf" download>PDF（纯中文）</a></span>'
+      : '<span class="i18n-downloads">切换：<a href="index.html">双语版</a> · <a href="ECMA-262-zh.epub" download>EPUB（纯中文）</a> · <a href="ECMA-262-zh.pdf" download>PDF（纯中文）</a></span>';
+  notice.innerHTML = site.noticeZh + dlBar;
   (doc.getElementById('spec-container') || doc.body).prepend(notice);
 
   if (mode === 'bi') {

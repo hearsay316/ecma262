@@ -1,0 +1,94 @@
+name: 'deploy zh-CN edition (GitHub Pages)'
+
+on:
+  push:
+    branches:
+      - i18n/zh-CN
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-i18n
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 'build HTML, EPUB & PDF'
+    runs-on: ubuntu-24.04
+    if: ${{ github.repository != 'tc39/ecma262' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+
+      - name: Install CJK fonts for PDF generation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
+      - name: Check translations
+        run: node scripts/i18n/check.mjs
+
+      - name: Build bilingual and Chinese-only HTML
+        run: node scripts/i18n/build.mjs
+
+      - name: Build EPUB 3 editions
+        run: |
+          node scripts/i18n/epub.mjs
+          node scripts/i18n/epub.mjs --mode bi
+
+      - name: Build Chinese PDF edition
+        run: node scripts/i18n/pdf.mjs
+
+      - name: Assemble GitHub Pages site
+        run: |
+          mkdir -p _site
+          cp out/i18n/index.html out/i18n/zh.html _site/
+          cp out/i18n/ECMA-262-zh.epub out/i18n/ECMA-262-bilingual.epub out/i18n/ECMA-262-zh.pdf _site/
+          cp -r out/i18n/assets out/i18n/img _site/
+          touch _site/.nojekyll
+
+      - name: Upload downloadable e-book artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecma262-zh-CN-ebooks
+          path: |
+            out/i18n/ECMA-262-zh.epub
+            out/i18n/ECMA-262-bilingual.epub
+            out/i18n/ECMA-262-zh.pdf
+          retention-days: 90
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: 'deploy to GitHub Pages'
+    needs: build
+    if: ${{ github.repository != 'tc39/ecma262' }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

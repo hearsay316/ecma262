@@ -53,6 +53,11 @@ html[lang='zh-CN'] #i18n-notice {
 #i18n-notice a {
   color: #2b6cb0;
 }
+#i18n-notice .i18n-downloads {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
 
 /* 按当前语言显示或隐藏 */
 html[data-lang='en'] [lang='zh-CN'].i18n {
@@ -134,7 +139,8 @@ html[data-lang='zh'] #spec-container [lang='zh-CN'].i18n.i18n-comment {
 }
 
 @media print {
-  #i18n-switch {
+  #i18n-switch,
+  #i18n-notice .i18n-downloads {
     display: none;
   }
 }

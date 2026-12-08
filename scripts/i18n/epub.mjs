@@ -426,6 +426,7 @@ function serializeNode(node, currentFile, inPhrasing = false) {
 
   const rawTag = node.tagName.toLowerCase();
   if (rawTag === 'script' || rawTag === 'style' || rawTag === 'button') return '';
+  if (node.classList && node.classList.contains('i18n-downloads')) return '';
 
   const { tag, extraClass, nextPhrasing } = mapTag(rawTag, node, inPhrasing);
   const attrs = [];

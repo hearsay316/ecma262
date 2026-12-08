@@ -363,12 +363,14 @@ function preparePrintHtml() {
 // ---------------------------------------------------------------------------
 async function renderWithChrome(htmlPath, outPdf) {
   const browser = [
+    process.env.CHROME_PATH,
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
-  ].find(p => fs.existsSync(p));
+  ].find(p => p && fs.existsSync(p));
   if (!browser) throw new Error('no Chrome or Edge executable found');
 
   const port = 9400 + Math.floor(Math.random() * 400);
@@ -377,19 +379,17 @@ async function renderWithChrome(htmlPath, outPdf) {
   const fileUrl = 'file:///' + path.resolve(htmlPath).replace(/\\/g, '/');
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const child = spawn(
-    browser,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-first-run',
-      '--no-default-browser-check',
-      `--user-data-dir=${profile}`,
-      `--remote-debugging-port=${port}`,
-      'about:blank',
-    ],
-    { stdio: 'ignore' }
-  );
+  const chromeArgs = [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-first-run',
+    '--no-default-browser-check',
+    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+    `--user-data-dir=${profile}`,
+    `--remote-debugging-port=${port}`,
+    'about:blank',
+  ];
+  const child = spawn(browser, chromeArgs, { stdio: 'ignore' });
 
   let ws;
   try {
