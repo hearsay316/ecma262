@@ -454,15 +454,23 @@ const MONTHS = {
 //   calls  – ? Foo( / ! Foo( invocations, where the prefix carries meaning
 export function protectedTokens(text) {
   const tags = [];
+  const codeInline = [];
   // Strip HTML comments (e.g. ecmarkup lint-workaround comments) and English ordinal suffixes ("5<sup>th</sup>")
   let t = text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<sup>(?:st|nd|rd|th)<\/sup>/gi, '');
+  // Leaf <code>...</code> spans contain literal code (like backticks) and must not have their
+  // punctuation (e.g. `*` in `/a*?/`) paired as ecmarkdown markers across surrounding prose.
+  t = t.replace(/<code>([^<]*)<\/code>/g, (_, inner) => {
+    tags.push('<code>', '</code>');
+    codeInline.push('`' + inner + '`');
+    return ' ';
+  });
   t = t.replace(/<\/?[a-zA-Z][^>]*>/g, whole => {
     const c = canonTag(whole);
     if (c) tags.push(c);
     return ' ';
   });
   const calls = t.match(CALL_TOKEN) || [];
-  const inline = t.match(INLINE_TOKEN) || [];
+  const inline = [...codeInline, ...(t.match(INLINE_TOKEN) || [])];
   t = t.replace(INLINE_TOKEN, ' ');
   t = t.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(?=\d{4}\b)/g, (_, m) => MONTHS[m] + ' ');
   const numbers = t.match(/\d+(?:\.\d+)?/g) || [];
