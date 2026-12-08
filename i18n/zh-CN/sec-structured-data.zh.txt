@@ -1,0 +1,2791 @@
+# ECMA-262 简体中文译文 – 第 25 条 结构化数据（sec-structured-data）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 101 个已复用单元已在第 6–24 章处理，此处不重复。
+
+@5a3e4d8d548f
+结构化数据
+
+@fb5d44bf688d
+ArrayBuffer 对象
+
+@e5cad59d49ba
+本节、<emu-xref href="#sec-atomics-object"></emu-xref> 和 <emu-xref href="#sec-memory-model"></emu-xref> 的下文描述使用了读-改-写修改函数这一内部数据结构。
+
+@c3e53a4719c9
+<i>读-改-写修改函数</i>（read-modify-write modification function）是一种数学函数，表示为接受两个字节值列表作为实参并返回一个字节值列表的抽象闭包。这些抽象闭包满足以下所有性质：
+
+@f2f1e01bab54
+它们原子地执行其所有算法步骤。
+
+@c3264519545a
+它们的各个算法步骤是不可观测的。
+
+@c93fb9420f50
+为便于验证读-改-写修改函数的算法步骤构成纯数学函数，建议遵循以下编辑惯例：
+
+@5abe75c0af29
+它们不直接或通过所调用的抽象操作和抽象闭包传递地访问除其形参和捕获值之外的任何语言值或规范值。
+
+@656bebc6fdde
+它们不直接或传递地调用返回完成记录的抽象操作和抽象闭包。
+
+@e1e0e479897e
+它们不返回完成记录。
+
+@f1d3737f8838
+定长和可调整大小的 ArrayBuffer 对象
+
+@b83fb2656b77
+<i>定长 ArrayBuffer</i>（fixed-length ArrayBuffer）是创建后字节长度不能改变的 ArrayBuffer。
+
+@c17c13dd5a49
+<i>可调整大小的 ArrayBuffer</i>（resizable ArrayBuffer）是创建后可通过调用 <emu-xref href="#sec-arraybuffer.prototype.resize" title></emu-xref> 来改变字节长度的 ArrayBuffer。
+
+@a4cda84afaed
+创建的 ArrayBuffer 对象的种类取决于传递给 <emu-xref href="#sec-arraybuffer-length" title></emu-xref> 的实参。
+
+@79209670828e
+ArrayBuffer 对象的抽象操作
+
+@65526afbf56a
+它用于创建 ArrayBuffer。
+
+@c9e4b952edf4
+令 _slots_ 为 « [[ArrayBufferData]], [[ArrayBufferByteLength]], [[ArrayBufferDetachKey]] »。
+
+@ebb0b1bb3300
+如果 _maxByteLength_ 存在且 _maxByteLength_ 不是 ~empty~，令 _allocatingResizableBuffer_ 为 *true*；否则令 _allocatingResizableBuffer_ 为 *false*。
+
+@22f1e4dcfc10
+如果 _allocatingResizableBuffer_ 为 *true*，则
+
+@cc9b0d2079d2
+如果 _byteLength_ > _maxByteLength_，抛出 *RangeError* 异常。
+
+@7daef3947500
+将 [[ArrayBufferMaxByteLength]] 追加到 _slots_。
+
+@eb6d96f4e42a
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_ctor_, *"%ArrayBuffer.prototype%"*, _slots_)。
+
+@79a9aba39036
+令 _block_ 为 ? CreateByteDataBlock(_byteLength_)。
+
+@b110024c0d21
+将 _obj_.[[ArrayBufferData]] 设为 _block_。
+
+@7702a9b37ec7
+将 _obj_.[[ArrayBufferByteLength]] 设为 _byteLength_。
+
+@43ad22ef1a31
+将 _obj_.[[ArrayBufferDetachKey]] 设为 ~empty~。
+
+@421bb2d9f604
+如果无法创建一个由 _maxByteLength_ 个字节组成的数据块 _block_，抛出 *RangeError* 异常。
+
+@7962bd50724c
+注：可调整大小的 ArrayBuffer 被设计为可以通过原地增长来实现。例如，如果无法预先保留虚拟内存，实现可以抛出异常。
+
+@4f20b83ba514
+将 _obj_.[[ArrayBufferMaxByteLength]] 设为 _maxByteLength_。
+
+@71eac1cccbda
+如果 IsGrowableSharedArrayBuffer(_arrayBuffer_) 为 *true*，则
+
+@a7f40b909e4d
+令 _bufferByteLengthBlock_ 为 _arrayBuffer_.[[ArrayBufferByteLengthData]]。
+
+@9e9c4aa56b4f
+令 _rawLength_ 为 GetRawBytesFromSharedBlock(_bufferByteLengthBlock_, 0, ~biguint64~, *true*, _order_)。
+
+@6153e5ec101b
+令 _isLittleEndian_ 为 _agentRecord_.[[LittleEndian]]。
+
+@2e3703806567
+返回 ℝ(RawBytesToNumeric(~biguint64~, _rawLength_, _isLittleEndian_))。
+
+@2bd21598f593
+断言：IsDetachedBuffer(_arrayBuffer_) 为 *false*。
+
+@000942555598
+返回 _arrayBuffer_.[[ArrayBufferByteLength]]。
+
+@7431a79701b4
+执行 ? RequireInternalSlot(_arrayBuffer_, [[ArrayBufferData]])。
+
+@aabb95a8e52c
+如果 IsSharedArrayBuffer(_arrayBuffer_) 为 *true*，抛出 *TypeError* 异常。
+
+@40326e7e508b
+如果 _newLength_ 为 *undefined*，则
+
+@e1cd0ce8adce
+令 _newByteLength_ 为 _arrayBuffer_.[[ArrayBufferByteLength]]。
+
+@dec6e0084ad8
+令 _newByteLength_ 为 ? ToIndex(_newLength_)。
+
+@86453a8e682f
+如果 IsDetachedBuffer(_arrayBuffer_) 为 *true*，抛出 *TypeError* 异常。
+
+@8623da3e628f
+如果 _preserveResizability_ 为 ~preserve-resizability~ 且 IsFixedLengthArrayBuffer(_arrayBuffer_) 为 *false*，则
+
+@204c69fdf4b5
+令 _newMaxByteLength_ 为 _arrayBuffer_.[[ArrayBufferMaxByteLength]]。
+
+@b428ac930a72
+令 _newMaxByteLength_ 为 ~empty~。
+
+@571dd93c3b2d
+如果 _arrayBuffer_.[[ArrayBufferDetachKey]] 不是 ~empty~，抛出 *TypeError* 异常。
+
+@6f243e4c766b
+令 _newBuffer_ 为 ? <emu-meta suppress-effects="user-code">AllocateArrayBuffer(%ArrayBuffer%, _newByteLength_, _newMaxByteLength_)</emu-meta>。
+
+@4c657e717e6d
+令 _copyLength_ 为 min(_newByteLength_, _arrayBuffer_.[[ArrayBufferByteLength]])。
+
+@8dd4000f5c8b
+令 _fromBlock_ 为 _arrayBuffer_.[[ArrayBufferData]]。
+
+@1888abdda344
+令 _toBlock_ 为 _newBuffer_.[[ArrayBufferData]]。
+
+@780e3ec05a57
+执行 CopyDataBlockBytes(_toBlock_, 0, _fromBlock_, 0, _copyLength_)。
+
+@8d4836c80802
+注：创建新数据块和从旧数据块复制都不是可观测的。实现可以将此方法实现为零拷贝移动或 `realloc`。
+
+@04b08e422224
+执行 ! DetachArrayBuffer(_arrayBuffer_)。
+
+@12187a826952
+返回 _newBuffer_。
+
+@a03cf1183159
+如果 _arrayBuffer_.[[ArrayBufferData]] 为 *null*，返回 *true*。
+
+@7803d8461912
+断言：IsSharedArrayBuffer(_arrayBuffer_) 为 *false*。
+
+@4b49afa2c06a
+令 _expectedKey_ 为 _arrayBuffer_.[[ArrayBufferDetachKey]]。
+
+@6e7296a84d1b
+如果 _key_ 存在，则
+
+@25de2550f71e
+如果 _expectedKey_ 为 ~empty~ 或 SameValue(_key_, _expectedKey_) 为 *false*，抛出 *TypeError* 异常。
+
+@c27a5cee03bc
+如果 _expectedKey_ 不是 ~empty~，抛出 *TypeError* 异常。
+
+@24ba03b0f474
+将 _arrayBuffer_.[[ArrayBufferData]] 设为 *null*。
+
+@4cd056bad9f1
+将 _arrayBuffer_.[[ArrayBufferByteLength]] 设为 0。
+
+@34a9d678ea6b
+分离 ArrayBuffer 实例会将其用作后备存储的数据块与该实例解除关联，并将缓冲区的字节长度设为 0。
+
+@0ea9c346aa91
+它创建一个新的 ArrayBuffer，其数据是 _sourceBuffer_ 中从 _sourceByteOffset_ 开始、持续 _sourceLength_ 个字节范围内数据的副本。
+
+@9ce133f46a4b
+断言：IsDetachedBuffer(_sourceBuffer_) 为 *false*。
+
+@2c894e9a1087
+令 _targetBuffer_ 为 ? <emu-meta suppress-effects="user-code">AllocateArrayBuffer(%ArrayBuffer%, _sourceLength_)</emu-meta>。
+
+@cda11854166a
+令 _sourceBlock_ 为 _sourceBuffer_.[[ArrayBufferData]]。
+
+@2fc4bfe6095c
+令 _targetBlock_ 为 _targetBuffer_.[[ArrayBufferData]]。
+
+@f0dcb93a4f0a
+执行 CopyDataBlockBytes(_targetBlock_, 0, _sourceBlock_, _sourceByteOffset_, _sourceLength_)。
+
+@c59a4264c333
+返回 _targetBuffer_。
+
+@0366f2d0e13c
+如果 _options_ 不是对象，返回 ~empty~。
+
+@bebc341ef045
+令 _maxByteLength_ 为 ? Get(_options_, *"maxByteLength"*)。
+
+@50981251845b
+如果 _maxByteLength_ 为 *undefined*，返回 ~empty~。
+
+@c0686de3015f
+返回 ? ToIndex(_maxByteLength_)。
+
+@27225f1242d6
+它为宿主提供对 _buffer_ 执行由实现定义的大小调整的机会。如果宿主选择不处理 _buffer_ 的大小调整，它可以返回 ~unhandled~ 以采用默认行为。
+
+@fd1c0ae4714c
+HostResizeArrayBuffer 的实现必须符合以下要求：
+
+@f7cb26b041a0
+此抽象操作不会分离 _buffer_。
+
+@7e5752dacb06
+如果此抽象操作正常完成并返回 ~handled~，则 _buffer_.[[ArrayBufferByteLength]] 为 _newByteLength_。
+
+@85e863c35134
+HostResizeArrayBuffer 的默认实现是返回 NormalCompletion(~unhandled~)。
+
+@8f8c78307293
+如果 _arrayBuffer_ 具有 [[ArrayBufferMaxByteLength]] 内部槽，返回 *false*。
+
+@3b6ac95f4598
+它验证实参 _type_ 是否为无符号 TypedArray 元素类型。
+
+@08216927d1fa
+如果 _type_ 是 ~uint8~、~uint8clamped~、~uint16~、~uint32~ 或 ~biguint64~ 之一，返回 *true*。
+
+@775a50cb8288
+它验证实参 _type_ 是否为不包含 ~uint8clamped~ 的整数 TypedArray 元素类型。
+
+@9d6d3f5e93f6
+如果 _type_ 是 ~int8~、~uint8~、~int16~、~uint16~、~int32~ 或 ~uint32~ 之一，返回 *true*。
+
+@f9cb0b81088d
+它验证实参 _type_ 是否为 BigInt TypedArray 元素类型。
+
+@a208e6363c85
+如果 _type_ 是 ~biguint64~ 或 ~bigint64~，返回 *true*。
+
+@d186285664d9
+如果 IsUnclampedIntegerElementType(_type_) 为 *true*，返回 *true*。
+
+@29059c6679f0
+如果 IsBigIntElementType(_type_) 为 *true* 且 _order_ 为 ~seq-cst~，返回 *true*。
+
+@3f23f8541078
+令 _elementSize_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为元素类型 _type_ 指定的元素大小值。
+
+@5223ccbddce8
+如果 _isLittleEndian_ 为 *false*，反转 _rawBytes_ 中元素的顺序。
+
+@83c9d991803b
+如果 _type_ 为 ~float16~，则
+
+@8937437d6ffd
+令 _value_ 为将 _rawBytes_ 的字节元素拼接并解释为 IEEE 754-2019 binary16 值的小端位串编码所得的值。
+
+@5c0fdd4253fa
+如果 _value_ 是 NaN，返回 *NaN*。
+
+@2da2ba28841d
+返回对应于 _value_ 的 Number 值。
+
+@1a87a7dbae82
+如果 _type_ 为 ~float32~，则
+
+@892797f0fd18
+令 _value_ 为将 _rawBytes_ 的字节元素拼接并解释为 IEEE 754-2019 binary32 值的小端位串编码所得的值。
+
+@24421e7aaca1
+如果 _type_ 为 ~float64~，则
+
+@456c68e0b9fe
+令 _value_ 为将 _rawBytes_ 的字节元素拼接并解释为 IEEE 754-2019 binary64 值的小端位串编码所得的值。
+
+@dc5dd504bb1d
+如果 IsUnsignedElementType(_type_) 为 *true*，则
+
+@1cfdd2d27b28
+令 _intValue_ 为将 _rawBytes_ 的字节元素拼接并解释为无符号小端二进制数的位串编码所得的值。
+
+@382dfa70ebb8
+令 _intValue_ 为将 _rawBytes_ 的字节元素拼接并解释为位长 _elementSize_ × 8 的二进制小端补码数的位串编码所得的值。
+
+@cb696310ffc0
+如果 IsBigIntElementType(_type_) 为 *true*，返回对应于 _intValue_ 的 BigInt 值。
+
+@f816000532dd
+返回对应于 _intValue_ 的 Number 值。
+
+@5d63dac2098b
+如果 _isTypedArray_ 为 *true* 且 IsNoTearConfiguration(_type_, _order_) 为 *true*，令 _noTear_ 为 *true*；否则令 _noTear_ 为 *false*。
+
+@69dc04da4049
+令 _rawValue_ 为一个长度为 _elementSize_、元素为非确定性选取的字节值的列表。
+
+@66f158ecff98
+注：在实现中，_rawValue_ 是底层硬件上非原子或原子读指令的结果。这种非确定性是内存模型的一种语义规定，用于描述具有弱一致性的硬件的可观测行为。
+
+@990b1423f653
+令 _readEvent_ 为 ReadSharedMemory { [[Order]]: _order_, [[NoTear]]: _noTear_, [[Block]]: _block_, [[ByteIndex]]: _byteIndex_, [[ElementSize]]: _elementSize_ }。
+
+@cbc1a9b58eea
+将 Chosen Value Record { [[Event]]: _readEvent_, [[ChosenValue]]: _rawValue_ } 追加到 _execution_.[[ChosenValues]]。
+
+@9c7d5e923366
+返回 _rawValue_。
+
+@69ec8d560853
+断言：_arrayBuffer_ 中从 _byteIndex_ 开始有足够的字节来表示一个 _type_ 类型的值。
+
+@ba444c592fa2
+令 _block_ 为 _arrayBuffer_.[[ArrayBufferData]]。
+
+@ece7d6c4a79d
+如果 IsSharedArrayBuffer(_arrayBuffer_) 为 *true*，则
+
+@1cecd7f79c9b
+断言：_block_ 是一个共享数据块。
+
+@3b7d02c77726
+令 _rawValue_ 为 GetRawBytesFromSharedBlock(_block_, _byteIndex_, _type_, _isTypedArray_, _order_)。
+
+@83ac20ec2bb6
+令 _rawValue_ 为一个列表，其元素为 _block_ 中索引在区间从 _byteIndex_（含）到 _byteIndex_ + _elementSize_（不含）内的字节。
+
+@1c79828c9217
+断言：_rawValue_ 中的元素个数为 _elementSize_。
+
+@70985279b900
+如果 _isLittleEndian_ 不存在，则
+
+@cf886b3806ff
+将 _isLittleEndian_ 设为 _agentRecord_.[[LittleEndian]]。
+
+@07dbdcbbc568
+返回 RawBytesToNumeric(_type_, _rawValue_, _isLittleEndian_)。
+
+@63b6203c3d91
+令 _rawBytes_ 为一个列表，其元素是使用 roundTiesToEven 模式将 _value_ 转换为 IEEE 754-2019 binary16 格式所得的 2 个字节。字节按小端顺序排列。如果 _value_ 为 *NaN*，_rawBytes_ 可设为任意由实现选定的 IEEE 754-2019 binary16 格式 NaN 编码。对于每个实现可区分的 *NaN* 值，实现必须始终选择相同的编码。
+
+@1a229d92dcd6
+否则如果 _type_ 为 ~float32~，则
+
+@f96334134ad9
+令 _rawBytes_ 为一个列表，其元素是使用 roundTiesToEven 模式将 _value_ 转换为 IEEE 754-2019 binary32 格式所得的 4 个字节。字节按小端顺序排列。如果 _value_ 为 *NaN*，_rawBytes_ 可设为任意由实现选定的 IEEE 754-2019 binary32 格式 NaN 编码。对于每个实现可区分的 *NaN* 值，实现必须始终选择相同的编码。
+
+@3f56ec64bb19
+否则如果 _type_ 为 ~float64~，则
+
+@52057cdae39e
+令 _rawBytes_ 为一个列表，其元素是 _value_ 的 IEEE 754-2019 binary64 格式编码的 8 个字节。字节按小端顺序排列。如果 _value_ 为 *NaN*，_rawBytes_ 可设为任意由实现选定的 IEEE 754-2019 binary64 格式 NaN 编码。对于每个实现可区分的 *NaN* 值，实现必须始终选择相同的编码。
+
+@bdf6099d19a6
+令 _n_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为元素类型 _type_ 指定的元素大小值。
+
+@b7473bf83269
+令 _conversionOperation_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为元素类型 _type_ 在“转换操作”一列命名的抽象操作。
+
+@fb4a9750e996
+令 _intValue_ 为 ℝ(! _conversionOperation_(_value_))。
+
+@396649bac4e7
+如果 _intValue_ ≥ 0，则
+
+@6ba4d308f3f4
+令 _rawBytes_ 为一个列表，其元素为 _intValue_ 的 _n_ 字节二进制编码。字节按小端顺序排列。
+
+@0f22298cef33
+令 _rawBytes_ 为一个列表，其元素为 _intValue_ 的 _n_ 字节二进制补码编码。字节按小端顺序排列。
+
+@72bcbfdfbc2f
+返回 _rawBytes_。
+
+@6d0e338bd67c
+断言：如果 IsBigIntElementType(_type_) 为 *true*，则 _value_ 是 BigInt；否则 _value_ 是 Number。
+
+@5798ba41a0c0
+令 _rawBytes_ 为 NumericToRawBytes(_type_, _value_, _isLittleEndian_)。
+
+@0bf88a2cebf0
+将 WriteSharedMemory { [[Order]]: _order_, [[NoTear]]: _noTear_, [[Block]]: _block_, [[ByteIndex]]: _byteIndex_, [[ElementSize]]: _elementSize_, [[Payload]]: _rawBytes_ } 追加到 _eventsRecord_.[[EventList]]。
+
+@c052d00ede21
+将 _rawBytes_ 中的各个字节从 _block_[_byteIndex_] 开始存入 _block_。
+
+@10a9f5cbfc47
+令 _rawBytesRead_ 为一个长度为 _elementSize_、元素为非确定性选取的字节值的列表。
+
+@10189194e787
+注：在实现中，_rawBytesRead_ 是底层硬件上加载链接（load-link）、独占加载（load-exclusive）或读-改-写指令的操作数的结果。这种非确定性是内存模型的一种语义规定，用于描述具有弱一致性的硬件的可观测行为。
+
+@97e42f7a2a3d
+令 _rmwEvent_ 为 ReadModifyWriteSharedMemory { [[Order]]: ~seq-cst~, [[NoTear]]: *true*, [[Block]]: _block_, [[ByteIndex]]: _byteIndex_, [[ElementSize]]: _elementSize_, [[Payload]]: _rawBytes_, [[ModifyOp]]: _op_ }。
+
+@e64eed2fa228
+将 _rmwEvent_ 追加到 _eventsRecord_.[[EventList]]。
+
+@ca199512239b
+将 Chosen Value Record { [[Event]]: _rmwEvent_, [[ChosenValue]]: _rawBytesRead_ } 追加到 _execution_.[[ChosenValues]]。
+
+@fd9d8e17fd02
+令 _rawBytesRead_ 为一个长度为 _elementSize_ 的列表，其元素是从 _block_[_byteIndex_] 开始的 _elementSize_ 个字节序列。
+
+@64ff86e8951e
+令 _rawBytesModified_ 为 _op_(_rawBytesRead_, _rawBytes_)。
+
+@05dfa60b8057
+将 _rawBytesModified_ 中的各个字节从 _block_[_byteIndex_] 开始存入 _block_。
+
+@a4b8f1bbdd6d
+返回 RawBytesToNumeric(_type_, _rawBytesRead_, _isLittleEndian_)。
+
+@aa1455288f96
+ArrayBuffer 构造函数
+
+@8870a69b45cd
+ArrayBuffer 构造函数：
+
+@2cf4508e3847
+是 <i>%ArrayBuffer%</i>。
+
+@ae2b75932580
+是全局对象的 *"ArrayBuffer"* 属性的初始值。
+
+@9de301149cb8
+作为构造函数调用时创建并初始化一个新的 ArrayBuffer。
+
+@3fbe5413b49f
+可以用作类定义中 `extends` 子句的值。意图继承规定 ArrayBuffer 行为的子类构造函数必须包含对 ArrayBuffer 构造函数的 `super` 调用，以创建并初始化带有支持 `ArrayBuffer.prototype` 内置方法所需内部状态的子类实例。
+
+@c5fa65b52b76
+令 _byteLength_ 为 ? ToIndex(_length_)。
+
+@cbb31ec069e6
+令 _requestedMaxByteLength_ 为 ? GetArrayBufferMaxByteLengthOption(_options_)。
+
+@e32b078d1625
+返回 ? AllocateArrayBuffer(NewTarget, _byteLength_, _requestedMaxByteLength_)。
+
+@289834596f88
+ArrayBuffer 构造函数的属性
+
+@416647502155
+如果 _arg_ 具有 [[ViewedArrayBuffer]] 内部槽，返回 *true*。
+
+@f9865f3e07c8 keep
+
+@89079765a8ef
+`ArrayBuffer.prototype` 的初始值是 ArrayBuffer 原型对象。
+
+@964dcdc9a7f2
+`ArrayBuffer[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@97598f9ce92e
+<emu-xref href="#sec-arraybuffer.prototype.slice" title></emu-xref> 通常使用其 *this* 值的构造函数来创建派生对象。但是，子类构造函数可以通过重定义其 %Symbol.species% 属性来覆盖 <emu-xref href="#sec-arraybuffer.prototype.slice" title></emu-xref> 方法的该默认行为。
+
+@6b5af3e6ed7d
+ArrayBuffer 原型对象的属性
+
+@153d1d16d785
+<i>ArrayBuffer 原型对象</i>（ArrayBuffer prototype object）：
+
+@0c6c7dec59de
+是 <i>%ArrayBuffer.prototype%</i>。
+
+@3866a7b10178
+没有 [[ArrayBufferData]] 或 [[ArrayBufferByteLength]] 内部槽。
+
+@bbe501b96bbf
+`ArrayBuffer.prototype.byteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@7fe29cafa93a
+执行 ? RequireInternalSlot(_obj_, [[ArrayBufferData]])。
+
+@859d43ff82cc
+如果 IsSharedArrayBuffer(_obj_) 为 *true*，抛出 *TypeError* 异常。
+
+@e023dbff5bef
+如果 IsDetachedBuffer(_obj_) 为 *true*，返回 *+0*<sub>𝔽</sub>。
+
+@3a10cdc14dfa
+令 _length_ 为 _obj_.[[ArrayBufferByteLength]]。
+
+@95303c90ba12 keep
+
+@ff72892cf301
+`ArrayBuffer.prototype.constructor` 的初始值是 %ArrayBuffer%。
+
+@d76089217bf2
+`ArrayBuffer.prototype.detached` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@772cef2382a3
+返回 IsDetachedBuffer(_obj_)。
+
+@50fa78a644a5
+`ArrayBuffer.prototype.maxByteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@8462561ddce5
+如果 IsFixedLengthArrayBuffer(_obj_) 为 *true*，则
+
+@0f51c8f32a56
+令 _length_ 为 _obj_.[[ArrayBufferMaxByteLength]]。
+
+@f05e79e6040d
+`ArrayBuffer.prototype.resizable` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@1eb6bea217f7
+如果 IsFixedLengthArrayBuffer(_obj_) 为 *false*，返回 *true*。
+
+@bc5e9eb2cfbf
+执行 ? RequireInternalSlot(_obj_, [[ArrayBufferMaxByteLength]])。
+
+@0bf5144e899c
+如果 IsDetachedBuffer(_obj_) 为 *true*，抛出 *TypeError* 异常。
+
+@5be94ac60f9e
+如果 _newByteLength_ > _obj_.[[ArrayBufferMaxByteLength]]，抛出 *RangeError* 异常。
+
+@c33b7872d749
+令 _hostHandled_ 为 ? HostResizeArrayBuffer(_obj_, _newByteLength_)。
+
+@d6b96c6c0841
+如果 _hostHandled_ 为 ~handled~，返回 *undefined*。
+
+@f782b9bfc648
+令 _oldBlock_ 为 _obj_.[[ArrayBufferData]]。
+
+@7498b69771f4
+令 _newBlock_ 为 ? CreateByteDataBlock(_newByteLength_)。
+
+@7301c4bb7db3
+令 _copyLength_ 为 min(_newByteLength_, _obj_.[[ArrayBufferByteLength]])。
+
+@ca61c0a78e56
+执行 CopyDataBlockBytes(_newBlock_, 0, _oldBlock_, 0, _copyLength_)。
+
+@b795653a2a30
+注：创建新数据块和从旧数据块复制都不是可观测的。实现可以将此方法实现为原地增长或缩小。
+
+@967c87bc0ffa
+将 _obj_.[[ArrayBufferData]] 设为 _newBlock_。
+
+@7b63927192cc
+将 _obj_.[[ArrayBufferByteLength]] 设为 _newByteLength_。
+
+@95900e0c9c5b
+令 _first_ 为 ? ToClampedIndex(_start_, _length_)。
+
+@4e74ea97a52d
+令 _newLength_ 为 max(_final_ - _first_, 0)。
+
+@1260e9c91526
+令 _ctor_ 为 ? SpeciesConstructor(_obj_, %ArrayBuffer%)。
+
+@ba416fdc35c2
+令 _new_ 为 ? Construct(_ctor_, « 𝔽(_newLength_) »)。
+
+@bfd4a98c7c25
+执行 ? RequireInternalSlot(_new_, [[ArrayBufferData]])。
+
+@b2df1d742156
+如果 IsSharedArrayBuffer(_new_) 为 *true*，抛出 *TypeError* 异常。
+
+@2b1590ecf6f0
+如果 IsDetachedBuffer(_new_) 为 *true*，抛出 *TypeError* 异常。
+
+@aa1d7eb2fe20
+如果 SameValue(_new_, _obj_) 为 *true*，抛出 *TypeError* 异常。
+
+@b299d4169d8d
+如果 _new_.[[ArrayBufferByteLength]] &lt; _newLength_，抛出 *TypeError* 异常。
+
+@1d8fd592d560
+注：上述步骤的副作用可能已将 _obj_ 分离或调整了大小。
+
+@e33cbe1c8b84
+令 _fromBlock_ 为 _obj_.[[ArrayBufferData]]。
+
+@4d815eff5ea2
+令 _toBlock_ 为 _new_.[[ArrayBufferData]]。
+
+@aa1ce747b405
+令 _currentLength_ 为 _obj_.[[ArrayBufferByteLength]]。
+
+@304af44ce434
+令 _maxCount_ 为 _currentLength_ - _first_。
+
+@fa3e22ffd487
+如果 _maxCount_ > 0，则
+
+@bd2e7399325e
+令 _count_ 为 min(_newLength_, _maxCount_)。
+
+@790a056afc11
+执行 CopyDataBlockBytes(_toBlock_, 0, _fromBlock_, _first_, _count_)。
+
+@8982817bf723
+返回 _new_。
+
+@818953c74f76
+返回 ? ArrayBufferCopyAndDetach(_obj_, _newLength_, ~preserve-resizability~)。
+
+@a1b82e592741
+返回 ? ArrayBufferCopyAndDetach(_obj_, _newLength_, ~fixed-length~)。
+
+@69b723ae662a keep
+
+@eb9c568e3a7b
+%Symbol.toStringTag% 属性的初始值是 String 值 *"ArrayBuffer"*。
+
+@abce5ae303cf
+ArrayBuffer 实例的属性
+
+@e995ecccff40
+ArrayBuffer 实例从 ArrayBuffer 原型对象继承属性。每个 ArrayBuffer 实例都具有 [[ArrayBufferData]] 内部槽、[[ArrayBufferByteLength]] 内部槽和 [[ArrayBufferDetachKey]] 内部槽。每个可调整大小的 ArrayBuffer 实例还具有一个 [[ArrayBufferMaxByteLength]] 内部槽。
+
+@53a3f89a28cc
+[[ArrayBufferData]] 为 *null* 的 ArrayBuffer 实例被视为已分离，访问或修改该 ArrayBuffer 实例中所含数据的所有操作都将失败。
+
+@22116898d9a4
+对于 [[ArrayBufferDetachKey]] 不是 ~empty~ 的 ArrayBuffer 实例，必须向 DetachArrayBuffer 传递相同的“分离键”作为可选的第二个实参，否则将抛出 TypeError。此内部槽仅由某些嵌入环境设置为 ~empty~ 以外的值，不由本规范中的算法设置。
+
+@fc8b74853baf
+可调整大小的 ArrayBuffer 指南
+
+@667e59c1b342
+以下是供使用可调整大小的 ArrayBuffer 的 ECMAScript 程序员参考的指南。
+
+@2acd9de6526c
+我们建议尽可能在部署环境中测试程序。不同硬件设备之间的可用物理内存量差异很大。同样，不同硬件设备及操作系统之间的虚拟内存子系统也差异很大。在 64 位桌面 Web 浏览器上运行不会发生内存不足错误的应用程序，在 32 位移动 Web 浏览器上可能会发生内存不足。
+
+@1cb2b4891a44
+为可调整大小的 ArrayBuffer 选择 *"maxByteLength"* 选项的值时，我们建议选择适合该应用程序的尽可能小的大小。我们建议 *"maxByteLength"* 不超过 1,073,741,824（2<sup>30</sup> 字节或 1GiB）。
+
+@9c7580a151b4
+请注意，成功为特定最大大小构造可调整大小的 ArrayBuffer 并不保证将来的大小调整都会成功。
+
+@87ab0762e187
+以下是供实现可调整大小的 ArrayBuffer 的 ECMAScript 实现者参考的指南。
+
+@efae3ad6ec91
+可调整大小的 ArrayBuffer 可以在调整大小时通过复制实现，可以通过预先保留虚拟内存以原地增长的方式实现，也可以针对构造函数 *"maxByteLength"* 选项的不同值将两种方式结合使用。
+
+@325f99cdb007
+如果宿主是多租户的（即同时运行许多 ECMAScript 应用程序），例如 Web 浏览器，且其实现选择通过保留虚拟内存来实现原地增长，我们建议 32 位和 64 位实现均对 *"maxByteLength"* ≥ 1GiB 至 1.5GiB 的值抛出异常。这是为了降低单个应用程序耗尽虚拟内存地址空间的可能性，并降低互操作性风险。
+
+@8c208035381e
+如果宿主没有虚拟内存（例如运行在没有 MMU 的嵌入式设备上），或者如果宿主仅通过复制来实现大小调整，则它可以接受 *"maxByteLength"* 选项的任意 Number 值。不过，如果永远无法分配所请求大小的内存块（例如请求的大小大于设备上的最大可用内存量），我们建议抛出 *RangeError*。
+
+@93fb9b6d3122
+SharedArrayBuffer 对象
+
+@a74d3e753fa0
+定长和可增长的 SharedArrayBuffer 对象
+
+@8d5e8149c993
+<i>定长 SharedArrayBuffer</i>（fixed-length SharedArrayBuffer）是创建后字节长度不能改变的 SharedArrayBuffer。
+
+@bd55d953fbaf
+<i>可增长的 SharedArrayBuffer</i>（growable SharedArrayBuffer）是创建后可通过调用 <emu-xref href="#sec-sharedarraybuffer.prototype.grow" title></emu-xref> 来增加字节长度的 SharedArrayBuffer。
+
+@13e6960588f6
+创建的 SharedArrayBuffer 对象的种类取决于传递给 <emu-xref href="#sec-sharedarraybuffer-length" title></emu-xref> 的实参。
+
+@f486e0432935
+SharedArrayBuffer 对象的抽象操作
+
+@43dd999be86e
+它用于创建 SharedArrayBuffer。
+
+@1b12e0323e01
+令 _slots_ 为 « [[ArrayBufferData]] »。
+
+@c7066434143e
+如果 _maxByteLength_ 存在且 _maxByteLength_ 不是 ~empty~，令 _allocatingGrowableBuffer_ 为 *true*；否则令 _allocatingGrowableBuffer_ 为 *false*。
+
+@e5443b70feea
+如果 _allocatingGrowableBuffer_ 为 *true*，则
+
+@c7ab876f342b
+将 [[ArrayBufferByteLengthData]] 和 [[ArrayBufferMaxByteLength]] 追加到 _slots_。
+
+@d2f146db5b59
+将 [[ArrayBufferByteLength]] 追加到 _slots_。
+
+@4174e7100562
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_ctor_, *"%SharedArrayBuffer.prototype%"*, _slots_)。
+
+@218dafc8af45
+如果 _allocatingGrowableBuffer_ 为 *true*，令 _allocationLength_ 为 _maxByteLength_；否则令 _allocationLength_ 为 _byteLength_。
+
+@e95ee6547132
+令 _block_ 为 ? CreateSharedByteDataBlock(_allocationLength_)。
+
+@c49c70e3e97e
+断言：_byteLength_ ≤ _maxByteLength_。
+
+@1c1cb62494b6
+令 _byteLengthBlock_ 为 ? CreateSharedByteDataBlock(8)。
+
+@45c3ba04a5a3
+执行 SetValueInBuffer(_byteLengthBlock_, 0, ~biguint64~, ℤ(_byteLength_), *true*, ~seq-cst~)。
+
+@ba5d091824d6
+将 _obj_.[[ArrayBufferByteLengthData]] 设为 _byteLengthBlock_。
+
+@ee13a794dd5b
+它测试对象是否为 SharedArrayBuffer。
+
+@aae846c7a04c
+如果 _obj_.[[ArrayBufferData]] 是共享数据块，返回 *true*。
+
+@bd0c7fffcb6b
+它测试对象是否为可增长的 SharedArrayBuffer。
+
+@e774f349535e
+如果 IsSharedArrayBuffer(_obj_) 为 *true* 且 _obj_ 具有 [[ArrayBufferByteLengthData]] 内部槽，返回 *true*。
+
+@ab74afa89ad5
+它为宿主提供对 _buffer_ 执行由实现定义的增长的机会。如果宿主选择不处理 _buffer_ 的增长，它可以返回 ~unhandled~ 以采用默认行为。
+
+@ce862e04569c
+HostGrowSharedArrayBuffer 的实现必须符合以下要求：
+
+@f5e3791ddcc7
+如果此抽象操作没有正常完成并返回 ~unhandled~，且 _newByteLength_ &lt; _buffer_ 的当前字节长度或 _newByteLength_ > _buffer_.[[ArrayBufferMaxByteLength]]，则抛出 *RangeError* 异常。
+
+@8a79a61b9af5
+令 _agentRecord_ 为外围代理的代理记录。令 _isLittleEndian_ 为 _agentRecord_.[[LittleEndian]]。如果此抽象操作正常完成并返回 ~handled~，则一个 [[Order]] 为 ~seq-cst~、[[Payload]] 为 NumericToRawBytes(~biguint64~, ℤ(_newByteLength_), _isLittleEndian_)、[[Block]] 为 _buffer_.[[ArrayBufferByteLengthData]]、[[ByteIndex]] 为 0 且 [[ElementSize]] 为 8 的 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件会被添加到外围代理的候选执行中，以确保对 <emu-xref href="#sec-sharedarraybuffer.prototype.grow" title></emu-xref> 的竞态调用不会“丢失”（即静默地什么都不做）。
+
+@f0db8348dc19
+上述第二项要求刻意对如何或何时读取 _buffer_ 的当前字节长度保持模糊。由于字节长度必须通过底层硬件上的原子读-改-写操作来更新，使用加载链接/条件存储（load-link/store-conditional）或独占加载/独占存储（load-exclusive/store-exclusive）指令对的体系结构可能希望在指令流中使配对指令彼此靠近。因此，<emu-xref href="#sec-sharedarraybuffer.prototype.grow" title></emu-xref> 本身在调用 HostGrowSharedArrayBuffer 之前不对 _newByteLength_ 执行边界检查，也不对何时读取当前字节长度作出要求。
+
+@08a2019004ba
+这与 HostResizeArrayBuffer 形成对比，后者保证 0 ≤ _newByteLength_ ≤ _buffer_.[[ArrayBufferMaxByteLength]]。
+
+@582e88a7b777
+HostGrowSharedArrayBuffer 的默认实现是返回 NormalCompletion(~unhandled~)。
+
+@6b5d659380dd
+SharedArrayBuffer 构造函数
+
+@376c19410305
+SharedArrayBuffer 构造函数：
+
+@622930b7ce4f
+是 <i>%SharedArrayBuffer%</i>。
+
+@72e268321f6f
+是全局对象的 *"SharedArrayBuffer"* 属性的初始值（如果该属性存在，见下文）。
+
+@f27920c58692
+作为构造函数调用时创建并初始化一个新的 SharedArrayBuffer。
+
+@3df145d91927
+可以用作类定义中 `extends` 子句的值。意图继承规定 SharedArrayBuffer 行为的子类构造函数必须包含对 SharedArrayBuffer 构造函数的 `super` 调用，以创建并初始化带有支持 `SharedArrayBuffer.prototype` 内置方法所需内部状态的子类实例。
+
+@0918ea8749b0
+每当宿主不提供对 SharedArrayBuffer 的并发访问时，它可以省略全局对象的 *"SharedArrayBuffer"* 属性。
+
+@ee275e9d933e
+与 `ArrayBuffer` 不同，`SharedArrayBuffer` 不能被分离，且其内部 [[ArrayBufferData]] 槽永远不会为 *null*。
+
+@ae18d4a161d1
+返回 ? AllocateSharedArrayBuffer(NewTarget, _byteLength_, _requestedMaxByteLength_)。
+
+@bbe1dad0773b
+SharedArrayBuffer 构造函数的属性
+
+@07d4d5219373 keep
+
+@f48770c3dcb7
+`SharedArrayBuffer.prototype` 的初始值是 SharedArrayBuffer 原型对象。
+
+@c5400c6f11f2
+`SharedArrayBuffer[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@ce7205f1dfb9
+SharedArrayBuffer 原型对象的属性
+
+@58c0495b8771
+<i>SharedArrayBuffer 原型对象</i>（SharedArrayBuffer prototype object）：
+
+@05cc378244d8
+是 <i>%SharedArrayBuffer.prototype%</i>。
+
+@af401915e237
+`SharedArrayBuffer.prototype.byteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@0428112b80ee
+如果 IsSharedArrayBuffer(_obj_) 为 *false*，抛出 *TypeError* 异常。
+
+@f55eb7910ffd
+令 _length_ 为 ArrayBufferByteLength(_obj_, ~seq-cst~)。
+
+@ba81e1c58c39 keep
+
+@d111f46ba6c1
+`SharedArrayBuffer.prototype.constructor` 的初始值是 %SharedArrayBuffer%。
+
+@f9597bb7c64c
+令 _hostHandled_ 为 ? HostGrowSharedArrayBuffer(_obj_, _newByteLength_)。
+
+@b7aaac7eb314
+令 _byteLengthBlock_ 为 _obj_.[[ArrayBufferByteLengthData]]。
+
+@56aafc5d2d13
+令 _currentByteLengthRawBytes_ 为 GetRawBytesFromSharedBlock(_byteLengthBlock_, 0, ~biguint64~, *true*, ~seq-cst~)。
+
+@aa3e240bfe05
+令 _newByteLengthRawBytes_ 为 NumericToRawBytes(~biguint64~, ℤ(_newByteLength_), _isLittleEndian_)。
+
+@34285d66d5ce
+注：这是一个比较并交换（compare-and-exchange）循环，用于确保对同一缓冲区的并行、竞态增长是全序的、不会丢失，且不会静默地什么都不做。如果该循环能够在无争用的情况下尝试增长，则退出。
+
+@51364e37812b
+令 _currentByteLength_ 为 ℝ(RawBytesToNumeric(~biguint64~, _currentByteLengthRawBytes_, _isLittleEndian_))。
+
+@093773e7c7dc
+如果 _newByteLength_ = _currentByteLength_，返回 *undefined*。
+
+@c81ffca48942
+如果 _newByteLength_ &lt; _currentByteLength_ 或 _newByteLength_ > _obj_.[[ArrayBufferMaxByteLength]]，抛出 *RangeError* 异常。
+
+@d4ea57e3420c
+令 _byteLengthDelta_ 为 _newByteLength_ - _currentByteLength_。
+
+@2b6779625b3d
+如果无法创建一个由 _byteLengthDelta_ 个字节组成的新共享数据块值，抛出 *RangeError* 异常。
+
+@9f262acd5f21
+注：此处并未构造和使用新的共享数据块。可增长的 SharedArrayBuffer 的可观测行为是通过在构造时分配一个最大尺寸的共享数据块来规定的，而这一步骤刻画了内存不足的实现必须抛出 *RangeError* 的要求。
+
+@c2888d940f33
+令 _readByteLengthRawBytes_ 为 AtomicCompareExchangeInSharedBlock(_byteLengthBlock_, 0, 8, _currentByteLengthRawBytes_, _newByteLengthRawBytes_)。
+
+@e63c56f719d9
+如果 ByteListEqual(_readByteLengthRawBytes_, _currentByteLengthRawBytes_) 为 *true*，返回 *undefined*。
+
+@f4141fac569d
+将 _currentByteLengthRawBytes_ 设为 _readByteLengthRawBytes_。
+
+@023064c47aca
+禁止用于更新长度的比较并交换发生伪失败。如果新长度的边界检查通过且实现没有内存不足，则候选执行中始终会添加一个 ReadModifyWriteSharedMemory 事件（即一次成功的比较并交换）。
+
+@1fbed9515dd4
+对 SharedArrayBuffer.prototype.grow 的并行调用是全序的。例如，考虑两次竞态调用：`sab.grow(10)` 和 `sab.grow(20)`。这两次调用之一保证会赢得竞态。即使 `sab.grow(20)` 先发生，调用 `sab.grow(10)` 也绝不会缩小 `sab`；在这种情况下，它会改为抛出 RangeError。
+
+@d4533eae8c5a
+`SharedArrayBuffer.prototype.growable` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@cfff9e7c4fe0
+`SharedArrayBuffer.prototype.maxByteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@ef1c8c04f1d3
+令 _ctor_ 为 ? SpeciesConstructor(_obj_, %SharedArrayBuffer%)。
+
+@5cb81930c930
+如果 IsSharedArrayBuffer(_new_) 为 *false*，抛出 *TypeError* 异常。
+
+@c694e8092758
+如果 _new_.[[ArrayBufferData]] 是 _obj_.[[ArrayBufferData]]，抛出 *TypeError* 异常。
+
+@619d1e1c2127
+如果 ArrayBufferByteLength(_new_, ~seq-cst~) &lt; _newLength_，抛出 *TypeError* 异常。
+
+@77339c4f4919
+执行 CopyDataBlockBytes(_toBlock_, 0, _fromBlock_, _first_, _newLength_)。
+
+@6ff604fe70a2 keep
+
+@30e79b25cdc0
+%Symbol.toStringTag% 属性的初始值是 String 值 *"SharedArrayBuffer"*。
+
+@5808fb2174fd
+SharedArrayBuffer 实例的属性
+
+@b5917c2dff55
+SharedArrayBuffer 实例从 SharedArrayBuffer 原型对象继承属性。每个 SharedArrayBuffer 实例都具有一个 [[ArrayBufferData]] 内部槽。不可增长的 SharedArrayBuffer 实例各具有一个 [[ArrayBufferByteLength]] 内部槽。可增长的 SharedArrayBuffer 实例各具有一个 [[ArrayBufferByteLengthData]] 内部槽和一个 [[ArrayBufferMaxByteLength]] 内部槽。
+
+@6f324530eb7b
+与 ArrayBuffer 实例不同，SharedArrayBuffer 实例永远不会被分离。
+
+@7f49a85ac0a6
+可增长的 SharedArrayBuffer 指南
+
+@3f5f9eb95060
+以下是供使用可增长的 SharedArrayBuffer 的 ECMAScript 程序员参考的指南。
+
+@2799c3b0ff72
+我们建议尽可能在部署环境中测试程序。不同硬件设备之间的可用物理内存量差异很大。同样，不同硬件设备及操作系统之间的虚拟内存子系统也差异很大。在 64 位桌面 Web 浏览器上运行不会发生内存不足错误的应用程序，在 32 位移动 Web 浏览器上可能会发生内存不足。
+
+@7154e2a05bdd
+为可增长的 SharedArrayBuffer 选择 *"maxByteLength"* 选项的值时，我们建议选择适合该应用程序的尽可能小的大小。我们建议 *"maxByteLength"* 不超过 1073741824，即 1GiB。
+
+@4170c1bf74b0
+请注意，成功为特定最大大小构造可增长的 SharedArrayBuffer 并不保证将来的增长都会成功。
+
+@b83be6c17574
+并非所有对可增长 SharedArrayBuffer 长度的加载都是同步的 ~seq-cst~ 加载。用于整数索引属性访问（例如 `u8[idx]`）边界检查的长度加载不是同步的。一般而言，在没有显式同步的情况下，一次属性访问在界内并不意味着同一代理中随后的属性访问也在界内。相比之下，通过 SharedArrayBuffer、%TypedArray%.prototype 和 DataView.prototype 上的 `length` 和 `byteLength` getter 显式加载长度则是同步的。由内置方法执行、用于检查 TypedArray 是否完全越界的长度加载也是同步的。
+
+@656c7470c4a0
+以下是供实现可增长的 SharedArrayBuffer 的 ECMAScript 实现者参考的指南。
+
+@06a5bc0f5c46
+我们建议通过预先保留虚拟内存以原地增长的方式实现可增长的 SharedArrayBuffer。
+
+@444e259c37bd
+由于增长操作可能与对可增长 SharedArrayBuffer 的内存访问并行发生，内存模型的约束要求即使是无序访问也不能“撕裂”（其值的位不会混合）。在实践中，这意味着在不全局暂停（stopping the world）的情况下，无法通过复制来增长可增长 SharedArrayBuffer 的底层数据块。我们不建议将全局暂停作为实现策略，因为它会引入串行化点并且速度很慢。
+
+@ef29ab317682
+增长出的内存从其创建的那一刻起必须表现为已清零，包括对于并行发生的任何竞态访问。这可以通过按需填零的虚拟内存页实现，或在手动清零内存时通过仔细的同步来实现。
+
+@468b77269b58
+对可增长 SharedArrayBuffer 的 TypedArray 视图进行的整数索引属性访问，旨在能够像对不可增长 SharedArrayBuffer 的 TypedArray 视图的访问一样进行优化，因为整数索引属性加载不会在底层缓冲区的长度上进行同步（见上文程序员指南）。例如，属性访问的边界检查仍然可以提升到循环之外。
+
+@d47bccb1f96b
+在实践中，在没有虚拟内存的宿主（例如运行在没有 MMU 的嵌入式设备上）上很难通过复制实现可增长的 SharedArrayBuffer。在此类宿主上，可增长 SharedArrayBuffer 的内存使用行为可能与具有虚拟内存的宿主有显著差异。此类宿主应当向用户清晰传达内存使用预期。
+
+@811f2faaac0f
+DataView 对象
+
+@048a11c2f96f
+DataView 对象的抽象操作
+
+@7c40a294e9a8
+带缓冲区见证的 DataView 记录
+
+@6ba5cce7cd83
+<i>带缓冲区见证的 DataView 记录</i>（DataView With Buffer Witness Record）是一种用于封装 DataView 以及所查看缓冲区的缓存字节长度的记录。它用于帮助确保当所查看的缓冲区是可增长的 SharedArrayBuffer 时，对字节长度数据块只存在单个 ReadSharedMemory 事件。
+
+@c16a4b5f6442
+带缓冲区见证的 DataView 记录具有 <emu-xref href="#table-dataview-with-buffer-witness-record-fields"></emu-xref> 中列出的字段。
+
+@2b1932b3c80f
+带缓冲区见证的 DataView 记录字段
+
+@0fccfb79f523
+一个 DataView
+
+@7434f295686c
+加载了其缓冲区字节长度的 DataView 对象。
+
+@3d6cf4c5245e
+返回带缓冲区见证的 DataView 记录 { [[Object]]: _obj_, [[CachedBufferByteLength]]: _byteLength_ }。
+
+@f1f65ca8f17a
+断言：IsViewOutOfBounds(_viewRecord_) 为 *false*。
+
+@0f524d88406b
+令 _view_ 为 _viewRecord_.[[Object]]。
+
+@dc4b8a347d5e
+如果 _view_.[[ByteLength]] 不是 ~auto~，返回 _view_.[[ByteLength]]。
+
+@ad0656c63334
+断言：IsFixedLengthArrayBuffer(_view_.[[ViewedArrayBuffer]]) 为 *false*。
+
+@edf1e9690533
+令 _byteOffset_ 为 _view_.[[ByteOffset]]。
+
+@eeaa5dc5dfce
+令 _byteLength_ 为 _viewRecord_.[[CachedBufferByteLength]]。
+
+@49fae440281f
+返回 _byteLength_ - _byteOffset_。
+
+@d4a92be0d0dc
+令 _bufferByteLength_ 为 _viewRecord_.[[CachedBufferByteLength]]。
+
+@d65e10efcc26
+如果 IsDetachedBuffer(_view_.[[ViewedArrayBuffer]]) 为 *true*，则
+
+@cb58b4a3dd16
+令 _byteOffsetStart_ 为 _view_.[[ByteOffset]]。
+
+@837d9fe5b3f5
+如果 _view_.[[ByteLength]] 为 ~auto~，则
+
+@0a9ab313e254
+令 _byteOffsetEnd_ 为 _byteOffsetStart_ + _view_.[[ByteLength]]。
+
+@0657d8b971de
+注：[[ByteOffset]] 为 _bufferByteLength_ 的长度为 0 的 DataView 不被视为越界。
+
+@8957ee1e507d
+它由 DataView 实例上的函数用于从视图的缓冲区中检索值。
+
+@505637efd1ed
+执行 ? RequireInternalSlot(_view_, [[DataView]])。
+
+@8cb7d8538bcc
+断言：_view_ 具有 [[ViewedArrayBuffer]] 内部槽。
+
+@5a6729f9b39f
+令 _getIndex_ 为 ? ToIndex(_requestIndex_)。
+
+@d0fb258a8b78
+将 _isLittleEndian_ 设为 ToBoolean(_isLittleEndian_)。
+
+@bd0d526e6429
+令 _viewOffset_ 为 _view_.[[ByteOffset]]。
+
+@0a79895b79d8
+令 _viewRecord_ 为 MakeDataViewWithBufferWitnessRecord(_view_, ~unordered~)。
+
+@c064d3abef04
+注：当 _view_ 的支撑缓冲区是可增长的 SharedArrayBuffer 时，边界检查不是同步操作。
+
+@82a32cb24336
+如果 IsViewOutOfBounds(_viewRecord_) 为 *true*，抛出 *TypeError* 异常。
+
+@144bc959ccd9
+令 _viewSize_ 为 GetViewByteLength(_viewRecord_)。
+
+@53905d7b86a0
+如果 _getIndex_ + _elementSize_ > _viewSize_，抛出 *RangeError* 异常。
+
+@48ab8c41a849
+令 _bufferIndex_ 为 _getIndex_ + _viewOffset_。
+
+@50c8937ef15e
+返回 GetValueFromBuffer(_view_.[[ViewedArrayBuffer]], _bufferIndex_, _type_, *false*, ~unordered~, _isLittleEndian_)。
+
+@7839d201658f
+它由 DataView 实例上的函数用于将值存储到视图的缓冲区中。
+
+@54071eb5bb5d
+如果 IsBigIntElementType(_type_) 为 *true*，令 _number_ 为 ? ToBigInt(_value_)。
+
+@f957e2c9c13a
+执行 SetValueInBuffer(_view_.[[ViewedArrayBuffer]], _bufferIndex_, _type_, _number_, *false*, ~unordered~, _isLittleEndian_)。
+
+@16107fc88d19
+DataView 构造函数
+
+@a4b4d248807d
+DataView 构造函数：
+
+@e13fb574d77d
+是 <i>%DataView%</i>。
+
+@96d706e63f20
+是全局对象的 *"DataView"* 属性的初始值。
+
+@e68a5eeecf85
+作为构造函数调用时创建并初始化一个新的 DataView。
+
+@cce136f83a4d
+可以用作类定义中 `extends` 子句的值。意图继承规定 DataView 行为的子类构造函数必须包含对 DataView 构造函数的 `super` 调用，以创建并初始化带有支持 `DataView.prototype` 内置方法所需内部状态的子类实例。
+
+@267f21355319
+执行 ? RequireInternalSlot(_buffer_, [[ArrayBufferData]])。
+
+@c2e72e3e72f2
+如果 _byteLength_ 为 *undefined*，则
+
+@9aeac6966b86
+如果 _bufferIsFixedLength_ 为 *true*，则
+
+@d3b2d42fb870
+令 _viewByteLength_ 为 _bufferByteLength_ - _offset_。
+
+@facb271f466a
+令 _viewByteLength_ 为 ~auto~。
+
+@faeeb684ec25
+令 _viewByteLength_ 为 ? ToIndex(_byteLength_)。
+
+@ae69c829eb8a
+如果 _offset_ + _viewByteLength_ > _bufferByteLength_，抛出 *RangeError* 异常。
+
+@39c87351514c
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%DataView.prototype%"*, « [[DataView]], [[ViewedArrayBuffer]], [[ByteLength]], [[ByteOffset]] »)。
+
+@21cb63bc6a79
+将 _bufferByteLength_ 设为 ArrayBufferByteLength(_buffer_, ~seq-cst~)。
+
+@5c6f7fe0eeb3
+如果 _byteLength_ 不是 *undefined*，则
+
+@6024795b00dd
+将 _obj_.[[ByteLength]] 设为 _viewByteLength_。
+
+@138fce370587
+DataView 构造函数的属性
+
+@af4cf47b0776 keep
+
+@66f6e21d9b64
+`DataView.prototype` 的初始值是 DataView 原型对象。
+
+@cedf629c7c12
+DataView 原型对象的属性
+
+@f069583672bd
+<i>DataView 原型对象</i>（DataView prototype object）：
+
+@a1c03dc5c2b3
+是 <i>%DataView.prototype%</i>。
+
+@51a69979cd45
+没有 [[DataView]]、[[ViewedArrayBuffer]]、[[ByteLength]] 或 [[ByteOffset]] 内部槽。
+
+@40fe6873b08e
+`DataView.prototype.buffer` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@2d518844919c
+执行 ? RequireInternalSlot(_obj_, [[DataView]])。
+
+@bcd4ce6e9ef7
+`DataView.prototype.byteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@a62b00de0620
+如果 IsViewOutOfBounds(_viewRecord_) 为 *true*，返回 *+0*<sub>𝔽</sub>。
+
+@a55675ea3c0d
+令 _size_ 为 GetViewByteLength(_viewRecord_)。
+
+@415e46f2fad5
+`DataView.prototype.byteOffset` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@131daf884c2b keep
+
+@aa6c12f0077a
+`DataView.prototype.constructor` 的初始值是 %DataView%。
+
+@ebab6e436041
+令 _view_ 为 *this* 值。
+
+@ca0572650dcb
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~bigint64~)。
+
+@697e22da9526
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~biguint64~)。
+
+@f23752fbea7a
+如果 _littleEndian_ 不存在，将 _littleEndian_ 设为 *false*。
+
+@d4e5af48d54b
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~float16~)。
+
+@32d6b2b31578
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~float32~)。
+
+@7a970f8c79ec
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~float64~)。
+
+@0ae8bc044c2d
+返回 ? GetViewValue(_view_, _byteOffset_, *true*, ~int8~)。
+
+@fb91bab01fe2
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~int16~)。
+
+@fbada3606186
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~int32~)。
+
+@b97e7dbff1cc
+返回 ? GetViewValue(_view_, _byteOffset_, *true*, ~uint8~)。
+
+@9b18fc32d0a8
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~uint16~)。
+
+@1f536f41fdba
+返回 ? GetViewValue(_view_, _byteOffset_, _littleEndian_, ~uint32~)。
+
+@36780c66f555
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~bigint64~, _value_)。
+
+@c3cac59a770c
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~biguint64~, _value_)。
+
+@4630733e157e
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~float16~, _value_)。
+
+@06bb7e3931a7
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~float32~, _value_)。
+
+@70e36ade773e
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~float64~, _value_)。
+
+@2f40655b9556
+执行 ? SetViewValue(_view_, _byteOffset_, *true*, ~int8~, _value_)。
+
+@332c53229dec
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~int16~, _value_)。
+
+@ec980cafe913
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~int32~, _value_)。
+
+@1b5306e20e13
+执行 ? SetViewValue(_view_, _byteOffset_, *true*, ~uint8~, _value_)。
+
+@50ab797ff292
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~uint16~, _value_)。
+
+@1bbc8065d922
+执行 ? SetViewValue(_view_, _byteOffset_, _littleEndian_, ~uint32~, _value_)。
+
+@6a9dda9077fb keep
+
+@4264593d2572
+%Symbol.toStringTag% 属性的初始值是 String 值 *"DataView"*。
+
+@7332bd24cc02
+DataView 实例的属性
+
+@221d90bd8a4f
+DataView 实例是从 DataView 原型对象继承属性的普通对象。每个 DataView 实例都具有 [[DataView]]、[[ViewedArrayBuffer]]、[[ByteLength]] 和 [[ByteOffset]] 内部槽。
+
+@1afeabf94be1
+本规范中不使用 [[DataView]] 内部槽的值。本规范仅利用该内部槽的存在性来识别使用 DataView 构造函数创建的对象。
+
+@a57bbf2f33ed
+Atomics 对象
+
+@a5ac318f3801
+Atomics 对象：
+
+@851218c918fc
+是 <i>%Atomics%</i>。
+
+@a571ce54da15
+是全局对象的 *"Atomics"* 属性的初始值。
+
+@b6eb330d20fb
+Atomics 对象提供在共享内存数组单元上不可分割（原子）地进行操作的函数，以及让代理等待和派发原语事件的函数。在遵守规范的情况下使用时，Atomics 函数允许通过共享内存进行通信的多代理程序即使在并行 CPU 上也能以良好理解的顺序执行。支配共享内存通信的规则由下文定义的内存模型提供。
+
+@8c323f52442c
+关于在 ECMAScript 中编写和实现共享内存的参考性指南，请参见内存模型一节末尾的注。
+
+@fbf95db1ee4c
+等待者记录
+
+@7d44564fe538
+<i>等待者记录</i>（Waiter Record）是一种用于表示对 `Atomics.wait` 或 `Atomics.waitAsync` 的特定调用的记录。
+
+@4672174798aa
+等待者记录具有 <emu-xref href="#table-waiterrecord"></emu-xref> 中列出的字段。
+
+@f03b8a7dc53f
+等待者记录字段
+
+@24a1b29c0963
+调用 `Atomics.wait` 或 `Atomics.waitAsync` 的代理。
+
+@a94ab17885b9
+一个 PromiseCapability 记录或 ~blocking~
+
+@5addeee27e48
+如果表示对 `Atomics.waitAsync` 的调用，则为结果 Promise；否则为 ~blocking~。
+
+@5bd63c7968c2
+一个非负扩展数学值
+
+@a4a9e5bb204c
+可触发超时的最早时间；使用时间值计算。
+
+@1ccf6e79880a
+*"ok"* 或 *"timed-out"*
+
+@5d403f947e6f
+该调用的返回值。
+
+@1f14ae7ee31f
+等待者列表记录
+
+@a7e4cf7bcd1d
+<i>等待者列表记录</i>（WaiterList Record）用于解释代理通过 `Atomics.wait`、`Atomics.waitAsync` 和 `Atomics.notify` 进行的等待和通知。
+
+@9b7afa0d47cf
+等待者列表记录具有 <emu-xref href="#table-waiterlistrecord"></emu-xref> 中列出的字段。
+
+@7de4e0de2182
+等待者列表记录字段
+
+@f479ba1a44c2
+等待者记录列表
+
+@84b348dd075b
+正在此等待者列表关联的位置上等待的 `Atomics.wait` 或 `Atomics.waitAsync` 调用。
+
+@4dd9433261db
+一个 Synchronize 事件或 ~empty~
+
+@b7b28ce8f5d7
+最近一次离开其临界区的事件；如果从未进入过其临界区，则为 ~empty~。
+
+@c29cc2ba0aa1
+一个等待者列表中可以有多个具有相同代理标识符的等待者记录。
+
+@1d6825a596ff
+代理集群拥有一个等待者列表记录存储区；该存储区以 (_block_, _i_) 为索引，其中 _block_ 是共享数据块，_i_ 是 _block_ 内存中的字节偏移量。等待者列表记录独立于代理：在代理集群的任何代理中按 (_block_, _i_) 查找等待者列表记录存储区都将得到同一个等待者列表记录。
+
+@e369c432c030
+每个等待者列表记录都有一个<i>临界区</i>（critical section），用于控制在求值期间对该等待者列表记录的独占访问。同一时刻只能有单个代理进入某个等待者列表记录的临界区。进入和离开等待者列表记录的临界区由抽象操作 EnterCriticalSection 和 LeaveCriticalSection 控制。对等待者列表记录的操作——添加和移除等待代理、遍历代理列表、挂起和通知列表中的代理、设置和检索 Synchronize 事件——只能由已进入该等待者列表记录临界区的代理执行。
+
+@4e6203ad9a3f
+Atomics 的抽象操作
+
+@75ed6a2b2aa4
+它用于约束可与 %Atomics% 函数一起使用的 TypedArray，特别是那些能够保证与共享内存进行原子交互的 TypedArray。
+
+@a9988e9eb1e4
+注：当 _ta_ 的支撑缓冲区是可增长的 SharedArrayBuffer 时，边界检查不是同步操作。
+
+@f60f408a0c29
+令 _taRecord_ 为 ? ValidateTypedArray(_ta_, ~unordered~)。
+
+@97ab8f40bff0
+令 _elementType_ 为 TypedArrayElementType(_ta_)。
+
+@f21bd0e4efa0
+如果 IsNoTearConfiguration(_elementType_, ~seq-cst~) 为 *false*，抛出 *TypeError* 异常。
+
+@881c020d8c2c
+如果 _waitable_ 为 *true* 且 _elementType_ 既不是 ~int32~ 也不是 ~bigint64~，抛出 *TypeError* 异常。
+
+@5a548b09746c
+令 _accessIndex_ 为 ? ToIndex(_requestIndex_)。
+
+@50298ae5c8a2
+断言：_accessIndex_ ≥ 0。
+
+@3064c35b6720
+如果 _accessIndex_ ≥ _length_，抛出 *RangeError* 异常。
+
+@814fd626777f
+令 _ta_ 为 _taRecord_.[[Object]]。
+
+@0f71599795f5
+令 _elementSize_ 为 TypedArrayElementSize(_ta_)。
+
+@98d1bc8d5d79
+令 _offset_ 为 _ta_.[[ByteOffset]]。
+
+@dc44819dfc89
+返回 (_accessIndex_ × _elementSize_) + _offset_。
+
+@ba594915d6e4
+令 _taRecord_ 为 ? ValidateIntegerTypedArray(_ta_, *false*)。
+
+@1a00198d93a7
+返回 ? ValidateAtomicAccess(_taRecord_, _requestIndex_)。
+
+@ce43cdef941b
+此操作在 Atomics 方法中完成所有实参强制转换后，重新校验支撑缓冲区内的索引以供原子操作使用，因为实参强制转换可能产生任意副作用，从而可能导致缓冲区越界。当 _ta_ 的支撑缓冲区是 SharedArrayBuffer 时，此操作不会抛出异常。
+
+@97f75e853989
+令 _taRecord_ 为 ? ValidateTypedArrayBounds(_ta_, ~unordered~)。
+
+@5d7c989fd1bb
+断言：_byteIndexInBuffer_ ≥ _ta_.[[ByteOffset]]。
+
+@baebca9e0cb2
+令 _elementLastByteIndex_ 为 _byteIndexInBuffer_ + _elementSize_ - 1。
+
+@e175d7af2158
+如果 _elementLastByteIndex_ ≥ _taRecord_.[[CachedBufferByteLength]]，抛出 *RangeError* 异常。
+
+@f460f942844c
+断言：_i_ 和 _i_ + 3 均为 _block_ 内存中的有效字节偏移量。
+
+@8ceb530435e1
+返回由偶对 (_block_, _i_) 引用的等待者列表记录。
+
+@cbfddd47dfdc
+断言：外围代理未处于任何等待者列表记录的临界区内。
+
+@ed82535365f0
+等待直到没有代理处于 _waiterList_ 的临界区内，然后进入 _waiterList_ 的临界区（不允许任何其他代理进入）。
+
+@b14a0f3093d9
+如果 _waiterList_.[[MostRecentLeaveEvent]] 不是 ~empty~，则
+
+@b8d278b5edb5
+注：临界区至少被进入过一次的 _waiterList_ 具有由 LeaveCriticalSection 设置的 Synchronize 事件。
+
+@1862d6ab0c63
+令 _enterEvent_ 为一个新的 Synchronize 事件。
+
+@34d544bb41a3
+将 _enterEvent_ 追加到 _eventsRecord_.[[EventList]]。
+
+@7c3a8c2368b3
+将 (_waiterList_.[[MostRecentLeaveEvent]], _enterEvent_) 追加到 _eventsRecord_.[[AgentSynchronizesWith]]。
+
+@707a4ba46264
+当尝试进入临界区的代理必须等待另一个代理离开临界区时，EnterCriticalSection 发生<i>争用</i>（contention）。在无争用时，EnterCriticalSection 调用的先进先出（FIFO）顺序是可观测的。在有争用时，实现可以选择任意顺序，但不得使代理无限期等待。
+
+@98d76c533234
+断言：外围代理处于 _waiterList_ 的临界区内。
+
+@e4b287f11fbd
+令 _leaveEvent_ 为一个新的 Synchronize 事件。
+
+@8999aadfe8d2
+将 _leaveEvent_ 追加到 _eventsRecord_.[[EventList]]。
+
+@d7215010495b
+将 _waiterList_.[[MostRecentLeaveEvent]] 设为 _leaveEvent_。
+
+@7d2702340180
+离开 _waiterList_ 的临界区。
+
+@0b35c8049e52
+断言：_waiterList_.[[Waiters]] 中不存在 [[PromiseCapability]] 字段为 _waiterRecord_.[[PromiseCapability]] 且 [[AgentSignifier]] 字段为 _waiterRecord_.[[AgentSignifier]] 的等待者记录。
+
+@ecc9223563c7
+将 _waiterRecord_ 追加到 _waiterList_.[[Waiters]]。
+
+@172e47715321
+断言：_waiterList_.[[Waiters]] 包含 _waiterRecord_。
+
+@90a65c0c2a4c
+从 _waiterList_.[[Waiters]] 中移除 _waiterRecord_。
+
+@61781bbf7a59
+令 _length_ 为 _waiterList_.[[Waiters]] 中的元素个数。
+
+@fd63c5d8d37c
+将 _count_ 设为 min(_count_, _length_)。
+
+@8a79057ef2fa
+令 _waiters_ 为一个列表，其元素为 _waiterList_.[[Waiters]] 的前 _count_ 个元素。
+
+@4b88bef71911
+移除 _waiterList_.[[Waiters]] 的前 _count_ 个元素。
+
+@0acac652555e
+返回 _waiters_。
+
+@7ac9a420adb0
+令 _thisAgent_ 为 AgentSignifier()。
+
+@c6e627004f89
+断言：_waiterRecord_.[[AgentSignifier]] 是 _thisAgent_。
+
+@5abebe71c405
+断言：_waiterRecord_.[[PromiseCapability]] 为 ~blocking~。
+
+@42ee6b968d53
+断言：AgentCanSuspend() 为 *true*。
+
+@7718099c1768
+执行 LeaveCriticalSection(_waiterList_) 并挂起外围代理直到时间为 _waiterRecord_.[[TimeoutTime]]，以如下方式执行此组合操作：在离开临界区之后但在挂起生效之前到达的通知不会丢失。外围代理只能因超时或因另一代理以参数 _waiterList_ 和 _thisAgent_ 调用 NotifyWaiter（即通过调用 `Atomics.notify`）而从挂起中唤醒。
+
+@fe4289bf6e15
+执行 EnterCriticalSection(_waiterList_)。
+
+@0fa5772d5224
+如果 _waiterRecord_.[[PromiseCapability]] 为 ~blocking~，则
+
+@8226e427a035
+从挂起中唤醒其标识符为 _waiterRecord_.[[AgentSignifier]] 的代理。
+
+@83ac30843811
+注：这会导致该代理在 SuspendThisAgent 中恢复执行。
+
+@d4409e713b68
+否则如果 AgentSignifier() 是 _waiterRecord_.[[AgentSignifier]]，则
+
+@fe0c675fdb81
+令 _promiseCapability_ 为 _waiterRecord_.[[PromiseCapability]]。
+
+@4948653624f5
+执行 ! Call(_promiseCapability_.[[Resolve]], *undefined*, « _waiterRecord_.[[Result]] »)。
+
+@d21ef26839bc
+执行 EnqueueResolveInAgentJob(_waiterRecord_.[[AgentSignifier]], _waiterRecord_.[[PromiseCapability]], _waiterRecord_.[[Result]])。
+
+@aa91da6626ac
+除了将其传递给宿主之外，代理不得以任何方式访问另一代理的 Promise 能力。
+
+@1dd7b89e2855
+令 _resolveJob_ 为一个新的无形参作业抽象闭包，它捕获 _agentSignifier_、_promiseCapability_ 和 _resolution_ 并在被调用时执行以下步骤：
+
+@e3fe0968604f
+断言：AgentSignifier() 是 _agentSignifier_。
+
+@1f67388c7427
+执行 ! Call(_promiseCapability_.[[Resolve]], *undefined*, « _resolution_ »)。
+
+@f18cb9a313d3
+令 _realmInTargetAgent_ 为 ! GetFunctionRealm(_promiseCapability_.[[Resolve]])。
+
+@28e009a1cc9d
+断言：_agentSignifier_ 是 _realmInTargetAgent_.[[AgentSignifier]]。
+
+@dc9f14c0853b
+执行 HostEnqueueGenericJob(_resolveJob_, _realmInTargetAgent_)。
+
+@467e74e4259d
+令 _taRecord_ 为 ? ValidateIntegerTypedArray(_ta_, *true*)。
+
+@eefdbb2cb9ab
+令 _buffer_ 为 _taRecord_.[[Object]].[[ViewedArrayBuffer]]。
+
+@7002f0b0d16d
+如果 IsSharedArrayBuffer(_buffer_) 为 *false*，抛出 *TypeError* 异常。
+
+@ccc797eaf193
+令 _byteIndexInBuffer_ 为 ? ValidateAtomicAccess(_taRecord_, _index_)。
+
+@233873a2c37a
+断言：_elementType_ 是 ~bigint64~ 或 ~int32~。
+
+@6392684043b7
+如果 _elementType_ 为 ~bigint64~，令 _expected_ 为 ? ToBigInt64(_value_)；否则令 _expected_ 为 ? ToInt32(_value_)。
+
+@6f05dd140ab9
+令 _timeoutNumber_ 为 ? ToNumber(_timeout_)。
+
+@77726f4b8e7c
+如果 _timeoutNumber_ 为 *NaN* 或 *+∞*<sub>𝔽</sub>，令 _realTimeout_ 为 +∞。
+
+@b1c253bd9408
+否则如果 _timeoutNumber_ 为 *-∞*<sub>𝔽</sub>，令 _realTimeout_ 为 0。
+
+@3da44d5f6214
+否则，令 _realTimeout_ 为 max(ℝ(_timeoutNumber_), 0)。
+
+@7071c793d48f
+如果 _mode_ 为 ~sync~ 且 AgentCanSuspend() 为 *false*，抛出 *TypeError* 异常。
+
+@cdc2e9658667
+令 _block_ 为 _buffer_.[[ArrayBufferData]]。
+
+@293b915ae979
+令 _waiterList_ 为 GetWaiterList(_block_, _byteIndexInBuffer_)。
+
+@137326350071
+如果 _mode_ 为 ~sync~，则
+
+@543d572780dd
+令 _promiseCapability_ 为 ~blocking~。
+
+@49549e365cfb
+令 _resultObj_ 为 *undefined*。
+
+@cd30df3287a4
+令 _witness_ 为 GetValueFromBuffer(_buffer_, _byteIndexInBuffer_, _elementType_, *true*, ~seq-cst~)。
+
+@59cd7f503e20
+如果 _expected_ ≠ _witness_，则
+
+@c575b95b4da1
+执行 LeaveCriticalSection(_waiterList_)。
+
+@f992498addd4
+如果 _mode_ 为 ~sync~，返回 *"not-equal"*。
+
+@a2b41137d055
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"async"*, *false*)。
+
+@b06a790438b1
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"value"*, *"not-equal"*)。
+
+@e3126db08925
+如果 _realTimeout_ = 0 且 _mode_ 为 ~async~，则
+
+@881cd742c8a1
+注：同步立即超时没有特殊处理。异步立即超时有特殊处理，以便快速失败并避免不必要的 Promise 作业。
+
+@7b3c39bbc7d8
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"value"*, *"timed-out"*)。
+
+@1d67fa373a07
+令 _additionalTimeout_ 为一个由实现定义的非负数学值。
+
+@7c278af2f063
+令 _timeoutTime_ 为 ℝ(_now_) + _realTimeout_ + _additionalTimeout_。
+
+@af4e59aad570
+注：当 _realTimeout_ 为 +∞ 时，_timeoutTime_ 也为 +∞。
+
+@08526777d0d6
+令 _waiterRecord_ 为一个新的等待者记录 { [[AgentSignifier]]: _thisAgent_, [[PromiseCapability]]: _promiseCapability_, [[TimeoutTime]]: _timeoutTime_, [[Result]]: *"ok"* }。
+
+@b2883ca3ad53
+执行 AddWaiter(_waiterList_, _waiterRecord_)。
+
+@50fedf787474
+执行 SuspendThisAgent(_waiterList_, _waiterRecord_)。
+
+@d87af6e84a9c
+否则如果 _timeoutTime_ 为有限值，则
+
+@6f79e8a6c0e7
+执行 EnqueueAtomicsWaitAsyncTimeoutJob(_waiterList_, _waiterRecord_)。
+
+@401bccaafada
+如果 _mode_ 为 ~sync~，返回 _waiterRecord_.[[Result]]。
+
+@b6f1206f55d2
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"async"*, *true*)。
+
+@a54b0f4fd930
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"value"*, _promiseCapability_.[[Promise]])。
+
+@2598a3a0b86f
+_additionalTimeout_ 允许实现按需填充超时时间，例如为了降低功耗或降低计时器精度以缓解时序攻击。每次调用 DoWait 时，此值可以不同。
+
+@f33d318f3092
+令 _timeoutJob_ 为一个新的无形参作业抽象闭包，它捕获 _waiterList_ 和 _waiterRecord_ 并在被调用时执行以下步骤：
+
+@f5c3330eadef
+如果 _waiterList_.[[Waiters]] 包含 _waiterRecord_，则
+
+@dc0fe0d6c511
+令 _timeOfJobExecution_ 为标识当前时间的时间值（UTC）。
+
+@a697378bb997
+断言：ℝ(_timeOfJobExecution_) ≥ _waiterRecord_.[[TimeoutTime]]（忽略时间值可能存在的非单调性）。
+
+@394f1fe93203
+将 _waiterRecord_.[[Result]] 设为 *"timed-out"*。
+
+@0fc497a117e1
+执行 RemoveWaiter(_waiterList_, _waiterRecord_)。
+
+@1d88db57cb95
+执行 NotifyWaiter(_waiterList_, _waiterRecord_)。
+
+@0c974f01b97d
+执行 HostEnqueueTimeoutJob(_timeoutJob_, _currentRealm_, 𝔽(_waiterRecord_.[[TimeoutTime]]) - _now_)。
+
+@fd2496675219
+注：对期望值与读取值的比较是在读-改-写修改函数外部执行的，以避免在期望值不等于读取值时进行不必要地过强的同步。
+
+@5bdc01552c88
+如果 ByteListEqual(_rawBytesRead_, _expectedBytes_) 为 *true*，则
+
+@905a0dbacea2
+令 _second_ 为一个新的带形参 (_oldBytes_, _newBytes_) 的读-改-写修改函数，它不捕获任何值并在被调用时原子地执行以下步骤：
+
+@dc73c74c14b0
+返回 _newBytes_。
+
+@930a87c75bcf
+令 _event_ 为 ReadModifyWriteSharedMemory { [[Order]]: ~seq-cst~, [[NoTear]]: *true*, [[Block]]: _block_, [[ByteIndex]]: _byteIndexInBuffer_, [[ElementSize]]: _elementSize_, [[Payload]]: _replacementBytes_, [[ModifyOp]]: _second_ }。
+
+@c20b34b355d8
+令 _event_ 为 ReadSharedMemory { [[Order]]: ~seq-cst~, [[NoTear]]: *true*, [[Block]]: _block_, [[ByteIndex]]: _byteIndexInBuffer_, [[ElementSize]]: _elementSize_ }。
+
+@2f82988c4672
+将 _event_ 追加到 _eventsRecord_.[[EventList]]。
+
+@76a4d0793497
+将 Chosen Value Record { [[Event]]: _event_, [[ChosenValue]]: _rawBytesRead_ } 追加到 _execution_.[[ChosenValues]]。
+
+@e061b153f93d
+返回 _rawBytesRead_。
+
+@09d4bf47e0fe
+_op_ 接受两个字节值列表实参并返回一个字节值列表。此操作原子地加载一个值、将其与另一个值组合，并存储组合结果。它返回加载的值。
+
+@4a40e5e0d594
+令 _byteIndexInBuffer_ 为 ? ValidateAtomicAccessOnIntegerTypedArray(_ta_, _index_)。
+
+@b193aa90b454
+如果 _ta_.[[ContentType]] 为 ~bigint~，令 _coerced_ 为 ? ToBigInt(_value_)。
+
+@76d37e3567c6
+否则，令 _coerced_ 为 𝔽(? ToIntegerOrInfinity(_value_))。
+
+@ac7dfb5300de
+执行 ? RevalidateAtomicAccess(_ta_, _byteIndexInBuffer_)。
+
+@725f161d717f
+返回 GetModifySetValueInBuffer(_buffer_, _byteIndexInBuffer_, _elementType_, _coerced_, _op_)。
+
+@90785e3e8112
+此操作原子地对实参的所有字节值执行按位运算，并返回一个字节值列表。
+
+@ba48e706b28d
+断言：_xBytes_ 和 _yBytes_ 具有相同的元素个数。
+
+@c5d0c1d1593a
+令 _i_ 为 0。
+
+@dff8306c0bab
+对于 _xBytes_ 中的每个元素 _xByte_，执行
+
+@6d68f5ef8ad0
+令 _yByte_ 为 _yBytes_[_i_]。
+
+@f6f690f40b77
+令 _resultByte_ 为对 _xByte_ 和 _yByte_ 应用按位 <code>AND</code> 运算的结果。
+
+@ccaf05b07809
+令 _resultByte_ 为对 _xByte_ 和 _yByte_ 应用按位 <code>XOR</code>（异或）运算的结果。
+
+@29eb431881cd
+令 _resultByte_ 为对 _xByte_ 和 _yByte_ 应用按位 <code>OR</code>（或）运算的结果。
+
+@ee9211d54069
+将 _i_ 设为 _i_ + 1。
+
+@ed86227f04aa
+将 _resultByte_ 追加到 _result_。
+
+@bff4f62a61cb
+如果 _xBytes_ 和 _yBytes_ 的元素个数不同，返回 *false*。
+
+@9e79ab97b7cf
+如果 _xByte_ ≠ _yByte_，返回 *false*。
+
+@1098578ef91d
+令 _add_ 为一个新的带形参 (_xBytes_, _yBytes_) 的读-改-写修改函数，它捕获 _ta_ 并在被调用时原子地执行以下步骤：
+
+@fe9e862053da
+令 _type_ 为 TypedArrayElementType(_ta_)。
+
+@0382943ae27e
+令 _x_ 为 RawBytesToNumeric(_type_, _xBytes_, _isLittleEndian_)。
+
+@a25dce01fef1
+令 _y_ 为 RawBytesToNumeric(_type_, _yBytes_, _isLittleEndian_)。
+
+@349a6c379e22
+令 _sum_ 为 Number::add(_x_, _y_)。
+
+@bd15823ebb88
+断言：_x_ 是 BigInt。
+
+@a36f885292c5
+令 _sum_ 为 BigInt::add(_x_, _y_)。
+
+@311b5add6291
+令 _sumBytes_ 为 NumericToRawBytes(_type_, _sum_, _isLittleEndian_)。
+
+@3dcf5a1cb5ee
+断言：_sumBytes_、_xBytes_ 和 _yBytes_ 具有相同的元素个数。
+
+@5fa9f79ff665
+返回 _sumBytes_。
+
+@571183c8598d
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _add_)。
+
+@e0b25de0fdfd
+令 _and_ 为一个新的带形参 (_xBytes_, _yBytes_) 的读-改-写修改函数，它不捕获任何值并在被调用时原子地执行以下步骤：
+
+@26ce416f87cd
+返回 ByteListBitwiseOp(`&amp;`, _xBytes_, _yBytes_)。
+
+@1886fa9599f3
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _and_)。
+
+@ebfed34795e9
+如果 _ta_.[[ContentType]] 为 ~bigint~，则
+
+@218e61ec8c34
+令 _expected_ 为 ? ToBigInt(_expectedValue_)。
+
+@12952503b935
+令 _replacement_ 为 ? ToBigInt(_replacementValue_)。
+
+@b77d3c3f9915
+令 _expected_ 为 𝔽(? ToIntegerOrInfinity(_expectedValue_))。
+
+@8cbcbf6e9011
+令 _replacement_ 为 𝔽(? ToIntegerOrInfinity(_replacementValue_))。
+
+@ec730efd21dc
+令 _expectedBytes_ 为 NumericToRawBytes(_elementType_, _expected_, _isLittleEndian_)。
+
+@c3fd9c295f07
+令 _replacementBytes_ 为 NumericToRawBytes(_elementType_, _replacement_, _isLittleEndian_)。
+
+@bafd7ce1e1e0
+如果 IsSharedArrayBuffer(_buffer_) 为 *true*，则
+
+@1254d8d0b28f
+令 _rawBytesRead_ 为 AtomicCompareExchangeInSharedBlock(_block_, _byteIndexInBuffer_, _elementSize_, _expectedBytes_, _replacementBytes_)。
+
+@f351e5e6bcc9
+令 _rawBytesRead_ 为一个长度为 _elementSize_ 的列表，其元素是从 _block_[_byteIndexInBuffer_] 开始的 _elementSize_ 个字节序列。
+
+@c485636e273e
+将 _replacementBytes_ 中的各个字节从 _block_[_byteIndexInBuffer_] 开始存入 _block_。
+
+@c03c944eb517
+返回 RawBytesToNumeric(_elementType_, _rawBytesRead_, _isLittleEndian_)。
+
+@f7d3c619701d
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _second_)。
+
+@8c68dc5aadcf
+令 _n_ 为 ? ToIntegerOrInfinity(_size_)。
+
+@dd95076c11a0
+如果 _n_ = 1，返回 _agentRecord_.[[IsLockFree1]]。
+
+@1dc7e60d0987
+如果 _n_ = 2，返回 _agentRecord_.[[IsLockFree2]]。
+
+@e88341927b78
+如果 _n_ = 4，返回 *true*。
+
+@a036e6e531d5
+如果 _n_ = 8，返回 _agentRecord_.[[IsLockFree8]]。
+
+@c079b683cf57
+此函数是一个优化原语。直觉上，如果对大小为 _n_ 字节的数据执行原子原语（`compareExchange`、`load`、`store`、`add`、`sub`、`and`、`or`、`xor` 或 `exchange`）的原子步骤时，外围代理不需要在构成该数据的 _n_ 个字节之外获取锁，那么 `Atomics.isLockFree`(_n_) 将返回 *true*。高性能算法将使用此函数来决定在临界区中使用锁还是原子操作。如果原子原语不是无锁的，那么算法自己提供锁往往会更高效。
+
+@67f4a2b24210
+`Atomics.isLockFree`(4) 总是返回 *true*，因为所有已知的相关硬件都能支持它。能够做出这一假定通常会简化程序编写。
+
+@2c3ca3d92a50
+无论此函数返回什么值，所有原子操作都保证是原子的。例如，在操作中途绝不会发生可见操作（如“撕裂”）。
+
+@fc242b1e876e
+返回 GetValueFromBuffer(_buffer_, _byteIndexInBuffer_, _elementType_, *true*, ~seq-cst~)。
+
+@190acf3f7b83
+此函数通知在等待队列中休眠的部分代理。
+
+@721a07709d9b
+如果 _count_ 为 *undefined*，则
+
+@59ec75d697e1
+将 _count_ 设为 +∞。
+
+@9568bc118012
+令 _intCount_ 为 ? ToIntegerOrInfinity(_count_)。
+
+@0596587d9404
+将 _count_ 设为 max(_intCount_, 0)。
+
+@945183f63e73
+如果 IsSharedArrayBuffer(_buffer_) 为 *false*，返回 *+0*<sub>𝔽</sub>。
+
+@be9b92f7bcb9
+令 _waiters_ 为 RemoveWaiters(_waiterList_, _count_)。
+
+@6afb0cbe1001
+对于 _waiters_ 中的每个元素 _waiterRecord_，执行
+
+@063614e5d2ab
+令 _waitersCount_ 为 _waiters_ 中的元素个数。
+
+@52ea454bd23e
+返回 𝔽(_waitersCount_)。
+
+@8e27b474e1a7
+令 _or_ 为一个新的带形参 (_xBytes_, _yBytes_) 的读-改-写修改函数，它不捕获任何值并在被调用时原子地执行以下步骤：
+
+@06a2ef2ba946
+返回 ByteListBitwiseOp(`|`, _xBytes_, _yBytes_)。
+
+@e4954a545959
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _or_)。
+
+@0e9f5311501e
+此函数向 CPU 提供一个提示，表明程序正在等待某个值时处于自旋循环中。
+
+@24dc05a418ce
+如果 ECMAScript 实现的执行环境支持向操作系统或 CPU 发出信号表明当前执行的代码正处于自旋等待循环中，则发送该信号。
+
+@43e26ec6e994
+此方法专为实现自旋等待循环的程序（例如互斥锁内部的自旋锁快速路径）设计，用于向 CPU 提示它正在等待某个值时自旋。除时序外，它没有可观测行为。
+
+@6a92ed3414ae
+如果底层体系结构的最佳实践建议在自旋循环中使用暂停或让出指令，则期望实现执行此类指令。例如，<a href="https://www.intel.com/content/www/us/en/content-details/671488/intel-64-and-ia-32-architectures-optimization-reference-manual-volume-1.html">Intel 优化手册</a>推荐使用 <code>pause</code> 指令。
+
+@d0c930698d04
+鼓励实现为最大暂停时间设置一个内部上限，数量级为数十到数百纳秒。
+
+@8f4d619f0d56
+由于函数调用的开销，优化编译器中对此方法的内联调用与非内联调用等待不同的时间是合理的。
+
+@86fed84c9577
+执行 SetValueInBuffer(_buffer_, _byteIndexInBuffer_, _elementType_, _coerced_, *true*, ~seq-cst~)。
+
+@ee4454316c51
+返回 _coerced_。
+
+@01b8d752459c
+令 _subtract_ 为一个新的带形参 (_xBytes_, _yBytes_) 的读-改-写修改函数，它捕获 _ta_ 并在被调用时原子地执行以下步骤：
+
+@d43ff46aac99
+令 _difference_ 为 Number::subtract(_x_, _y_)。
+
+@399c9cb2ee74
+令 _difference_ 为 BigInt::subtract(_x_, _y_)。
+
+@d4048fed26d5
+令 _differenceBytes_ 为 NumericToRawBytes(_type_, _difference_, _isLittleEndian_)。
+
+@042a9926c1bb
+断言：_differenceBytes_、_xBytes_ 和 _yBytes_ 具有相同的元素个数。
+
+@e1ca64fe0932
+返回 _differenceBytes_。
+
+@13752ad0b839
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _subtract_)。
+
+@bbd3a5095aa3
+此函数将外围代理放入等待队列并挂起它，直到收到通知或等待超时，返回一个区分这些情况的 String。
+
+@19556cb29364
+返回 ? DoWait(~sync~, _ta_, _index_, _value_, _timeout_)。
+
+@2cb627e60380
+此函数返回一个带有 `async` 和 `value` 属性的对象。如果 `async` 为 *true*，则 `value` 是一个 Promise，在调用代理收到通知时以 *"ok"* 兑现，或在达到超时时以 *"timed-out"* 兑现。否则，`async` 为 *false*，且 `value` 为 *"not-equal"* 或 *"timed-out"*。
+
+@84dc82ef8ec5
+返回 ? DoWait(~async~, _ta_, _index_, _value_, _timeout_)。
+
+@62882d3df5f2
+令 _xor_ 为一个新的带形参 (_xBytes_, _yBytes_) 的读-改-写修改函数，它不捕获任何值并在被调用时原子地执行以下步骤：
+
+@739214aaef92
+返回 ByteListBitwiseOp(`^`, _xBytes_, _yBytes_)。
+
+@8e2eea9a1291
+返回 ? AtomicReadModifyWrite(_ta_, _index_, _value_, _xor_)。
+
+@0ca39803a863 keep
+
+@6c6109219c9a
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Atomics"*。
+
+@1adbb5b2d11c
+JSON 对象
+
+@e67b90436b87
+JSON 对象：
+
+@984a47903805
+是 <i>%JSON%</i>。
+
+@d6b698e57721
+是全局对象的 *"JSON"* 属性的初始值。
+
+@a890d1a40bf6
+包含两个函数 `parse` 和 `stringify`，用于解析和构造 JSON 文本。
+
+@4c2bd50ecf91
+JSON 数据交换格式在 ECMA-404 中定义。本规范中使用的 JSON 交换格式与 ECMA-404 中描述的完全一致。符合规范的 `JSON.parse` 和 `JSON.stringify` 实现必须支持 ECMA-404 中描述的精确交换格式，不得对该格式进行任何删减或扩展。
+
+@3999d969fe25
+如果 _obj_ 是对象且 _obj_ 具有 [[IsRawJSON]] 内部槽，返回 *true*。
+
+@333fd5d24b56
+此函数解析 JSON 文本（JSON 格式的 String）并产生一个 ECMAScript 语言值。JSON 格式使用与 ECMAScript 字面量、数组初始化器和对象初始化器类似的语法来表示字面量、数组和对象。解析后，JSON 对象实例化为 ECMAScript 对象；JSON 数组实例化为 ECMAScript Array 实例；JSON 字符串、数字、布尔值和 null 实例化为 ECMAScript String、Number、Boolean 和 *null*。
+
+@3fac8189f6d3
+可选的 _reviver_ 形参是一个可以过滤和转换结果的函数。对于解析产生的每个值，都会以三个实参（关联的属性键、该值以及一个上下文对象）调用 _reviver_。如果该属性未被修改且其值为原始值，则提供的上下文对象具有一个 *"source"* 属性，包含对应解析节点的源文本。如果该调用返回 *undefined*，则删除该属性；否则，重新定义该属性以使用返回值。
+
+@72953e215780
+令 _jsonString_ 为 ? ToString(_text_)。
+
+@7c2657c73c0e
+令 _parseResult_ 为 ? ParseJSON(_jsonString_)。
+
+@6e33568f8010
+令 _unfiltered_ 为 _parseResult_.[[Value]]。
+
+@70cf8a8c945b
+如果 IsCallable(_reviver_) 为 *false*，返回 _unfiltered_。
+
+@9733f61250b8
+令 _root_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@d9564804f8ad
+令 _rootName_ 为空 String。
+
+@31d32a2aa834
+执行 ! CreateDataPropertyOrThrow(_root_, _rootName_, _unfiltered_)。
+
+@e36235230e92
+令 _snapshot_ 为 <emu-meta suppress-effects="user-code">CreateJSONParseRecord(_parseResult_.[[ParseNode]], _rootName_, _unfiltered_)</emu-meta>。
+
+@758f14336dbc
+返回 ? InternalizeJSONProperty(_root_, _rootName_, _reviver_, _snapshot_)。
+
+@36bd1b61fe69
+如果 StringToCodePoints(_text_) 不是 ECMA-404 中规定的有效 JSON 文本，抛出 *SyntaxError* 异常。
+
+@c20d03f0ac0f
+令 _scriptString_ 为 *"("*、_text_ 和 *");"* 的字符串拼接。
+
+@8c9278103dcd
+令 _script_ 为 ParseText(_scriptString_, |Script|)。
+
+@3c1da707080b
+注：<emu-xref href="#sec-object-initializer-static-semantics-early-errors"></emu-xref> 中定义的早期错误规则对上述 ParseText 调用有特殊处理。
+
+@09cda245ea7c
+断言：_script_ 是一个解析节点。
+
+@3b2e8a54d0bb
+令 _result_ 为 ! <emu-meta suppress-effects="user-code">对 _script_ 的求值</emu-meta>。
+
+@a95352914e94
+注：<emu-xref href="#sec-runtime-semantics-propertydefinitionevaluation"></emu-xref> 中定义的 PropertyDefinitionEvaluation 语义对上述求值有特殊处理。
+
+@03a039e32fa8
+断言：_result_ 是 String、Number、Boolean、由 |ArrayLiteral| 或 |ObjectLiteral| 定义的对象，或 *null*。
+
+@9671628ab3ce
+返回记录 { [[ParseNode]]: _script_, [[Value]]: _result_ }。
+
+@80af208f70b7
+符合规范的 `JSON.parse` 实现不允许扩展 JSON 文法。如果实现希望支持修改或扩展的 JSON 交换格式，则必须通过定义不同的解析函数来实现。
+
+@d2df49e4f2ed
+有效的 JSON 文本是 ECMAScript |PrimaryExpression| 语法的子集。步骤 <emu-xref href="#step-json-parse-validate"></emu-xref> 验证 _jsonString_ 符合该子集，步骤 <emu-xref href="#step-json-parse-assert-type"></emu-xref> 断言求值返回适当类型的值。
+
+@df91cca9a4ed
+但是，由于 <emu-xref href="#sec-runtime-semantics-propertydefinitionevaluation"></emu-xref> 在 ParseJSON 期间的行为不同，相同的源文本作为 |PrimaryExpression| 求值与作为 JSON 求值可能产生不同的结果。此外，对象字面量中重复 *"__proto__"* 属性的早期错误在 ParseJSON 期间同样不适用，这意味着尽管匹配文法，并非所有 ParseJSON 接受的文本都是有效的 |PrimaryExpression|。
+
+@109f93dfdab5
+如果一个对象中存在重复的名称 String，则词法上靠前的同一键的值应当被覆盖。
+
+@bd7f064a964b
+JSON 解析记录
+
+@4687bca93abb
+<i>JSON 解析记录</i>（JSON Parse Record）是一种用于描述从 JSON 文本解析所得值的初始状态的记录。
+
+@36b921bb2bdd
+JSON 解析记录具有 <emu-xref href="#table-json-parse-record"></emu-xref> 中列出的字段。
+
+@9c8b92a3ba22
+JSON 解析记录字段
+
+@d16fb4c1002e
+上下文解析节点。
+
+@a1a61996f990
+一个属性名
+
+@23533393203a
+与 [[Value]] 相关联的属性名。
+
+@25401e38759f
+对 [[ParseNode]] 求值产生的值。
+
+@b9aa7382e505
+JSON 解析记录列表
+
+@71c38d89a383
+如果 [[Value]] 是 Array，则包含与 [[Value]] 的元素对应的 JSON 解析记录。否则，为空列表。
+
+@4150e3328390
+如果 [[Value]] 是非 Array 对象，则包含与 [[Value]] 的条目对应的 JSON 解析记录。否则，为空列表。
+
+@5a46abc2fb05
+它递归地组合从 JSON 文本解析得到的 _parseNode_ 及其求值产生的 _value_。
+
+@a4214d00fdc1
+令 _typedValueNode_ 为 ShallowestContainedJSONValue(_parseNode_)。
+
+@d05962c9dc22
+断言：_typedValueNode_ 不是 ~empty~。
+
+@00a041895722
+令 _elements_ 为一个新的空列表。
+
+@7218f702eb38
+如果 _value_ 是对象，则
+
+@6687f7e0dfec
+令 _isArray_ 为 ! <emu-meta suppress-effects="user-code">IsArray(_value_)</emu-meta>。
+
+@aaa846b570b9
+如果 _isArray_ 为 *true*，则
+
+@49272b262c47
+断言：_typedValueNode_ 是一个 |ArrayLiteral| 解析节点。
+
+@7efe5efaf377
+令 _contentNodes_ 为对 _typedValueNode_ 的 JSONArrayLiteralContentNodes。
+
+@4c86044606b4
+令 _length_ 为 _contentNodes_ 中的元素个数。
+
+@c69757b453c1
+令 _valueLength_ 为 ! <emu-meta suppress-effects="user-code">LengthOfArrayLike(_value_)</emu-meta>。
+
+@0fb541a2f1b1
+断言：_valueLength_ 为 _length_。
+
+@9912a1aa0126
+令 _propertyName_ 为 ! ToString(𝔽(_index_))。
+
+@0741c778a67f
+令 _elementParseRecord_ 为 CreateJSONParseRecord(_contentNodes_[_index_], _propertyName_, ! <emu-meta suppress-effects="user-code">Get(_value_, _propertyName_)</emu-meta>)。
+
+@8989f81b173d
+将 _elementParseRecord_ 追加到 _elements_。
+
+@f544e99604d0
+断言：_typedValueNode_ 是一个 |ObjectLiteral| 解析节点。
+
+@2ca4cb87f290
+令 _propertyNodes_ 为对 _typedValueNode_ 的 PropertyDefinitionNodes。
+
+@d48d9ee596c5
+注：由于 _value_ 由 JSON 文本产生且未经修改，其所有属性键都是 String，并将被穷尽枚举。
+
+@eb068be6afa3
+令 _keys_ 为 ! <emu-meta suppress-effects="user-code">EnumerableOwnProperties(_value_, ~key~)</emu-meta>。
+
+@ebcea7afa590
+对于 _keys_ 中的每个 String _propertyKey_，执行
+
+@70aab2a30857
+注：当 JSON 文本为单个对象指定多个同名的名/值对时（例如 <code>{"a":"lost","a":"kept"}</code>），结果 ECMAScript 对象对应属性的值由最后一个该名称的名/值对指定。
+
+@9240997fb5b3
+令 _propertyDefinition_ 为 ~empty~。
+
+@94772d57c68f
+对于 _propertyNodes_ 中的每个解析节点 _propertyNode_，执行
+
+@72a465a08360
+令 _propertyName_ 为对 _propertyNode_ 的 PropName。
+
+@5b036548aecc
+如果 _propertyName_ 是 _propertyKey_，将 _propertyDefinition_ 设为 _propertyNode_。
+
+@d142efd8e21b
+断言：_propertyDefinition_ 是 <emu-grammar>PropertyDefinition : PropertyName `:` AssignmentExpression</emu-grammar>。
+
+@d3531555b8f2
+令 _propertyValueNode_ 为 _propertyDefinition_ 的 |AssignmentExpression|。
+
+@50225e771832
+令 _entryParseRecord_ 为 CreateJSONParseRecord(_propertyValueNode_, _propertyKey_, ! <emu-meta suppress-effects="user-code">Get(_value_, _propertyKey_)</emu-meta>)。
+
+@109048d55cce
+将 _entryParseRecord_ 追加到 _entries_。
+
+@8b4178df49ec
+断言：_typedValueNode_ 既不是 |ArrayLiteral| 解析节点也不是 |ObjectLiteral| 解析节点。
+
+@6f17a4f223ab
+返回 JSON 解析记录 { [[ParseNode]]: _typedValueNode_, [[Key]]: _key_, [[Value]]: _value_, [[Elements]]: _elements_, [[Entries]]: _entries_ }。
+
+@95ded584aee1
+此算法有意在 [[Delete]] 或 CreateDataProperty 返回 *false* 时不抛出异常。
+
+@4719d012ad23
+令 _value_ 为 ? Get(_holder_, _name_)。
+
+@d5ac647f770c
+令 _context_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@198b60e0aad5
+如果 _parseRecord_ 是 JSON 解析记录且 SameValue(_parseRecord_.[[Value]], _value_) 为 *true*，则
+
+@6c410a2c36c3
+如果 _value_ 不是对象，则
+
+@8b521ebd739b
+令 _parseNode_ 为 _parseRecord_.[[ParseNode]]。
+
+@5cc6e4b21555
+断言：_parseNode_ 既不是 |ArrayLiteral| 解析节点也不是 |ObjectLiteral| 解析节点。
+
+@8e8a35d945ff
+令 _sourceText_ 为 _parseNode_ 所匹配的源文本。
+
+@e89317fd1cf4
+执行 ! CreateDataPropertyOrThrow(_context_, *"source"*, CodePointsToString(_sourceText_))。
+
+@e55d597d36a0
+令 _elementRecords_ 为 _parseRecord_.[[Elements]]。
+
+@59b8f8fc1ea0
+令 _entryRecords_ 为 _parseRecord_.[[Entries]]。
+
+@482c194cbed2
+令 _elementRecords_ 为一个新的空列表。
+
+@aa266a5f8f80
+令 _entryRecords_ 为一个新的空列表。
+
+@bd171b394046
+令 _isArray_ 为 ? IsArray(_value_)。
+
+@6479bffceffc
+令 _elementRecordsLength_ 为 _elementRecords_ 中的元素个数。
+
+@422553d5a95c
+令 _length_ 为 ? LengthOfArrayLike(_value_)。
+
+@7d4b411148e9
+如果 _index_ &lt; _elementRecordsLength_，令 _elementRecord_ 为 _elementRecords_[_index_]；否则令 _elementRecord_ 为 ~empty~。
+
+@b860765c1403
+令 _newElement_ 为 ? InternalizeJSONProperty(_value_, _propertyKey_, _reviver_, _elementRecord_)。
+
+@2d025bbe8489
+如果 _newElement_ 为 *undefined*，则
+
+@f623a4736850
+执行 ? <emu-meta effects="user-code">_value_.[[Delete]](_propertyKey_)</emu-meta>。
+
+@8df9274edadd
+执行 ? CreateDataProperty(_value_, _propertyKey_, _newElement_)。
+
+@e1db59a3124a
+令 _keys_ 为 ? EnumerableOwnProperties(_value_, ~key~)。
+
+@fc3a81bdeb25
+如果存在 _entryRecords_ 中的元素 _entry_ 使得 _entry_.[[Key]] 为 _propertyKey_，令 _entryRecord_ 为 _entry_；否则令 _entryRecord_ 为 ~empty~。
+
+@e9257891b85e
+令 _newElement_ 为 ? InternalizeJSONProperty(_value_, _propertyKey_, _reviver_, _entryRecord_)。
+
+@2665a694c3c6
+返回 ? Call(_reviver_, _holder_, « _name_, _value_, _context_ »)。
+
+@6141d6c3f291
+它对以 _root_ 为根的解析树执行广度优先搜索，并返回第一个作为对应于 JSON 值的非终结符实例的节点，如果不存在此类节点则返回 ~empty~。
+
+@f9a8fa5bcbab
+令 _activeFunc_ 为当前函数对象。
+
+@02873005b7f2
+断言：_activeFunc_ 是一个 `JSON.parse` 内置函数对象（见 <emu-xref href="#sec-json.parse">JSON.parse</emu-xref>）。
+
+@ce960dec2551
+令 _types_ 为 « |NullLiteral|, |BooleanLiteral|, |NumericLiteral|, |StringLiteral|, |ArrayLiteral|, |ObjectLiteral|, |UnaryExpression| »。
+
+@c96843a03a14
+令 _unaryExpr_ 为 ~empty~。
+
+@c15eeefdb549
+令 _queue_ 为 « _root_ »。
+
+@ec602a2a2ac9
+重复，当 _queue_ 非空时，
+
+@8c41c331c3d3
+令 _candidate_ 为 _queue_ 的第一个元素。
+
+@8bae400bbfab
+从 _queue_ 中移除第一个元素。
+
+@36a18b429672
+令 _queuedChildren_ 为 *false*。
+
+@39987c71db2e
+对于 _types_ 中的每个非终结符 _type_，执行
+
+@79ae51a27c49
+如果 _candidate_ 是 _type_ 的实例，则
+
+@3387df851e8b
+注：在 JSON 文法中，<code>number</code> 记号可以表示负值。在 ECMAScript 中，取负表示为一种一元运算，其中 |UnaryExpression| 解析为 `-` 后跟一个派生的 |UnaryExpression|。
+
+@dcbd241b122a
+如果 _type_ 为 |UnaryExpression|，则
+
+@9de1b6ab2fdb
+如果 _candidate_ 的父节点不是 |UnaryExpression| 解析节点，将 _unaryExpr_ 设为 _candidate_。
+
+@e77a0097b053
+否则如果 _type_ 为 |NumericLiteral|，则
+
+@0daa2cc01aa6
+断言：_candidate_ 包含于 _unaryExpr_ 中。
+
+@26ec430fdc30
+返回 _unaryExpr_。
+
+@0fcc36063253
+返回 _candidate_。
+
+@b5ace131b541
+如果 _queuedChildren_ 为 *false*、_candidate_ 是某个非终结符的实例，且对 _candidate_ 的 Contains _type_ 为 *true*，则
+
+@d03167a091e2
+令 _children_ 为按顺序包含 _candidate_ 的每个子节点的列表。
+
+@c1b570ed72ca
+将 _queue_ 设为 _queue_ 和 _children_ 的列表拼接。
+
+@7641759c31f6
+将 _queuedChildren_ 设为 *true*。
+
+@daabf8c3bfec
+断言：|Elision| 不存在。
+
+@46b8f1c27bef
+如果 |ElementList| 不存在，返回一个新的空列表。
+
+@4122c90a2b99
+返回对 |ElementList| 的 JSONArrayLiteralContentNodes。
+
+@122ef634c2dd
+返回 « |AssignmentExpression| »。
+
+@a6fb5ce306c3
+令 _elements_ 为对所派生 |ElementList| 的 JSONArrayLiteralContentNodes。
+
+@cd10ab4a0444
+返回 _elements_ 和 « |AssignmentExpression| » 的列表拼接。
+
+@cfb5b7421ad0
+注：ECMA-404 规定的 JSON 文本不包含 |SpreadElement|。
+
+@413304f7d7c4
+断言：永远不会到达此步骤。
+
+@96696a83260b
+此函数返回一个对象，表示字符串、数字、布尔值或 null 值的原始 JSON 文本。
+
+@8df5da152db5
+如果 _jsonString_ 为空 String，抛出 *SyntaxError* 异常。
+
+@12f59bb1bd95
+如果 _jsonString_ 的第一个码元既不是 ASCII 小写字母码元（0x0061 到 0x007A，含两端），也不是 ASCII 数字码元（0x0030 到 0x0039，含两端）、0x0022（QUOTATION MARK）或 0x002D（HYPHEN-MINUS），抛出 *SyntaxError* 异常。
+
+@dec66da26abc
+如果 _jsonString_ 的最后一个码元既不是 ASCII 小写字母码元（0x0061 到 0x007A，含两端），也不是 ASCII 数字码元（0x0030 到 0x0039，含两端）或 0x0022（QUOTATION MARK），抛出 *SyntaxError* 异常。
+
+@c9060920246d
+断言：_parseResult_.[[Value]] 是 String、Number、Boolean 或 *null*。
+
+@d36b64d91ab6
+令 _internalSlotsList_ 为 « [[IsRawJSON]] »。
+
+@d39f77c56b62
+令 _obj_ 为 OrdinaryObjectCreate(*null*, _internalSlotsList_)。
+
+@e5bda69c7953
+执行 ! CreateDataPropertyOrThrow(_obj_, *"rawJSON"*, _jsonString_)。
+
+@8c18fd6657f7
+执行 ! SetIntegrityLevel(_obj_, ~frozen~)。
+
+@ce98ee895e56
+此函数返回一个采用 UTF-16 编码的 JSON 格式的 String 以表示 ECMAScript 语言值，或者返回 *undefined*。它可以接受三个形参。_value_ 形参是一个 ECMAScript 语言值，通常为对象或数组，但也可以是 String、Boolean、Number 或 *null*。可选的 _replacer_ 形参要么是一个改变对象和数组字符串化方式的函数，要么是一个由 String 和 Number 组成的数组，作为选择要字符串化的对象属性的包含列表。可选的 _space_ 形参是一个 String 或 Number，允许向结果中注入空白以改善人类可读性。
+
+@0d78b6b17229
+令 _indent_ 为空 String。
+
+@2010f1e9aa8a
+令 _propertyList_ 为 *undefined*。
+
+@ec0437fcf0c6
+令 _replacerFunc_ 为 *undefined*。
+
+@11f901b6135a
+如果 _replacer_ 是对象，则
+
+@c90c3642ede2
+如果 IsCallable(_replacer_) 为 *true*，则
+
+@85bac7594169
+将 _replacerFunc_ 设为 _replacer_。
+
+@81d1e7af0384
+令 _isArray_ 为 ? IsArray(_replacer_)。
+
+@374271883458
+将 _propertyList_ 设为新的空列表。
+
+@dcca6c531ea5
+令 _length_ 为 ? LengthOfArrayLike(_replacer_)。
+
+@5516160b5ac3
+令 _propertyValue_ 为 ? Get(_replacer_, _propertyKey_)。
+
+@276065a8b0f0
+令 _item_ 为 *undefined*。
+
+@384d825d8844
+如果 _propertyValue_ 是 String，则
+
+@70824a24cded
+将 _item_ 设为 _propertyValue_。
+
+@fc319aca139f
+否则如果 _propertyValue_ 是 Number，则
+
+@e6a359b38535
+将 _item_ 设为 ! ToString(_propertyValue_)。
+
+@38b879a3eec9
+否则如果 _propertyValue_ 是对象，则
+
+@232df3b712d1
+如果 _propertyValue_ 具有 [[StringData]] 或 [[NumberData]] 内部槽，将 _item_ 设为 ? ToString(_propertyValue_)。
+
+@9d20cb77620d
+如果 _item_ 不是 *undefined* 且 _propertyList_ 不包含 _item_，则
+
+@23a9bbcb89d2
+将 _item_ 追加到 _propertyList_。
+
+@6f40368f01b7
+如果 _space_ 是对象，则
+
+@b5913aff9979
+如果 _space_ 具有 [[NumberData]] 内部槽，则
+
+@10d813e9acdd
+将 _space_ 设为 ? ToNumber(_space_)。
+
+@744e65b81c6b
+否则如果 _space_ 具有 [[StringData]] 内部槽，则
+
+@ee3ddafe5825
+将 _space_ 设为 ? ToString(_space_)。
+
+@dc5533d0d763
+如果 _space_ 是 Number，则
+
+@8d740992c9bf
+令 _spaceMV_ 为 ! ToIntegerOrInfinity(_space_)。
+
+@0fd57eb32a27
+将 _spaceMV_ 设为 min(10, _spaceMV_)。
+
+@73d618084bbc
+如果 _spaceMV_ &lt; 1，令 _gap_ 为空 String；否则令 _gap_ 为包含 _spaceMV_ 个码元 0x0020（SPACE）的 String 值。
+
+@a9e4c124f7dd
+否则如果 _space_ 是 String，则
+
+@465789688249
+如果 _space_ 的长度 ≤ 10，令 _gap_ 为 _space_；否则令 _gap_ 为 _space_ 中从 0 到 10 的子串。
+
+@787497525e0c
+令 _gap_ 为空 String。
+
+@4535f14fda15
+令 _wrapper_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@418f1b4110a7
+执行 ! CreateDataPropertyOrThrow(_wrapper_, 空 String, _value_)。
+
+@4c492fa74ea2
+令 _state_ 为 JSON 序列化记录 { [[ReplacerFunction]]: _replacerFunc_, [[Stack]]: _stack_, [[Indent]]: _indent_, [[Gap]]: _gap_, [[PropertyList]]: _propertyList_ }。
+
+@a051956a342d
+返回 ? SerializeJSONProperty(_state_, 空 String, _wrapper_)。
+
+@95fef5ae4e49
+此函数的 *"length"* 属性为 *3*<sub>𝔽</sub>。
+
+@915b40a58e77
+JSON 结构允许嵌套任意深度，但必须无环。如果 _value_ 是循环结构或包含循环结构，则此函数必须抛出 *TypeError* 异常。下面是一个无法字符串化的值的示例：
+
+@44eaaf98b423
+符号化原始值按如下方式呈现：
+
+@d3b8008c3b1c
+*null* 值在 JSON 文本中呈现为 String 值 *"null"*。
+
+@8fad68374587
+*undefined* 值不被呈现。
+
+@00ac5e5294c4
+*true* 值在 JSON 文本中呈现为 String 值 *"true"*。
+
+@af6a04b92bfd
+*false* 值在 JSON 文本中呈现为 String 值 *"false"*。
+
+@8b678b6f2e32
+String 值包裹在 QUOTATION MARK（`"`）码元中。码元 `"` 和 `\\` 以 `\\` 前缀进行转义。控制字符码元被替换为转义序列 `\\u`HHHH，或更短的形式：`\\b`（BACKSPACE）、`\\f`（FORM FEED）、`\\n`（LINE FEED）、`\\r`（CARRIAGE RETURN）、`\\t`（CHARACTER TABULATION）。
+
+@bcad7356c770
+每个有限 Number 如同调用 ToString(_number_) 一般进行字符串化。*NaN*、*+∞*<sub>𝔽</sub> 和 *-∞*<sub>𝔽</sub> 表示为 String 值 *"null"*。
+
+@ae0c09d477bd
+没有 JSON 表示的值（例如 *undefined* 和函数）不产生 String，而是产生 *undefined* 值。在数组中，这些值表示为 String 值 *"null"*。在对象中，不可表示的值会导致该属性被排除在字符串化之外。
+
+@c6fe712d353b
+对象呈现为 U+007B（LEFT CURLY BRACKET），后接零个或多个以 U+002C（COMMA）分隔的属性，并以 U+007D（RIGHT CURLY BRACKET）结尾。属性由表示属性名的带引号 String、U+003A（COLON）以及随后的已字符串化属性值组成。数组呈现为起始 U+005B（LEFT SQUARE BRACKET），后接零个或多个以 U+002C（COMMA）分隔的值，并以 U+005D（RIGHT SQUARE BRACKET）结尾。
+
+@0d7c8bd2c166
+JSON 序列化记录
+
+@4114cd86e9fc
+<i>JSON 序列化记录</i>（JSON Serialization Record）是一种用于支持序列化为 JSON 格式的记录。
+
+@1db59ad0f60b
+JSON 序列化记录具有 <emu-xref href="#table-json-serialization-record"></emu-xref> 中列出的字段。
+
+@b6124b889fcc
+JSON 序列化记录字段
+
+@cc256c284af6
+可为对象属性提供替换值的函数（来自 JSON.stringify 的 _replacer_ 形参）。
+
+@5da2011bb4fd
+String 列表或 *undefined*
+
+@e234550a359a
+序列化非数组对象时要包含的属性名（来自 JSON.stringify 的 _replacer_ 形参）。
+
+@f4ad51a60f48
+缩进单位（来自 JSON.stringify 的 _space_ 形参）。
+
+@0c0cb0524821
+对象列表
+
+@cd9478084ad8
+正在被序列化的嵌套对象集合。用于检测循环结构。
+
+@26bfe2d984f6
+当前缩进。
+
+@0e54f68a9496
+令 _value_ 为 ? Get(_holder_, _key_)。
+
+@8778e839160e
+如果 _value_ 是对象或 _value_ 是 BigInt，则
+
+@1f7f7cc9ed78
+令 _toJSON_ 为 ? GetV(_value_, *"toJSON"*)。
+
+@749b8b394245
+如果 IsCallable(_toJSON_) 为 *true*，则
+
+@eff91567c95c
+将 _value_ 设为 ? Call(_toJSON_, _value_, « _key_ »)。
+
+@a026fd1b113b
+如果 _state_.[[ReplacerFunction]] 不是 *undefined*，则
+
+@36c0ea517338
+将 _value_ 设为 ? Call(_state_.[[ReplacerFunction]], _holder_, « _key_, _value_ »)。
+
+@cc240a1ba967
+如果 _value_ 具有 [[IsRawJSON]] 内部槽，则
+
+@dd57edd4a3ce
+令 _rawJSON_ 为 ! <emu-meta suppress-effects="user-code">Get(_value_, *"rawJSON"*)</emu-meta>。
+
+@ec8ad9ea40c3
+断言：_rawJSON_ 是 String。
+
+@64679995c207
+返回 _rawJSON_。
+
+@bf07af06f12d
+如果 _value_ 具有 [[NumberData]] 内部槽，则
+
+@1a4919ce7191
+将 _value_ 设为 ? ToNumber(_value_)。
+
+@947e8885f7e3
+否则如果 _value_ 具有 [[StringData]] 内部槽，则
+
+@2d22009301c0
+否则如果 _value_ 具有 [[BooleanData]] 内部槽，则
+
+@bf54450d152c
+将 _value_ 设为 _value_.[[BooleanData]]。
+
+@4de751db3c13
+否则如果 _value_ 具有 [[BigIntData]] 内部槽，则
+
+@83fc2890f530
+将 _value_ 设为 _value_.[[BigIntData]]。
+
+@41de60d42412
+如果 _value_ 为 *null*，返回 *"null"*。
+
+@31303b000b52
+如果 _value_ 为 *true*，返回 *"true"*。
+
+@095398393028
+如果 _value_ 为 *false*，返回 *"false"*。
+
+@a41aa6158824
+如果 _value_ 是 String，返回 QuoteJSONString(_value_)。
+
+@c0bbfce4c55f
+如果 _value_ 是 Number，则
+
+@df8d602606dd
+如果 _value_ 是有限 Number，返回 ! ToString(_value_)。
+
+@0e2a9852da63
+返回 *"null"*。
+
+@3a93f8333d8d
+如果 _value_ 是 BigInt，抛出 *TypeError* 异常。
+
+@b82f9a4630b5
+如果 _value_ 是对象且 IsCallable(_value_) 为 *false*，则
+
+@54e73794392d
+返回 ? SerializeJSONArray(_state_, _value_)。
+
+@4c3858d388b2
+返回 ? SerializeJSONObject(_state_, _value_)。
+
+@71d75ac89182
+它将 _value_ 包裹在 0x0022（QUOTATION MARK）码元中，并对其中的某些其他码元进行转义。此操作将 _value_ 解释为 UTF-16 编码的码点序列，如 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述。
+
+@a4d18de2d2da
+令 _product_ 为仅由码元 0x0022（QUOTATION MARK）组成的 String 值。
+
+@e8a50dc2bcd1
+对于 StringToCodePoints(_value_) 的每个码点 _codePoint_，执行
+
+@f65a64072337
+如果 _codePoint_ 列于 <emu-xref href="#table-json-single-character-escapes"></emu-xref> 的“码点”一列中，则
+
+@5c53343c5367
+将 _product_ 设为 _product_ 与对应行“转义序列”一列中为 _codePoint_ 规定的转义序列的字符串拼接。
+
+@2c0387ab7ec9
+否则如果 _codePoint_ 的数值小于 0x0020（SPACE），或者 _codePoint_ 与前导代理或尾随代理具有相同的数值，则
+
+@a6585c58473b
+令 _unit_ 为数值等于 _codePoint_ 数值的码元。
+
+@5fef7bb91aa8
+将 _product_ 设为 _product_ 和 UnicodeEscape(_unit_) 的字符串拼接。
+
+@b15e33b0e497
+将 _product_ 设为 _product_ 和 UTF16EncodeCodePoint(_codePoint_) 的字符串拼接。
+
+@4dbbc35adbc2
+将 _product_ 设为 _product_ 和码元 0x0022（QUOTATION MARK）的字符串拼接。
+
+@1b23f7c4e1ba
+返回 _product_。
+
+@e9b7d5c5aa2f
+JSON 单字符转义序列
+
+@53a7fcc7e9e7
+它将 _codeUnit_ 表示为 Unicode 转义序列。
+
+@233b3a4d38dc
+令 _n_ 为 _codeUnit_ 的数值。
+
+@c7681ca9f9e5
+断言：_n_ ≤ 0xFFFF。
+
+@3234a0974434
+令 _hex_ 为 _n_ 格式化为小写十六进制数的 String 表示。
+
+@25d0276ec819
+返回码元 0x005C（REVERSE SOLIDUS）、*"u"* 和 StringPad(_hex_, 4, *"0"*, ~start~) 的字符串拼接。
+
+@4b7e80876d35
+它序列化一个对象。
+
+@1b2326fab711
+如果 _state_.[[Stack]] 包含 _value_，则因结构存在循环而抛出 *TypeError* 异常。
+
+@b3571d7c7077
+将 _value_ 追加到 _state_.[[Stack]]。
+
+@c35313e76384
+令 _stepBack_ 为 _state_.[[Indent]]。
+
+@42141ffa3986
+将 _state_.[[Indent]] 设为 _state_.[[Indent]] 和 _state_.[[Gap]] 的字符串拼接。
+
+@b5e6afebbca8
+如果 _state_.[[PropertyList]] 不是 *undefined*，则
+
+@bb5b6803d46f
+令 _keys_ 为 _state_.[[PropertyList]]。
+
+@e5df14025702
+令 _partial_ 为一个新的空列表。
+
+@aa8680786156
+对于 _keys_ 中的每个元素 _propertyKey_，执行
+
+@f42d952a13bb
+令 _stringP_ 为 ? SerializeJSONProperty(_state_, _propertyKey_, _value_)。
+
+@7f8666b44138
+如果 _stringP_ 不是 *undefined*，则
+
+@ef96ddc7fa6b
+令 _member_ 为 QuoteJSONString(_propertyKey_)。
+
+@96330903b0cf
+将 _member_ 设为 _member_ 和 *":"* 的字符串拼接。
+
+@9d3a2f3f6b87
+如果 _state_.[[Gap]] 不是空 String，则
+
+@aeecf4f747bf
+将 _member_ 设为 _member_ 和码元 0x0020（SPACE）的字符串拼接。
+
+@e6dff168ac76
+将 _member_ 设为 _member_ 和 _stringP_ 的字符串拼接。
+
+@14affd217680
+将 _member_ 追加到 _partial_。
+
+@44020fc9f804
+如果 _partial_ 为空，则
+
+@e2b698c7c471
+令 _final_ 为 *"{}"*。
+
+@6f713d523944
+如果 _state_.[[Gap]] 为空 String，则
+
+@1c7d20344334
+令 _properties_ 为拼接 _partial_ 中所有元素 String 形成的 String 值，每对相邻 String 之间用码元 0x002C（COMMA）分隔。不在第一个 String 之前或最后一个 String 之后插入逗号。
+
+@e44cec454d4d
+令 _final_ 为 *"{"*、_properties_ 和 *"}"* 的字符串拼接。
+
+@f3beb83b395c
+令 _separator_ 为码元 0x002C（COMMA）、码元 0x000A（LINE FEED）和 _state_.[[Indent]] 的字符串拼接。
+
+@3a0170bf8478
+令 _properties_ 为拼接 _partial_ 中所有元素 String 形成的 String 值，每对相邻 String 之间用 _separator_ 分隔。不在第一个 String 之前或最后一个 String 之后插入 _separator_ String。
+
+@8a8ac90f9e23
+令 _final_ 为 *"{"*、码元 0x000A（LINE FEED）、_state_.[[Indent]]、_properties_、码元 0x000A（LINE FEED）、_stepBack_ 和 *"}"* 的字符串拼接。
+
+@a706b3c2993c
+移除 _state_.[[Stack]] 的最后一个元素。
+
+@53ad2918868b
+将 _state_.[[Indent]] 设为 _stepBack_。
+
+@ff5ca068948b
+返回 _final_。
+
+@a94271725330
+它序列化一个数组。
+
+@a7053aa9aaf3
+令 _stringP_ 为 ? SerializeJSONProperty(_state_, ! ToString(𝔽(_index_)), _value_)。
+
+@da1f3e4c4bb2
+如果 _stringP_ 为 *undefined*，则
+
+@3f34e2b57497
+将 *"null"* 追加到 _partial_。
+
+@338ed2391858
+将 _stringP_ 追加到 _partial_。
+
+@48dc8799f721
+令 _final_ 为 *"[]"*。
+
+@21aabdc326c7
+令 _final_ 为 *"["*、_properties_ 和 *"]"* 的字符串拼接。
+
+@f9dafb8efd1e
+令 _final_ 为 *"["*、码元 0x000A（LINE FEED）、_state_.[[Indent]]、_properties_、码元 0x000A（LINE FEED）、_stepBack_ 和 *"]"* 的字符串拼接。
+
+@852a0d1d7276
+数组的表示仅包含区间从 *+0*<sub>𝔽</sub>（含）到 `array.length`（不含）内的元素。键不是数组索引的属性会被排除在字符串化之外。数组字符串化为起始 LEFT SQUARE BRACKET、以 COMMA 分隔的元素以及结束 RIGHT SQUARE BRACKET。
+
+@2606500b3c91 keep
+
+@b457471c21e6
+%Symbol.toStringTag% 属性的初始值是 String 值 *"JSON"*。
