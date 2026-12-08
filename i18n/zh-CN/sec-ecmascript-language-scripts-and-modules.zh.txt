@@ -1,0 +1,2306 @@
+# ECMA-262 简体中文译文 – 第 16 条 ECMAScript 语言：脚本与模块（sec-ecmascript-language-scripts-and-modules）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 71 个已复用单元已在第 6–15 章翻译或保留，此处不重复。
+
+@79d6cbac92e9
+ECMAScript 语言：脚本与模块
+
+@381e3298b2b8
+脚本
+
+@422b9872b253
+如果对 |ScriptBody| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@cb078da9b538
+如果对 |ScriptBody| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |ScriptBody| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@40057c8893e1
+如果 |StatementList| Contains `super`，则是语法错误（Syntax Error），除非包含 `super` 的源文本是由直接 eval 处理的 eval 代码。直接 eval 内关于 `super` 的附加早期错误规则定义在 <emu-xref href="#sec-performeval"></emu-xref> 中。
+
+@8a332cc5d316
+如果 |StatementList| Contains |NewTarget|，则是语法错误（Syntax Error），除非包含 |NewTarget| 的源文本是由直接 eval 处理的 eval 代码。直接 eval 内关于 |NewTarget| 的附加早期错误规则定义在 <emu-xref href="#sec-performeval"></emu-xref> 中。
+
+@be0db78bf75e
+如果带参数 « » 对 |StatementList| 的 ContainsDuplicateLabels 为 *true*，则是语法错误（Syntax Error）。
+
+@19691bf731fb
+如果带参数 « » 对 |StatementList| 的 ContainsUndefinedBreakTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@c18e9fa81582
+如果带参数 « » 和 « » 对 |StatementList| 的 ContainsUndefinedContinueTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@b720acd11f6f
+如果带参数 « » 对 |StatementList| 的 AllPrivateIdentifiersValid 为 *false*，则是语法错误（Syntax Error），除非包含 |ScriptBody| 的源文本是由直接 eval 处理的 eval 代码。
+
+@4274baf19c1d
+如果 |ScriptBody| 存在且 |ScriptBody| 的指令序言包含 Use Strict 指令，返回 *true*。
+
+@44319b2874d0
+脚本记录
+
+@a3d3e4b999ce
+<i>脚本记录</i>（Script Record）封装有关正在求值的脚本的信息。每个脚本记录都包含 <emu-xref href="#table-script-records"></emu-xref> 中列出的字段。
+
+@7604128e5593
+脚本记录字段
+
+@97841365a8fc
+在其中创建此脚本的领域。
+
+@68f93b218b79
+一个 |Script| 解析节点
+
+@21276f112df1
+解析此脚本源文本所得的结果。
+
+@012cda2913ba
+从此脚本导入的说明符字符串到已解析模块记录的映射。该列表中不包含两个不同的记录 _r1_ 和 _r2_ 使得 ModuleRequestsEqual(_r1_, _r2_) 为 *true*。
+
+@20d8dd8454b0
+保留供需要将额外信息与脚本关联的宿主环境使用的字段。
+
+@03b470a8bc13
+它根据将 _sourceText_ 解析为 |Script| 的结果创建一个脚本记录。
+
+@ad48aea7c009
+令 _script_ 为 ParseText(_sourceText_, |Script|)。
+
+@f71cdf293171
+如果 _script_ 是一个错误列表，返回 _script_。
+
+@5551c28a9e38
+返回 Script Record { [[Realm]]: _realm_, [[ECMAScriptCode]]: _script_, [[LoadedModules]]: « », [[HostDefined]]: _hostDefined_ }。
+
+@fa2a0ae8869f
+实现可以在对该脚本源文本求值 ParseScript 之前解析脚本源文本并分析其中的早期错误条件。但是，任何错误的报告都必须推迟到本规范实际对该源文本执行 ParseScript 的时刻。
+
+@1476312f18c0
+令 _globalEnv_ 为 _scriptRecord_.[[Realm]].[[GlobalEnv]]。
+
+@8537563e1036
+令 _scriptContext_ 为一个新的 ECMAScript 代码执行上下文。
+
+@8e1a26cb6ffa
+将 _scriptContext_ 的 Function 设为 *null*。
+
+@faff2d3d8643
+将 _scriptContext_ 的 Realm 设为 _scriptRecord_.[[Realm]]。
+
+@947fccc84f2b
+将 _scriptContext_ 的 ScriptOrModule 设为 _scriptRecord_。
+
+@85b0c07cb86b
+将 _scriptContext_ 的 VariableEnvironment 设为 _globalEnv_。
+
+@2270eca228a5
+将 _scriptContext_ 的 LexicalEnvironment 设为 _globalEnv_。
+
+@91ac0380b2d6
+将 _scriptContext_ 的 PrivateEnvironment 设为 *null*。
+
+@d6a4d630869d
+挂起运行中执行上下文。
+
+@79de01c1eac4
+将 _scriptContext_ 压入执行上下文栈；_scriptContext_ 现在是运行中执行上下文。
+
+@9583457c3dc5
+令 _scriptNode_ 为 _scriptRecord_.[[ECMAScriptCode]]。
+
+@1dfac0cb2464
+令 _result_ 为 Completion(GlobalDeclarationInstantiation(_scriptNode_, _globalEnv_))。
+
+@06acd443a304
+如果 _result_ 是正常完成，则
+
+@b25b4365f6f1
+将 _result_ 设为 Completion(对 _scriptNode_ 的 Evaluation)。
+
+@128a6361bfff
+如果 _result_ 是正常完成且 _result_.[[Value]] 为 ~empty~，则
+
+@565464084bf2
+将 _result_ 设为 NormalCompletion(*undefined*)。
+
+@effa9682a4a3
+挂起 _scriptContext_ 并将其从执行上下文栈中移除。
+
+@2125d6f2dc7a
+断言：执行上下文栈非空。
+
+@0effa9357641
+将现在位于执行上下文栈顶部的上下文恢复为运行中执行上下文。
+
+@0479745a1be6
+_script_ 是正在为其建立执行上下文的 |Script|。_envRecord_ 是要在其中创建绑定的全局环境。
+
+@3d3878ed2234
+当为求值脚本而建立执行上下文时，声明会在当前全局环境中实例化。代码中声明的每个全局绑定都会被实例化。
+
+@0af4f6fea3f9
+令 _lexicalNames_ 为对 _script_ 的 LexicallyDeclaredNames。
+
+@0233bf9c12e1
+令 _variableNames_ 为对 _script_ 的 VarDeclaredNames。
+
+@bc57913cc5e3
+对于 _lexicalNames_ 中的每个元素 _name_，执行
+
+@0b78b1cffeb0
+如果 HasLexicalDeclaration(_envRecord_, _name_) 为 *true*，抛出一个 *SyntaxError* 异常。
+
+@d761f42f74a7
+令 _hasRestrictedGlobal_ 为 ? HasRestrictedGlobalProperty(_envRecord_, _name_)。
+
+@9392648bf2c5
+注：全局 `var` 和 `function` 绑定（由非严格直接 eval 引入的除外）是不可配置的，因此是受限全局属性。
+
+@8721a484ce3f
+如果 _hasRestrictedGlobal_ 为 *true*，抛出一个 *SyntaxError* 异常。
+
+@06f550487031
+令 _variableDecls_ 为对 _script_ 的 VarScopedDeclarations。
+
+@f7530db9d147
+令 _declaredFuncNames_ 为一个新的空列表。
+
+@5e721dfd3595
+如果 _variableDecl_ 既不是 |VariableDeclaration|、也不是 |ForBinding|、也不是 |BindingIdentifier|，则
+
+@3557768f151f
+如果 _declaredFuncNames_ 不包含 _funcName_，则
+
+@66d9666717d0
+令 _funcDefinable_ 为 ? CanDeclareGlobalFunction(_envRecord_, _funcName_)。
+
+@86d52dc45a52
+如果 _funcDefinable_ 为 *false*，抛出一个 *TypeError* 异常。
+
+@736a3e5dccf4
+将 _funcName_ 追加到 _declaredFuncNames_。
+
+@d93453757b3c
+令 _declaredVariableNames_ 为一个新的空列表。
+
+@17277dadfe68
+对于 _variableDecls_ 中的每个元素 _variableDecl_，执行
+
+@57c55e0fb0fb
+如果 _variableDecl_ 是 |VariableDeclaration|、|ForBinding| 或 |BindingIdentifier|，则
+
+@fc781102ea4d
+对于对 _variableDecl_ 的 BoundNames 中的每个 String _name_，执行
+
+@7fa18ea09bd7
+如果 _declaredFuncNames_ 不包含 _name_，则
+
+@85113cc763c6
+令 _variableDefinable_ 为 ? CanDeclareGlobalVar(_envRecord_, _name_)。
+
+@45567911fdb3
+如果 _variableDefinable_ 为 *false*，抛出一个 *TypeError* 异常。
+
+@d65df88cc77d
+如果 _declaredVariableNames_ 不包含 _name_，则
+
+@c16a92a1947c
+将 _name_ 追加到 _declaredVariableNames_。
+
+@b6488cd2fd1b
+注：如果全局对象是普通对象，则在此算法步骤之后不会发生异常终止。但是，如果全局对象是 Proxy 奇异对象，它可能会表现出在以下某些步骤中导致异常终止的行为。
+
+@e829270ff2a9
+令 _strict_ 为对 _script_ 的 ScriptIsStrict。
+
+@c319119d8367
+如果 _strict_ 为 *false*，则
+
+@1f1418ada07a
+令 _declaredFuncOrVariableNames_ 为 _declaredFuncNames_ 与 _declaredVariableNames_ 的列表拼接。
+
+@0a38063ab435
+对于直接包含在任何满足 _script_ Contains _x_ 为 *true* 的 |Block|、|CaseClause| 或 |DefaultClause| _x_ 的 |StatementList| 中的每个 |FunctionDeclaration| _funcDecl_，执行
+
+@5e678825dc86
+如果将 |FunctionDeclaration| _funcDecl_ 替换为以 _funcName_ 作为 |BindingIdentifier| 的 |VariableStatement| 不会对 _script_ 产生任何早期错误，则
+
+@d14784a291dc
+如果 HasLexicalDeclaration(_envRecord_, _funcName_) 为 *false*，则
+
+@4cbbc133e81a
+令 _funcDefinable_ 为 ? CanDeclareGlobalVar(_envRecord_, _funcName_)。
+
+@f655abcea2bd
+如果 _funcDefinable_ 为 *true*，则
+
+@1ed9940a176f
+注：仅当 _funcName_ 既不是 VarDeclaredName 也不是另一个 |FunctionDeclaration| 的名称时，才在此处为其实例化 var 绑定。
+
+@7bbb55c51126
+如果 _declaredFuncOrVariableNames_ 不包含 _funcName_，则
+
+@476324c98b90
+执行 ? CreateGlobalVarBinding(_envRecord_, _funcName_, *false*)。
+
+@d7b592148083
+将 _funcName_ 追加到 _declaredFuncOrVariableNames_。
+
+@298e20fac139
+令 _globalEnv_ 为运行中执行上下文的 VariableEnvironment。
+
+@7bbe69c61d5e
+执行 ? <emu-meta effects="user-code">_globalEnv_.SetMutableBinding(_funcName_, _funcObj_, *false*)</emu-meta>。
+
+@6abe12fa82f1
+令 _lexicalDecls_ 为对 _script_ 的 LexicallyScopedDeclarations。
+
+@a30c247c5ffc
+令 _privateEnv_ 为 *null*。
+
+@b0fb4645003b
+注：词法声明的名称仅在此处实例化，但尚未初始化。
+
+@a5b70d4dde94
+执行 ? <emu-meta effects="user-code">_envRecord_.CreateImmutableBinding(_name_, *true*)</emu-meta>。
+
+@a9651dc9e4c6
+执行 ? <emu-meta effects="user-code">_envRecord_.CreateMutableBinding(_name_, *false*)</emu-meta>。
+
+@10b1ec35806b
+令 _funcObj_ 为带参数 _envRecord_ 和 _privateEnv_ 对 _funcDecl_ 的 InstantiateFunctionDeclaration。
+
+@dc9222bba5ec
+执行 ? <emu-meta effects="user-code">CreateGlobalFunctionBinding(_envRecord_, _funcName_, _funcObj_, *false*)</emu-meta>。
+
+@fae2b9f22916
+对于 _declaredVariableNames_ 中的每个 String _variableName_，执行
+
+@7cd4ddb203cb
+执行 ? <emu-meta effects="user-code">CreateGlobalVarBinding(_envRecord_, _variableName_, *false*)</emu-meta>。
+
+@8fb90bf4dcc8
+<emu-xref href="#sec-scripts-static-semantics-early-errors"></emu-xref> 中规定的早期错误可以防止单个 |Script| 内的 function/var 声明与 let/const/class 声明之间的名称冲突，以及 let/const/class 绑定的重复声明。然而，跨越多个 |Script| 的此类冲突和重复声明是在 GlobalDeclarationInstantiation 期间作为运行时错误检测出来的。如果检测到任何此类错误，则不会为该脚本实例化任何绑定。但是，如果全局对象是使用 Proxy 奇异对象定义的，则针对冲突声明的运行时测试可能不可靠，从而导致突然完成并使某些全局声明未被实例化。如果发生这种情况，该 |Script| 的代码将不会被求值。
+
+@abdae16dca27
+与显式的 var 或 function 声明不同，直接在全局对象上创建的属性会产生可能被 let/const/class 声明遮蔽的全局绑定。
+
+@04e9462c0ff0
+模块
+
+@6e3ecc32d111
+模块语义
+
+@32b3f582d1f3
+如果对 |ModuleItemList| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@4b4ade1dde8c
+如果对 |ModuleItemList| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |ModuleItemList| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@0e13e1b09bd0
+如果对 |ModuleItemList| 的 ExportedNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@82b249bf6cb9
+如果对 |ModuleItemList| 的 ExportedBindings 中的任何元素既未出现在对 |ModuleItemList| 的 VarDeclaredNames 中，也未出现在对 |ModuleItemList| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@c55817bd513f
+如果 |ModuleItemList| Contains `super`，则是语法错误（Syntax Error）。
+
+@795b15ff36f9
+如果 |ModuleItemList| Contains |NewTarget|，则是语法错误（Syntax Error）。
+
+@eb29b35c7afe
+如果带参数 « » 对 |ModuleItemList| 的 ContainsDuplicateLabels 为 *true*，则是语法错误（Syntax Error）。
+
+@157bef9cc12f
+如果带参数 « » 对 |ModuleItemList| 的 ContainsUndefinedBreakTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@831206052e85
+如果带参数 « » 和 « » 对 |ModuleItemList| 的 ContainsUndefinedContinueTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@9113c7c39e82
+如果带参数 « » 对 |ModuleItemList| 的 AllPrivateIdentifiersValid 为 *false*，则是语法错误（Syntax Error）。
+
+@fd1c5fe41441
+重复 ExportedNames 规则意味着单个 |ModuleBody| 中出现多个 `export default` |ExportDeclaration| 项是语法错误（Syntax Error）。与冲突或重复声明相关的其他错误条件会在求值 |Module| 之前的模块链接阶段进行检查。如果检测到任何此类错误，该 |Module| 将不会被求值。
+
+@b175a1b2133d
+如果 IsStringWellFormedUnicode(对 |StringLiteral| 的 SV) 为 *false*，则是语法错误（Syntax Error）。
+
+@151c7f5f2681
+它创建一个包含由 _importEntries_ 定义的所有局部名称绑定的列表。
+
+@b1bd25078fcc
+令 _localNames_ 为一个新的空列表。
+
+@61ae4c107b94
+对于 _importEntries_ 中的每个 ImportEntry Record _importEntry_，执行
+
+@4dd94ab3298c
+将 _importEntry_.[[LocalName]] 追加到 _localNames_。
+
+@7dc10158af89
+返回 _localNames_。
+
+@4ea7f5ff2496
+ModuleRequest 记录
+
+@4ab217282251
+<i>ModuleRequest 记录</i>（ModuleRequest Record）表示带有给定导入属性的导入模块请求。它由以下字段组成：
+
+@4c5a63a28a32
+ModuleRequest 记录字段
+
+@ffa79773640e
+一个 String
+
+@b490a0987946
+模块说明符
+
+@8a4e61b504ae
+ImportAttribute 记录的列表
+
+@f5947a74f10d
+导入属性
+
+@9ba00996c47f
+<i>LoadedModuleRequest 记录</i>（LoadedModuleRequest Record）表示导入模块的请求及其所得的模块记录。它由表 <emu-xref href="#table-modulerequest-fields"></emu-xref> 中定义的相同字段组成，外加 [[Module]]：
+
+@7b780dd37f4d
+LoadedModuleRequest 记录字段
+
+@e6c57d84cb77
+与此模块请求对应的已加载模块
+
+@0dee8e13fc50
+<i>ImportAttribute 记录</i>（ImportAttribute Record）由以下字段组成：
+
+@cb0ba6ccd38f
+ImportAttribute 记录字段
+
+@33dc2f9fb574
+属性键
+
+@6d2a41c58f84
+属性值
+
+@4cfde865b2e6
+如果 _x_.[[Specifier]] 不是 _y_.[[Specifier]]，返回 *false*。
+
+@ff70858b50b2
+令 _xAttrs_ 为 _x_.[[Attributes]]。
+
+@7c8fcacb213d
+令 _yAttrs_ 为 _y_.[[Attributes]]。
+
+@c3272095f218
+令 _xAttrsCount_ 为 _xAttrs_ 中的元素数量。
+
+@87e51cc887e4
+令 _yAttrsCount_ 为 _yAttrs_ 中的元素数量。
+
+@48a3c7d2d3d3
+如果 _xAttrsCount_ ≠ _yAttrsCount_，返回 *false*。
+
+@036bb9826b42
+对于 _xAttrs_ 中的每个 ImportAttribute Record _xAttr_，执行
+
+@6f2ac193e6c0
+如果 _yAttrs_ 不包含一个 ImportAttribute Record _yAttr_ 使得 _xAttr_.[[Key]] 为 _yAttr_.[[Key]] 且 _xAttr_.[[Value]] 为 _yAttr_.[[Value]]，返回 *false*。
+
+@0ecd034e8788
+返回对 |ModuleItem| 的 ModuleRequests。
+
+@5fbb2e238d3a
+令 _requests_ 为对 |ModuleItemList| 的 ModuleRequests。
+
+@3b9bfefd3bfe
+令 _additionalRequests_ 为对 |ModuleItem| 的 ModuleRequests。
+
+@216420411590
+对于 _additionalRequests_ 中的每个 ModuleRequest Record _moduleRequest_，执行
+
+@38e6b92c9287
+如果 _requests_ 不包含一个 ModuleRequest Record _otherModuleRequest_ 使得 ModuleRequestsEqual(_moduleRequest_, _otherModuleRequest_) 为 *true*，则
+
+@99cda9199bf8
+将 _moduleRequest_ 追加到 _requests_。
+
+@254adb734635
+返回 _requests_。
+
+@c1d82b27e882
+令 _specifier_ 为对 |FromClause| 的 SV。
+
+@8ac247294c52
+返回一个仅包含 ModuleRequest Record { [[Specifier]]: _specifier_, [[Attributes]]: « » } 作为唯一元素的列表。
+
+@93817a68b8d0
+令 _attrs_ 为对 |WithClause| 的 WithClauseToAttributes。
+
+@ae0b73948e2e
+返回一个仅包含 ModuleRequest Record { [[Specifier]]: _specifier_, [[Attributes]]: _attrs_ } 作为唯一元素的列表。
+
+@f8d2ecaf5422
+令 _specifier_ 为对 |ModuleSpecifier| 的 SV。
+
+@a45e38cb43c3
+抽象模块记录
+
+@74d0e232b2d6
+<i>模块记录</i>（Module Record）封装有关单个模块的导入和导出的结构信息。该信息用于链接一组相互连接的模块的导入和导出。模块记录包含四个仅在求值模块时使用的字段。
+
+@dc743d7d6ae8
+出于规范说明的目的，模块记录是 Record 规范类型的值，可以视为存在于一个简单的面向对象层次结构中，其中 Module Record 是一个抽象类，同时具有抽象子类和具体子类。本规范定义了名为循环模块记录（Cyclic Module Record）的抽象子类及其名为源文本模块记录（Source Text Module Record）的具体子类。其他规范和实现可以定义额外的 Module Record 子类，以对应其定义的替代模块定义机制。
+
+@563b06fe1600
+Module Record 定义了 <emu-xref href="#table-module-record-fields"></emu-xref> 中列出的字段。所有模块定义子类至少包含这些字段。Module Record 还定义了 <emu-xref href="#table-abstract-methods-of-module-records"></emu-xref> 中列出的抽象方法。所有模块定义子类都必须提供这些抽象方法的具体实现。
+
+@495f1e8ba468
+模块记录字段
+
+@331462f0b8bd
+在其中创建此模块的领域。
+
+@9a24e94af7c3
+一个模块环境记录或 ~empty~
+
+@95ce080827bb
+包含此模块顶层绑定的环境记录。此字段在模块链接时设置。
+
+@79e9e14473b9
+一个 Object 或 ~empty~
+
+@3854ce38b35d
+如果已为此模块创建了模块命名空间对象（<emu-xref href="#sec-module-namespace-objects"></emu-xref>），则为该对象。
+
+@924e45321898
+保留供需要将额外信息与模块关联的宿主环境使用的字段。
+
+@692e96bc13bf
+它通过递归加载此模块的所有依赖项来为模块链接做好准备。
+
+@203164810ba9
+它返回一个列表，包含从此模块直接或间接导出的所有名称。
+
+@299362185faa
+在调用此方法之前，LoadRequestedModules 必须已成功完成。
+
+@6b881702adba
+它返回由此模块导出的某个名称的绑定。绑定由<i>已解析绑定记录</i>（ResolvedBinding Record）表示，其形式为 { [[Module]]: Module Record, [[BindingName]]: String | ~namespace~ }。如果该导出是在任何模块中均无直接绑定的模块命名空间对象，则 [[BindingName]] 将设为 ~namespace~。如果该名称无法解析，则返回 *null*；如果找到多个绑定，则返回 ~ambiguous~。
+
+@3868b12ecf02
+每次使用特定的一对 _exportName_、_resolveSet_ 参数调用此操作时，都必须返回相同的结果。
+
+@5f603d5d118c
+它通过传递性地解析所有模块依赖项并创建模块环境记录，为此模块的求值做好准备。
+
+@cec9c5891a47
+它返回一个用于此模块及其依赖项求值的 Promise：在求值成功或已成功求值过时兑现，在发生求值错误或已求值失败过时拒绝。如果该 Promise 被拒绝，期望宿主处理该 Promise 拒绝并重新抛出求值错误。除非此模块是循环模块记录，否则返回的 Promise 必须已经落定。
+
+@e15dfb0ec225
+在调用此方法之前，Link 必须已成功完成。
+
+@818d8c1d1d57
+只要调用方保证对 _module_ 的求值会返回一个已经落定的 Promise，它就同步地求值 _module_。
+
+@2322eee9fa08
+断言：_module_ 不是循环模块记录。
+
+@bd2ae9efb5c3
+令 _promise_ 为 _module_.Evaluate()。
+
+@130eaeee8f88
+断言：_promise_.[[PromiseState]] 为 ~fulfilled~ 或 ~rejected~。
+
+@be105acb1513
+如果 _promise_.[[PromiseState]] 为 ~rejected~，则
+
+@372a94b3691d
+如果 _promise_.[[PromiseIsHandled]] 为 *false*，执行 HostPromiseRejectionTracker(_promise_, *"handle"*)。
+
+@fdb5602c0e44
+将 _promise_.[[PromiseIsHandled]] 设为 *true*。
+
+@5295293ae472
+抛出 _promise_.[[PromiseResult]]。
+
+@24fa3e2b3257
+循环模块记录
+
+@c99d389c53f7
+<i>循环模块记录</i>（Cyclic Module Record）用于表示能够与同样作为 Cyclic Module Record 类型子类的其他模块参与依赖循环的模块信息。不是 Cyclic Module Record 类型子类的模块记录不得与源文本模块记录参与依赖循环。
+
+@852daa58d354
+除 <emu-xref href="#table-module-record-fields"></emu-xref> 中定义的字段外，循环模块记录还具有 <emu-xref href="#table-cyclic-module-fields"></emu-xref> 中列出的附加字段
+
+@1e4243f807ba
+循环模块记录的附加字段
+
+@f94e2a8aa223
+~new~、~unlinked~、~linking~、~linked~、~evaluating~、~evaluating-async~ 或 ~evaluated~
+
+@3f4dad184b29
+初始为 ~new~。随着模块在其生命周期中的推进，依次转换至 ~unlinked~、~linking~、~linked~、~evaluating~、可能的 ~evaluating-async~、~evaluated~。~evaluating-async~ 表示此模块正在排队等待其异步依赖项完成后执行，或者此模块是一个 [[HasTLA]] 字段为 *true*、已执行但正在等待顶层完成的模块。
+
+@fc49d492e60b
+一个抛出完成或 ~empty~
+
+@7b95421b8171
+表示求值期间发生的异常的抛出完成。如果未发生异常，或如果 [[Status]] 不是 ~evaluated~，则为 ~empty~。
+
+@5e80c002be65
+一个整数或 ~empty~
+
+@57cfb2c6633a
+仅在 Link 和 Evaluate 期间使用的辅助字段。如果 [[Status]] 为 ~linking~ 或 ~evaluating~，此值为该模块的深度优先遍历索引，或同一强连通分量中某个“更早”模块的深度优先遍历索引。
+
+@4c8e057a2ef8
+ModuleRequest 记录的列表
+
+@a6c1c3ff476a
+与此模块中的导入相关联的 ModuleRequest 记录列表。该列表按导入在源文本中出现的顺序排列。
+
+@2b33ea03a11b
+从此记录所代表的模块用来请求导入带对应导入属性的模块的说明符字符串到已解析模块记录的映射。该列表中不包含两个不同的记录 _r1_ 和 _r2_ 使得 ModuleRequestsEqual(_r1_, _r2_) 为 *true*。
+
+@b4e75e6099e0
+一个循环模块记录或 ~empty~
+
+@11a9ae305368
+循环中第一个被访问的模块，即强连通分量的根 DFS 祖先。对于不在循环中的模块，这将是该模块自身。一旦 Evaluate 完成，模块的 [[DFSAncestorIndex]] 即为其 [[CycleRoot]] 的深度优先遍历索引。
+
+@203a57698e29
+此模块自身是否为异步模块（例如，如果它是包含顶层 await 的源文本模块记录）。拥有异步依赖项并不意味着此字段为 *true*。此字段在模块解析之后不得改变。
+
+@6ad3fe7608cc
+~unset~、一个整数或 ~done~
+
+@1ffb9cffd666
+此字段初始设为 ~unset~，并且对于完全同步的模块保持为 ~unset~。对于自身异步或具有异步依赖项的模块，它被设为一个整数，该整数决定 <emu-xref href="#sec-async-module-execution-fulfilled"></emu-xref> 将待执行模块排入队列的顺序。一旦待执行模块成功执行，此字段设为 ~done~。
+
+@f1f32751c9a2
+一个 PromiseCapability Record 或 ~empty~
+
+@1a90bc020d89
+如果此模块是某个循环的 [[CycleRoot]]，且在该循环中的某个模块上调用了 Evaluate()，则此字段包含整个求值过程的 PromiseCapability Record。它用于使从 Evaluate() 抽象方法返回的 Promise 对象落定。对于该模块的任何依赖项，此字段都将为 ~empty~，除非已对其中某些依赖项发起了顶层 Evaluate()。
+
+@5a09ad495db8
+循环模块记录的列表
+
+@5892d70e5af6
+如果此模块或其某个依赖项的 [[HasTLA]] 为 *true* 且执行正在进行中，则此字段为顶层执行作业跟踪此模块的父导入方。在这些父模块成功完成对本模块的依赖之前，它们不会开始执行。
+
+@be9ef28a0c51
+如果此模块具有任何异步依赖项，此字段跟踪此模块剩余待执行的异步依赖模块数量。当此字段达到 0 且没有执行错误时，将执行具有异步依赖项的模块。
+
+@38500b084172
+除 <emu-xref href="#table-abstract-methods-of-module-records"></emu-xref> 中定义的方法外，循环模块记录还具有 <emu-xref href="#table-cyclic-module-methods"></emu-xref> 中列出的附加方法：
+
+@fa5184c1787a
+循环模块记录的附加抽象方法
+
+@124aa6efeea5
+它初始化模块的环境记录（包括解析所有导入绑定），并创建模块的执行上下文。
+
+@8f42750a7c59
+它在其执行上下文中求值模块的代码。如果此模块的 [[HasTLA]] 为 *true*，则会传入一个 PromiseCapability Record 作为实参，并且期望该方法兑现或拒绝给定的 capability。在这种情况下，该方法不得抛出异常，而应在必要时拒绝该 PromiseCapability Record。
+
+@2e47c639eebe
+<i>图加载状态记录</i>（GraphLoadingState Record）是一个包含模块图加载过程信息的记录。它用于在调用 HostLoadImportedModule 之后继续加载。每个 GraphLoadingState Record 都具有 <emu-xref href="#table-graphloadingstate-record-fields"></emu-xref> 中定义的字段：
+
+@70b268a08164
+GraphLoadingState 记录字段
+
+@fefe65834ffe
+一个 PromiseCapability Record
+
+@572b44fc1c8d
+当加载过程完成时要兑现的 Promise。
+
+@1ed890610618
+如果加载过程尚未结束（既未成功也未出错），则为 true。
+
+@9d8034b81f6a
+一个非负整数
+
+@3dfdf12f62d2
+它跟踪尚未完成的 HostLoadImportedModule 调用数量。
+
+@efd1dbeab690
+它是由当前加载过程已经加载过的循环模块记录列表，用于避免循环依赖导致的无限循环。
+
+@84c5dc3a8d11
+它包含要从 LoadRequestedModules 调用方传递给 HostLoadImportedModule 的宿主定义数据。
+
+@84090fde66f4
+模块记录抽象方法的实现
+
+@b1981031d8a3
+以下是循环模块记录的具体方法，它们实现了 <emu-xref href="#table-abstract-methods-of-module-records"></emu-xref> 中定义的相应模块记录抽象方法。
+
+@91754518ba96
+循环模块记录 _module_
+
+@fda11fe9682d
+它填充 _module_ 的依赖图中所有模块记录的 [[LoadedModules]]（大部分工作由辅助函数 InnerModuleLoading 完成）。它接受一个可选的 _hostDefined_ 参数，该参数会被传递给 HostLoadImportedModule 钩子。
+
+@ef4f315608e0
+如果未提供 _hostDefined_，将 _hostDefined_ 设为 ~empty~。
+
+@fd8989681690
+令 _state_ 为 GraphLoadingState Record { [[IsLoading]]: *true*, [[PendingModulesCount]]: 1, [[Visited]]: « », [[PromiseCapability]]: _promiseCapability_, [[HostDefined]]: _hostDefined_ }。
+
+@1e714553aa62
+执行 InnerModuleLoading(_state_, _module_)。
+
+@7af186b7db1e
+_hostDefined_ 参数可用于传递获取导入模块所需的额外信息。例如，HTML 使用它为 <code>&lt;link rel="preload" as="..."&gt;</code> 标签设置正确的获取目标。<code>import()</code> 表达式从不设置 _hostDefined_ 参数。
+
+@318f600541ca
+它由 LoadRequestedModules 使用，用于为 _module_ 的依赖图递归地执行实际的加载过程。
+
+@f1812f5263ca
+断言：_state_.[[IsLoading]] 为 *true*。
+
+@7c8590e3f783
+如果 _module_ 是循环模块记录、_module_.[[Status]] 为 ~new~，且 _state_.[[Visited]] 不包含 _module_，则
+
+@eb72ba382e81
+将 _module_ 追加到 _state_.[[Visited]]。
+
+@75f7c72104b3
+令 _requestedModulesCount_ 为 _module_.[[RequestedModules]] 中的元素数量。
+
+@595b1032b69e
+将 _state_.[[PendingModulesCount]] 设为 _state_.[[PendingModulesCount]] + _requestedModulesCount_。
+
+@e529b2091c3c
+对于 _module_.[[RequestedModules]] 中的每个 ModuleRequest Record _request_，执行
+
+@926a81e43f71
+如果 AllImportAttributesSupported(_request_.[[Attributes]]) 为 *false*，则
+
+@3f996e88b6f5
+令 _error_ 为 ThrowCompletion(一个新创建的 *SyntaxError* 对象)。
+
+@c247d186ce4e
+执行 ContinueModuleLoading(_state_, _error_)。
+
+@0cbad5767537
+否则，如果 _module_.[[LoadedModules]] 包含一个 LoadedModuleRequest Record _record_ 使得 ModuleRequestsEqual(_record_, _request_) 为 *true*，则
+
+@a41bd62fdb34
+执行 InnerModuleLoading(_state_, _record_.[[Module]])。
+
+@41ff7fcac763
+执行 HostLoadImportedModule(_module_, _request_, _state_.[[HostDefined]], _state_)。
+
+@43484029ea63
+注：HostLoadImportedModule 将调用 FinishLoadingImportedModule，后者会通过 ContinueModuleLoading 重新进入图加载过程。
+
+@10082716c5f9
+如果 _state_.[[IsLoading]] 为 *false*，返回 ~unused~。
+
+@4360bebad4f1
+断言：_state_.[[PendingModulesCount]] ≥ 1。
+
+@e259d3d22858
+将 _state_.[[PendingModulesCount]] 设为 _state_.[[PendingModulesCount]] - 1。
+
+@e9481612b435
+如果 _state_.[[PendingModulesCount]] = 0，则
+
+@e64e3bc537b2
+将 _state_.[[IsLoading]] 设为 *false*。
+
+@128b9794cb82
+对于 _state_.[[Visited]] 中的每个循环模块记录 _loaded_，执行
+
+@1747c2d79c5d
+如果 _loaded_.[[Status]] 为 ~new~，将 _loaded_.[[Status]] 设为 ~unlinked~。
+
+@b7aa26693a14
+执行 ! Call(_state_.[[PromiseCapability]].[[Resolve]], *undefined*, « *undefined* »)。
+
+@fe962a1ff69e
+它用于在调用 HostLoadImportedModule 之后重新进入加载过程。
+
+@6bd387f878f7
+如果 _moduleCompletion_ 是正常完成，则
+
+@a52dbbcd1dc0
+执行 InnerModuleLoading(_state_, _moduleCompletion_.[[Value]])。
+
+@e68d62f9f348
+执行 ! Call(_state_.[[PromiseCapability]].[[Reject]], *undefined*, « _moduleCompletion_.[[Value]] »)。
+
+@efff5f4ee7fe
+成功时，Link 将此模块的 [[Status]] 从 ~unlinked~ 转换为 ~linked~。失败时，会抛出异常且此模块的 [[Status]] 保持为 ~unlinked~。（大部分工作由辅助函数 InnerModuleLinking 完成。）
+
+@21e44e821e08
+断言：_module_.[[Status]] 为 ~unlinked~、~linked~、~evaluating-async~ 或 ~evaluated~ 之一。
+
+@54ca4730e2f9
+令 _stack_ 为一个新的空列表。
+
+@06a81b359c00
+令 _result_ 为 Completion(InnerModuleLinking(_module_, _stack_, 0))。
+
+@6758d87ea92a
+对于 _stack_ 中的每个循环模块记录 _requiredModule_，执行
+
+@52498abb955f
+断言：_requiredModule_.[[Status]] 为 ~linking~。
+
+@5a8d7cc907a2
+将 _requiredModule_.[[Status]] 设为 ~unlinked~。
+
+@3b3b1019a11d
+断言：_module_.[[Status]] 为 ~unlinked~。
+
+@e734a733d624
+断言：_module_.[[Status]] 为 ~linked~、~evaluating-async~ 或 ~evaluated~ 之一。
+
+@9be5d1829523
+断言：_stack_ 为空。
+
+@35806939ad2b
+它由 Link 使用，用于对 _module_ 以及递归地对依赖图中的所有其他模块执行实际的链接过程。_stack_ 和 _index_ 参数以及模块的 [[DFSAncestorIndex]] 字段用于跟踪深度优先搜索（DFS）遍历。特别是，[[DFSAncestorIndex]] 用于发现强连通分量（SCC），以便同一 SCC 中的所有模块一起转换为 ~linked~。
+
+@5b5dbcb7cf8c
+如果 _module_ 不是循环模块记录，则
+
+@7391debe7136
+执行 ? _module_.Link()。
+
+@44426acc21e4
+返回 _index_。
+
+@293e5d69ad5a
+如果 _module_.[[Status]] 为 ~linking~、~linked~、~evaluating-async~ 或 ~evaluated~ 之一，则
+
+@8a58e011d586
+将 _module_.[[Status]] 设为 ~linking~。
+
+@236348d2ff31
+令 _moduleIndex_ 为 _index_。
+
+@8b2e5e2bbff7
+将 _module_.[[DFSAncestorIndex]] 设为 _index_。
+
+@9f07709e4c25
+将 _module_ 追加到 _stack_。
+
+@6a9fa239ce91
+令 _requiredModule_ 为 GetImportedModule(_module_, _request_)。
+
+@9d8166129a7a
+将 _index_ 设为 ? InnerModuleLinking(_requiredModule_, _stack_, _index_)。
+
+@410fa627c907
+如果 _requiredModule_ 是循环模块记录，则
+
+@62561735cdf1
+断言：_requiredModule_.[[Status]] 为 ~linking~、~linked~、~evaluating-async~ 或 ~evaluated~ 之一。
+
+@30cb215136fa
+断言：当且仅当 _stack_ 包含 _requiredModule_ 时，_requiredModule_.[[Status]] 为 ~linking~。
+
+@05bd1c45f079
+如果 _requiredModule_.[[Status]] 为 ~linking~，则
+
+@87f43e8639a7
+将 _module_.[[DFSAncestorIndex]] 设为 min(_module_.[[DFSAncestorIndex]], _requiredModule_.[[DFSAncestorIndex]])。
+
+@b4087c0e98d6
+执行 ? _module_.InitializeEnvironment()。
+
+@5b6f37717e8f
+断言：_module_ 在 _stack_ 中恰好出现一次。
+
+@ee77301e2132
+断言：_module_.[[DFSAncestorIndex]] ≤ _moduleIndex_。
+
+@29ed7179047f
+如果 _module_.[[DFSAncestorIndex]] = _moduleIndex_，则
+
+@e70975edd1ff
+令 _requiredModule_ 为 _stack_ 的最后一个元素。
+
+@501286278402
+移除 _stack_ 的最后一个元素。
+
+@ae8993391ac2
+断言：_requiredModule_ 是循环模块记录。
+
+@535cd7cacbc9
+将 _requiredModule_.[[Status]] 设为 ~linked~。
+
+@66dce5216e50
+如果 _requiredModule_ 与 _module_ 是同一个模块记录，将 _done_ 设为 *true*。
+
+@58da59b7e24d
+Evaluate 将此模块的 [[Status]] 从 ~linked~ 转换为 ~evaluating-async~ 或 ~evaluated~。首次在给定强连通分量中的某个模块上调用 Evaluate 时，它会创建并返回一个在该模块求值完成后兑现的 Promise。该 Promise 存储在所属分量的 [[CycleRoot]] 的 [[TopLevelCapability]] 字段中。后续对该分量中任意模块调用 Evaluate 都将返回同一个 Promise。（大部分工作由辅助函数 InnerModuleEvaluation 完成。）
+
+@12fdf1865f30
+断言：此次对 Evaluate 的调用没有与所在代理中另一次对 Evaluate 的调用同时发生。
+
+@70d9d364f3af
+如果 _module_.[[Status]] 为 ~evaluating-async~ 或 ~evaluated~，则
+
+@dd9820b67f4b
+如果 _module_.[[CycleRoot]] 不是 ~empty~，则
+
+@160c6a5cde77
+将 _module_ 设为 _module_.[[CycleRoot]]。
+
+@486f8cd5ea85
+断言：_module_.[[Status]] 为 ~evaluated~ 且 _module_.[[EvaluationError]] 是抛出完成。
+
+@1a7b8e9a4b81
+如果 _module_.[[TopLevelCapability]] 不是 ~empty~，则
+
+@913e34314104
+返回 _module_.[[TopLevelCapability]].[[Promise]]。
+
+@64d41e9f8d7f
+将 _module_.[[TopLevelCapability]] 设为 _promiseCapability_。
+
+@997a9a4c26bb
+令 _result_ 为 Completion(InnerModuleEvaluation(_module_, _stack_, 0))。
+
+@46794d9ff1a8
+断言：_requiredModule_.[[Status]] 为 ~evaluating~。
+
+@41e7480af4b7
+将 _requiredModule_.[[Status]] 设为 ~evaluated~。
+
+@03960f55ba36
+将 _requiredModule_.[[EvaluationError]] 设为 _result_。
+
+@1f1d5dc80d59
+断言：_module_.[[Status]] 为 ~evaluated~。
+
+@dfa41ae8bd4d
+断言：_module_.[[EvaluationError]] 与 _result_ 是同一个 Completion Record。
+
+@0cc24ca06f5d
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _result_.[[Value]] »)。
+
+@8996f8c3f3a6
+断言：_module_.[[Status]] 为 ~evaluating-async~ 或 ~evaluated~。
+
+@298f60aa2498
+断言：_module_.[[EvaluationError]] 为 ~empty~。
+
+@4c4d31ab6c4e
+如果 _module_.[[Status]] 为 ~evaluated~，则
+
+@77f2f0d339ba
+断言：_module_.[[AsyncEvaluationOrder]] 为 ~unset~ 或 ~done~。
+
+@b4a031a83a2c
+注：当且仅当 _module_ 此前已经被求值过且该求值是异步的时，_module_.[[AsyncEvaluationOrder]] 为 ~done~。
+
+@e95c0aec6876
+它由 Evaluate 使用，用于对 _module_ 以及递归地对依赖图中的所有其他模块执行实际的求值过程。_stack_ 和 _index_ 参数以及 _module_ 的 [[DFSAncestorIndex]] 字段的使用方式与 InnerModuleLinking 中相同。
+
+@5dc729860531
+执行 ? EvaluateModuleSync(_module_)。
+
+@1ac1ea6cbe76
+如果 _module_.[[EvaluationError]] 为 ~empty~，返回 _index_。
+
+@d01913e60891
+返回 ? _module_.[[EvaluationError]]。
+
+@baa8c459a390
+如果 _module_.[[Status]] 为 ~evaluating~，返回 _index_。
+
+@8b9a20adc9f9
+断言：_module_.[[Status]] 为 ~linked~。
+
+@7055c69a2401
+将 _module_.[[Status]] 设为 ~evaluating~。
+
+@d79752381d04
+将 _module_.[[PendingAsyncDependencies]] 设为 0。
+
+@705679233a5f
+将 _index_ 设为 ? InnerModuleEvaluation(_requiredModule_, _stack_, _index_)。
+
+@9fbf452c8680
+断言：_requiredModule_.[[Status]] 为 ~evaluating~、~evaluating-async~ 或 ~evaluated~ 之一。
+
+@5bd185592112
+断言：当且仅当 _stack_ 包含 _requiredModule_ 时，_requiredModule_.[[Status]] 为 ~evaluating~。
+
+@62048d928827
+如果 _requiredModule_.[[Status]] 为 ~evaluating~，则
+
+@894c7a64f36b
+将 _requiredModule_ 设为 _requiredModule_.[[CycleRoot]]。
+
+@c518fe85733a
+断言：_requiredModule_.[[Status]] 为 ~evaluating-async~ 或 ~evaluated~。
+
+@6ec86d1efd3f
+如果 _requiredModule_.[[EvaluationError]] 不是 ~empty~，返回 ? _requiredModule_.[[EvaluationError]]。
+
+@101bf67aca59
+如果 _requiredModule_.[[AsyncEvaluationOrder]] 是整数，则
+
+@0e3d6ae25c44
+将 _module_.[[PendingAsyncDependencies]] 设为 _module_.[[PendingAsyncDependencies]] + 1。
+
+@6dae1f5acc7f
+将 _module_ 追加到 _requiredModule_.[[AsyncParentModules]]。
+
+@13f5d4e28793
+如果 _module_.[[HasTLA]] 为 *true* 或 _module_.[[PendingAsyncDependencies]] > 0，则
+
+@2327a48c7912
+断言：_module_.[[AsyncEvaluationOrder]] 为 ~unset~。
+
+@73664d98ee96
+将 _module_.[[AsyncEvaluationOrder]] 设为 IncrementModuleAsyncEvaluationCount()。
+
+@650703f4adfe
+如果 _module_.[[PendingAsyncDependencies]] = 0，执行 ExecuteAsyncModule(_module_)。
+
+@0ccc45655c08
+执行 ? <emu-meta effects="user-code">_module_.ExecuteModule()</emu-meta>。
+
+@b5418a29cac5
+断言：_requiredModule_.[[AsyncEvaluationOrder]] 是整数或 ~unset~。
+
+@87c4c6832987
+如果 _requiredModule_.[[AsyncEvaluationOrder]] 为 ~unset~，将 _requiredModule_.[[Status]] 设为 ~evaluated~。
+
+@31f6c2805f4c
+否则，将 _requiredModule_.[[Status]] 设为 ~evaluating-async~。
+
+@aab33f64fe05
+将 _requiredModule_.[[CycleRoot]] 设为 _module_。
+
+@24865519c074
+模块在由 InnerModuleEvaluation 遍历期间处于 ~evaluating~ 状态。模块在执行完成时处于 ~evaluated~ 状态，或者在其 [[HasTLA]] 字段为 *true* 或具有异步依赖项时于执行期间处于 ~evaluating-async~ 状态。
+
+@e06ffb7c0c4b
+当异步循环不处于 ~evaluating~ 状态时，任何依赖于该循环中某个模块的模块都将改为通过 [[CycleRoot]] 依赖于该循环根节点的执行。这确保了可以通过其根模块状态将循环状态视为单个强连通分量来处理。
+
+@9e0730313e06
+断言：_module_.[[Status]] 为 ~evaluating~ 或 ~evaluating-async~。
+
+@c4c98223dfad
+断言：_module_.[[HasTLA]] 为 *true*。
+
+@c596d93094fe
+令 _fulfilledClosure_ 为一个新的无参抽象闭包，它捕获 _module_，并在被调用时执行以下步骤：
+
+@011c0b26f17e
+执行 AsyncModuleExecutionFulfilled(_module_)。
+
+@0d57032898cc
+令 _rejectedClosure_ 为一个新的带参数 (_error_) 的抽象闭包，它捕获 _module_，并在被调用时执行以下步骤：
+
+@5912dd4a27c7
+执行 AsyncModuleExecutionRejected(_module_, _error_)。
+
+@a3e3bf2747d7
+令 _onRejected_ 为 CreateBuiltinFunction(_rejectedClosure_, 0, *""*, « »)。
+
+@728d514bae1c
+执行 PerformPromiseThen(_promiseCapability_.[[Promise]], _onFulfilled_, _onRejected_)。
+
+@bd986d6bbc17
+执行 ! <emu-meta effects="user-code">_module_.ExecuteModule(_promiseCapability_)</emu-meta>。
+
+@046fdcfcfd22
+对于 _module_.[[AsyncParentModules]] 中的每个循环模块记录 _ancestorModule_，执行
+
+@2a803fd9f881
+如果 _execList_ 不包含 _ancestorModule_ 且 _ancestorModule_.[[CycleRoot]].[[EvaluationError]] 为 ~empty~，则
+
+@3a57fa2ede3b
+断言：_ancestorModule_.[[Status]] 为 ~evaluating-async~。
+
+@4c9e2f32b24f
+断言：_ancestorModule_.[[EvaluationError]] 为 ~empty~。
+
+@26c15e99df6a
+断言：_ancestorModule_.[[AsyncEvaluationOrder]] 是整数。
+
+@61aec47b77c3
+断言：_ancestorModule_.[[PendingAsyncDependencies]] > 0。
+
+@44a1e6c8e281
+将 _ancestorModule_.[[PendingAsyncDependencies]] 设为 _ancestorModule_.[[PendingAsyncDependencies]] - 1。
+
+@e34fc7e9746a
+如果 _ancestorModule_.[[PendingAsyncDependencies]] = 0，则
+
+@48524a69f55d
+将 _ancestorModule_ 追加到 _execList_。
+
+@f257909e6b1a
+如果 _ancestorModule_.[[HasTLA]] 为 *false*，执行 GatherAvailableAncestors(_ancestorModule_, _execList_)。
+
+@11a73a1e4546
+当某个根 _module_ 的异步执行兑现时，此函数确定能够在此完成时同步一起执行的模块列表，并将它们填充到 _execList_ 中。
+
+@41fc63a121e6
+断言：_module_.[[EvaluationError]] 不是 ~empty~。
+
+@95066998cb36
+断言：_module_.[[Status]] 为 ~evaluating-async~。
+
+@05020c6794bd
+断言：_module_.[[AsyncEvaluationOrder]] 是整数。
+
+@ce3fbc3b3b07
+将 _module_.[[AsyncEvaluationOrder]] 设为 ~done~。
+
+@9d9a0b133730
+将 _module_.[[Status]] 设为 ~evaluated~。
+
+@55e1435d8627
+断言：_module_.[[CycleRoot]] 与 _module_ 是同一个模块记录。
+
+@c1de6a947260
+执行 ! Call(_module_.[[TopLevelCapability]].[[Resolve]], *undefined*, « *undefined* »)。
+
+@65da549f9e9d
+令 _execList_ 为一个新的空列表。
+
+@8a85b4e41d17
+执行 GatherAvailableAncestors(_module_, _execList_)。
+
+@85310dac257b
+断言：_execList_ 中所有元素的 [[AsyncEvaluationOrder]] 字段均设为整数，[[PendingAsyncDependencies]] 字段均设为 0，且 [[EvaluationError]] 字段均设为 ~empty~。
+
+@25ba29eaec2b
+令 _sortedExecList_ 为一个包含 _execList_ 中各元素的列表，按其 [[AsyncEvaluationOrder]] 字段升序排序。
+
+@5acc06da9e39
+对于 _sortedExecList_ 中的每个循环模块记录 _ancestorModule_，执行
+
+@615e31468fcf
+如果 _ancestorModule_.[[Status]] 为 ~evaluated~，则
+
+@e2d74f3dea0e
+断言：_ancestorModule_.[[EvaluationError]] 不是 ~empty~。
+
+@b622c58fd297
+否则，如果 _ancestorModule_.[[HasTLA]] 为 *true*，则
+
+@8c28eb3247d8
+执行 ExecuteAsyncModule(_ancestorModule_)。
+
+@4d1e0dd524cb
+令 _result_ 为 Completion(<emu-meta effects="user-code">_ancestorModule_.ExecuteModule()</emu-meta>)。
+
+@0618df8e46a2
+执行 AsyncModuleExecutionRejected(_ancestorModule_, _result_.[[Value]])。
+
+@ac010fe3c69b
+将 _ancestorModule_.[[AsyncEvaluationOrder]] 设为 ~done~。
+
+@13c04c7e8552
+将 _ancestorModule_.[[Status]] 设为 ~evaluated~。
+
+@3c52083b77f2
+如果 _ancestorModule_.[[TopLevelCapability]] 不是 ~empty~，则
+
+@b8cc6ed3dbdf
+断言：_ancestorModule_.[[CycleRoot]] 与 _ancestorModule_ 是同一个模块记录。
+
+@4e2334e4e428
+执行 ! Call(_ancestorModule_.[[TopLevelCapability]].[[Resolve]], *undefined*, « *undefined* »)。
+
+@b2a40e63eea2
+将 _module_.[[EvaluationError]] 设为 ThrowCompletion(_error_)。
+
+@f8ef2f81faad
+注：为了与 AsyncModuleExecutionFulfilled 保持对称，将 _module_.[[AsyncEvaluationOrder]] 设为 ~done~。在 InnerModuleEvaluation 中，当模块的 [[EvaluationError]] 内部槽不为 ~empty~ 时，其 [[AsyncEvaluationOrder]] 内部槽的值不会被使用。
+
+@987b202b6c27
+执行 ! Call(_module_.[[TopLevelCapability]].[[Reject]], *undefined*, « _error_ »)。
+
+@81b984553ecc
+执行 AsyncModuleExecutionRejected(_ancestorModule_, _error_)。
+
+@4bee8a2fdca6
+循环模块记录图示例
+
+@5deb2e415035
+本非规范性章节给出一系列常见模块图的链接和求值示例，并重点说明错误可能如何发生。
+
+@6936259cf3d9
+首先考虑以下简单的模块图：
+
+@0e428871aba4
+简单模块图
+
+@931921cb9680
+一个模块图，其中模块 A 依赖于模块 B，模块 B 依赖于模块 C
+
+@ca5ce85c7a38
+我们先假设不存在错误条件。当宿主首次调用 _A_.LoadRequestedModules() 时，按假设它将成功完成，并递归地加载 _B_ 和 _C_ 的依赖项（分别为 _C_ 和无），然后将 _A_.[[Status]] = _B_.[[Status]] = _C_.[[Status]] = ~unlinked~。接着，当宿主调用 _A_.Link() 时，它将成功完成（同样按假设），使得 _A_.[[Status]] = _B_.[[Status]] = _C_.[[Status]] = ~linked~。这些准备步骤可以在任何时候执行。之后，当宿主准备好承受模块可能产生的副作用时，可以调用 _A_.Evaluate()，它将成功完成，返回一个兑现为 *undefined* 的 Promise（同样按假设），并已递归地先求值 _C_ 再求值 _B_。此时每个模块的 [[Status]] 都将为 ~evaluated~。
+
+@27566bf85742
+接下来考虑在成功调用 _A_.LoadRequestedModules() 之后发生链接错误的情形。如果对 _C_ 的 InnerModuleLinking 成功，但随后对 _B_ 失败（例如因为它导入了 _C_ 未提供的内容），那么最初的 _A_.Link() 将失败，并且 _A_ 和 _B_ 的 [[Status]] 均保持为 ~unlinked~。不过 _C_ 的 [[Status]] 已经变为 ~linked~。
+
+@beaf1d0a5172
+最后，考虑在成功调用 Link() 之后发生求值错误的情形。如果对 _C_ 的 InnerModuleEvaluation 成功，但随后对 _B_ 失败（例如因为 _B_ 包含会抛出异常的代码），那么最初的 _A_.Evaluate() 将失败并返回一个已拒绝的 Promise。由此产生的异常将被记录在 _A_ 和 _B_ 的 [[EvaluationError]] 字段中，且它们的 [[Status]] 将变为 ~evaluated~。_C_ 也会变为 ~evaluated~，但与 _A_ 和 _B_ 不同，由于它已成功完成求值，因此不会有 [[EvaluationError]]。存储该异常可确保无论宿主何时试图通过调用 _A_ 或 _B_ 的 Evaluate() 方法来复用它们，都会遇到相同的异常。（规范并不要求宿主复用循环模块记录；类似地，也不要求宿主暴露这些方法抛出的异常对象。不过，规范支持这样的用法。）
+
+@e4617ad3fd57
+现在考虑另一种类型的错误条件：
+
+@e94fc276745d
+包含无法解析模块的模块图
+
+@691081be1923
+一个模块图，其中模块 A 依赖于一个缺失（无法解析）的模块，用 ??? 表示
+
+@669a4d1c757d
+在这种场景下，模块 _A_ 声明了对某个其他模块的依赖，但不存在该模块的模块记录，即当被请求加载该模块时，HostLoadImportedModule 会带着一个异常调用 FinishLoadingImportedModule。这可能出于多种原因，例如对应资源不存在，或者资源存在但 ParseModule 在尝试解析所得源文本时返回了一些错误。宿主可以选择通过传递给 FinishLoadingImportedModule 的完成来暴露失败原因。无论如何，此异常都会导致加载失败，从而使 _A_ 的 [[Status]] 保持为 ~new~。
+
+@c771228db0e6
+这里加载错误、链接错误与求值错误之间的差异源于以下特性：
+
+@cd8ed74a298f
+求值只能执行一次，因为它可能产生副作用；因此必须记住求值是否已经执行过，即便执行失败。（在出错的情况下，记住该异常也是合理的，否则后续的 Evaluate() 调用就不得不合成一个新的异常。）
+
+@ace105ec7088
+另一方面，链接是无副作用的，因此即使失败，之后也可以毫无问题地重试。
+
+@a44dc5259c22
+加载与宿主紧密交互，对于某些宿主而言，允许用户重试失败的加载可能是可取的（例如失败是由暂时的网络状况不佳引起的）。
+
+@d52ed20e5c35
+现在考虑一个带有循环的模块图：
+
+@0952039f4fcd
+循环模块图
+
+@38e7c95bc242
+一个模块图，其中模块 A 依赖于模块 B 和 C，同时模块 B 也依赖于模块 A
+
+@00c50fb81f4f
+这里假设入口点是模块 _A_，因此宿主首先调用 _A_.LoadRequestedModules()，对 _A_ 执行 InnerModuleLoading。这又会依次对 _B_ 和 _C_ 调用 InnerModuleLoading。由于存在循环，这会再次触发对 _A_ 的 InnerModuleLoading，但此时这是一个空操作，因为 _A_ 的依赖加载已在此次 LoadRequestedModules 过程中被触发。当图中的所有模块都成功加载后，它们的 [[Status]] 会同时从 ~new~ 转换为 ~unlinked~。
+
+@f4deb2c17337
+接着宿主调用 _A_.Link()，对 _A_ 执行 InnerModuleLinking。这又会对 _B_ 调用 InnerModuleLinking。由于存在循环，这会再次触发对 _A_ 的 InnerModuleLinking，但此时这是一个空操作，因为 _A_.[[Status]] 已经是 ~linking~。当控制返回到 _A_ 并对 _C_ 触发 InnerModuleLinking 时，_B_.[[Status]] 本身仍保持为 ~linking~。在此次调用返回且 _C_.[[Status]] 变为 ~linked~ 之后，_A_ 和 _B_ 会一起从 ~linking~ 转换为 ~linked~；这是刻意设计的，因为它们构成了一个强连通分量。之所以能够同时转换同一 SCC 中模块的状态，是因为在此阶段模块图是通过深度优先搜索遍历的。
+
+@243bdd1df49f
+在成功的情况下，循环模块图的求值阶段也会发生类似的过程。
+
+@40d6645f6a72
+现在考虑 _A_ 存在链接错误的情形；例如，它试图从 _C_ 导入一个不存在的绑定。在这种情况下，上述步骤仍然会发生，包括第二次对 _A_ 调用 InnerModuleLinking 时的提前返回。但是，一旦回退到最初对 _A_ 的 InnerModuleLinking，它在 InitializeEnvironment 期间失败，具体而言就发生在 _C_.ResolveExport() 之后。抛出的 *SyntaxError* 异常会向上传播到 _A_.Link，后者会重置当前位于其 _stack_ 上的所有模块（这些恰好总是所有仍处于 ~linking~ 状态的模块）。因此 _A_ 和 _B_ 都变为 ~unlinked~。注意 _C_ 仍保持为 ~linked~。
+
+@a3cce3bdb703
+或者，考虑 _A_ 存在求值错误的情形；例如，其源代码抛出异常。在这种情况下，上述步骤的求值期对应过程仍然会发生，包括第二次对 _A_ 调用 InnerModuleEvaluation 时的提前返回。但是，一旦回退到最初对 _A_ 的 InnerModuleEvaluation，它按假设失败。抛出的异常会向上传播到 _A_.Evaluate()，后者不仅会将错误记录在当前位于其 _stack_ 上的所有模块（即仍处于 ~evaluating~ 状态的模块）中，还会通过 AsyncModuleExecutionRejected 算法沿着 [[AsyncParentModules]] 将错误传播到整个依赖图中包含或依赖顶层 `await` 的模块链上。因此 _A_ 和 _B_ 都变为 ~evaluated~，且异常被记录在 _A_ 和 _B_ 的 [[EvaluationError]] 字段中，而 _C_ 保持为 ~evaluated~ 且没有 [[EvaluationError]]。
+
+@a1b2deed5246
+最后，考虑一个带有循环的模块图，其中所有模块都异步完成：
+
+@d091775cd049
+异步循环模块图
+
+@5c0e42c972f5
+一个模块图，其中模块 A 依赖于模块 B 和 C，模块 B 依赖于模块 D，模块 C 依赖于模块 D 和 E，模块 D 依赖于模块 A
+
+@5a59eb18759a
+加载和链接与之前相同，最终所有模块的 [[Status]] 都设为 ~linked~。
+
+@f46a49a139cd
+调用 _A_.Evaluate() 会依次对 _A_、_B_ 和 _D_ 调用 InnerModuleEvaluation，它们都转换为 ~evaluating~。然后再次对 _A_ 调用 InnerModuleEvaluation，由于它已经处于 ~evaluating~ 状态，因此这是空操作。此时，_D_.[[PendingAsyncDependencies]] 为 0，因此调用 ExecuteAsyncModule(_D_)，并用一个新的 PromiseCapability 调用 _D_.ExecuteModule 以跟踪 _D_ 的异步执行。我们回退到对 _B_ 的 InnerModuleEvaluation，将 _B_.[[PendingAsyncDependencies]] 设为 1 并将 _B_.[[AsyncEvaluationOrder]] 设为 1。我们回退到最初对 _A_ 的 InnerModuleEvaluation，将 _A_.[[PendingAsyncDependencies]] 设为 1。在遍历 _A_ 的依赖项的下一轮循环中，我们对 _C_ 调用 InnerModuleEvaluation，并进而对 _D_（同样是空操作）和 _E_ 调用。由于 _E_ 没有依赖项且不在循环中，我们以与 _D_ 相同的方式调用 ExecuteAsyncModule(_E_)，并且 _E_ 立即从栈中移除。我们再次回退到对 _C_ 的 InnerModuleEvaluation，将 _C_.[[AsyncEvaluationOrder]] 设为 3。现在我们结束了遍历 _A_ 的依赖项的循环，将 _A_.[[AsyncEvaluationOrder]] 设为 4，并将整个强连通分量从栈中移除，同时将所有模块一次性转换为 ~evaluating-async~。此时，各模块的字段如 <emu-xref href="#table-module-graph-cycle-async-fields-1"></emu-xref> 所示。
+
+@a1739b3cc138
+初次调用 Evaluate() 后的模块字段
+
+@a1f321d06715
+<span class="column">字段</span> <div class="slash"> </div> <span class="row">模块</span>
+
+@4cd4e2c024dd
+2（_B_ 和 _C_）
+
+@b23ab71b5182
+2（_D_ 和 _E_）
+
+@dccb070cf19b
+假设 _E_ 最先完成执行。当这种情况发生时，会调用 AsyncModuleExecutionFulfilled，_E_.[[Status]] 被设为 ~evaluated~，且 _C_.[[PendingAsyncDependencies]] 递减为 1。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-2"></emu-xref> 所示。
+
+@5cd721412cd7
+模块 _E_ 完成执行后的模块字段
+
+@be30d10aa355
+接下来完成的是 _D_（因为它是唯一仍在执行的模块）。当这种情况发生时，会再次调用 AsyncModuleExecutionFulfilled，并将 _D_.[[Status]] 设为 ~evaluated~。其可执行的祖先模块是 _B_（其 [[AsyncEvaluationOrder]] 为 1）和 _C_（其 [[AsyncEvaluationOrder]] 为 3），因此会先处理 _B_：_B_.[[PendingAsyncDependencies]] 递减为 0，对 _B_ 调用 ExecuteAsyncModule，于是它开始执行。_C_.[[PendingAsyncDependencies]] 同样递减为 0，并且 _C_ 开始执行（如果 _B_ 包含 `await`，则可能与 _B_ 并行执行）。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-3"></emu-xref> 所示。
+
+@147a0f155a90
+模块 _D_ 完成执行后的模块字段
+
+@c7d20c50efaa
+假设接下来完成执行的是 _C_。当这种情况发生时，会再次调用 AsyncModuleExecutionFulfilled，_C_.[[Status]] 被设为 ~evaluated~，且 _A_.[[PendingAsyncDependencies]] 递减为 1。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-4"></emu-xref> 所示。
+
+@1fcf89aed8f0
+模块 _C_ 完成执行后的模块字段
+
+@c9e55bbb1a32
+然后，_B_ 完成执行。当这种情况发生时，会再次调用 AsyncModuleExecutionFulfilled，并将 _B_.[[Status]] 设为 ~evaluated~。_A_.[[PendingAsyncDependencies]] 递减为 0，因此调用 ExecuteAsyncModule 并使其开始执行。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-5"></emu-xref> 所示。
+
+@48349bd34e68
+模块 _B_ 完成执行后的模块字段
+
+@1abc77366705
+最后，_A_ 完成执行。当这种情况发生时，会再次调用 AsyncModuleExecutionFulfilled，并将 _A_.[[Status]] 设为 ~evaluated~。此时，_A_.[[TopLevelCapability]] 中的 Promise（即由 _A_.Evaluate() 返回的那个）被兑现，从而结束对该模块图的处理。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-6"></emu-xref> 所示。
+
+@2054b7677a8c
+模块 _A_ 完成执行后的模块字段
+
+@202d6e6a5d2c
+或者，考虑一种失败情形：_C_ 在 _B_ 完成执行之前执行失败并返回错误。当这种情况发生时，会调用 AsyncModuleExecutionRejected，将 _C_.[[Status]] 设为 ~evaluated~ 并将 _C_.[[EvaluationError]] 设为该错误。随后，它通过对每个 AsyncParentModules 执行 AsyncModuleExecutionRejected 将此错误传播给它们。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-7"></emu-xref> 所示。
+
+@db2024e2710e
+模块 _C_ 以错误结束后的模块字段
+
+@d3a2e71bb578
+_C_ 的求值错误
+
+@442b9465ea93
+由于 _C_ 会带着 _C_ 的错误对 _A_ 调用 AsyncModuleExecutionRejected，_A_ 将以与 _C_ 相同的错误被拒绝。_A_.[[Status]] 被设为 ~evaluated~。此时 _A_.[[TopLevelCapability]] 中的 Promise（即由 _A_.Evaluate() 返回的那个）被拒绝。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-8"></emu-xref> 所示。
+
+@147a16ee7c83
+模块 _A_ 被拒绝后的模块字段
+
+@687eb2135049
+_C_ 的求值错误
+
+@a27a8ec2d9c7
+然后，_B_ 无错误地完成执行。当这种情况发生时，会再次调用 AsyncModuleExecutionFulfilled，并将 _B_.[[Status]] 设为 ~evaluated~。对 _B_ 调用 GatherAvailableAncestors。然而，_A_.[[CycleRoot]] 是已有求值错误的 _A_，因此它不会被添加到返回的 _sortedExecList_ 中，而 AsyncModuleExecutionFulfilled 将不作进一步处理直接返回。此后任何导入 _B_ 的模块都将从设在循环根 _A_ 上的来自 _C_ 的求值错误中解析出 _B_.[[CycleRoot]].[[EvaluationError]] 的拒绝。更新后的模块字段如 <emu-xref href="#table-module-graph-cycle-async-fields-9"></emu-xref> 所示。
+
+@85ff15bcdc56
+模块 _B_ 在出错的图中完成执行后的模块字段
+
+@38c076f93290
+源文本模块记录
+
+@610902522284
+<i>源文本模块记录</i>（Source Text Module Record）用于表示由以目标符 |Module| 解析的 ECMAScript 源文本（<emu-xref href="#sec-ecmascript-language-source-code"></emu-xref>）所定义的模块信息。其字段包含有关该模块导入和导出名称的摘要信息，其具体方法使用这些摘要来链接和求值模块。
+
+@f6560754b19e
+源文本模块记录可以与抽象 Module Record 类型的其他子类共同存在于一个模块图中，也可以与 Cyclic Module Record 类型的其他子类共同参与循环。
+
+@e49a10dac7ae
+除 <emu-xref href="#table-cyclic-module-fields"></emu-xref> 中定义的字段外，源文本模块记录还具有 <emu-xref href="#table-additional-fields-of-source-text-module-records"></emu-xref> 中列出的附加字段。这些字段各自最初在 ParseModule 中设置。
+
+@7f9a11c9a429
+源文本模块记录的附加字段
+
+@1d9fd401c173
+以 |Module| 为目标符解析此模块源文本所得的结果。
+
+@d628d09b5a08
+一个 ECMAScript 代码执行上下文或 ~empty~
+
+@9684e8b9bf26
+与此模块关联的执行上下文。在模块的环境初始化之前它为 ~empty~。
+
+@d90abab503ea
+通过 `import.meta` 元属性暴露的对象。在被 ECMAScript 代码访问之前它为 ~empty~。
+
+@5f5e8c7cac9b
+ImportEntry 记录的列表
+
+@ee88279a3003
+从此模块代码派生的 ImportEntry 记录列表。
+
+@bb33c0606b43
+ExportEntry 记录的列表
+
+@78ba21f792b9
+从此模块代码派生的、对应于模块内出现的声明的 ExportEntry 记录列表。
+
+@ef49278a09bf
+从此模块代码派生的、对应于模块内出现的再导出导入或 `export * as namespace` 声明所产生导出的 ExportEntry 记录列表。
+
+@30c14296e0fa
+从此模块代码派生的、对应于模块内出现的 `export *` 声明的 ExportEntry 记录列表，不包括 `export * as namespace` 声明。
+
+@fff001cb9e32
+<i>ImportEntry 记录</i>（ImportEntry Record）是汇总单个声明式导入信息的记录。每个 ImportEntry Record 都具有 <emu-xref href="#table-importentry-record-fields"></emu-xref> 中定义的字段：
+
+@57ae5a0c23ec
+ImportEntry 记录字段
+
+@8813b61b57f5
+一个 ModuleRequest 记录
+
+@e40720a09acb
+表示 |ImportDeclaration| 的 |ModuleSpecifier| 和导入属性的 ModuleRequest 记录。
+
+@6b2748aedc8f
+一个 String 或 ~namespace~
+
+@9fb4aedf9663
+由 [[ModuleRequest]] 标识的模块用于导出所需绑定的名称。值 ~namespace~ 表示该导入请求针对的是目标模块的命名空间对象。
+
+@248c5326cd61
+在导入模块内部用于在局部访问所导入值的名称。
+
+@47813f484c69
+<emu-xref href="#table-import-forms-mapping-to-importentry-records"></emu-xref> 给出了用于表示各种导入语法形式的 ImportEntry 记录字段示例：
+
+@b4f08df4bccf
+导入形式到 ImportEntry 记录的映射
+
+@f66932cece0c
+导入语句形式
+
+@6f7e0488da8e
+不创建 ImportEntry 记录。
+
+@a13f466a5832
+<i>ExportEntry 记录</i>（ExportEntry Record）是汇总单个声明式导出信息的记录。每个 ExportEntry Record 都具有 <emu-xref href="#table-exportentry-records"></emu-xref> 中定义的字段：
+
+@f1e4800a8678
+ExportEntry 记录字段
+
+@db44fbe5fbf5
+一个 String 或 *null*
+
+@1fa96914faed
+此模块用于导出此绑定的名称。
+
+@f854857fb58b
+一个 ModuleRequest 记录或 *null*
+
+@88b5df870fc5
+表示 |ExportDeclaration| 的 |ModuleSpecifier| 和导入属性的 ModuleRequest 记录。如果 |ExportDeclaration| 没有 |ModuleSpecifier|，则为 *null*。
+
+@bb33a9b70974
+一个 String、*null*、~namespace~ 或 ~all-but-default~
+
+@5cebccad1d6c
+由 [[ModuleRequest]] 标识的模块用于导出所需绑定的名称。如果 |ExportDeclaration| 没有 |ModuleSpecifier|，则为 *null*。~namespace~ 用于 `export * as ns from "mod"` 声明。~all-but-default~ 用于 `export * from "mod"` 声明。
+
+@40adfa760f7a
+在导入模块内部用于在局部访问所导出值的名称。如果所导出值不能在模块内部局部访问，则为 *null*。
+
+@2ce304b43e3c
+<emu-xref href="#table-export-forms-mapping-to-exportentry-records"></emu-xref> 给出了用于表示各种导出语法形式的 ExportEntry 记录字段示例：
+
+@15781950d382
+导出形式到 ExportEntry 记录的映射
+
+@4d805f799238
+导出语句形式
+
+@1dccbea74bb1 keep
+
+@469440b48d63
+以下定义规定了源文本模块记录所需的具体方法和其他抽象操作
+
+@e4ac80d24f45
+它根据将 _sourceText_ 解析为 |Module| 的结果创建一个源文本模块记录。
+
+@0b784d620ed9
+令 _body_ 为 ParseText(_sourceText_, |Module|)。
+
+@ce25ccfcd7ca
+如果 _body_ 是一个错误列表，返回 _body_。
+
+@7b6bb94ec3c3
+令 _requestedModules_ 为对 _body_ 的 ModuleRequests。
+
+@347f17bdc604
+令 _importEntries_ 为对 _body_ 的 ImportEntries。
+
+@97f77f4f8941
+令 _importedBoundNames_ 为 ImportedLocalNames(_importEntries_)。
+
+@be5a2e784085
+令 _indirectExportEntries_ 为一个新的空列表。
+
+@5070044fc2c6
+令 _localExportEntries_ 为一个新的空列表。
+
+@cc4dd95fd915
+令 _starExportEntries_ 为一个新的空列表。
+
+@071aba59f7c6
+令 _exportEntries_ 为对 _body_ 的 ExportEntries。
+
+@5823baad8f0e
+对于 _exportEntries_ 中的每个 ExportEntry Record _exportEntry_，执行
+
+@07d38f8e96ea
+如果 _exportEntry_.[[ModuleRequest]] 为 *null*，则
+
+@45c5eccc1e47
+如果 _importedBoundNames_ 不包含 _exportEntry_.[[LocalName]]，则
+
+@15cc4cba91d0
+将 _exportEntry_ 追加到 _localExportEntries_。
+
+@347d212bfad5
+注：当导出原本从另一模块导入的绑定或命名空间对象时，ExportEntry Record 会被重写为仿佛该绑定或命名空间对象是直接从原始模块再导出（而非先导入再导出）时的形式。这使得通过 `export * from` 以相同名称两次导出同一个绑定或命名空间所引发的冲突能够在 <emu-xref href="#sec-resolveexport">源文本模块记录的 ResolveExport 具体方法</emu-xref> 的第 <emu-xref href="#step-resolveexport-conflict"></emu-xref> 步中被忽略，而不会被视为有歧义。
+
+@45e63972ce90
+令 _importEntry_ 为 _importEntries_ 中其 [[LocalName]] 为 _exportEntry_.[[LocalName]] 的元素。
+
+@e10a9faedf86
+将 ExportEntry Record { [[ModuleRequest]]: _importEntry_.[[ModuleRequest]], [[ImportName]]: _importEntry_.[[ImportName]], [[LocalName]]: *null*, [[ExportName]]: _exportEntry_.[[ExportName]] } 追加到 _indirectExportEntries_。
+
+@f1408016c44d
+否则，如果 _exportEntry_.[[ImportName]] 为 ~all-but-default~，则
+
+@d69d6d70523a
+断言：_exportEntry_.[[ExportName]] 为 *null*。
+
+@0cd785386f50
+将 _exportEntry_ 追加到 _starExportEntries_。
+
+@77e3bfecbfd1
+将 _exportEntry_ 追加到 _indirectExportEntries_。
+
+@86325ee71d3a
+令 _async_ 为 _body_ Contains `await`。
+
+@f18f2fa857c1
+返回 Source Text Module Record { [[Realm]]: _realm_, [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[CycleRoot]]: ~empty~, [[HasTLA]]: _async_, [[AsyncEvaluationOrder]]: ~unset~, [[TopLevelCapability]]: ~empty~, [[AsyncParentModules]]: « », [[PendingAsyncDependencies]]: ~empty~, [[Status]]: ~new~, [[EvaluationError]]: ~empty~, [[HostDefined]]: _hostDefined_, [[ECMAScriptCode]]: _body_, [[Context]]: ~empty~, [[ImportMeta]]: ~empty~, [[RequestedModules]]: _requestedModules_, [[LoadedModules]]: « », [[ImportEntries]]: _importEntries_, [[LocalExportEntries]]: _localExportEntries_, [[IndirectExportEntries]]: _indirectExportEntries_, [[StarExportEntries]]: _starExportEntries_, [[DFSAncestorIndex]]: ~empty~ }。
+
+@6e95ea42aab8
+实现可以在对该模块源文本求值 ParseModule 之前解析模块源文本并分析其中的早期错误条件。但是，任何错误的报告都必须推迟到本规范实际对该源文本执行 ParseModule 的时刻。
+
+@db0f026d4ed4
+以下是源文本模块记录的具体方法，它们实现了 <emu-xref href="#table-abstract-methods-of-module-records"></emu-xref> 中定义的相应模块记录抽象方法。
+
+@6d3c250fb813
+源文本模块记录 _module_
+
+@e45915632f1f
+断言：_module_.[[Status]] 不是 ~new~。
+
+@20f5d722a8ea
+如果未提供 _exportStarSet_，将 _exportStarSet_ 设为一个新的空列表。
+
+@a5995bdcba67
+如果 _exportStarSet_ 包含 _module_，则
+
+@9174a428fcdf
+断言：我们已到达 `export *` 循环的起点。
+
+@20f5144ce05a
+将 _module_ 追加到 _exportStarSet_。
+
+@3b607482de6d
+令 _exportedNames_ 为一个新的空列表。
+
+@ef2664e89d7d
+对于 _module_.[[LocalExportEntries]] 中的每个 ExportEntry Record _exportEntry_，执行
+
+@64fb599cbe4a
+断言：_module_ 为此导出提供直接绑定。
+
+@95f5f4327976
+断言：_exportEntry_.[[ExportName]] 不是 *null*。
+
+@46b0128e42a2
+将 _exportEntry_.[[ExportName]] 追加到 _exportedNames_。
+
+@8ffcfe9c2fb2
+对于 _module_.[[IndirectExportEntries]] 中的每个 ExportEntry Record _exportEntry_，执行
+
+@ca02e7cb3a49
+断言：_module_ 为此导出导入了一个特定绑定。
+
+@a75364442b61
+对于 _module_.[[StarExportEntries]] 中的每个 ExportEntry Record _exportEntry_，执行
+
+@90da3df8592a
+断言：_exportEntry_.[[ModuleRequest]] 不是 *null*。
+
+@b8045c192c1a
+令 _requestedModule_ 为 GetImportedModule(_module_, _exportEntry_.[[ModuleRequest]])。
+
+@61496894ef2f
+令 _starNames_ 为 _requestedModule_.GetExportedNames(_exportStarSet_)。
+
+@0b3ba2208580
+对于 _starNames_ 中的每个元素 _name_，执行
+
+@1cfaf1272e8b
+如果 _name_ 不是 *"default"*，则
+
+@45d132e61fae
+如果 _exportedNames_ 不包含 _name_，则
+
+@136a756e9d47
+将 _name_ 追加到 _exportedNames_。
+
+@c41a2ad4e068
+返回 _exportedNames_。
+
+@5e43f4c6adcf
+GetExportedNames 不会为具有歧义星号导出绑定的名称进行过滤或抛出异常。
+
+@8d2a18106ec4
+ResolveExport 尝试将导入的绑定解析为实际的定义模块和局部绑定名称。定义模块可以是调用此方法的模块记录所表示的模块，也可以是该模块导入的某个其他模块。参数 _resolveSet_ 用于检测未解决的循环导入/导出路径。如果到达了由特定模块记录和 _exportName_ 组成的、且已经存在于 _resolveSet_ 中的二元组，则说明遇到了导入循环。在递归调用 ResolveExport 之前，会将由 _module_ 和 _exportName_ 组成的二元组添加到 _resolveSet_ 中。
+
+@8e72fa7b3f58
+如果找到定义模块，则返回一个 ResolvedBinding Record { [[Module]], [[BindingName]] }。此记录标识最初请求的导出的已解析绑定，除非该导出是没有局部绑定的命名空间导出；在此情况下，[[BindingName]] 将设为 ~namespace~。如果未找到定义或发现请求是循环的，则返回 *null*。如果发现请求存在歧义，则返回 ~ambiguous~。
+
+@88d81e32b253
+如果未提供 _resolveSet_，将 _resolveSet_ 设为一个新的空列表。
+
+@ccaee30d74fe
+对于 _resolveSet_ 中的每个 Record { [[Module]], [[ExportName]] } _record_，执行
+
+@e1d2b545fd7a
+如果 _module_ 与 _record_.[[Module]] 是同一个模块记录且 _exportName_ 为 _record_.[[ExportName]]，则
+
+@030b0be3a1fa
+断言：这是一个循环导入请求。
+
+@60dd91d068e7
+将 Record { [[Module]]: _module_, [[ExportName]]: _exportName_ } 追加到 _resolveSet_。
+
+@8494845f0c6e
+如果 _exportEntry_.[[ExportName]] 为 _exportName_，则
+
+@331a8835a55f
+返回 ResolvedBinding Record { [[Module]]: _module_, [[BindingName]]: _exportEntry_.[[LocalName]] }。
+
+@8eff88b5aa37
+令 _importedModule_ 为 GetImportedModule(_module_, _exportEntry_.[[ModuleRequest]])。
+
+@866331e16e54
+如果 _exportEntry_.[[ImportName]] 为 ~namespace~，则
+
+@c7fa53124835
+断言：_module_ 不为此导出提供直接绑定。
+
+@5ccf88d21a12
+返回 ResolvedBinding Record { [[Module]]: _importedModule_, [[BindingName]]: ~namespace~ }。
+
+@e9262e3e3f0d
+断言：_exportEntry_.[[ImportName]] 是 String。
+
+@34f9cd9a270b
+返回 _importedModule_.ResolveExport(_exportEntry_.[[ImportName]], _resolveSet_)。
+
+@cc153b0f7ac5
+如果 _exportName_ 为 *"default"*，则
+
+@952195880a74
+断言：此模块未显式定义 `default` 导出。
+
+@0879a2aced11
+注：`default` 导出不能由 `export * from "mod"` 声明提供。
+
+@d0ef5a36416f
+令 _starResolution_ 为 *null*。
+
+@7d169371553d
+令 _resolution_ 为 _importedModule_.ResolveExport(_exportName_, _resolveSet_)。
+
+@1535430fe75c
+如果 _resolution_ 为 ~ambiguous~，返回 ~ambiguous~。
+
+@fa7138519927
+如果 _resolution_ 不是 *null*，则
+
+@83930c906754
+断言：_resolution_ 是一个 ResolvedBinding Record。
+
+@0edfaebb81b7
+如果 _starResolution_ 为 *null*，则
+
+@3da072306531
+将 _starResolution_ 设为 _resolution_。
+
+@339ecafe3ed6
+断言：存在不止一个包含所请求名称的 `*` 导出。
+
+@86bd66f0d92d
+如果 _resolution_.[[Module]] 与 _starResolution_.[[Module]] 不是同一个模块记录，返回 ~ambiguous~。
+
+@ddc5c058863a
+如果 _resolution_.[[BindingName]] 不是 _starResolution_.[[BindingName]]，返回 ~ambiguous~。
+
+@c56f5f987711
+返回 _starResolution_。
+
+@ce067ef4c62c
+循环模块记录抽象方法的实现
+
+@55c7ea0f9ce2
+以下是源文本模块记录的具体方法，它们实现了 <emu-xref href="#table-cyclic-module-methods"></emu-xref> 中定义的相应循环模块记录抽象方法。
+
+@31e505334656
+令 _resolution_ 为 _module_.ResolveExport(_exportEntry_.[[ExportName]])。
+
+@16980dea236c
+如果 _resolution_ 为 *null* 或 ~ambiguous~，抛出一个 *SyntaxError* 异常。
+
+@fc1e805bae0a
+断言：来自 _module_ 的所有具名导出都是可解析的。
+
+@7812c78f9a28
+令 _realm_ 为 _module_.[[Realm]]。
+
+@a775b9919446
+断言：_realm_ 不是 *undefined*。
+
+@ae6c43e75235
+令 _envRecord_ 为 NewModuleEnvironment(_realm_.[[GlobalEnv]])。
+
+@47eaca082b6b
+将 _module_.[[Environment]] 设为 _envRecord_。
+
+@f30dcf3f4356
+对于 _module_.[[ImportEntries]] 中的每个 ImportEntry Record _importEntry_，执行
+
+@7a02d51d42fa
+令 _importedModule_ 为 GetImportedModule(_module_, _importEntry_.[[ModuleRequest]])。
+
+@857edfc883e7
+如果 _importEntry_.[[ImportName]] 为 ~namespace~，则
+
+@ce236411aede
+令 _namespace_ 为 GetModuleNamespace(_importedModule_)。
+
+@5834eb0af294
+执行 ! _envRecord_.CreateImmutableBinding(_importEntry_.[[LocalName]], *true*)。
+
+@d4c66b335b6b
+执行 ! _envRecord_.InitializeBinding(_importEntry_.[[LocalName]], _namespace_)。
+
+@f022de9b6e22
+断言：_importEntry_.[[ImportName]] 是 String。
+
+@6d306b8be1d4
+令 _resolution_ 为 _importedModule_.ResolveExport(_importEntry_.[[ImportName]])。
+
+@aa5390cb3c4e
+如果 _resolution_.[[BindingName]] 为 ~namespace~，则
+
+@9e11b5c629db
+令 _namespace_ 为 GetModuleNamespace(_resolution_.[[Module]])。
+
+@97fd369ec9e2
+执行 CreateImportBinding(_envRecord_, _importEntry_.[[LocalName]], _resolution_.[[Module]], _resolution_.[[BindingName]])。
+
+@8c93a4aa5d57
+令 _moduleContext_ 为一个新的 ECMAScript 代码执行上下文。
+
+@5968f2318cef
+将 _moduleContext_ 的 Function 设为 *null*。
+
+@e89340a02cd3
+断言：_module_.[[Realm]] 不是 *undefined*。
+
+@19e9c04dd505
+将 _moduleContext_ 的 Realm 设为 _module_.[[Realm]]。
+
+@a8ed14767ba7
+将 _moduleContext_ 的 ScriptOrModule 设为 _module_。
+
+@f7e5ed0bb8b3
+将 _moduleContext_ 的 VariableEnvironment 设为 _module_.[[Environment]]。
+
+@ba7e0e50b1e0
+将 _moduleContext_ 的 LexicalEnvironment 设为 _module_.[[Environment]]。
+
+@d920ff6f3f61
+将 _moduleContext_ 的 PrivateEnvironment 设为 *null*。
+
+@3c3c2d3a5963
+将 _module_.[[Context]] 设为 _moduleContext_。
+
+@329e679375e9
+将 _moduleContext_ 压入执行上下文栈；_moduleContext_ 现在是运行中执行上下文。
+
+@3fb92ed9e0bf
+令 _code_ 为 _module_.[[ECMAScriptCode]]。
+
+@90d608de7f96
+对于对 _variableDecl_ 的 BoundNames 中的每个元素 _name_，执行
+
+@c6b9b3c8331f
+如果 _lexicalDecl_ 是 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration| 或 |AsyncGeneratorDeclaration|，则
+
+@cb5d4ce67607
+令 _funcObj_ 为带参数 _envRecord_ 和 _privateEnv_ 对 _lexicalDecl_ 的 InstantiateFunctionDeclaration。
+
+@e2dd11516882
+执行 ! _envRecord_.InitializeBinding(_name_, _funcObj_)。
+
+@c884b13f52b2
+将 _moduleContext_ 从执行上下文栈中移除。
+
+@e7725f21a97c
+断言：_module_ 已链接且其模块环境中的声明已实例化。
+
+@110a1ca38cd4
+令 _moduleContext_ 为 _module_.[[Context]]。
+
+@7d9da8d591e3
+如果 _module_.[[HasTLA]] 为 *false*，则
+
+@164e0600f485
+断言：未提供 _capability_。
+
+@70babbdf05c4
+令 _env_ 为 _module_.[[Environment]]。
+
+@8dae9a686741
+令 _result_ 为 Completion(对 _module_.[[ECMAScriptCode]] 的 Evaluation)。
+
+@b51f47b45159
+将 _result_ 设为 Completion(DisposeResources(_env_.[[DisposableResourceStack]], _result_))。
+
+@e18bf6217d55
+挂起 _moduleContext_ 并将其从执行上下文栈中移除。
+
+@ee5003c8adc1
+断言：_capability_ 是一个 PromiseCapability Record。
+
+@6cc0d7aff6e1
+执行 AsyncBlockStart(_capability_, _module_.[[ECMAScriptCode]], _moduleContext_)。
+
+@3e51d2e6354b
+合成模块记录
+
+@6ea7bff50b12
+<i>合成模块记录</i>（Synthetic Module Record）用于表示由规范定义的模块信息。其导出名称在创建时静态定义，而对应的值可以随时间通过 SetSyntheticModuleExport 更改。它没有导入或依赖项。
+
+@a431bf92754d
+合成模块记录可用于定义多种模块类型：例如 JSON 模块或 CSS 模块。
+
+@aa4827d75d39
+除 <emu-xref href="#table-module-record-fields"></emu-xref> 中定义的字段外，合成模块记录还具有 <emu-xref href="#table-synthetic-module-record-fields"></emu-xref> 中列出的附加字段。
+
+@f2adc58db413
+合成模块记录的附加字段
+
+@934a90a95f7b
+模块的导出名称。此列表不包含重复项。
+
+@b5bcc07b0bfc
+一个抽象闭包
+
+@907124f1664a
+在求值该模块时要执行的初始化逻辑，它接受该合成模块记录作为唯一参数。它不得修改 [[ExportNames]]。它可以返回突然完成。
+
+@739894628dad
+它创建一个默认导出为 _defaultExport_ 的合成模块记录。
+
+@7f15da96deb9
+令 _setDefaultExport_ 为一个新的带参数 (_module_) 的抽象闭包，它捕获 _defaultExport_，并在被调用时执行以下步骤：
+
+@e3d593adf91b
+执行 SetSyntheticModuleExport(_module_, *"default"*, _defaultExport_)。
+
+@de3d49262371
+返回 NormalCompletion(~unused~)。
+
+@da9f8f2ecd80
+返回 Synthetic Module Record { [[Realm]]: _realm_, [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[HostDefined]]: *undefined*, [[ExportNames]]: « *"default"* », [[EvaluationSteps]]: _setDefaultExport_ }。
+
+@c4a374ab2172
+令 _parseResult_ 为 ? ParseJSON(_source_)。
+
+@152ff6464ed5
+返回 CreateDefaultExportSyntheticModule(_parseResult_.[[Value]])。
+
+@faa3538b2af1
+它可用于设置或更改合成模块记录中某个现有导出的导出值。
+
+@6cf936f69964
+断言：_module_.[[ExportNames]] 包含 _exportName_。
+
+@7ed7725705f4
+令 _envRecord_ 为 _module_.[[Environment]]。
+
+@eadc514cbce9
+断言：_envRecord_ 不是 ~empty~。
+
+@8799e00a9599
+执行 ! _envRecord_.SetMutableBinding(_exportName_, _exportValue_, *true*)。
+
+@41e892a99792
+以下是合成模块记录的具体方法，它们实现了 <emu-xref href="#table-abstract-methods-of-module-records"></emu-xref> 中定义的相应模块记录抽象方法。
+
+@0f0902f94104
+合成模块记录 _module_
+
+@27f7ce7fb139
+注：此 LoadRequestedModules 实现不使用 _hostDefined_。
+
+@52a976c786d3
+返回 ! PromiseResolve(%Promise%, *undefined*)。
+
+@f82a2da0ec45
+合成模块记录没有依赖项。
+
+@70e14cf60d77
+注：此 GetExportedNames 实现不使用 _exportStarSet_。
+
+@7bf0be9b420a
+返回 _module_.[[ExportNames]]。
+
+@f5bbb8ab4a35
+注：此 ResolveExport 实现不使用 _resolveSet_。
+
+@484c80d6f0d5
+如果 _module_.[[ExportNames]] 不包含 _exportName_，返回 *null*。
+
+@4517cf9a4d5d
+返回 ResolvedBinding Record { [[Module]]: _module_, [[BindingName]]: _exportName_ }。
+
+@e6dab6de0eb8
+对于 _module_.[[ExportNames]] 中的每个 String _exportName_，执行
+
+@b411b52b0a1e
+执行 ! _envRecord_.CreateMutableBinding(_exportName_, *false*)。
+
+@7fc7f045a470
+执行 ! _envRecord_.InitializeBinding(_exportName_, *undefined*)。
+
+@27b2c70d232c
+令 _steps_ 为 _module_.[[EvaluationSteps]]。
+
+@9d61ff42f559
+令 _result_ 为 Completion(_steps_(_module_))。
+
+@7b0ce2c6faa9
+令 _records_ 为一个列表，由 _referrer_.[[LoadedModules]] 中每个满足 ModuleRequestsEqual(_r_, _request_) 为 *true* 的 LoadedModuleRequest Record _r_ 组成。
+
+@ecf7146a32ec
+断言：_records_ 恰好包含一个元素，因为在调用此抽象操作之前，_referrer_ 上的 LoadRequestedModules 已成功完成。
+
+@8b7f4f038759
+令 _record_ 为 _records_ 的唯一元素。
+
+@fb512904929c
+返回 _record_.[[Module]]。
+
+@72c84224c07d
+_referrer_ 可以是领域记录的一个示例是在 Web 浏览器宿主中。在那里，如果用户点击由以下内容给出的控件
+
+@098ffd70212b
+那么在 <emu-xref href="#sec-import-calls">`import()`</emu-xref> 表达式运行时将没有活动的脚本或模块。更一般地说，每当宿主将 ScriptOrModule 组件为 *null* 的执行上下文压入执行上下文栈时，都可能发生这种情况。
+
+@abfafac0938c
+HostLoadImportedModule 的实现必须符合以下要求：
+
+@8b4777a7d2d0
+宿主环境必须同步或异步地执行 FinishLoadingImportedModule(_referrer_, _moduleRequest_, _payload_, _result_)，其中 _result_ 要么是包含已加载模块记录的正常完成，要么是抛出完成。
+
+@002d866c222f
+如果此操作以两个 (_referrer_, _moduleRequest_) 二元组被多次调用，满足：
+
+@dd8f53029cdf
+第一个 _referrer_ 与第二个 _referrer_ 相同；
+
+@3dc67e03f72d
+ModuleRequestsEqual(第一个 _moduleRequest_, 第二个 _moduleRequest_) 为 *true*；
+
+@836ec73943b3
+并且它执行了 FinishLoadingImportedModule(_referrer_, _moduleRequest_, _payload_, _result_) 且其中 _result_ 是正常完成，那么它每次都必须以相同的 _result_ 执行 FinishLoadingImportedModule(_referrer_, _moduleRequest_, _payload_, _result_)。
+
+@792c34f1c812
+如果 _moduleRequest_.[[Attributes]] 包含一个条目 _entry_ 使得 _entry_.[[Key]] 为 *"type"* 且 _entry_.[[Value]] 为 *"json"*，则当宿主环境执行 FinishLoadingImportedModule(_referrer_, _moduleRequest_, _payload_, _result_) 时，_result_ 必须要么是由调用 ParseJSONModule 返回的 Completion Record，要么是抛出完成。
+
+@b83d55900244
+该操作必须将 _payload_ 视为不透明值，原样透传给 FinishLoadingImportedModule。
+
+@c63ca244bee7
+实际执行的过程是宿主定义的，但通常包括执行加载相应模块记录所需的任何 I/O 操作。多个不同的 (_referrer_, _moduleRequest_.[[Specifier]], _moduleRequest_.[[Attributes]]) 三元组可能映射到同一个模块记录实例。实际的映射语义是宿主定义的，但通常会在映射过程中对 _specifier_ 应用规范化处理。典型的规范化处理包括展开相对路径说明符和缩写路径说明符等操作。
+
+@7c3e755910ee
+上述文本要求宿主在模块以 `type: "json"` 导入（且 HostLoadImportedModule 正常完成）时支持 JSON 模块，但并不禁止宿主在没有 `type: "json"` 时支持 JSON 模块。
+
+@f49c16b1cf62
+如果 _referrer_.[[LoadedModules]] 包含一个 LoadedModuleRequest Record _record_ 使得 ModuleRequestsEqual(_record_, _moduleRequest_) 为 *true*，则
+
+@fb701a81b5a7
+断言：_record_.[[Module]] 与 _result_.[[Value]] 是同一个模块记录。
+
+@c67dedabd2f4
+将 LoadedModuleRequest Record { [[Specifier]]: _moduleRequest_.[[Specifier]], [[Attributes]]: _moduleRequest_.[[Attributes]], [[Module]]: _result_.[[Value]] } 追加到 _referrer_.[[LoadedModules]]。
+
+@7aa03438b0f0
+如果 _payload_ 是 GraphLoadingState Record，则
+
+@5f345aa99d95
+执行 ContinueModuleLoading(_payload_, _result_)。
+
+@83858a2c1291
+执行 ContinueDynamicImport(_payload_, _result_)。
+
+@12ffd63ff864
+令 _supported_ 为 HostGetSupportedImportAttributes()。
+
+@371f0d15cb5a
+对于 _attrs_ 中的每个 ImportAttribute Record _attr_，执行
+
+@63c6331cb722
+如果 _supported_ 不包含 _attr_.[[Key]]，返回 *false*。
+
+@c909a54d196a
+它允许宿主环境指定其支持哪些导入属性。只有具有受支持键的属性才会被提供给宿主。
+
+@35bf89f73e96
+HostGetSupportedImportAttributes 的实现必须符合以下要求：
+
+@b9d33a23f0f0
+它必须返回一个 String 列表，每个 String 表示一个受支持的属性。
+
+@c44b371f3571
+每次调用此操作时，它都必须以相同的顺序返回具有相同内容的相同列表。
+
+@476f9a160fea
+HostGetSupportedImportAttributes 的默认实现是返回一个新的空列表。
+
+@3b8f849c4215
+要求宿主指定其受支持的导入属性（而不是将所有属性传给宿主再由宿主选择要处理哪些属性）的目的是确保不受支持的属性在不同宿主之间以一致的方式得到处理。
+
+@f533fa40cafb
+它检索表示 _module_ 导出的模块命名空间对象：在首次请求时惰性创建该对象，并将其存储在 _module_.[[Namespace]] 中以供将来检索。
+
+@d78dafad1f8a
+断言：如果 _module_ 是循环模块记录，则 _module_.[[Status]] 不是 ~new~ 或 ~unlinked~。
+
+@a7bd5283039a
+令 _namespace_ 为 _module_.[[Namespace]]。
+
+@02ddaf2bc137
+如果 _namespace_ 为 ~empty~，则
+
+@7f654549ddda
+令 _exportedNames_ 为 _module_.GetExportedNames()。
+
+@0a43de952b37
+令 _unambiguousNames_ 为一个新的空列表。
+
+@0c4960ead9ff
+对于 _exportedNames_ 中的每个元素 _name_，执行
+
+@f2cb31151712
+令 _resolution_ 为 _module_.ResolveExport(_name_)。
+
+@3f2c3e4cfca6
+如果 _resolution_ 是 ResolvedBinding Record，将 _name_ 追加到 _unambiguousNames_。
+
+@fe39f2425888
+将 _namespace_ 设为 ModuleNamespaceCreate(_module_, _unambiguousNames_)。
+
+@b7f33a7ee33f
+GetModuleNamespace 永远不会抛出异常。相反，此时无法解析的名称只会从命名空间中排除。除非它们全都是在任何地方都未被显式请求的歧义星号导出，否则它们将在稍后导致真正的链接错误。
+
+@27054269ae86
+令 _result_ 为 Completion(对 |ModuleItemList| 的 Evaluation)。
+
+@f7fbfd162240
+令 _sl_ 为 ? 对 |ModuleItemList| 的 Evaluation。
+
+@51501b2b3461
+令 _s_ 为 Completion(对 |ModuleItem| 的 Evaluation)。
+
+@fff459a299ec
+|ModuleItemList| 的值是该 |ModuleItemList| 中最后一个产生值的项的值。
+
+@e42328ac01cd
+导入
+
+@89240f989b5e
+如果对 |ImportDeclaration| 的 BoundNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@e1adaa6f1337
+如果对 |WithClause| 的 WithClauseToAttributes 包含两个不同的条目 _a_ 和 _b_ 使得 _a_.[[Key]] 为 _b_.[[Key]]，则是语法错误（Syntax Error）。
+
+@6f448134f044
+令 _entries1_ 为对 |ModuleItemList| 的 ImportEntries。
+
+@9f6d754d306b
+令 _entries2_ 为对 |ModuleItem| 的 ImportEntries。
+
+@0a733d448b52
+返回 _entries1_ 与 _entries2_ 的列表拼接。
+
+@dbf41f615f17
+令 _module_ 为对 |ImportDeclaration| 的 ModuleRequests 的唯一元素。
+
+@f2b76dc68851
+返回带参数 _module_ 对 |ImportClause| 的 ImportEntriesForModule。
+
+@ea9fc2b6b900
+令 _entries1_ 为带参数 _module_ 对 |ImportedDefaultBinding| 的 ImportEntriesForModule。
+
+@9fcd6e7be9e8
+令 _entries2_ 为带参数 _module_ 对 |NameSpaceImport| 的 ImportEntriesForModule。
+
+@73fc19dcf24e
+令 _entries2_ 为带参数 _module_ 对 |NamedImports| 的 ImportEntriesForModule。
+
+@fd01ea0483e5
+令 _localName_ 为对 |ImportedBinding| 的 BoundNames 的唯一元素。
+
+@16c729eab99c
+令 _defaultEntry_ 为 ImportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: *"default"*, [[LocalName]]: _localName_ }。
+
+@eea5268edc41
+返回 « _defaultEntry_ »。
+
+@404b9824897f
+令 _localName_ 为对 |ImportedBinding| 的 StringValue。
+
+@880eb9c2d9a0
+令 _entry_ 为 ImportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: ~namespace~, [[LocalName]]: _localName_ }。
+
+@c5d4d2935f5a
+返回 « _entry_ »。
+
+@c04623818eae
+令 _specs1_ 为带参数 _module_ 对 |ImportsList| 的 ImportEntriesForModule。
+
+@3fa00071fe31
+令 _specs2_ 为带参数 _module_ 对 |ImportSpecifier| 的 ImportEntriesForModule。
+
+@4b9a8ea04490
+返回 _specs1_ 与 _specs2_ 的列表拼接。
+
+@550551db2eb5
+令 _entry_ 为 ImportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: _localName_, [[LocalName]]: _localName_ }。
+
+@33ac148028d0
+令 _importName_ 为对 |ModuleExportName| 的 StringValue。
+
+@a0127ff2d79c
+令 _entry_ 为 ImportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: _importName_, [[LocalName]]: _localName_ }。
+
+@5dc16bbd28fb
+令 _attrs_ 为对 |WithEntries| 的 WithClauseToAttributes。
+
+@2f332620a98d
+返回 _attrs_。
+
+@db004bf0e83d
+令 _key_ 为对 |AttributeKey| 的 PropName。
+
+@310e4d03a050
+令 _entry_ 为 ImportAttribute Record { [[Key]]: _key_, [[Value]]: 对 |StringLiteral| 的 SV }。
+
+@c2ee2b770bfa
+令 _rest_ 为对 |WithEntries| 的 WithClauseToAttributes。
+
+@dd6f6da58f85
+返回 « _entry_ » 与 _rest_ 的列表拼接。
+
+@0e16537914a0
+导出
+
+@d298776b84d7
+如果对 |NamedExports| 的 ReferencedBindings 包含任何 |StringLiteral|，则是语法错误（Syntax Error）。
+
+@0ba1c1b3b895
+对于对 |NamedExports| 的 ReferencedBindings 中的每个 |IdentifierName| _n_：如果对 _n_ 的 StringValue 是一个 |ReservedWord|，或者对 _n_ 的 StringValue 是 *"implements"*、*"interface"*、*"let"*、*"package"*、*"private"*、*"protected"*、*"public"* 或 *"static"* 之一，则是语法错误（Syntax Error）。
+
+@e31c1c0f1f09
+上述规则意味着对 |NamedExports| 的每个 ReferencedBindings 都被视为一个 |IdentifierReference|。
+
+@1499ce7a9330
+ExportedBindings 是显式关联到 |Module| 的 ExportedNames 的局部绑定名称。
+
+@d67b93005de6
+令 _names1_ 为对 |ModuleItemList| 的 ExportedBindings。
+
+@0ad12459ee77
+令 _names2_ 为对 |ModuleItem| 的 ExportedBindings。
+
+@55b3c4889773
+返回对 |NamedExports| 的 ExportedBindings。
+
+@20ffdc7d460a
+返回对此 |ExportDeclaration| 的 BoundNames。
+
+@58d8e1e09897
+令 _names1_ 为对 |ExportsList| 的 ExportedBindings。
+
+@71a7385b444b
+令 _names2_ 为对 |ExportSpecifier| 的 ExportedBindings。
+
+@8846ae2ba828
+返回一个仅包含对 |ModuleExportName| 的 StringValue 作为唯一元素的列表。
+
+@20a30b1bbe53
+返回一个仅包含对第一个 |ModuleExportName| 的 StringValue 作为唯一元素的列表。
+
+@71d353c0db8e
+ExportedNames 是 |Module| 显式映射到其局部名称绑定之一的外部可见名称。
+
+@acef794f084c
+令 _names1_ 为对 |ModuleItemList| 的 ExportedNames。
+
+@5d2128326f66
+令 _names2_ 为对 |ModuleItem| 的 ExportedNames。
+
+@cd941fca8b3b
+返回对 |ExportDeclaration| 的 ExportedNames。
+
+@cd160c00d8d1
+返回对 |ExportFromClause| 的 ExportedNames。
+
+@d21aa6d489d0
+返回对 |NamedExports| 的 ExportedNames。
+
+@3d4d8d42900d
+返回 « *"default"* »。
+
+@29cd39fd69db
+令 _names1_ 为对 |ExportsList| 的 ExportedNames。
+
+@aa3f46062a22
+令 _names2_ 为对 |ExportSpecifier| 的 ExportedNames。
+
+@460406ab473a
+返回一个仅包含对第二个 |ModuleExportName| 的 StringValue 作为唯一元素的列表。
+
+@9a462dd45665
+令 _entries1_ 为对 |ModuleItemList| 的 ExportEntries。
+
+@4d82a684163b
+令 _entries2_ 为对 |ModuleItem| 的 ExportEntries。
+
+@31f038d442b5
+令 _module_ 为对 |ExportDeclaration| 的 ModuleRequests 的唯一元素。
+
+@3cd98b4d1f1a
+返回带参数 _module_ 对 |ExportFromClause| 的 ExportEntriesForModule。
+
+@06f004a11daa
+返回带参数 *null* 对 |NamedExports| 的 ExportEntriesForModule。
+
+@0e5e78f26e7e
+令 _entries_ 为一个新的空列表。
+
+@8b144747fcdb
+令 _names_ 为对 |VariableStatement| 的 BoundNames。
+
+@7a278e1bac02
+对于 _names_ 中的每个元素 _name_，执行
+
+@e025d4ed406f
+将 ExportEntry Record { [[ModuleRequest]]: *null*, [[ImportName]]: *null*, [[LocalName]]: _name_, [[ExportName]]: _name_ } 追加到 _entries_。
+
+@65812c8558f7
+返回 _entries_。
+
+@6069b20f228e
+令 _names_ 为对 |Declaration| 的 BoundNames。
+
+@2f2e0760f9f0
+令 _names_ 为对 |HoistableDeclaration| 的 BoundNames。
+
+@48e3e1f3678a
+令 _localName_ 为 _names_ 的唯一元素。
+
+@7df6a892b66e
+返回一个仅包含新的 ExportEntry Record { [[ModuleRequest]]: *null*, [[ImportName]]: *null*, [[LocalName]]: _localName_, [[ExportName]]: *"default"* } 作为唯一元素的列表。
+
+@f9926c3d23b5
+令 _names_ 为对 |ClassDeclaration| 的 BoundNames。
+
+@5c3546bcc6dc
+令 _entry_ 为 ExportEntry Record { [[ModuleRequest]]: *null*, [[ImportName]]: *null*, [[LocalName]]: *"\*default\*"*, [[ExportName]]: *"default"* }。
+
+@f2d3119f2159
+*"\*default\*"* 在本规范中用作匿名默认导出值的合成名称。更多细节见<emu-xref href="#note-star-default-star">此注释</emu-xref>。
+
+@f5d0df09a0da
+令 _entry_ 为 ExportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: ~all-but-default~, [[LocalName]]: *null*, [[ExportName]]: *null* }。
+
+@8960ef3d36f9
+令 _exportName_ 为对 |ModuleExportName| 的 StringValue。
+
+@53c3cb560f94
+令 _entry_ 为 ExportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: ~namespace~, [[LocalName]]: *null*, [[ExportName]]: _exportName_ }。
+
+@a11b54d65dae
+令 _specs1_ 为带参数 _module_ 对 |ExportsList| 的 ExportEntriesForModule。
+
+@37630d182541
+令 _specs2_ 为带参数 _module_ 对 |ExportSpecifier| 的 ExportEntriesForModule。
+
+@653da8564ffb
+令 _sourceName_ 为对 |ModuleExportName| 的 StringValue。
+
+@7508be6c208b
+如果 _module_ 为 *null*，则
+
+@24a6099537fa
+令 _localName_ 为 _sourceName_。
+
+@e80745b5f45c
+令 _importName_ 为 *null*。
+
+@863405c00c15
+令 _localName_ 为 *null*。
+
+@f84735de7c65
+令 _importName_ 为 _sourceName_。
+
+@b2362aa64c8e
+返回一个仅包含新的 ExportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: _importName_, [[LocalName]]: _localName_, [[ExportName]]: _sourceName_ } 作为唯一元素的列表。
+
+@d4e576082adf
+令 _sourceName_ 为对第一个 |ModuleExportName| 的 StringValue。
+
+@9092b1e07103
+令 _exportName_ 为对第二个 |ModuleExportName| 的 StringValue。
+
+@3d9658ac04ac
+返回一个仅包含新的 ExportEntry Record { [[ModuleRequest]]: _module_, [[ImportName]]: _importName_, [[LocalName]]: _localName_, [[ExportName]]: _exportName_ } 作为唯一元素的列表。
+
+@d446f14c05e1
+令 _names1_ 为对 |ExportsList| 的 ReferencedBindings。
+
+@576bb39ad389
+令 _names2_ 为对 |ExportSpecifier| 的 ReferencedBindings。
+
+@7cd98ea23f75
+返回对第一个 |ModuleExportName| 的 ReferencedBindings。
+
+@1da3bcc42365
+返回一个仅包含 |IdentifierName| 作为唯一元素的列表。
+
+@74ec7ed0eaad
+返回一个仅包含 |StringLiteral| 作为唯一元素的列表。
+
+@5ece68ff2f8a
+返回 ? 对 |VariableStatement| 的 Evaluation。
+
+@89ab62ed4b0f
+返回 ? 对 |Declaration| 的 Evaluation。
+
+@25549674ef24
+返回 ? 对 |HoistableDeclaration| 的 Evaluation。
+
+@39d09ba65391
+令 _value_ 为 ? 对 |ClassDeclaration| 的 BindingClassDeclarationEvaluation。
+
+@a855b31f11e4
+令 _className_ 为对 |ClassDeclaration| 的 BoundNames 的唯一元素。
+
+@7ba7ccb1aa68
+如果 _className_ 为 *"\*default\*"*，则
+
+@e61fda28e798
+执行 ? InitializeBoundName(*"\*default\*"*, _value_, _envRecord_)。
+
+@87e9b54c1658
+令 _value_ 为 ? 带参数 *"default"* 对 |AssignmentExpression| 的 NamedEvaluation。
