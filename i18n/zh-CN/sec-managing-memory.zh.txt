@@ -1,0 +1,240 @@
+# ECMA-262 简体中文译文 – 第 26 条 内存管理（sec-managing-memory）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 13 个已复用单元已在第 6–25 章处理，此处不重复。
+
+@17093069e6a5
+内存管理
+
+@adc789c46dfb
+WeakRef 对象
+
+@92a10994126e
+WeakRef 是一种用于引用目标对象或 Symbol 而不阻止其被垃圾回收的对象。如果目标尚未被垃圾回收所回收，可以对 WeakRef 解引用以允许访问目标值。
+
+@56265f521416
+WeakRef 构造函数
+
+@2d4ac963e955
+<i>WeakRef</i> 构造函数：
+
+@5160a27299e6
+是 <i>%WeakRef%</i>。
+
+@9a91d93ac792
+是全局对象的 *"WeakRef"* 属性的初始值。
+
+@d0f4924718fc
+作为构造函数调用时创建并初始化一个新的 WeakRef。
+
+@c582a7100eda
+可以用作类定义中 `extends` 子句的值。意图继承规定 `WeakRef` 行为的子类构造函数必须包含对 `WeakRef` 构造函数的 `super` 调用，以创建并初始化带有支持 `WeakRef.prototype` 内置方法所需内部状态的子类实例。
+
+@acf14943c367
+如果 CanBeHeldWeakly(_target_) 为 *false*，抛出 *TypeError* 异常。
+
+@d488240ff023
+令 _weakRef_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%WeakRef.prototype%"*, « [[WeakRefTarget]] »)。
+
+@35920691f0d7
+执行 AddToKeptObjects(_target_)。
+
+@d7858d55c137
+将 _weakRef_.[[WeakRefTarget]] 设为 _target_。
+
+@516a74bb9689
+返回 _weakRef_。
+
+@b44e302240f5
+WeakRef 构造函数的属性
+
+@17b672e5a769
+WeakRef 构造函数：
+
+@068961693a05 keep
+
+@e2fa44f5bae9
+`WeakRef.prototype` 的初始值是 WeakRef 原型对象。
+
+@c0d1281a4a60
+WeakRef 原型对象的属性
+
+@711e35e386a0
+<i>WeakRef 原型对象</i>（WeakRef prototype object）：
+
+@4e636d0c643f
+是 <i>%WeakRef.prototype%</i>。
+
+@187c30983c7f
+没有 [[WeakRefTarget]] 内部槽。
+
+@992a8640c9b0 keep
+
+@b1a57a6c5da8
+`WeakRef.prototype.constructor` 的初始值是 %WeakRef%。
+
+@d1b8d72f7f2c
+令 _weakRef_ 为 *this* 值。
+
+@0e3876bb1960
+执行 ? RequireInternalSlot(_weakRef_, [[WeakRefTarget]])。
+
+@749d92377d9c
+返回 WeakRefDeref(_weakRef_)。
+
+@7a2bff57c469
+如果 WeakRef 返回了一个不是 *undefined* 的 _target_ 值，则直到当前 ECMAScript 代码执行完成之前，该 _target_ 值不应被垃圾回收。AddToKeptObjects 操作确保维持读取一致性。
+
+@ba9da9959771
+在上述示例中，如果第一次 deref 未求值为 *undefined*，则第二次 deref 也不可能如此。
+
+@3853546310f7 keep
+
+@fb996fefb966
+%Symbol.toStringTag% 属性的初始值是 String 值 *"WeakRef"*。
+
+@628a84689470
+WeakRef 抽象操作
+
+@4e44f1eb6c9c
+令 _target_ 为 _weakRef_.[[WeakRefTarget]]。
+
+@5ac251c1a755
+如果 _target_ 不是 ~empty~，则
+
+@c5c83c586665
+返回 _target_。
+
+@9500823bc6c1
+将此抽象操作与 WeakRef.prototype.deref 分开定义，严格而言只是为了能够简洁地定义存活度。
+
+@6ec4faf0dace
+WeakRef 实例的属性
+
+@1246ef07b7f1
+WeakRef 实例是从 WeakRef 原型对象继承属性的普通对象。WeakRef 实例还具有一个 [[WeakRefTarget]] 内部槽。
+
+@38c0416ae38a
+FinalizationRegistry 对象
+
+@bb8e6da764d4
+FinalizationRegistry 是一种对象，管理在目标对象和 Symbol 被垃圾回收时所执行的清理操作的注册与注销。
+
+@6ed79dcbc00c
+FinalizationRegistry 构造函数
+
+@a045b9f4e30c
+<i>FinalizationRegistry</i> 构造函数：
+
+@8e345937453d
+是 <i>%FinalizationRegistry%</i>。
+
+@38f695a273ab
+是全局对象的 *"FinalizationRegistry"* 属性的初始值。
+
+@3cf73132d0a0
+作为构造函数调用时创建并初始化一个新的 FinalizationRegistry。
+
+@05f9626493d2
+可以用作类定义中 `extends` 子句的值。意图继承规定 `FinalizationRegistry` 行为的子类构造函数必须包含对 `FinalizationRegistry` 构造函数的 `super` 调用，以创建并初始化带有支持 `FinalizationRegistry.prototype` 内置方法所需内部状态的子类实例。
+
+@fb59a7cdb0dc
+如果 IsCallable(_cleanupCallback_) 为 *false*，抛出 *TypeError* 异常。
+
+@e495003d5d8f
+令 _finalizationRegistry_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%FinalizationRegistry.prototype%"*, « [[Realm]], [[CleanupCallback]], [[Cells]] »)。
+
+@8a8ca363afca
+将 _finalizationRegistry_.[[Realm]] 设为 _activeFunc_.[[Realm]]。
+
+@5f6121c9d7a3
+将 _finalizationRegistry_.[[CleanupCallback]] 设为 HostMakeJobCallback(_cleanupCallback_)。
+
+@91b9ee990dac
+将 _finalizationRegistry_.[[Cells]] 设为新的空列表。
+
+@ca7317abb98e
+返回 _finalizationRegistry_。
+
+@8e7e7e8342b3
+FinalizationRegistry 构造函数的属性
+
+@308a7e648b4d
+FinalizationRegistry 构造函数：
+
+@5bd0a5768327 keep
+
+@0dcda2ec8daf
+`FinalizationRegistry.prototype` 的初始值是 FinalizationRegistry 原型对象。
+
+@919c30763342
+FinalizationRegistry 原型对象的属性
+
+@74ad382b8696
+<i>FinalizationRegistry 原型对象</i>（FinalizationRegistry prototype object）：
+
+@dd91aac0f1ae
+是 <i>%FinalizationRegistry.prototype%</i>。
+
+@2672a532a261
+没有 [[Cells]] 和 [[CleanupCallback]] 内部槽。
+
+@d3c567abffa2 keep
+
+@712da983f468
+`FinalizationRegistry.prototype.constructor` 的初始值是 %FinalizationRegistry%。
+
+@f3a4c72d9ef4
+令 _finalizationRegistry_ 为 *this* 值。
+
+@ce83b91b761e
+执行 ? RequireInternalSlot(_finalizationRegistry_, [[Cells]])。
+
+@71b58f9b0465
+如果 SameValue(_target_, _heldValue_) 为 *true*，抛出 *TypeError* 异常。
+
+@cb01c58d87fb
+如果 CanBeHeldWeakly(_unregisterToken_) 为 *false*，则
+
+@7ac559cc17c3
+如果 _unregisterToken_ 不是 *undefined*，抛出 *TypeError* 异常。
+
+@218c3e89b31e
+将 _unregisterToken_ 设为 ~empty~。
+
+@c6e9a88e4ef4
+令 _cell_ 为记录 { [[WeakRefTarget]]: _target_, [[HeldValue]]: _heldValue_, [[UnregisterToken]]: _unregisterToken_ }。
+
+@43ac649bc696
+将 _cell_ 追加到 _finalizationRegistry_.[[Cells]]。
+
+@da00a8fd22f9
+基于本规范中的算法和定义，当 _finalizationRegistry_.[[Cells]] 包含 _cell_ 时，_cell_.[[HeldValue]] 是存活的；不过，这并不一定意味着 _cell_.[[UnregisterToken]] 或 _cell_.[[WeakRefTarget]] 是存活的。例如，将某个对象连同其自身作为注销令牌进行注册不会使该对象永远保持存活。
+
+@1ee8d1648b09
+如果 CanBeHeldWeakly(_unregisterToken_) 为 *false*，抛出 *TypeError* 异常。
+
+@2e3ab4429dba
+令 _removed_ 为 *false*。
+
+@1ff5909e8aae
+对于 _finalizationRegistry_.[[Cells]] 中的每个记录 { [[WeakRefTarget]], [[HeldValue]], [[UnregisterToken]] } _cell_，执行
+
+@747507dd9362
+如果 _cell_.[[UnregisterToken]] 不是 ~empty~ 且 SameValue(_cell_.[[UnregisterToken]], _unregisterToken_) 为 *true*，则
+
+@d22cd5a154bf
+将 _removed_ 设为 *true*。
+
+@a3b1bcf8adfe
+返回 _removed_。
+
+@c327b359ae89 keep
+
+@44f583fe4707
+%Symbol.toStringTag% 属性的初始值是 String 值 *"FinalizationRegistry"*。
+
+@01b5e0c2877f
+FinalizationRegistry 实例的属性
+
+@a4508fadc8cc
+FinalizationRegistry 实例是从 FinalizationRegistry 原型对象继承属性的普通对象。FinalizationRegistry 实例还具有 [[Cells]] 和 [[CleanupCallback]] 内部槽。
