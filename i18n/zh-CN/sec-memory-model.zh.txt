@@ -1,0 +1,651 @@
+# ECMA-262 简体中文译文 – 第 29 条 内存模型（sec-memory-model）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 9 个已复用单元已在第 6–28 章处理，此处不重复。
+
+@a1bf368dfa41
+内存模型
+
+@d84f44b79817
+内存一致性模型，简称<i>内存模型</i>（memory model），规定了通过访问由 SharedArrayBuffer 支持的 TypedArray 实例以及通过 Atomics 对象上的方法所产生的共享数据块事件（Shared Data Block events）的可能顺序。当程序不存在数据竞争（定义见下文）时，事件的顺序表现为顺序一致，即各代理的动作交错执行。当程序存在数据竞争时，共享内存操作可能表现为非顺序一致。例如，程序可能表现出违反因果律的行为及其他令人意外的现象。这些意外现象源于编译器变换以及 CPU 设计（例如乱序执行与推测执行）。内存模型既定义了程序表现出顺序一致行为的精确条件，也定义了数据竞争中可能读到的值。也就是说，不存在未定义行为。
+
+@5001bec8c798
+内存模型被定义为对内存事件的关系约束，这些内存事件由求值期间 SharedArrayBuffer 上的抽象操作或 Atomics 对象上的方法引入。
+
+@fdaade2eca12
+本节为 SharedArrayBuffer 上抽象操作所引入的内存事件提供了一个公理化模型。需要强调的是，与本规范其余部分不同，该模型无法以算法形式表达。抽象操作对事件的非确定性引入，是 ECMAScript 求值的操作语义与内存模型的公理化语义之间的接口。这些事件的语义通过考察一次求值中所有事件的图来定义。它们既不是静态语义也不是运行时语义；这里没有给出算法实现，而是给出一组约束，用来判定某个特定事件图是被允许还是被禁止。
+
+@008086d284a1
+内存模型基础
+
+@18df4ae5ea7d
+共享内存访问（读取与写入）分为两组：原子访问与数据访问（定义见下文）。原子访问是顺序一致的，即代理集群中的所有代理对事件存在一个共同认可的严格全序。非原子访问不具有所有代理共同认可的严格全序，即无序。
+
+@8cb07257c675
+不支持弱于顺序一致且强于无序的顺序（例如 release-acquire）。
+
+@65d3ada24944
+<i>共享数据块事件</i>（Shared Data Block event）是 <i>ReadSharedMemory</i>、<i>WriteSharedMemory</i> 或 <i>ReadModifyWriteSharedMemory</i> 记录之一。<i>读取事件</i>（read event）是 ReadSharedMemory 或 ReadModifyWriteSharedMemory。<i>写入事件</i>（write event）是 WriteSharedMemory 或 ReadModifyWriteSharedMemory。
+
+@9bbe2b5d5a5d
+ReadSharedMemory 事件字段
+
+@3d85ba8cecd3
+~seq-cst~ 或 ~unordered~
+
+@7e56647bafd7
+内存模型对该事件所保证的最弱顺序。
+
+@dc0c6e2826da
+是否允许该事件从多个与此事件具有相等内存范围的写入事件读取。
+
+@711bda18d8f9
+一个共享数据块
+
+@4edd24771344
+该事件操作的数据块。
+
+@da40dd03d7c8
+读取操作在 [[Block]] 中的字节地址。
+
+@d61d0fb21053
+读取操作的大小。
+
+@262e35d9be47
+WriteSharedMemory 事件字段
+
+@dd3fbdf09c2c
+~seq-cst~、~unordered~ 或 ~init~
+
+@91b24b0c1d6e
+是否允许该事件被多个与此事件具有相等内存范围的读取事件读取。
+
+@64299b8a4006
+写入操作在 [[Block]] 中的字节地址。
+
+@92b4b5b513c2
+写入操作的大小。
+
+@7dc7ed13a47b
+字节值列表
+
+@bff184f93fc8
+供其他事件读取的字节值列表。
+
+@d42277387a39
+ReadModifyWriteSharedMemory 事件字段
+
+@48ebb213947e
+读-改-写事件始终是顺序一致的。
+
+@199ae52bf922
+读-改-写事件不可撕裂。
+
+@decd84b905a5
+读-改-写操作在 [[Block]] 中的字节地址。
+
+@b16a7fe1c68d
+读-改-写操作的大小。
+
+@81074f1a98b8
+要传给 [[ModifyOp]] 的字节值列表。
+
+@303043f3e52a
+一个读-改-写修改函数
+
+@9fcf945fdcce
+一个抽象闭包，根据读取到的字节值列表和 [[Payload]] 返回修改后的字节值列表。
+
+@6c337f25d2de
+共享数据块事件由抽象操作或 Atomics 对象上的方法引入到候选执行的 Agent Events Record 中。某些操作还会引入 <i>Synchronize 事件</i>，它们没有任何字段，存在目的纯粹是为了直接约束其他事件的允许顺序。最后，还存在宿主特定事件。<i>内存事件</i>（Memory event）是共享数据块事件、Synchronize 事件或此类宿主特定事件之一。
+
+@73a8c61e8e64
+设共享数据块事件 _e_ 的<i>内存范围</i>（memory range）为区间从 _e_.[[ByteIndex]]（含）到 _e_.[[ByteIndex]] + _e_.[[ElementSize]]（不含）内所有整数构成的集合。当两个事件具有相同的 [[Block]]、[[ByteIndex]] 和 [[ElementSize]] 时，称两者的内存范围相等。当两个事件具有相同的 [[Block]]、范围不相等且其交集非空时，称两者的内存范围重叠。当两个事件不具有相同的 [[Block]]，或其范围既不相等也不重叠时，称两者的内存范围不相交。
+
+@4f7effb62956
+应当纳入考量的宿主特定同步事件示例包括：将一个 SharedArrayBuffer 从一个代理发送到另一个代理（例如浏览器中的 `postMessage`）、启动和停止代理，以及在代理集群内通过共享内存以外的信道进行通信。对于特定执行 _execution_，这些事件由宿主通过 host-synchronizes-with 严格偏序提供。此外，宿主可以将宿主特定同步事件添加到 _execution_.[[EventList]]，使其参与 is-agent-order-before 关系。
+
+@1709c7745f31
+事件在候选执行中通过下文定义的关系排序。
+
+@14f9833dbd2b
+Agent Events Record
+
+@cb9aaa4c66c4
+<i>Agent Events Record</i> 是具有以下字段的记录。
+
+@bf5710a58c7d
+Agent Events Record 字段
+
+@d4371b68376e
+其求值产生了此顺序的代理。
+
+@55c1605a6e40
+内存事件列表
+
+@40b01f929675
+求值期间将事件追加到该列表。
+
+@fd7c6aedf941
+Synchronize 事件对的列表
+
+@e9cc4769139c
+由操作语义引入的同步关系。
+
+@08efbd164f57
+Chosen Value Record
+
+@43acb6bb8c2f
+<i>Chosen Value Record</i> 是具有以下字段的记录。
+
+@7fe37eb18066
+Chosen Value Record 字段
+
+@38b0c05468cd
+一个共享数据块事件
+
+@9b1ebd17215d
+为此选定值引入的 ReadSharedMemory 或 ReadModifyWriteSharedMemory 事件。
+
+@fa46a0cee965
+求值期间非确定性选定的字节。
+
+@1dda207881fd
+候选执行
+
+@f5b408f16493
+代理集群求值的<i>候选执行</i>（candidate execution）是具有以下字段的记录。
+
+@528ad0ad810a
+Candidate Execution Record 字段
+
+@e78f04e32ae7
+Agent Events Record 列表
+
+@4be4950622aa
+将代理映射到求值期间追加的内存事件列表。
+
+@1a92f5e2b0a1
+Chosen Value Record 列表
+
+@2a2ad9871d17
+将 ReadSharedMemory 或 ReadModifyWriteSharedMemory 事件映射到求值期间选定的字节值列表。
+
+@0fff5b7cd417
+<i>空候选执行</i>（empty candidate execution）是指所有字段均为空列表的候选执行记录。
+
+@71febbc1a0f9
+内存模型的抽象操作
+
+@46c066489c7e
+令 _events_ 为空集合。
+
+@61613595a9f2
+对于 _execution_.[[EventsRecords]] 中的每个 Agent Events Record _eventsRecord_，执行
+
+@dc944f1d0bac
+对于 _eventsRecord_.[[EventList]] 中的每个内存事件 _event_，执行
+
+@a292036d0e0c
+将 _event_ 添加到 _events_。
+
+@bbeaabed4303
+返回 _events_。
+
+@6503289b492b
+对于 EventSet(_execution_) 中的每个内存事件 _event_，执行
+
+@e65298f73eee
+如果 _event_ 是共享数据块事件，将 _event_ 添加到 _events_。
+
+@8f3e52a69477
+返回一个新集合，包含 EventSet(_execution_) 中所有不在 SharedDataBlockEventSet(_execution_) 中的元素。
+
+@35eec2195ed7
+令 _byteLocation_ 为 _byteIndex_。
+
+@4123b394bee9
+令 _bytesRead_ 为新的空列表。
+
+@bf57938a8cb9
+对于 _writes_ 中的每个元素 _writeEvent_，执行
+
+@fe62c2b147cb
+断言：_writeEvent_ 的内存范围包含 _byteLocation_。
+
+@e842260104cb
+令 _payloadIndex_ 为 _byteLocation_ - _writeEvent_.[[ByteIndex]]。
+
+@393c4becc0d6
+如果 _writeEvent_ 是 WriteSharedMemory 事件，则
+
+@0872855d0e6a
+令 _byte_ 为 _writeEvent_.[[Payload]][_payloadIndex_]。
+
+@29edb726a0eb
+断言：_writeEvent_ 是 ReadModifyWriteSharedMemory 事件。
+
+@c348ae5d900e
+令 _bytes_ 为 ValueOfReadEvent(_execution_, _writeEvent_)。
+
+@d6880bcc33e5
+令 _bytesModified_ 为 _writeEvent_.[[ModifyOp]](_bytes_, _writeEvent_.[[Payload]])。
+
+@45181861ac92
+令 _byte_ 为 _bytesModified_[_payloadIndex_]。
+
+@010bcc68c074
+将 _byte_ 追加到 _bytesRead_。
+
+@e04d03927256
+将 _byteLocation_ 设为 _byteLocation_ + 1。
+
+@2b0e971bbd68
+返回 _bytesRead_。
+
+@c02c5acb01b6
+读-改-写修改函数 [[ModifyOp]] 由 Atomics 对象上引入 ReadModifyWriteSharedMemory 事件的函数属性给出。
+
+@f9311d426cdf
+此抽象操作将写入事件列表组合成字节值列表。它用于 ReadSharedMemory 和 ReadModifyWriteSharedMemory 事件的事件语义中。
+
+@c521a51f8358
+令 _writes_ 为 _execution_ 中的 reads-bytes-from(_readEvent_)。
+
+@d50c7a9f5603
+断言：_writes_ 是长度等于 _readEvent_.[[ElementSize]] 的 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件列表。
+
+@f7a016ed8e48
+返回 ComposeWriteEventBytes(_execution_, _readEvent_.[[ByteIndex]], _writes_)。
+
+@ee6f03af939a
+候选执行的关系
+
+@c9e07996ccf4
+以下关系与数学函数以特定候选执行为参数，并对其内存事件进行排序。
+
+@84dd1d56e1a4 keep
+
+@f4b9ed41fcd6
+对于候选执行 _execution_，其 <i>is-agent-order-before</i> 关系是内存事件上满足以下条件的最小关系。
+
+@69fc1d0b6dda
+对于事件 _eventA_ 和 _eventB_，如果在 _execution_.[[EventsRecords]] 中存在某个 Agent Events Record _eventsRecord_，使得 _eventsRecord_.[[EventList]] 同时包含 _eventA_ 和 _eventB_，且在 _eventsRecord_.[[EventList]] 的列表顺序中 _eventA_ 位于 _eventB_ 之前，则在 _execution_ 中 _eventA_ is-agent-order-before _eventB_。
+
+@66871f5aeb45
+每个代理在求值期间按每个代理各自的严格全序引入事件。该关系是这些严格全序的并集。
+
+@ae3791220e17 keep
+
+@0c6d5b49d5d4
+对于候选执行 _execution_，其 <em>reads-bytes-from</em> 函数是将 SharedDataBlockEventSet(_execution_) 中的内存事件映射到 SharedDataBlockEventSet(_execution_) 中事件列表的数学函数，满足以下条件。
+
+@bc1f02029e10
+对于 SharedDataBlockEventSet(_execution_) 中的每个 ReadSharedMemory 或 ReadModifyWriteSharedMemory 事件 _readEvent_，_execution_ 中的 reads-bytes-from(_readEvent_) 是一个长度为 _readEvent_.[[ElementSize]] 的列表，其元素为 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件列表 _writes_，使得以下条件全部成立。
+
+@3a55614948f2
+_writes_ 中索引为 _i_ 的每个事件 _writeEvent_ 的内存范围都包含 _readEvent_.[[ByteIndex]] + _i_。
+
+@df623f071ba5
+_readEvent_ 不在 _writes_ 中。
+
+@e8b50c734cf0
+候选执行总是允许存在一个 reads-bytes-from 函数。
+
+@60a9cf846563 keep
+
+@840d43353d56
+对于候选执行 _execution_，其 <i>reads-from</i> 关系是内存事件上满足以下条件的最小关系。
+
+@477d76b896cc
+对于事件 _readEvent_ 和 _writeEvent_，如果 SharedDataBlockEventSet(_execution_) 同时包含 _readEvent_ 和 _writeEvent_，且 _execution_ 中的 reads-bytes-from(_readEvent_) 包含 _writeEvent_，则在 _execution_ 中 _readEvent_ reads-from _writeEvent_。
+
+@f82d3289ee39 keep
+
+@674bba08ff30
+对于候选执行 _execution_，其 <i>host-synchronizes-with</i> 关系是宿主提供的宿主特定内存事件上的严格偏序，至少满足以下条件。
+
+@ed5a12647e1e
+如果在 _execution_ 中 _eventA_ host-synchronizes-with _eventB_，则 HostEventSet(_execution_) 包含 _eventA_ 和 _eventB_。
+
+@053e55fa18f0
+在 _execution_ 中，host-synchronizes-with 与 is-agent-order-before 的并集中不存在环。
+
+@ed1d42e6d7cf
+对于候选执行 _execution_ 中的两个宿主特定事件 _eventA_ 和 _eventB_，在 _execution_ 中 _eventA_ host-synchronizes-with _eventB_ 蕴含在 _execution_ 中 _eventA_ happens-before _eventB_。
+
+@a9d384025ceb
+此关系允许宿主提供额外的同步机制，例如 HTML worker 之间的 `postMessage`。
+
+@171fc527c94a keep
+
+@7189081c0e8c
+对于候选执行 _execution_，其 <i>synchronizes-with</i> 关系是内存事件上满足以下条件的最小关系。
+
+@02e0c153b2d5
+对于事件 _readEvent_ 和 _writeEvent_，如果在 _execution_ 中 _readEvent_ reads-from _writeEvent_、_readEvent_.[[Order]] 为 ~seq-cst~、_writeEvent_.[[Order]] 为 ~seq-cst~，且 _readEvent_ 与 _writeEvent_ 具有相等的内存范围，则在 _execution_ 中 _writeEvent_ synchronizes-with _readEvent_。
+
+@637739442550
+对于 _execution_.[[EventsRecords]] 中的每个元素 _eventsRecord_，以下条件成立。
+
+@5eceef14ee8b
+对于事件 _eventA_ 和 _eventB_，如果 _eventsRecord_.[[AgentSynchronizesWith]] 包含 (_eventA_, _eventB_)，则在 _execution_ 中 _eventA_ synchronizes-with _eventB_。
+
+@042ec0075ae3
+对于事件 _eventA_ 和 _eventB_，如果在 _execution_ 中 _eventA_ host-synchronizes-with _eventB_，则在 _execution_ 中 _eventA_ synchronizes-with _eventB_。
+
+@ac710a5cdccc
+出于内存模型文献的惯例，在候选执行 _execution_ 中，是写入事件 synchronizes-with 读取事件，而不是读取事件 synchronizes-with 写入事件。
+
+@cd888f157cb9
+在候选执行 _execution_ 中，~init~ 事件不参与此关系，而是直接由 happens-before 约束。
+
+@a5e16732d290
+在候选执行 _execution_ 中，并非所有通过 reads-from 关联的 ~seq-cst~ 事件都通过 synchronizes-with 关联。只有同时具有相等内存范围的事件才通过 synchronizes-with 关联。
+
+@23c225cc3cb3
+对于候选执行 _execution_ 中满足 _writeEvent_ synchronizes-with _readEvent_ 的共享数据块事件 _readEvent_ 和 _writeEvent_，_readEvent_ 仍可以 reads-from 除 _writeEvent_ 以外的其他写入。
+
+@230d0d8c960e keep
+
+@c55109efa471
+对于候选执行 _execution_，其 <i>happens-before</i> 关系是内存事件上满足以下条件的最小关系。
+
+@bb4f827aa2d1
+对于事件 _eventA_ 和 _eventB_，如果以下任一条件成立，则在 _execution_ 中 _eventA_ happens-before _eventB_。
+
+@49700d0ac5ab
+在 _execution_ 中 _eventA_ is-agent-order-before _eventB_。
+
+@6dbfa5ec7f60
+在 _execution_ 中 _eventA_ synchronizes-with _eventB_。
+
+@c1ac88400d5a
+SharedDataBlockEventSet(_execution_) 同时包含 _eventA_ 和 _eventB_，_eventA_.[[Order]] 为 ~init~，且 _eventA_ 与 _eventB_ 具有重叠的内存范围。
+
+@c95f94b7003a
+存在事件 _eventC_，使得在 _execution_ 中 _eventA_ happens-before _eventC_ 且 _eventC_ happens-before _eventB_。
+
+@a764d255e71d
+因为 happens-before 是 agent-order 的超集，所以候选执行与 ECMAScript 的单线程求值语义一致。
+
+@9f3ab8d7a665
+有效执行的性质
+
+@a173520f8fc1
+有效选定读取
+
+@f5d092fa0210
+如果以下算法返回 *true*，则候选执行 _execution_ 具有有效选定读取（valid chosen reads）。
+
+@ec3f01f203a0
+对于 SharedDataBlockEventSet(_execution_) 中的每个 ReadSharedMemory 或 ReadModifyWriteSharedMemory 事件 _readEvent_，执行
+
+@7f0aeb5ffb47
+令 _chosenValueRecord_ 为 _execution_.[[ChosenValues]] 中 [[Event]] 字段为 _readEvent_ 的元素。
+
+@107c850499b0
+令 _chosenValue_ 为 _chosenValueRecord_.[[ChosenValue]]。
+
+@33f725bfc6e3
+令 _readValue_ 为 ValueOfReadEvent(_execution_, _readEvent_)。
+
+@f5d5d0196772
+令 _chosenLength_ 为 _chosenValue_ 中的元素个数。
+
+@97a39b6ac1eb
+令 _readLength_ 为 _readValue_ 中的元素个数。
+
+@4e1c850d461b
+如果 _chosenLength_ ≠ _readLength_，则
+
+@d8d32c311211
+如果对于从 0（含）到 _chosenLength_（不含）区间内的某个整数 _i_，有 _chosenValue_[_i_] ≠ _readValue_[_i_]，则
+
+@3bfb573a59dc
+一致性读取
+
+@d610f59c0b95
+如果以下算法返回 *true*，则候选执行 _execution_ 具有一致性读取（coherent reads）。
+
+@4a16a7c0d68f
+令 _byteLocation_ 为 _readEvent_.[[ByteIndex]]。
+
+@f5bd156565ee
+如果在 _execution_ 中 _readEvent_ happens-before _writeEvent_，则
+
+@8e2d8d475599
+如果存在内存范围包含 _byteLocation_ 的 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件 _value_，使得在 _execution_ 中 _writeEvent_ happens-before _value_ 且在 _execution_ 中 _value_ happens-before _readEvent_，则
+
+@4a5b4015b1cb
+无撕裂读取
+
+@3d691986e4d4
+如果以下算法返回 *true*，则候选执行 _execution_ 具有无撕裂读取（tear free reads）。
+
+@8cf51dc7d34b
+如果 _readEvent_.[[NoTear]] 为 *true*，则
+
+@6fcc23f3461a
+断言：_readEvent_.[[ByteIndex]] 除以 _readEvent_.[[ElementSize]] 的余数为 0。
+
+@e89ab48e34af
+对于每个满足在 _execution_ 中 _readEvent_ reads-from _writeEvent_ 且 _writeEvent_.[[NoTear]] 为 *true* 的内存事件 _writeEvent_，执行
+
+@e9ebd197e8e0
+如果 _readEvent_ 与 _writeEvent_ 具有相等的内存范围，且存在内存事件 _value_，使得 _value_ 与 _writeEvent_ 具有相等的内存范围、_value_.[[NoTear]] 为 *true*、_writeEvent_ 与 _value_ 不是同一个共享数据块事件且在 _execution_ 中 _readEvent_ reads-from _value_，则
+
+@2e3ee41bef2b
+直观而言，这一要求表示：当通过整型 TypedArray 以对齐方式访问某段内存范围时，若存在与其他具有相等范围的写入事件的数据竞争，必须由单个写入事件“胜出”。更精确地说，这一要求表示对齐的读取事件不能读到由多个不同的、均具有相等范围的写入事件的字节拼合而成的值。不过，对齐的读取事件仍可能从多个具有重叠范围的写入事件读取。
+
+@069601f73bf5
+顺序一致原子操作
+
+@b4a489dfb279
+对于候选执行 _execution_，<i>is-memory-order-before</i> 是 EventSet(_execution_) 中所有内存事件上满足以下条件的严格全序。
+
+@f8b861dd6257
+对于事件 _eventA_ 和 _eventB_，如果在 _execution_ 中 _eventA_ happens-before _eventB_，则在 _execution_ 中 _eventA_ is-memory-order-before _eventB_。
+
+@f66be47ae3ed
+对于满足在 _execution_ 中 _readEvent_ reads-from _writeEvent_ 的事件 _readEvent_ 和 _writeEvent_，在 SharedDataBlockEventSet(_execution_) 中不存在 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件 _value_，使得 _value_.[[Order]] 为 ~seq-cst~、在 _execution_ 中 _writeEvent_ is-memory-order-before _value_、在 _execution_ 中 _value_ is-memory-order-before _readEvent_，且满足以下任一条件。
+
+@1019a8599631
+在 _execution_ 中 _writeEvent_ synchronizes-with _readEvent_，且 _value_ 与 _readEvent_ 具有相等的内存范围。
+
+@8fb0deda05c9
+在 _execution_ 中 _writeEvent_ happens-before _readEvent_ 且 _value_ happens-before _readEvent_，_writeEvent_.[[Order]] 为 ~seq-cst~，且 _writeEvent_ 与 _value_ 具有相等的内存范围。
+
+@f69ef7a4fd33
+在 _execution_ 中 _writeEvent_ happens-before _readEvent_ 且 _writeEvent_ happens-before _value_，_readEvent_.[[Order]] 为 ~seq-cst~，且 _value_ 与 _readEvent_ 具有相等的内存范围。
+
+@d67fb39378ee
+本条款进一步约束了相等内存范围上的 ~seq-cst~ 事件。
+
+@1dc2576b7090
+对于 SharedDataBlockEventSet(_execution_) 中的每个 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件 _writeEvent_，如果 _writeEvent_.[[Order]] 为 ~seq-cst~，则不存在无穷多个在 SharedDataBlockEventSet(_execution_) 中具有相等内存范围且在 memory-order 上位于 _writeEvent_ 之前的 ReadSharedMemory 或 ReadModifyWriteSharedMemory 事件。
+
+@3809e6618752
+本条款与代理上的向前推进保证共同确保了这样的活性条件：~seq-cst~ <emu-xref href="#sec-memory-model-fundamentals">写入</emu-xref>在有限时间内对具有相等内存范围的 ~seq-cst~ <emu-xref href="#sec-memory-model-fundamentals">读取</emu-xref>可见。
+
+@fee34bbdc9c1
+如果候选执行允许存在一个 is-memory-order-before 关系，则该候选执行具有顺序一致原子操作。
+
+@229248920004
+虽然 is-memory-order-before 包含 EventSet(_execution_) 中的所有事件，但在 _execution_ 中未受 happens-before 或 synchronizes-with 约束的事件允许出现在该顺序中的任意位置。
+
+@d047ca468785
+有效执行
+
+@c40cd442bc3e
+如果以下条件全部成立，则候选执行 _execution_ 是一个有效执行（或简称为执行）。
+
+@8f3838903496
+宿主为 _execution_ 提供 host-synchronizes-with 关系。
+
+@da1171b55a47
+_execution_ 允许存在一个作为严格偏序的 happens-before 关系。
+
+@5a10b24ad0cb
+_execution_ 具有有效选定读取。
+
+@22468abeb571
+_execution_ 具有一致性读取。
+
+@b73c1dab840f
+_execution_ 具有无撕裂读取。
+
+@00ae19c5e090
+_execution_ 具有顺序一致原子操作。
+
+@8fd5d127674d
+所有程序都至少有一个有效执行。
+
+@9af3f864702b
+竞争
+
+@4813436de413
+对于执行 _execution_ 及包含在 SharedDataBlockEventSet(_execution_) 中的事件 _eventA_ 和 _eventB_，如果以下算法返回 *true*，则 _eventA_ 与 _eventB_ 处于<em>竞争</em>（race）之中。
+
+@b238a3973eed
+如果 _eventA_ 与 _eventB_ 不是同一个共享数据块事件，则
+
+@a6861901138d
+如果并非在 _execution_ 中 _eventA_ happens-before _eventB_ 且在 _execution_ 中 _eventB_ happens-before _eventA_，则
+
+@35eab85e1e72
+如果 _eventA_ 是 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件、_eventB_ 是 WriteSharedMemory 或 ReadModifyWriteSharedMemory 事件，且 _eventA_ 与 _eventB_ 的内存范围并非不相交，则
+
+@ea74b6f3cff8
+如果在 _execution_ 中 _eventA_ reads-from _eventB_ 或在 _execution_ 中 _eventB_ reads-from _eventA_，则
+
+@85d2b1ab2a68
+数据竞争
+
+@369a4dc4a9fc
+对于执行 _execution_ 及包含在 SharedDataBlockEventSet(_execution_) 中的事件 _eventA_ 和 _eventB_，如果以下算法返回 *true*，则 _eventA_ 与 _eventB_ 处于<i>数据竞争</i>（data race）之中。
+
+@cd10723a54f3
+如果在 _execution_ 中 _eventA_ 与 _eventB_ 处于<emu-xref href="#sec-races">竞争</emu-xref>之中，则
+
+@58303873602d
+如果 _eventA_.[[Order]] 不为 ~seq-cst~ 或 _eventB_.[[Order]] 不为 ~seq-cst~，则
+
+@f6305050e139
+如果 _eventA_ 与 _eventB_ 具有重叠的内存范围，则
+
+@73a9c845f303
+无数据竞争
+
+@23aaa8206baf
+如果在 SharedDataBlockEventSet(_execution_) 中不存在任何两个处于数据竞争之中的事件，则称执行 _execution_ 为<i>无数据竞争</i>（data race free）。
+
+@75de40d987c7
+如果程序的所有执行都是无数据竞争的，则称该程序为无数据竞争的。
+
+@70fa698327fe
+内存模型保证无数据竞争程序的所有事件都具有顺序一致性。
+
+@2fa5b500e154
+共享内存指南
+
+@6e171bb9ad28
+以下是面向使用共享内存的 ECMAScript 程序员的指南。
+
+@91b6dfcaa990
+我们建议保持程序无数据竞争，即使得同一内存位置上不可能发生并发的非原子操作。无数据竞争程序具有交错语义，其中每个代理求值语义中的每一步相互交错执行。对于无数据竞争程序，无需理解内存模型的细节；这些细节不太可能帮助建立有助于更好编写 ECMAScript 的直觉。
+
+@5937cbf983bf
+更一般而言，即使程序不是无数据竞争的，只要原子操作不卷入任何数据竞争且竞争的操作都具有相同的访问大小，程序仍可能具有可预测的行为。确保原子操作不卷入竞争的最简单方法，是保证原子操作和非原子操作使用不同的内存单元，并且不同大小的原子访问不同时访问相同的内存单元。实际上，程序应尽可能将共享内存视为强类型的。尽管仍然无法依赖参与竞争的非原子访问的顺序与时机，但如果将内存视为强类型的，参与竞争的访问就不会发生“撕裂”（其值的位不会被混合）。
+
+@c311c9980669
+以下是面向为使用共享内存的程序编写编译器变换的 ECMAScript 实现者的指南。
+
+@67e8b9a6162a
+为了确保多代理程序中每个代理的性能与单代理环境下一样好，人们希望在多代理环境中允许大多数在单代理环境中有效的程序变换。这些变换往往难以评判。下面概述了一些关于程序变换的规则；这些规则意在作为规范性的（因为它们由内存模型蕴含，或比内存模型所蕴含的更强），但很可能并不完备。这些规则意在适用于先于引入构成 is-agent-order-before 关系的内存事件的程序变换。
+
+@072b8fde4abb
+设<i>代理序切片</i>（agent-order slice）为 is-agent-order-before 关系中属于单个代理的子集。
+
+@de3ffeca1a85
+设读取事件的<i>可能读取值</i>（possible read values）为在所有有效执行中该事件的 ValueOfReadEvent 的所有值构成的集合。
+
+@f4003cd1d1a4
+在没有共享内存时对代理序切片有效的任何变换，在存在共享内存时仍然有效，但以下例外情况除外。
+
+@d1607926c37a
+<em>原子操作不可动摇</em>：程序变换不得导致任何 [[Order]] 为 ~seq-cst~ 的共享数据块事件从 is-agent-order-before 关系中被移除，也不得使它们彼此重排，也不得在代理序切片内将它们与 [[Order]] 为 ~unordered~ 的事件重排。
+
+@0ba7449b93d3
+（实践中，禁止重排迫使编译器假定每个 ~seq-cst~ 操作都是一次同步并包含在最终的 is-memory-order-before 关系中——在缺乏跨代理程序分析的情况下，编译器通常本来就需要这样假定。这也迫使编译器假定每个被调用方对 memory-order 影响未知的调用都可能包含 ~seq-cst~ 操作。）
+
+@6655f1796b36
+<em>读取必须稳定</em>：任何给定的共享内存读取在一次执行中只能观察到单个值。
+
+@1470014bc9fa
+（例如，如果程序中语义上的单次读取被执行了多次，则后续程序只允许观察到所读到的值之一。称为重物化（rematerialization）的变换可能会违反此规则。）
+
+@e75202c4fd86
+<em>写入必须稳定</em>：所有对共享内存的可观察写入都必须在一次执行中遵循程序语义。
+
+@9b09e73887ab
+（例如，变换不得引入某些可观察写入，例如在更大位置上使用读-改-写操作来写入较小的数据、向内存写入程序原本不可能写入的值，或者在读取后该位置可能已被另一代理覆写的情况下将刚读到的值写回其被读取的位置。）
+
+@266b2fa794d4
+<em>可能读取值必须非空</em>：程序变换不能导致共享内存读取的可能读取值变为空集。
+
+@2f297bbbd7a2
+（反直觉的是，此规则实际上限制了对写入的变换，因为写入在内存模型中发挥作用在于其被读取事件读取。例如，写入可以在两个 ~seq-cst~ 操作之间移动、合并，有时还可以重排，但变换不得移除更新某个位置的全部写入；必须保留至少一次写入。）
+
+@55728b4c8e6d
+仍然有效的变换示例包括：合并对同一位置的多次非原子读取、重排非原子读取、引入推测性非原子读取、合并对同一位置的多次非原子写入、重排对不同位置的非原子写入，以及将非原子读取外提到循环之外（即使这会影响终止性）。一般而言需注意，存在别名的 TypedArray 使得证明两个位置不同变得困难。
+
+@859de83d77af
+以下是面向为共享内存访问生成机器码的 ECMAScript 实现者的指南。
+
+@865499550a15
+对于内存模型不弱于 ARM 或 Power 的体系结构，非原子存储与加载可以直接编译为目标体系结构上的裸存储与加载指令。原子存储与加载可以编译为保证顺序一致性的指令；如果不存在此类指令，则应使用内存屏障，例如在裸存储或加载两侧放置屏障。读-改-写操作可以编译为目标体系结构上的读-改-写指令，例如 x86 上带 <code>LOCK</code> 前缀的指令、ARM 上的 load-exclusive/store-exclusive 指令以及 Power 上的 load-link/store-conditional 指令。
+
+@82b5480f2b2f
+具体而言，内存模型意在允许如下代码生成方式。
+
+@3ccd7c896ea7
+程序中的每个原子操作均被假定为必需的。
+
+@d6a33b0c69e9
+原子操作绝不彼此重排，也不与非原子操作重排。
+
+@9234e54c4dea
+函数始终被假定会执行原子操作。
+
+@c3d92b435e94
+原子操作绝不实现为更大尺寸数据上的读-改-写操作；如果平台没有适当大小的原子操作，则实现为非无锁原子操作。（我们已假定每个平台对所有关心的尺寸都具备普通内存访问操作。）
+
+@5cc0f1add9db
+朴素代码生成使用以下模式：
+
+@6754d2319431
+常规加载与存储编译为单条加载与存储指令。
+
+@36fe883564c7
+无锁原子加载与存储编译为一次全屏障（顺序一致屏障）、一次常规加载或存储，以及一次全屏障。
+
+@b957d1c3246f
+无锁原子读-改-写访问编译为一次全屏障、一段原子读-改-写指令序列，以及一次全屏障。
+
+@0acbc7c37bdf
+非无锁原子操作编译为一次自旋锁获取、一次全屏障、一系列非原子加载与存储指令、一次全屏障，以及一次自旋锁释放。
+
+@d27dfe553e4b
+只要某段内存范围上的原子操作不与非原子写入或不同大小的原子操作发生竞争，该映射就是正确的。而这正是我们所需要的全部：内存模型实际上会将卷入竞争的原子操作降级为非原子状态。另一方面，这种朴素映射相当强：它允许将原子操作用作顺序一致屏障，而内存模型实际上并不保证这一点。
+
+@d3f260606967
+在满足内存模型约束的前提下，也允许对这些基本模式进行局部改进。例如：
+
+@472f1f4a1562
+存在显而易见的平台相关改进可以移除冗余屏障。例如，在 x86 上，无锁原子加载与存储周围的屏障除存储之后的屏障外皆可省略，并且无锁读-改-写指令不需要任何屏障，因为它们都使用带 <code>LOCK</code> 前缀的指令。许多平台上存在多种强度的屏障，在特定上下文中可以使用较弱的屏障而不破坏顺序一致性。
+
+@41a8dd716ae1
+大多数现代平台对 ECMAScript 原子操作所需的全部数据尺寸都支持无锁原子操作。若确实需要非无锁原子操作，围绕原子操作主体的屏障通常可以合并到加锁和解锁步骤中。非无锁原子操作最简单的方案是为每个 SharedArrayBuffer 配备单个锁字。
+
+@c5ecdd399943
+还存在需要一定代码分析的更复杂的平台相关局部改进。例如，两个紧邻的屏障往往与单个屏障具有相同效果，因此若为连续两个原子操作生成代码，中间只需单个屏障隔开即可。在 x86 上，甚至连分隔两个原子存储的单个屏障也可省略，因为存储之后的屏障仅用于将该存储与后续加载隔开。
