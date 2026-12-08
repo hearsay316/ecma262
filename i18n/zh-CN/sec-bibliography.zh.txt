@@ -1,0 +1,58 @@
+# ECMA-262 简体中文译文 – 参考文献（sec-bibliography）
+# 格式见 sec-scope.zh.txt。被引用标准的官方名称和编号保持原文。
+
+@619d65e1ae1a
+参考文献
+
+@f999d14e1908 keep
+
+@e14218ac27de
+IEEE 754-2008 与 IEEE 754-2019 之间不存在影响 ECMA-262 规范的规范性变更。
+
+@ed39fe309c6d
+<i>The Unicode Standard</i>，可访问于 &lt;<a href="https://unicode.org/versions/latest">https://unicode.org/versions/latest</a>>
+
+@8014ddf0c3b0
+<i>Unicode Technical Note #5: Canonical Equivalence in Applications</i>，可访问于 &lt;<a href="https://unicode.org/notes/tn5/">https://unicode.org/notes/tn5/</a>>
+
+@05bea88580fa
+<i>Unicode Technical Standard #10: Unicode Collation Algorithm</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr10/">https://unicode.org/reports/tr10/</a>>
+
+@3c6a8ca70cc4
+<i>Unicode Standard Annex #15, Unicode Normalization Forms</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr15/">https://unicode.org/reports/tr15/</a>>
+
+@057c90208b66
+<i>Unicode Standard Annex #18: Unicode Regular Expressions</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr18/">https://unicode.org/reports/tr18/</a>>
+
+@f4c8a1336d9b
+<i>Unicode Standard Annex #24: Unicode `Script` Property</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr24/">https://unicode.org/reports/tr24/</a>>
+
+@d8ed9a61d5f5
+<i>Unicode Standard Annex #31, Unicode Identifiers and Pattern Syntax</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr31/">https://unicode.org/reports/tr31/</a>>
+
+@26fe3b445422
+<i>Unicode Standard Annex #44: Unicode Character Database</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr44/">https://unicode.org/reports/tr44/</a>>
+
+@58d096fb2891
+<i>Unicode Technical Standard #51: Unicode Emoji</i>，可访问于 &lt;<a href="https://unicode.org/reports/tr51/">https://unicode.org/reports/tr51/</a>>
+
+@80be93d784a5
+<i>IANA Time Zone Database</i>，可访问于 &lt;<a href="https://www.iana.org/time-zones">https://www.iana.org/time-zones</a>>
+
+@ea1d91904f0a
+ISO 8601-1:2019(E) <i>Date and time — Representations for information interchange — Part 1: Basic rules</i> 以及 Amendment 1:2022。
+
+@9e78c4115611
+<i>RFC 1738 “Uniform Resource Locators (URL)”</i>，可访问于 &lt;<a href="https://rfc-editor.org/info/rfc1738">https://rfc-editor.org/info/rfc1738</a>>
+
+@2c7935cec293
+<i>RFC 2396 “Uniform Resource Identifiers (URI): Generic Syntax”</i>，可访问于 &lt;<a href="https://rfc-editor.org/info/rfc2396">https://rfc-editor.org/info/rfc2396</a>>
+
+@48aab2142821
+<i>RFC 3629 “UTF-8, a transformation format of ISO 10646”</i>，可访问于 &lt;<a href="https://rfc-editor.org/info/rfc3629">https://rfc-editor.org/info/rfc3629</a>>
+
+@1c79b27ce74e
+<i>RFC 7231 “Hypertext Transfer Protocol (HTTP/1.1): Semantics and Content”</i>，可访问于 &lt;<a href="https://rfc-editor.org/info/rfc7231">https://rfc-editor.org/info/rfc7231</a>>
+
+@81b3a9098e14
+<i>RFC 9557 “Date and Time on the Internet: Timestamps with Additional Information”</i>，可访问于 &lt;<a href="https://rfc-editor.org/info/rfc9557">https://rfc-editor.org/info/rfc9557</a>>
