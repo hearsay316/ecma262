@@ -1,0 +1,51 @@
+# ECMA-262 简体中文译文 – 附录 A 文法摘要（sec-grammar-summary）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 2 个已复用单元已在前文处理，此处不重复。
+
+@b2cc134f8449
+文法摘要
+
+@d5c2bb41df8f
+词法文法
+
+@ae5fccd8dcd8
+表达式
+
+@558fc9317d23
+处理以下产生式的实例时<br> <emu-prodref name="PrimaryExpression" a="parencover"></emu-prodref><br> 使用以下文法细化对 |CoverParenthesizedExpressionAndArrowParameterList| 的解释：
+
+@2f0de071f488
+处理以下产生式的实例时<br> <emu-prodref name="CallExpression" a="callcover"></emu-prodref><br> 使用以下文法细化对 |CoverCallExpressionAndAsyncArrowHead| 的解释：
+
+@026feec7472d
+处理以下产生式的实例时<br> <emu-prodref name="UnaryExpression" a="awaitusingcover"></emu-prodref><br> 使用以下文法细化对 |CoverAwaitExpressionAndAwaitUsingDeclarationHead| 的解释：
+
+@082823b12e6b
+在某些情况下处理以下产生式的实例时<br> <emu-prodref name="AssignmentExpression" a="assignment"></emu-prodref><br> 使用以下文法细化对 |LeftHandSideExpression| 的解释：
+
+@5653cebc057d
+语句
+
+@4b4eae863d3a
+处理以下产生式的实例时<br> <emu-prodref name="AwaitUsingDeclaration"></emu-prodref><br> 使用以下文法细化对 |CoverAwaitExpressionAndAwaitUsingDeclarationHead| 的解释：
+
+@5ab34448600c
+函数和类
+
+@deca98f6f630
+处理以下产生式的实例时<br> <emu-prodref name="ArrowParameters" a="parencover"></emu-prodref><br> 使用以下文法细化对 |CoverParenthesizedExpressionAndArrowParameterList| 的解释：
+
+@e506698c2200
+处理以下产生式的实例时<br> <emu-prodref name="AsyncArrowFunction" a="callcover"></emu-prodref><br> 使用以下文法细化对 |CoverCallExpressionAndAsyncArrowHead| 的解释：
+
+@9c4e33074bc9
+脚本和模块
+
+@ebf2cbd85e61
+数值转换
+
+@fe66cf94c84f
+所有未由 |StringNumericLiteral| 文法显式定义的文法符号，均采用<emu-xref href="#sec-literals-numeric-literals">数字字面量的词法文法</emu-xref>中的定义。
+
+@ab140354a34b
+正则表达式
