@@ -1,0 +1,85 @@
+# ECMA-262 简体中文译文 – 附录 D 宿主分层点（sec-host-layering-points）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 1 个已复用单元已在前文处理，此处不重复。
+
+@362b4b7aab44
+宿主分层点
+
+@22a57ee8f49f
+宿主的含义参见 <emu-xref href="#sec-hosts-and-implementations"></emu-xref>。
+
+@86df56c8ab1a keep
+
+@1d639392031e keep
+
+@9a22d3c42b48 keep
+
+@a56eae8f96b4 keep
+
+@85aaed83da99 keep
+
+@1b533393dfae keep
+
+@ba80efbab7db keep
+
+@774b68153b51 keep
+
+@9910a2dc7805 keep
+
+@aea1755843cc keep
+
+@aa6df6642e39 keep
+
+@e9d557762989 keep
+
+@27930e2b9eb9 keep
+
+@6329b1b86581 keep
+
+@cae2640ca55b keep
+
+@ed88fd8ce49d keep
+
+@66196842ee20 keep
+
+@5602577fc38c
+宿主定义的字段
+
+@5e63b3b87757
+Realm Record 上的 [[HostDefined]]：参见 <emu-xref href="#table-realm-record-fields"></emu-xref>。
+
+@3fc5a77f4717
+Script Record 上的 [[HostDefined]]：参见 <emu-xref href="#table-script-records"></emu-xref>。
+
+@87bcab170d7f
+Module Record 上的 [[HostDefined]]：参见 <emu-xref href="#table-module-record-fields"></emu-xref>。
+
+@43fba86e8ea0
+JobCallback Record 上的 [[HostDefined]]：参见 <emu-xref href="#table-jobcallback-records"></emu-xref>。
+
+@ac8bea1bb1bd
+[[IsHTMLDDA]]：参见 <emu-xref href="#sec-IsHTMLDDA-internal-slot"></emu-xref>。
+
+@ba21319b46dc
+宿主定义的对象
+
+@750aa489c8a1
+全局对象：参见第 <emu-xref href="#sec-global-object"></emu-xref> 条。
+
+@c48f26b1a759
+运行作业
+
+@2a9ba6fa162d
+调用作业抽象闭包之前的准备步骤以及调用之后的清理步骤。参见 <emu-xref href="#sec-jobs"></emu-xref>。
+
+@5271c811077e
+奇异对象的内部方法
+
+@6c398cd2460e
+本规范中未规定的任何奇异对象在 <emu-xref href="#table-essential-internal-methods"></emu-xref> 中的任意基本内部方法。
+
+@eab62db80122
+内置对象和方法
+
+@c3fc717e9406
+除 <emu-xref href="#sec-forbidden-extensions"></emu-xref> 所限制的以外，本规范中未定义的任何内置对象和方法。
