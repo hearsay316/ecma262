@@ -1,0 +1,1140 @@
+# ECMA-262 简体中文译文 – 第 8 条 语法导向操作（sec-syntax-directed-operations）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 13 个已复用单元已在第 5–7 章翻译，此处不重复。
+
+@4bb41a13eb6b
+除本节定义的操作之外，本规范各处还定义了专门的语法导向操作。
+
+@91140511e9af
+本操作的各定义分布在本规范的“ECMAScript 语言”各节中。每个定义都出现在相关产生式的定义性出现之后。
+
+@24354594db80
+作用域分析
+
+@b271b07682ae
+*"\*default\*"* 在本规范中用作模块默认导出没有其他名称时的合成名称。会在模块的 [[Environment]] 中用该名称创建一个条目来保存对应的值；通过为该模块调用 <emu-xref href="#sec-resolveexport" title></emu-xref> 解析名为 *"default"* 的导出时，会返回一个 [[BindingName]] 为 *"\*default\*"* 的 ResolvedBinding Record，它随后会在模块的 [[Environment]] 中解析到上述值。这样做仅仅是为了规范表述方便，以便匿名默认导出可以像其他导出一样解析。这个 *"\*default\*"* 字符串绝不可被 ECMAScript 代码或模块链接算法访问。
+
+@30ac1b0bcd08
+返回一个仅包含对 |Identifier| 的 StringValue 的列表。
+
+@f3ba139b8d48
+返回 « *"yield"* »。
+
+@a4a8c0845300
+返回 « *"await"* »。
+
+@13c5dd3c2552
+返回对 |BindingList| 的 BoundNames。
+
+@20d13c2a9009
+令 _names1_ 为对 |BindingList| 的 BoundNames。
+
+@1a9fb2da0278
+令 _names2_ 为对 |LexicalBinding| 的 BoundNames。
+
+@ae0a529fe95d
+返回 _names1_ 与 _names2_ 的列表拼接。
+
+@0886c5a71ec5
+返回对 |BindingIdentifier| 的 BoundNames。
+
+@1073eaab1e30
+返回对 |BindingPattern| 的 BoundNames。
+
+@cca071037deb
+令 _names1_ 为对 |VariableDeclarationList| 的 BoundNames。
+
+@7603609a9d3a
+令 _names2_ 为对 |VariableDeclaration| 的 BoundNames。
+
+@05eb599a1d77
+返回一个新的空列表。
+
+@33b9ced4e907
+令 _names1_ 为对 |BindingPropertyList| 的 BoundNames。
+
+@b16b6592a473
+令 _names2_ 为对 |BindingRestProperty| 的 BoundNames。
+
+@cbae35b38568
+返回对 |BindingRestElement| 的 BoundNames。
+
+@98c0cf57aa13
+返回对 |BindingElementList| 的 BoundNames。
+
+@0cb079aeea59
+令 _names1_ 为对 |BindingElementList| 的 BoundNames。
+
+@b9b785d48480
+令 _names2_ 为对 |BindingRestElement| 的 BoundNames。
+
+@34e9caed53a1
+令 _names2_ 为对 |BindingProperty| 的 BoundNames。
+
+@ec3f9adde9b0
+令 _names2_ 为对 |BindingElisionElement| 的 BoundNames。
+
+@66a0c3b7941e
+返回对 |BindingElement| 的 BoundNames。
+
+@ffb9327dcd05
+返回对 |ForBinding| 的 BoundNames。
+
+@1780297aff48
+返回 « *"\*default\*"* »。
+
+@8a5c39512027
+令 _names1_ 为对 |FormalParameterList| 的 BoundNames。
+
+@609b17e720c9
+令 _names2_ 为对 |FunctionRestParameter| 的 BoundNames。
+
+@9bba95cd4e8c
+令 _names2_ 为对 |FormalParameter| 的 BoundNames。
+
+@267d04f72ce5
+令 _formals_ 为被 |CoverParenthesizedExpressionAndArrowParameterList| 覆盖的 |ArrowFormalParameters|。
+
+@16d43a941a12
+返回对 _formals_ 的 BoundNames。
+
+@c9575602ceb4
+令 _head_ 为被 |CoverCallExpressionAndAsyncArrowHead| 覆盖的 |AsyncArrowHead|。
+
+@ee05b3106085
+返回对 _head_ 的 BoundNames。
+
+@73d6a7003f44
+返回对 |ImportClause| 的 BoundNames。
+
+@356342c4ce4f
+令 _names1_ 为对 |ImportedDefaultBinding| 的 BoundNames。
+
+@4d9b369cb729
+令 _names2_ 为对 |NameSpaceImport| 的 BoundNames。
+
+@ca0d7cc16070
+令 _names2_ 为对 |NamedImports| 的 BoundNames。
+
+@07722965e359
+令 _names1_ 为对 |ImportsList| 的 BoundNames。
+
+@e23d2d297726
+令 _names2_ 为对 |ImportSpecifier| 的 BoundNames。
+
+@a2da30296a54
+返回对 |ImportedBinding| 的 BoundNames。
+
+@078e267375de
+返回对 |VariableStatement| 的 BoundNames。
+
+@2abab2f742c3
+返回对 |Declaration| 的 BoundNames。
+
+@c60ec7b1e9db
+令 _declNames_ 为对 |HoistableDeclaration| 的 BoundNames。
+
+@91f7ff8a7946
+如果 _declNames_ 不包含元素 *"\*default\*"*，将 *"\*default\*"* 追加到 _declNames_。
+
+@a7bbea817bef
+返回 _declNames_。
+
+@26462f9fee7d
+令 _declNames_ 为对 |ClassDeclaration| 的 BoundNames。
+
+@9fb579113745
+返回 |FunctionDeclaration|。
+
+@b07f0901ed9b
+返回 |GeneratorDeclaration|。
+
+@4712f05b9872
+返回 |AsyncFunctionDeclaration|。
+
+@f798d482ac6b
+返回 |AsyncGeneratorDeclaration|。
+
+@742512fbdf23
+返回 |ClassDeclaration|。
+
+@91306a951710
+返回 |LexicalDeclaration|。
+
+@6361ba95a0a3
+返回对 |LetOrConst| 的 IsConstantDeclaration。
+
+@0cc8d7d4e359
+不需要将 `export default` |AssignmentExpression| 视为常量声明，因为没有任何语法允许对用于引用模块默认对象的内部绑定名称进行赋值。
+
+@3776229664ea
+令 _names1_ 为对 |StatementList| 的 LexicallyDeclaredNames。
+
+@d0c751eafc56
+令 _names2_ 为对 |StatementListItem| 的 LexicallyDeclaredNames。
+
+@85e1c95a69f9
+如果 |Statement| 是 <emu-grammar>Statement : LabelledStatement</emu-grammar>，返回对 |LabelledStatement| 的 LexicallyDeclaredNames。
+
+@e3cfdf761e10
+如果第一个 |CaseClauses| 存在，令 _names1_ 为对第一个 |CaseClauses| 的 LexicallyDeclaredNames。
+
+@5a5bcd282295
+否则，令 _names1_ 为一个新的空列表。
+
+@a68990396ac6
+令 _names2_ 为对 |DefaultClause| 的 LexicallyDeclaredNames。
+
+@ce71ad3e4455
+如果第二个 |CaseClauses| 存在，令 _names3_ 为对第二个 |CaseClauses| 的 LexicallyDeclaredNames。
+
+@007aa7902340
+否则，令 _names3_ 为一个新的空列表。
+
+@4ae7b6480152
+返回 _names1_、_names2_ 和 _names3_ 的列表拼接。
+
+@1a68e8ac2621
+令 _names1_ 为对 |CaseClauses| 的 LexicallyDeclaredNames。
+
+@aac535ed8c4c
+令 _names2_ 为对 |CaseClause| 的 LexicallyDeclaredNames。
+
+@4b30c257fb79
+如果 |StatementList| 存在，返回对 |StatementList| 的 LexicallyDeclaredNames。
+
+@b4fe165ef8f5
+返回对 |LabelledItem| 的 LexicallyDeclaredNames。
+
+@a2f90f81b812
+返回对 |FunctionDeclaration| 的 BoundNames。
+
+@7e0f8d894b5f
+返回对 |StatementList| 的 TopLevelLexicallyDeclaredNames。
+
+@eb0b7abdd644
+在 |Script| 的顶层，函数声明被当作 var 声明而不是词法声明处理。
+
+@33ca530e0eea
+对 |Module| 的 LexicallyDeclaredNames 包含其所有导入绑定的名称。
+
+@61ce2dfd9fb5
+令 _names1_ 为对 |ModuleItemList| 的 LexicallyDeclaredNames。
+
+@91dbfc2df24e
+令 _names2_ 为对 |ModuleItem| 的 LexicallyDeclaredNames。
+
+@44ebecd1fc3b
+返回对 |ImportDeclaration| 的 BoundNames。
+
+@ff5cf9972d48
+如果 |ExportDeclaration| 是 `export` |VariableStatement|，返回一个新的空列表。
+
+@d8052cf9b782
+返回对 |ExportDeclaration| 的 BoundNames。
+
+@46d960ceb941
+返回对 |StatementListItem| 的 LexicallyDeclaredNames。
+
+@f1b312ed0f65
+在 |Module| 的顶层，函数声明被当作词法声明而不是 var 声明处理。
+
+@bc5ffc088491
+令 _decls1_ 为对 |StatementList| 的 LexicallyScopedDeclarations。
+
+@a94f1d627e9f
+令 _decls2_ 为对 |StatementListItem| 的 LexicallyScopedDeclarations。
+
+@afeddfb95f01
+返回 _decls1_ 与 _decls2_ 的列表拼接。
+
+@85066e30057a
+如果 |Statement| 是 <emu-grammar>Statement : LabelledStatement</emu-grammar>，返回对 |LabelledStatement| 的 LexicallyScopedDeclarations。
+
+@5b13f2199e66
+返回一个仅包含对 |Declaration| 的 DeclarationPart 的列表。
+
+@872ea9b8b8c0
+如果第一个 |CaseClauses| 存在，令 _decls1_ 为对第一个 |CaseClauses| 的 LexicallyScopedDeclarations。
+
+@7bfec1311587
+否则，令 _decls1_ 为一个新的空列表。
+
+@52eb0293d274
+令 _decls2_ 为对 |DefaultClause| 的 LexicallyScopedDeclarations。
+
+@3750d74e50d3
+如果第二个 |CaseClauses| 存在，令 _decls3_ 为对第二个 |CaseClauses| 的 LexicallyScopedDeclarations。
+
+@9c354fc7dc5e
+否则，令 _decls3_ 为一个新的空列表。
+
+@5d96a917b34b
+返回 _decls1_、_decls2_ 和 _decls3_ 的列表拼接。
+
+@cfc8d735a3a2
+令 _decls1_ 为对 |CaseClauses| 的 LexicallyScopedDeclarations。
+
+@0ccf112b3548
+令 _decls2_ 为对 |CaseClause| 的 LexicallyScopedDeclarations。
+
+@6b8679edc087
+如果 |StatementList| 存在，返回对 |StatementList| 的 LexicallyScopedDeclarations。
+
+@aadac11ea069
+返回对 |LabelledItem| 的 LexicallyScopedDeclarations。
+
+@c452074997dc
+返回 « |FunctionDeclaration| »。
+
+@c3c058d1904e
+返回对 |StatementList| 的 TopLevelLexicallyScopedDeclarations。
+
+@573a203b943f
+令 _decls1_ 为对 |ModuleItemList| 的 LexicallyScopedDeclarations。
+
+@66d63bd6fe9c
+令 _decls2_ 为对 |ModuleItem| 的 LexicallyScopedDeclarations。
+
+@01cb0133de5f
+返回一个仅包含对 |HoistableDeclaration| 的 DeclarationPart 的列表。
+
+@678e0c27c66d
+返回一个仅包含 |ClassDeclaration| 的列表。
+
+@167a01cb2606
+返回一个仅包含此 |ExportDeclaration| 的列表。
+
+@60699eb9b426
+令 _names1_ 为对 |StatementList| 的 VarDeclaredNames。
+
+@a0a77c949534
+令 _names2_ 为对 |StatementListItem| 的 VarDeclaredNames。
+
+@e00244c57702
+返回对 |VariableDeclarationList| 的 BoundNames。
+
+@24fb8870007b
+令 _names1_ 为对第一个 |Statement| 的 VarDeclaredNames。
+
+@02e4e5cb7916
+令 _names2_ 为对第二个 |Statement| 的 VarDeclaredNames。
+
+@06f49bad57ae
+返回对 |Statement| 的 VarDeclaredNames。
+
+@84d3c73b79df
+令 _names2_ 为对 |Statement| 的 VarDeclaredNames。
+
+@9db756520f27
+令 _names1_ 为对 |ForBinding| 的 BoundNames。
+
+@65281aea95e4
+本节由附录 <emu-xref href="#sec-initializers-in-forin-statement-heads"></emu-xref> 扩展。
+
+@54d7c36cf061
+返回对 |CaseBlock| 的 VarDeclaredNames。
+
+@18571960a36a
+如果第一个 |CaseClauses| 存在，令 _names1_ 为对第一个 |CaseClauses| 的 VarDeclaredNames。
+
+@c8108c16f569
+令 _names2_ 为对 |DefaultClause| 的 VarDeclaredNames。
+
+@05793feb3f82
+如果第二个 |CaseClauses| 存在，令 _names3_ 为对第二个 |CaseClauses| 的 VarDeclaredNames。
+
+@59009d7e2785
+令 _names1_ 为对 |CaseClauses| 的 VarDeclaredNames。
+
+@f20d8f97a5fd
+令 _names2_ 为对 |CaseClause| 的 VarDeclaredNames。
+
+@77f245ecbea4
+如果 |StatementList| 存在，返回对 |StatementList| 的 VarDeclaredNames。
+
+@82fb4988f9ee
+返回对 |LabelledItem| 的 VarDeclaredNames。
+
+@fd9c1698e7b1
+令 _names1_ 为对 |Block| 的 VarDeclaredNames。
+
+@4154216ef37c
+令 _names2_ 为对 |Catch| 的 VarDeclaredNames。
+
+@12a075c9d377
+令 _names2_ 为对 |Finally| 的 VarDeclaredNames。
+
+@6e4f4a80b489
+令 _names3_ 为对 |Finally| 的 VarDeclaredNames。
+
+@abcc98d2ba65
+返回对 |Block| 的 VarDeclaredNames。
+
+@f4a6cbc6a693
+返回对 |StatementList| 的 TopLevelVarDeclaredNames。
+
+@0d6248d5e38a
+令 _names1_ 为对 |ModuleItemList| 的 VarDeclaredNames。
+
+@d42ed88b616d
+令 _names2_ 为对 |ModuleItem| 的 VarDeclaredNames。
+
+@6a9bdb541be9
+如果 |ExportDeclaration| 是 `export` |VariableStatement|，返回对 |ExportDeclaration| 的 BoundNames。
+
+@b338f21fe027
+令 _decls1_ 为对 |StatementList| 的 VarScopedDeclarations。
+
+@ced38ccd003a
+令 _decls2_ 为对 |StatementListItem| 的 VarScopedDeclarations。
+
+@0781a8d4848f
+返回 « |VariableDeclaration| »。
+
+@18d689342451
+令 _decls1_ 为对 |VariableDeclarationList| 的 VarScopedDeclarations。
+
+@cf5f001d68a7
+返回 _decls1_ 与 « |VariableDeclaration| » 的列表拼接。
+
+@9ceff33d8e68
+令 _decls1_ 为对第一个 |Statement| 的 VarScopedDeclarations。
+
+@1756a81e6933
+令 _decls2_ 为对第二个 |Statement| 的 VarScopedDeclarations。
+
+@ba3711389786
+返回对 |Statement| 的 VarScopedDeclarations。
+
+@c239b21eccdc
+令 _decls2_ 为对 |Statement| 的 VarScopedDeclarations。
+
+@dc1b09b77e5a
+令 _decls1_ 为 « |ForBinding| »。
+
+@608ab727eee3
+返回对 |CaseBlock| 的 VarScopedDeclarations。
+
+@bc9edb723ebd
+如果第一个 |CaseClauses| 存在，令 _decls1_ 为对第一个 |CaseClauses| 的 VarScopedDeclarations。
+
+@bb5d08d59f25
+令 _decls2_ 为对 |DefaultClause| 的 VarScopedDeclarations。
+
+@9e09fd57a747
+如果第二个 |CaseClauses| 存在，令 _decls3_ 为对第二个 |CaseClauses| 的 VarScopedDeclarations。
+
+@2f6301b24620
+令 _decls1_ 为对 |CaseClauses| 的 VarScopedDeclarations。
+
+@d6c18345ed32
+令 _decls2_ 为对 |CaseClause| 的 VarScopedDeclarations。
+
+@ab506a13af20
+如果 |StatementList| 存在，返回对 |StatementList| 的 VarScopedDeclarations。
+
+@85250e20248b
+返回对 |LabelledItem| 的 VarScopedDeclarations。
+
+@a5927156de9f
+令 _decls1_ 为对 |Block| 的 VarScopedDeclarations。
+
+@d2c02c202f79
+令 _decls2_ 为对 |Catch| 的 VarScopedDeclarations。
+
+@288b89b3dc5e
+令 _decls2_ 为对 |Finally| 的 VarScopedDeclarations。
+
+@5a9030ac63b2
+令 _decls3_ 为对 |Finally| 的 VarScopedDeclarations。
+
+@6ac55dea418d
+返回对 |Block| 的 VarScopedDeclarations。
+
+@c03e045f298e
+返回对 |StatementList| 的 TopLevelVarScopedDeclarations。
+
+@f69e06aa808c
+令 _decls1_ 为对 |ModuleItemList| 的 VarScopedDeclarations。
+
+@962f80d1e35b
+令 _decls2_ 为对 |ModuleItem| 的 VarScopedDeclarations。
+
+@431e9c8c4485
+如果 |ExportDeclaration| 是 `export` |VariableStatement|，返回对 |VariableStatement| 的 VarScopedDeclarations。
+
+@d19cf33a4335
+令 _names1_ 为对 |StatementList| 的 TopLevelLexicallyDeclaredNames。
+
+@8168935896c2
+令 _names2_ 为对 |StatementListItem| 的 TopLevelLexicallyDeclaredNames。
+
+@4162824f742d
+如果 |Declaration| 是 <emu-grammar>Declaration : HoistableDeclaration</emu-grammar>，则
+
+@acb428cf47b2
+在函数或脚本的顶层，函数声明被当作 var 声明而不是词法声明处理。
+
+@579d3d72fd4f
+令 _decls1_ 为对 |StatementList| 的 TopLevelLexicallyScopedDeclarations。
+
+@5f4f0514e51d
+令 _decls2_ 为对 |StatementListItem| 的 TopLevelLexicallyScopedDeclarations。
+
+@30988601c262
+返回 « |Declaration| »。
+
+@0558b2739632
+令 _names1_ 为对 |StatementList| 的 TopLevelVarDeclaredNames。
+
+@d0571969a2ea
+令 _names2_ 为对 |StatementListItem| 的 TopLevelVarDeclaredNames。
+
+@b84d85dc7405
+返回对 |HoistableDeclaration| 的 BoundNames。
+
+@81c7e598b3e2
+如果 |Statement| 是 <emu-grammar>Statement : LabelledStatement</emu-grammar>，返回对 |Statement| 的 TopLevelVarDeclaredNames。
+
+@cab64cf2214c
+在函数或脚本的顶层，内部函数声明被当作 var 声明处理。
+
+@99eda3385849
+返回对 |LabelledItem| 的 TopLevelVarDeclaredNames。
+
+@8d6f3fba5755
+令 _decls1_ 为对 |StatementList| 的 TopLevelVarScopedDeclarations。
+
+@aea8920ae629
+令 _decls2_ 为对 |StatementListItem| 的 TopLevelVarScopedDeclarations。
+
+@c2abb3c2fcbb
+如果 |Statement| 是 <emu-grammar>Statement : LabelledStatement</emu-grammar>，返回对 |Statement| 的 TopLevelVarScopedDeclarations。
+
+@fe578e2ad493
+令 _decl_ 为对 |HoistableDeclaration| 的 DeclarationPart。
+
+@fb7dbd607282
+返回 « _decl_ »。
+
+@ee509116f10c
+返回对 |LabelledItem| 的 TopLevelVarScopedDeclarations。
+
+@2228985493d9
+标签
+
+@2397c1bb193e
+令 _hasDuplicates_ 为带参数 _labelSet_ 对 |StatementList| 的 ContainsDuplicateLabels。
+
+@2012b1762ed6
+如果 _hasDuplicates_ 是 *true*，返回 *true*。
+
+@6bdf06c3ec42
+返回带参数 _labelSet_ 对 |StatementListItem| 的 ContainsDuplicateLabels。
+
+@202c9be30e90
+令 _hasDuplicate_ 为带参数 _labelSet_ 对第一个 |Statement| 的 ContainsDuplicateLabels。
+
+@3aa2555876a4
+如果 _hasDuplicate_ 是 *true*，返回 *true*。
+
+@80e5d4004279
+返回带参数 _labelSet_ 对第二个 |Statement| 的 ContainsDuplicateLabels。
+
+@81baac82e587
+返回带参数 _labelSet_ 对 |Statement| 的 ContainsDuplicateLabels。
+
+@8eb6f7910d97
+返回带参数 _labelSet_ 对 |CaseBlock| 的 ContainsDuplicateLabels。
+
+@81f8e242116d
+如果第一个 |CaseClauses| 存在，则
+
+@3a93c5338186
+如果带参数 _labelSet_ 对第一个 |CaseClauses| 的 ContainsDuplicateLabels 是 *true*，返回 *true*。
+
+@02a978882421
+如果带参数 _labelSet_ 对 |DefaultClause| 的 ContainsDuplicateLabels 是 *true*，返回 *true*。
+
+@f8688d828cdc
+如果第二个 |CaseClauses| 不存在，返回 *false*。
+
+@b3130cd6d708
+返回带参数 _labelSet_ 对第二个 |CaseClauses| 的 ContainsDuplicateLabels。
+
+@fa679e975a6b
+令 _hasDuplicates_ 为带参数 _labelSet_ 对 |CaseClauses| 的 ContainsDuplicateLabels。
+
+@19159f03f272
+返回带参数 _labelSet_ 对 |CaseClause| 的 ContainsDuplicateLabels。
+
+@a565a35be643
+如果 |StatementList| 存在，返回带参数 _labelSet_ 对 |StatementList| 的 ContainsDuplicateLabels。
+
+@f7b96ccd398a
+令 _label_ 为对 |LabelIdentifier| 的 StringValue。
+
+@cda7991ac562
+如果 _labelSet_ 包含 _label_，返回 *true*。
+
+@ea74bdc0a2b4
+令 _newLabelSet_ 为 _labelSet_ 与 « _label_ » 的列表拼接。
+
+@defc72983bd4
+返回带参数 _newLabelSet_ 对 |LabelledItem| 的 ContainsDuplicateLabels。
+
+@ed66ff96af39
+令 _hasDuplicates_ 为带参数 _labelSet_ 对 |Block| 的 ContainsDuplicateLabels。
+
+@49d14b1f0423
+返回带参数 _labelSet_ 对 |Catch| 的 ContainsDuplicateLabels。
+
+@5b13f2fab11e
+返回带参数 _labelSet_ 对 |Finally| 的 ContainsDuplicateLabels。
+
+@1ddfc707e0cf
+如果带参数 _labelSet_ 对 |Block| 的 ContainsDuplicateLabels 是 *true*，返回 *true*。
+
+@e88b85a6ea50
+如果带参数 _labelSet_ 对 |Catch| 的 ContainsDuplicateLabels 是 *true*，返回 *true*。
+
+@fddddbe57907
+返回带参数 _labelSet_ 对 |Block| 的 ContainsDuplicateLabels。
+
+@b4a864b22167
+令 _hasDuplicates_ 为带参数 _labelSet_ 对 |ModuleItemList| 的 ContainsDuplicateLabels。
+
+@a6bf6461f8a8
+返回带参数 _labelSet_ 对 |ModuleItem| 的 ContainsDuplicateLabels。
+
+@867c052c9181
+令 _hasUndefinedLabels_ 为带参数 _labelSet_ 对 |StatementList| 的 ContainsUndefinedBreakTarget。
+
+@f10a661204d3
+如果 _hasUndefinedLabels_ 是 *true*，返回 *true*。
+
+@0102c7ddff97
+返回带参数 _labelSet_ 对 |StatementListItem| 的 ContainsUndefinedBreakTarget。
+
+@f7a49aa21f06
+令 _hasUndefinedLabels_ 为带参数 _labelSet_ 对第一个 |Statement| 的 ContainsUndefinedBreakTarget。
+
+@a7a63af28c42
+返回带参数 _labelSet_ 对第二个 |Statement| 的 ContainsUndefinedBreakTarget。
+
+@a37b5f98f02e
+返回带参数 _labelSet_ 对 |Statement| 的 ContainsUndefinedBreakTarget。
+
+@a84c65edc853
+如果 _labelSet_ 包含对 |LabelIdentifier| 的 StringValue，返回 *false*。
+
+@280f8c8208cf
+返回带参数 _labelSet_ 对 |CaseBlock| 的 ContainsUndefinedBreakTarget。
+
+@bcd3fca33556
+如果带参数 _labelSet_ 对第一个 |CaseClauses| 的 ContainsUndefinedBreakTarget 是 *true*，返回 *true*。
+
+@be8b96c07a34
+如果带参数 _labelSet_ 对 |DefaultClause| 的 ContainsUndefinedBreakTarget 是 *true*，返回 *true*。
+
+@2b4501b7f3f6
+返回带参数 _labelSet_ 对第二个 |CaseClauses| 的 ContainsUndefinedBreakTarget。
+
+@47c30163e34b
+令 _hasUndefinedLabels_ 为带参数 _labelSet_ 对 |CaseClauses| 的 ContainsUndefinedBreakTarget。
+
+@424569a860ad
+返回带参数 _labelSet_ 对 |CaseClause| 的 ContainsUndefinedBreakTarget。
+
+@96caa30e46b4
+如果 |StatementList| 存在，返回带参数 _labelSet_ 对 |StatementList| 的 ContainsUndefinedBreakTarget。
+
+@37a2909f62ca
+返回带参数 _newLabelSet_ 对 |LabelledItem| 的 ContainsUndefinedBreakTarget。
+
+@438ae821d0c0
+令 _hasUndefinedLabels_ 为带参数 _labelSet_ 对 |Block| 的 ContainsUndefinedBreakTarget。
+
+@7c71abd2d433
+返回带参数 _labelSet_ 对 |Catch| 的 ContainsUndefinedBreakTarget。
+
+@2cfca2169e6d
+返回带参数 _labelSet_ 对 |Finally| 的 ContainsUndefinedBreakTarget。
+
+@8737bc8c4fb3
+如果带参数 _labelSet_ 对 |Block| 的 ContainsUndefinedBreakTarget 是 *true*，返回 *true*。
+
+@8e84d546cb34
+如果带参数 _labelSet_ 对 |Catch| 的 ContainsUndefinedBreakTarget 是 *true*，返回 *true*。
+
+@58822891cb37
+返回带参数 _labelSet_ 对 |Block| 的 ContainsUndefinedBreakTarget。
+
+@3eb734fd8317
+令 _hasUndefinedLabels_ 为带参数 _labelSet_ 对 |ModuleItemList| 的 ContainsUndefinedBreakTarget。
+
+@7b82d4887006
+返回带参数 _labelSet_ 对 |ModuleItem| 的 ContainsUndefinedBreakTarget。
+
+@1d87c16c77bc
+返回带参数 _iterationSet_ 和 « » 对 |BlockStatement| 的 ContainsUndefinedContinueTarget。
+
+@97b92dda5a4f
+令 _newIterationSet_ 为 _iterationSet_ 与 _labelSet_ 的列表拼接。
+
+@b781ec2349df
+返回带参数 _newIterationSet_ 和 « » 对 |IterationStatement| 的 ContainsUndefinedContinueTarget。
+
+@1b0e3468308c
+令 _hasUndefinedLabels_ 为带参数 _iterationSet_ 和 « » 对 |StatementList| 的 ContainsUndefinedContinueTarget。
+
+@409939e4974a
+返回带参数 _iterationSet_ 和 « » 对 |StatementListItem| 的 ContainsUndefinedContinueTarget。
+
+@5460f3e1d63e
+令 _hasUndefinedLabels_ 为带参数 _iterationSet_ 和 « » 对第一个 |Statement| 的 ContainsUndefinedContinueTarget。
+
+@3ef2dcc3da4c
+返回带参数 _iterationSet_ 和 « » 对第二个 |Statement| 的 ContainsUndefinedContinueTarget。
+
+@726100bb4b58
+返回带参数 _iterationSet_ 和 « » 对 |Statement| 的 ContainsUndefinedContinueTarget。
+
+@6960c4762591
+如果 _iterationSet_ 包含对 |LabelIdentifier| 的 StringValue，返回 *false*。
+
+@60e6e447631c
+返回带参数 _iterationSet_ 和 « » 对 |CaseBlock| 的 ContainsUndefinedContinueTarget。
+
+@499c1acf80de
+如果带参数 _iterationSet_ 和 « » 对第一个 |CaseClauses| 的 ContainsUndefinedContinueTarget 是 *true*，返回 *true*。
+
+@6610316cff69
+如果带参数 _iterationSet_ 和 « » 对 |DefaultClause| 的 ContainsUndefinedContinueTarget 是 *true*，返回 *true*。
+
+@87d13c896b01
+返回带参数 _iterationSet_ 和 « » 对第二个 |CaseClauses| 的 ContainsUndefinedContinueTarget。
+
+@15d8f320989a
+令 _hasUndefinedLabels_ 为带参数 _iterationSet_ 和 « » 对 |CaseClauses| 的 ContainsUndefinedContinueTarget。
+
+@4dde94a421ba
+返回带参数 _iterationSet_ 和 « » 对 |CaseClause| 的 ContainsUndefinedContinueTarget。
+
+@128db1ce69e8
+如果 |StatementList| 存在，返回带参数 _iterationSet_ 和 « » 对 |StatementList| 的 ContainsUndefinedContinueTarget。
+
+@7ff66c53f744
+返回带参数 _iterationSet_ 和 _newLabelSet_ 对 |LabelledItem| 的 ContainsUndefinedContinueTarget。
+
+@3fa6b9f0f70e
+令 _hasUndefinedLabels_ 为带参数 _iterationSet_ 和 « » 对 |Block| 的 ContainsUndefinedContinueTarget。
+
+@ce69fc54566a
+返回带参数 _iterationSet_ 和 « » 对 |Catch| 的 ContainsUndefinedContinueTarget。
+
+@b65062300a89
+返回带参数 _iterationSet_ 和 « » 对 |Finally| 的 ContainsUndefinedContinueTarget。
+
+@c2416b1b6962
+如果带参数 _iterationSet_ 和 « » 对 |Block| 的 ContainsUndefinedContinueTarget 是 *true*，返回 *true*。
+
+@aaf43da4296a
+如果带参数 _iterationSet_ 和 « » 对 |Catch| 的 ContainsUndefinedContinueTarget 是 *true*，返回 *true*。
+
+@76286bce2904
+返回带参数 _iterationSet_ 和 « » 对 |Block| 的 ContainsUndefinedContinueTarget。
+
+@cd9a43f5b954
+令 _hasUndefinedLabels_ 为带参数 _iterationSet_ 和 « » 对 |ModuleItemList| 的 ContainsUndefinedContinueTarget。
+
+@4223cf46b1ac
+返回带参数 _iterationSet_ 和 « » 对 |ModuleItem| 的 ContainsUndefinedContinueTarget。
+
+@f1229610b27c
+函数名推断
+
+@aae9cd17a65e
+令 _expr_ 为被 |CoverParenthesizedExpressionAndArrowParameterList| 覆盖的 |ParenthesizedExpression|。
+
+@8e9ef6882b4c
+如果对 _expr_ 的 IsFunctionDefinition 是 *false*，返回 *false*。
+
+@d3416fb3a3d6
+返回对 _expr_ 的 HasName。
+
+@fa5e06a3e622
+返回对 _expr_ 的 IsFunctionDefinition。
+
+@d0d58ebf20bf
+它确定其参数是否是一个未绑定名称的函数定义。
+
+@6bd9e52faff5
+令 _hasName_ 为对 _expr_ 的 HasName。
+
+@33265500281f
+如果 _hasName_ 是 *true*，返回 *false*。
+
+@d8f41285f658
+返回 ? 带参数 _name_ 对 _expr_ 的 NamedEvaluation。
+
+@e28bc9a79cae
+断言：IsAnonymousFunctionDefinition(|Expression|) 是 *true*。
+
+@d300c87af996
+返回 ? 带参数 _name_ 对 |Expression| 的 NamedEvaluation。
+
+@df42f55aac1b
+返回带参数 _name_ 对 |FunctionExpression| 的 InstantiateOrdinaryFunctionExpression。
+
+@8dafa1261022
+返回带参数 _name_ 对 |GeneratorExpression| 的 InstantiateGeneratorFunctionExpression。
+
+@01f78b022634
+返回带参数 _name_ 对 |AsyncGeneratorExpression| 的 InstantiateAsyncGeneratorFunctionExpression。
+
+@68e71d1fdc87
+返回带参数 _name_ 对 |AsyncFunctionExpression| 的 InstantiateAsyncFunctionExpression。
+
+@768d4b59f12f
+返回带参数 _name_ 对 |ArrowFunction| 的 InstantiateArrowFunctionExpression。
+
+@b36e7f17b7c0
+返回带参数 _name_ 对 |AsyncArrowFunction| 的 InstantiateAsyncArrowFunctionExpression。
+
+@59591a91dd51
+令 _sourceText_ 为 |ClassExpression| 所匹配的源文本。
+
+@8dfb86d7251c
+返回 ? 带参数 *undefined*、_name_ 和 _sourceText_ 对 |ClassTail| 的 ClassDefinitionEvaluation。
+
+@33e15d008d51
+Contains
+
+@20aa07f26e5d
+本规范中下面未列出的每个文法产生式备选项，都隐含地具有如下默认的 Contains 定义：
+
+@29f6592b4fe9
+对于此解析节点的每个子节点 _child_，执行
+
+@a806f3399021
+如果 _child_ 是 _symbol_ 的实例，返回 *true*。
+
+@3f8e5733dc40
+如果 _child_ 是某个非终结符的实例，则
+
+@722e1336ff42
+令 _contained_ 为 _child_ Contains _symbol_ 的结果。
+
+@06284f9b7fd1
+如果 _contained_ 是 *true*，返回 *true*。
+
+@92e4256f6100
+依赖于子结构的静态语义规则通常不会深入函数定义内部。
+
+@a70285e6910c
+如果 _symbol_ 是 |ClassBody|，返回 *true*。
+
+@c7c761d786f9
+如果 _symbol_ 是 |ClassHeritage|，则
+
+@fd0870e201de
+如果 |ClassHeritage| 存在，返回 *true*。
+
+@f2c19f2111dc
+如果 |ClassHeritage| 存在，则
+
+@95e383c5edde
+如果 |ClassHeritage| Contains _symbol_ 是 *true*，返回 *true*。
+
+@8d54e774cf35
+返回带参数 _symbol_ 对 |ClassBody| 的 ComputedPropertyContains 的结果。
+
+@4cfa42b35ec4
+依赖于子结构的静态语义规则通常不会深入类体内部，|PropertyName| 除外。
+
+@8f1b7176a0d6
+依赖于子结构的静态语义规则通常不会深入 `static` 初始化块内部。
+
+@008e39e33911
+如果 _symbol_ 不是 |NewTarget|、|SuperProperty|、|SuperCall|、`super` 或 `this` 之一，返回 *false*。
+
+@4d59c5a11944
+如果 |ArrowParameters| Contains _symbol_ 是 *true*，返回 *true*。
+
+@a2730ca0e521
+返回 |ConciseBody| Contains _symbol_。
+
+@3fc66341aa7d
+返回 _formals_ Contains _symbol_。
+
+@258de673f48d
+返回 |AsyncConciseBody| Contains _symbol_。
+
+@df74b9eb22b3
+如果 _head_ Contains _symbol_ 是 *true*，返回 *true*。
+
+@656dbe00ea6e
+Contains 用于检测 |ArrowFunction| 或 |AsyncArrowFunction| 中对 `new.target`、`this` 和 `super` 的使用。
+
+@126405cd1885
+如果 _symbol_ 是 |MethodDefinition|，返回 *true*。
+
+@083b0b7c99ec
+返回带参数 _symbol_ 对 |MethodDefinition| 的 ComputedPropertyContains 的结果。
+
+@30ada6ff2f2b
+如果 |MemberExpression| Contains _symbol_ 是 *true*，返回 *true*。
+
+@25187e2abf56
+如果 _symbol_ 是 |ReservedWord| `super`，返回 *true*。
+
+@d71e6ba64ac0
+如果 |CallExpression| Contains _symbol_ 是 *true*，返回 *true*。
+
+@e38c18e706dd
+如果 |OptionalChain| Contains _symbol_ 是 *true*，返回 *true*。
+
+@77978da1f83b
+返回 |ComputedPropertyName| Contains _symbol_ 的结果。
+
+@e73d0826a591
+返回带参数 _symbol_ 对 |ClassElementName| 的 ComputedPropertyContains 的结果。
+
+@798f3b6703e8
+令 _inList_ 为带参数 _symbol_ 对 |ClassElementList| 的 ComputedPropertyContains。
+
+@2c9d56feff5f
+如果 _inList_ 是 *true*，返回 *true*。
+
+@f0e38ab7e49d
+返回带参数 _symbol_ 对 |ClassElement| 的 ComputedPropertyContains 的结果。
+
+@5f2cbd107037
+杂项
+
+@f401c83a9495
+这些操作在本规范的多个地方被使用。
+
+@8cf369a54c24
+返回带参数 _envRecord_ 和 _privateEnv_ 对 |FunctionDeclaration| 的 InstantiateOrdinaryFunctionDeclaration。
+
+@7d687d0f167d
+返回带参数 _envRecord_ 和 _privateEnv_ 对 |GeneratorDeclaration| 的 InstantiateGeneratorDeclaration。
+
+@2103bd5d89bd
+返回带参数 _envRecord_ 和 _privateEnv_ 对 |AsyncGeneratorDeclaration| 的 InstantiateAsyncGeneratorDeclaration。
+
+@c35af905b03a
+返回带参数 _envRecord_ 和 _privateEnv_ 对 |AsyncFunctionDeclaration| 的 InstantiateAsyncFunctionDeclaration。
+
+@7e9e16389fb0
+为 _envRecord_ 传入 *undefined* 表示应当使用 PutValue 操作来赋予初始化值。这适用于 `var` 语句以及某些非严格函数的形参列表（见 <emu-xref href="#sec-functiondeclarationinstantiation"></emu-xref>）。在这些情况下，词法绑定会被提升并在其初始化器求值之前预初始化。
+
+@7d6bc217a40b
+令 _name_ 为对 |Identifier| 的 StringValue。
+
+@912ef388cbae
+返回 ? InitializeBoundName(_name_, _value_, _envRecord_)。
+
+@cc4760b3f77b
+返回 ? InitializeBoundName(*"yield"*, _value_, _envRecord_)。
+
+@1f77b00c7823
+返回 ? InitializeBoundName(*"await"*, _value_, _envRecord_)。
+
+@e9ab122441b3
+执行 ? RequireObjectCoercible(_value_)。
+
+@225dc99fe6bd
+返回 ? 带参数 _value_ 和 _envRecord_ 对 |ObjectBindingPattern| 的 BindingInitialization。
+
+@5ee37f2b05e0
+令 _iteratorRecord_ 为 ? GetIterator(_value_, ~sync~)。
+
+@8ba9fe3ddea6
+令 _result_ 为 Completion(带参数 _iteratorRecord_ 和 _envRecord_ 对 |ArrayBindingPattern| 的 IteratorBindingInitialization)。
+
+@241e6bc4739f
+如果 _iteratorRecord_.[[Done]] 是 *false*，返回 ? IteratorClose(_iteratorRecord_, _result_)。
+
+@f3f7fef78ba4
+执行 ? 带参数 _value_ 和 _envRecord_ 对 |BindingPropertyList| 的 PropertyBindingInitialization。
+
+@6ef488d10f30
+令 _excludedNames_ 为一个新的空列表。
+
+@a01bcac2fc96
+返回 ? 带参数 _value_、_envRecord_ 和 _excludedNames_ 对 |BindingRestProperty| 的 RestBindingInitialization。
+
+@94c26c6474aa
+令 _excludedNames_ 为 ? 带参数 _value_ 和 _envRecord_ 对 |BindingPropertyList| 的 PropertyBindingInitialization。
+
+@a545043a8b75
+如果 _envRecord_ 不是 *undefined*，则
+
+@23498d408166
+执行 ! _envRecord_.InitializeBinding(_name_, _value_)。
+
+@f96c7cd0dfa7
+令 _lhs_ 为 ? ResolveBinding(_name_)。
+
+@9008d2554f61
+返回 ? PutValue(_lhs_, _value_)。
+
+@def8da1010ae
+当为 _envRecord_ 传入 *undefined* 时，表示应当使用 PutValue 操作来赋予初始化值。这适用于非严格函数的形参列表。在这种情况下，形参绑定会被预初始化，以处理可能存在多个同名参数的情况。
+
+@1b41b9e2cc56
+返回 ? 带参数 _iteratorRecord_ 对 |Elision| 的 IteratorDestructuringAssignmentEvaluation。
+
+@7c2565eead06
+如果 |Elision| 存在，则
+
+@48c80eb0d3b2
+执行 ? 带参数 _iteratorRecord_ 对 |Elision| 的 IteratorDestructuringAssignmentEvaluation。
+
+@b1a3903b1c83
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |BindingRestElement| 的 IteratorBindingInitialization。
+
+@369181db3ed0
+执行 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |BindingElementList| 的 IteratorBindingInitialization。
+
+@e3906e9bb92b
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |BindingElisionElement| 的 IteratorBindingInitialization。
+
+@5e44449508db
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |BindingElement| 的 IteratorBindingInitialization。
+
+@cfe6a1ed17c4
+令 _name_ 为对 |BindingIdentifier| 的 StringValue。
+
+@5efef39db155
+令 _lhs_ 为 ? ResolveBinding(_name_, _envRecord_)。
+
+@53abd49de9b1
+令 _value_ 为 *undefined*。
+
+@7f21c567b514
+如果 _iteratorRecord_.[[Done]] 是 *false*，则
+
+@602e2fe728c1
+如果 _next_ 不是 ~done~，则
+
+@221fc9eb5b51
+将 _value_ 设为 _next_。
+
+@14e4dd440842
+如果 |Initializer| 存在且 _value_ 是 *undefined*，则
+
+@a72ec6beb4bf
+如果 IsAnonymousFunctionDefinition(|Initializer|) 是 *true*，则
+
+@b7c00571b0a1
+将 _value_ 设为 ? 带参数 _name_ 对 |Initializer| 的 NamedEvaluation。
+
+@f8e802fd5575
+令 _defaultValue_ 为 ? 对 |Initializer| 的 Evaluation。
+
+@1e278d8d39a3
+将 _value_ 设为 ? GetValue(_defaultValue_)。
+
+@aa3744ccfa0d
+如果 _envRecord_ 是 *undefined*，返回 ? PutValue(_lhs_, _value_)。
+
+@801b6d1ee112
+返回 ? InitializeReferencedBinding(_lhs_, _value_)。
+
+@a383d66768a6
+返回 ? 带参数 _value_ 和 _envRecord_ 对 |BindingPattern| 的 BindingInitialization。
+
+@fbee0b315d36
+令 _lhs_ 为 ? ResolveBinding(对 |BindingIdentifier| 的 StringValue, _envRecord_)。
+
+@3d4b5f296232
+令 _next_ 为 ~done~。
+
+@f53bab3a814c
+将 _next_ 设为 ? IteratorStepValue(_iteratorRecord_)。
+
+@5a88a99ad36d
+如果 _envRecord_ 是 *undefined*，返回 ? PutValue(_lhs_, _array_)。
+
+@b2256ae12a88
+返回 ? InitializeReferencedBinding(_lhs_, _array_)。
+
+@9a1db74e5bb6
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_n_)), _next_)。
+
+@8e6b4133f5a7
+返回 ? 带参数 _array_ 和 _envRecord_ 对 |BindingPattern| 的 BindingInitialization。
+
+@1ad3d3d9d6a9
+执行 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |FormalParameterList| 的 IteratorBindingInitialization。
+
+@504145d81cbb
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |FunctionRestParameter| 的 IteratorBindingInitialization。
+
+@5d48c0c0601d
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 |FormalParameter| 的 IteratorBindingInitialization。
+
+@7f5d54ccbd02
+断言：_iteratorRecord_.[[Done]] 是 *false*。
+
+@d6be00cea56a
+返回 ? 带参数 _value_ 和 _envRecord_ 对 |BindingIdentifier| 的 BindingInitialization。
+
+@986e715071b1
+返回 ? 带参数 _iteratorRecord_ 和 _envRecord_ 对 _formals_ 的 IteratorBindingInitialization。
+
+@3261688f4bd9
+如果 IsStrict(此 |IdentifierReference|) 是 *true* 且对 |Identifier| 的 StringValue 是 *"eval"* 或 *"arguments"*，返回 ~invalid~。
+
+@44e4ab1036f0
+返回 ~simple~。
+
+@8710555747b0
+返回对 _expr_ 的 AssignmentTargetType。
+
+@f4415a791beb
+如果宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-runtime-errors-for-function-call-assignment-targets" title></emu-xref> 且 IsStrict(此 |CallExpression|) 是 *false*，则
+
+@76bb73a1d180
+返回 ~web-compat~。
+
+@c0e49ad1a34a
+返回 ~invalid~。
+
+@fc45dba2aba6
+返回对 |IdentifierReference| 的 StringValue。
+
+@8fe866a4bd3a
+返回对 |PropertyName| 的 PropName。
+
+@718470ef3bff
+返回对 |IdentifierName| 的 StringValue。
+
+@74ca5f9bde73
+返回对 |StringLiteral| 的 SV。
+
+@2052f047856f
+令 _number_ 为对 |NumericLiteral| 的 NumericValue。
+
+@b8d67243ad23
+返回 ! ToString(_number_)。
+
+@1c39fc27f844
+返回对 |ClassElementName| 的 PropName。
+
+@d047ad0702ad
+如果对派生 |StatementList| 的 ContainsUsing 是 *true*，返回 *true*。
+
+@04c6d678f6b0
+如果对 |StatementListItem| 的 ContainsUsing 是 *true*，返回 *true*。
+
+@6071576411b5
+如果对 |Declaration| 的 IsUsingDeclaration 是 *true*，返回 *true*。
+
+@f411b8587dbe
+如果对 |Declaration| 的 IsAwaitUsingDeclaration 是 *true*，返回 *true*。
