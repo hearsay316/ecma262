@@ -1,0 +1,1530 @@
+# ECMA-262 简体中文译文 – 第 15 条 ECMAScript 语言：函数与类（sec-ecmascript-language-functions-and-classes）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 39 个已复用单元已在第 6–14 章翻译，此处不重复。
+
+@58b60d7a0d74
+ECMAScript 语言：函数与类
+
+@0e6e5ef3a475
+各种 ECMAScript 语言元素会导致 ECMAScript 函数对象的创建（<emu-xref href="#sec-ecmascript-function-objects"></emu-xref>）。对这类函数的求值从执行其 [[Call]] 内部方法开始（<emu-xref href="#sec-ecmascript-function-objects-call-thisargument-argumentslist"></emu-xref>）。
+
+@9b154a08bf88
+形参列表
+
+@7af573b8ad99
+如果对 |FormalParameters| 的 BoundNames 包含任何重复元素，则是语法错误（Syntax Error）。
+
+@fc40a7e1ca39
+如果对 |FormalParameterList| 的 IsSimpleParameterList 为 *false*，且对 |FormalParameterList| 的 BoundNames 包含任何重复元素，则是语法错误（Syntax Error）。
+
+@029a85efcf35
+只有在函数具有简单形参列表且未在严格模式代码中定义时，才允许在 |FormalParameterList| 中多次出现相同的 |BindingIdentifier|。
+
+@5a53c82fa988
+返回对 |BindingPropertyList| 的 ContainsExpression。
+
+@21acf3e0e429
+返回对 |BindingRestElement| 的 ContainsExpression。
+
+@4c4add948834
+返回对 |BindingElementList| 的 ContainsExpression。
+
+@ab9e926ea38d
+令 _has_ 为对 |BindingElementList| 的 ContainsExpression。
+
+@67605b115dbc
+如果 _has_ 为 *true*，返回 *true*。
+
+@5fef8fd7d8e4
+令 _has_ 为对 |BindingPropertyList| 的 ContainsExpression。
+
+@6e84ccdc43a2
+返回对 |BindingProperty| 的 ContainsExpression。
+
+@abf23b8b96b5
+返回对 |BindingElisionElement| 的 ContainsExpression。
+
+@ee8d454fea6e
+返回对 |BindingElement| 的 ContainsExpression。
+
+@85a0293f3194
+令 _has_ 为对 |PropertyName| 的 IsComputedPropertyKey。
+
+@83f2c7826776
+返回对 |BindingPattern| 的 ContainsExpression。
+
+@e4fd232e8554
+如果对 |FormalParameterList| 的 ContainsExpression 为 *true*，返回 *true*。
+
+@f49c15d72c51
+返回对 |FunctionRestParameter| 的 ContainsExpression。
+
+@ba0d13c9bab5
+返回对 |FormalParameter| 的 ContainsExpression。
+
+@4e3a08554c1f
+返回对 _formals_ 的 ContainsExpression。
+
+@b91112e4b90d
+如果对 |FormalParameterList| 的 IsSimpleParameterList 为 *false*，返回 *false*。
+
+@12f2a73e268b
+返回对 |FormalParameter| 的 IsSimpleParameterList。
+
+@0cef4d9bfea4
+返回对 |BindingElement| 的 IsSimpleParameterList。
+
+@fa1f4ac61b70
+返回对 _formals_ 的 IsSimpleParameterList。
+
+@7a38d4a78828
+返回对 _head_ 的 IsSimpleParameterList。
+
+@192c44d6458a
+如果对 |FormalParameterList| 的 HasInitializer 为 *true*，返回 *true*。
+
+@1141807b44cf
+返回对 |FormalParameter| 的 HasInitializer。
+
+@180ba1df7ee4
+返回 0。
+
+@1046ddcdae4f
+返回对 |FormalParameterList| 的 ExpectedArgumentCount。
+
+@ef215775cf50
+对 |FormalParameterList| 的 ExpectedArgumentCount 是位于剩余形参或第一个带初始化器（Initializer）的 |FormalParameter| 左侧的 |FormalParameters| 数量。在第一个带初始化器的形参之后允许出现不带初始化器的 |FormalParameter|，但此类形参会被视为可选形参，其默认值为 *undefined*。
+
+@d1d5379ce555
+如果对 |FormalParameter| 的 HasInitializer 为 *true*，返回 0。
+
+@b7e64774cd10
+返回 1。
+
+@375f9ab976e0
+令 _count_ 为对 |FormalParameterList| 的 ExpectedArgumentCount。
+
+@d3524719de84
+如果对 |FormalParameterList| 的 HasInitializer 为 *true* 或对 |FormalParameter| 的 HasInitializer 为 *true*，返回 _count_。
+
+@47003d18ed12
+返回 _count_ + 1。
+
+@3975d6ee7b5e
+返回对 _formals_ 的 ExpectedArgumentCount。
+
+@92923ba91494
+函数定义
+
+@55db9be30513
+如果 IsStrict(|FormalParameters|) 为 *true*，则应用 <emu-grammar>UniqueFormalParameters : FormalParameters</emu-grammar> 的早期错误规则。
+
+@7076ebdf773e
+如果 |BindingIdentifier| 存在且 IsStrict(|BindingIdentifier|) 为 *true*，且对 |BindingIdentifier| 的 StringValue 为 *"eval"* 或 *"arguments"*，则是语法错误（Syntax Error）。
+
+@638179668e5d
+如果对 |FunctionBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |FormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@6a99fe5f330a
+如果对 |FormalParameters| 的 BoundNames 中的任何元素也出现在对 |FunctionBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@5ec0f9b9a18a
+如果 |FormalParameters| Contains |SuperProperty| 为 *true*，则是语法错误（Syntax Error）。
+
+@dd069695e1a1
+如果 |FunctionBody| Contains |SuperProperty| 为 *true*，则是语法错误（Syntax Error）。
+
+@2c80e00afdb6
+如果 |FormalParameters| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@f735c9df8bc1
+如果 |FunctionBody| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@c5321f558367
+对 |FunctionBody| 的 LexicallyDeclaredNames 不包含使用 var 或 function 声明绑定的标识符。
+
+@874410c09165
+如果对 |FunctionStatementList| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@528108f99e91
+如果对 |FunctionStatementList| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |FunctionStatementList| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@39f85fbc920a
+如果带参数 « » 对 |FunctionStatementList| 的 ContainsDuplicateLabels 为 *true*，则是语法错误（Syntax Error）。
+
+@b6c967c55099
+如果带参数 « » 对 |FunctionStatementList| 的 ContainsUndefinedBreakTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@bed9d30d9ab5
+如果带参数 « » 和 « » 对 |FunctionStatementList| 的 ContainsUndefinedContinueTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@e45109ab2109
+如果 |FunctionBody| 的指令序言包含 Use Strict 指令，返回 *true*。
+
+@496668497556
+执行 ? FunctionDeclarationInstantiation(_funcObj_, _argList_)。
+
+@8fa231847440
+执行 ? 对 |FunctionStatementList| 的 Evaluation。
+
+@8ff46862446d
+注：如果上一步产生了正常完成，则求值通过越过 |FunctionStatementList| 的末尾而结束。
+
+@e3feb408eba5
+令 _sourceText_ 为 |FunctionDeclaration| 所匹配的源文本。
+
+@54854534fcc2
+令 _closure_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, |FormalParameters|, |FunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@9f49daee7765
+执行 SetFunctionName(_closure_, _name_)。
+
+@115fb5d914ae
+执行 MakeConstructor(_closure_)。
+
+@a4f8d239fc0c
+返回 _closure_。
+
+@3ff0964870fd
+执行 SetFunctionName(_closure_, *"default"*)。
+
+@306bcead627f
+匿名的 |FunctionDeclaration| 只能作为 `export default` 声明的一部分出现，因此其函数代码始终是严格模式代码。
+
+@ea1034ff9033
+如果未提供 _name_，将 _name_ 设为空 String。
+
+@29fddb5d8f0e
+令 _envRecord_ 为运行中执行上下文的 LexicalEnvironment。
+
+@59dad7897332
+令 _sourceText_ 为 |FunctionExpression| 所匹配的源文本。
+
+@ebcf101cfd20
+断言：未提供 _name_。
+
+@8096668dcae7
+将 _name_ 设为对 |BindingIdentifier| 的 StringValue。
+
+@2176dc355672
+令 _outerEnv_ 为运行中执行上下文的 LexicalEnvironment。
+
+@3b2131a53b30
+令 _funcEnv_ 为 NewDeclarativeEnvironment(_outerEnv_)。
+
+@a30471cc3a55
+执行 ! _funcEnv_.CreateImmutableBinding(_name_, *false*)。
+
+@25b4b8bdd044
+令 _closure_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, |FormalParameters|, |FunctionBody|, ~non-lexical-this~, _funcEnv_, _privateEnv_)。
+
+@614f20106585
+执行 ! _funcEnv_.InitializeBinding(_name_, _closure_)。
+
+@e4572ec6d9d1
+|FunctionExpression| 中的 |BindingIdentifier| 可以从该 |FunctionExpression| 的 |FunctionBody| 内部引用，以允许函数递归调用自身。然而，与 |FunctionDeclaration| 不同，|FunctionExpression| 中的 |BindingIdentifier| 不能从包围该 |FunctionExpression| 的作用域中引用，也不会影响该作用域。
+
+@e33a892bce36
+<emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics" title></emu-xref> 在 FunctionDeclarationInstantiation 的第 <emu-xref href="#step-functiondeclarationinstantiation-alt-funcdecl-eval"></emu-xref> 步、GlobalDeclarationInstantiation 的第 <emu-xref href="#step-globaldeclarationinstantiation-alt-funcdecl-eval"></emu-xref> 步以及 EvalDeclarationInstantiation 的第 <emu-xref href="#step-evaldeclarationinstantiation-alt-funcdecl-eval"></emu-xref> 步提供了替代语义。
+
+@6b44054632f3
+返回对 |FunctionExpression| 的 InstantiateOrdinaryFunctionExpression。
+
+@bcdfa7ef3dd3
+每个使用 |FunctionDeclaration| 或 |FunctionExpression| 定义的函数都会自动创建一个 *"prototype"* 属性，以支持该函数被用作构造函数的可能性。
+
+@44188b1e6fe0
+令 _result_ 为 Completion(对 |StatementList| 的 Evaluation)。
+
+@b4684d16b42d
+令 _env_ 为运行中执行上下文的 LexicalEnvironment。
+
+@79a0b8f7a999
+断言：_env_ 是一个声明式环境记录。
+
+@d05d685a621d
+返回 ? DisposeResources(_env_.[[DisposableResourceStack]], _result_)。
+
+@ca80b7fd4017
+箭头函数定义
+
+@1dbca2ba356a
+当处理产生式<br> <emu-grammar>ArrowParameters[Yield, Await] : CoverParenthesizedExpressionAndArrowParameterList[?Yield, ?Await]</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverParenthesizedExpressionAndArrowParameterList| 的解释：
+
+@f8e4bac4b739
+如果 |ArrowParameters| Contains |YieldExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@9822c0afe961
+如果 |ArrowParameters| Contains |AwaitExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@701ab4e670a4
+如果对 |ConciseBody| 的 ConciseBodyContainsUseStrict 为 *true* 且对 |ArrowParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@e0698edd0004
+如果对 |ArrowParameters| 的 BoundNames 中的任何元素也出现在对 |ConciseBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@a75e11860dda
+|CoverParenthesizedExpressionAndArrowParameterList| 必须覆盖一个 |ArrowFormalParameters|。
+
+@b2747a9875e1
+返回对 |FunctionBody| 的 FunctionBodyContainsUseStrict。
+
+@9a843a0f7be9
+返回 ? 对 |ExpressionBody| 的 Evaluation。
+
+@7720288517a4
+令 _sourceText_ 为 |ArrowFunction| 所匹配的源文本。
+
+@a371897029dc
+令 _closure_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, |ArrowParameters|, |ConciseBody|, ~lexical-this~, _envRecord_, _privateEnv_)。
+
+@5267210c06e5
+|ArrowFunction| 不为 `arguments`、`super`、`this` 或 `new.target` 定义局部绑定。|ArrowFunction| 内对 `arguments`、`super`、`this` 或 `new.target` 的任何引用都必须解析为词法外围环境中的绑定。这通常是直接外围函数的函数环境。尽管 |ArrowFunction| 可能包含对 `super` 的引用，但在第 <emu-xref href="#step-arrowfunction-evaluation-functioncreate"></emu-xref> 步创建的函数对象并不会通过执行 MakeMethod 而变成方法。引用 `super` 的 |ArrowFunction| 始终包含在非 |ArrowFunction| 之中，并且实现 `super` 所需的状态可通过该 |ArrowFunction| 的函数对象所捕获的 _envRecord_ 访问。
+
+@481117fe29de
+返回对 |ArrowFunction| 的 InstantiateArrowFunctionExpression。
+
+@5872805d342c
+令 _exprRef_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@1c8d5a3f7b52
+方法定义
+
+@cff952bd5e19
+如果对 |FunctionBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |UniqueFormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@6b54674f5c78
+如果对 |UniqueFormalParameters| 的 BoundNames 中的任何元素也出现在对 |FunctionBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@885e49bd11e3
+如果对 |PropertySetParameterList| 的 BoundNames 包含任何重复元素，则是语法错误（Syntax Error）。
+
+@eb780c5d3872
+如果对 |FunctionBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |PropertySetParameterList| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@7d06cd2a05e0
+如果对 |PropertySetParameterList| 的 BoundNames 中的任何元素也出现在对 |FunctionBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@07c42b9a5faa
+如果 |UniqueFormalParameters| Contains |SuperCall| 为 *true*，返回 *true*。
+
+@86048d2693ca
+返回 |FunctionBody| Contains |SuperCall|。
+
+@c226c7ef402f
+如果 |PropertySetParameterList| Contains |SuperCall| 为 *true*，返回 *true*。
+
+@3db8cea86ddb
+返回 |GeneratorBody| Contains |SuperCall|。
+
+@20273660c672
+返回 |AsyncGeneratorBody| Contains |SuperCall|。
+
+@2dc165633cda
+返回 |AsyncFunctionBody| Contains |SuperCall|。
+
+@10a449fe66b5
+令 _propertyKey_ 为 ? 对 |ClassElementName| 的 Evaluation。
+
+@31ab78b149cb
+如果未提供 _proto_，将 _proto_ 设为 %Function.prototype%。
+
+@499fc74272a7
+令 _sourceText_ 为 |MethodDefinition| 所匹配的源文本。
+
+@2fd1a2e6a7eb
+令 _closure_ 为 OrdinaryFunctionCreate(_proto_, _sourceText_, |UniqueFormalParameters|, |FunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@fecec286162d
+执行 MakeMethod(_closure_, _obj_)。
+
+@52e6c0f9ab53
+返回 Record { [[Key]]: _propertyKey_, [[Closure]]: _closure_ }。
+
+@d6ec89d37f92
+令 _methodDef_ 为 ? 带参数 _obj_ 对 |MethodDefinition| 的 DefineMethod。
+
+@709a8493e9e8
+执行 SetFunctionName(_methodDef_.[[Closure]], _methodDef_.[[Key]])。
+
+@f57ea1d776ab
+返回 ? DefineMethodProperty(_obj_, _methodDef_.[[Key]], _methodDef_.[[Closure]], _enumerable_)。
+
+@a6446911a5e7
+令 _formalParamList_ 为产生式 <emu-grammar>FormalParameters : [empty]</emu-grammar> 的一个实例。
+
+@21b70ddae7bd
+令 _closure_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, _formalParamList_, |FunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@f6b8cd0efb13
+执行 SetFunctionName(_closure_, _propertyKey_, *"get"*)。
+
+@b478faa736f8
+如果 _propertyKey_ 是私有名称，则
+
+@4c22fc2979b9
+返回 PrivateElement { [[Key]]: _propertyKey_, [[Kind]]: ~accessor~, [[Getter]]: _closure_, [[Setter]]: *undefined* }。
+
+@cfe404a59f1b
+令 _propertyDesc_ 为 PropertyDescriptor { [[Getter]]: _closure_, [[Enumerable]]: _enumerable_, [[Configurable]]: *true* }。
+
+@3f7e09ee2f13
+执行 ? DefinePropertyOrThrow(_obj_, _propertyKey_, _propertyDesc_)。
+
+@e46809928a48
+令 _closure_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, |PropertySetParameterList|, |FunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@52a1f7cd4cc7
+执行 SetFunctionName(_closure_, _propertyKey_, *"set"*)。
+
+@dd18d68b71ed
+返回 PrivateElement { [[Key]]: _propertyKey_, [[Kind]]: ~accessor~, [[Getter]]: *undefined*, [[Setter]]: _closure_ }。
+
+@d237b413308f
+令 _propertyDesc_ 为 PropertyDescriptor { [[Setter]]: _closure_, [[Enumerable]]: _enumerable_, [[Configurable]]: *true* }。
+
+@601c275dc8e2
+令 _sourceText_ 为 |GeneratorMethod| 所匹配的源文本。
+
+@94462e75339d
+令 _closure_ 为 OrdinaryFunctionCreate(%GeneratorFunction.prototype%, _sourceText_, |UniqueFormalParameters|, |GeneratorBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@2d1091a568dd
+执行 SetFunctionName(_closure_, _propertyKey_)。
+
+@8f82edfca5ef
+令 _proto_ 为 OrdinaryObjectCreate(%GeneratorPrototype%)。
+
+@509bc3cedf35
+执行 ! DefinePropertyOrThrow(_closure_, *"prototype"*, PropertyDescriptor { [[Value]]: _proto_, [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@27933447f5d5
+返回 ? DefineMethodProperty(_obj_, _propertyKey_, _closure_, _enumerable_)。
+
+@5120786f16c0
+令 _sourceText_ 为 |AsyncGeneratorMethod| 所匹配的源文本。
+
+@2e8b512241f9
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncGeneratorFunction.prototype%, _sourceText_, |UniqueFormalParameters|, |AsyncGeneratorBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@af2477753123
+令 _proto_ 为 OrdinaryObjectCreate(%AsyncGeneratorPrototype%)。
+
+@311ec51ffe45
+令 _sourceText_ 为 |AsyncMethod| 所匹配的源文本。
+
+@387d7f9705e6
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncFunction.prototype%, _sourceText_, |UniqueFormalParameters|, |AsyncFunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@588cf7682386
+生成器函数定义
+
+@9c8a6aecca25
+紧跟在 `yield` 之后的语法上下文需要使用 |InputElementRegExpOrTemplateTail| 词法目标。
+
+@10dc21503426
+|YieldExpression| 不能用在生成器函数的 |FormalParameters| 中，因为属于 |FormalParameters| 一部分的任何表达式都是在所得生成器进入可恢复状态之前求值的。
+
+@ad52e0bcb6eb
+与生成器相关的抽象操作定义在 <emu-xref href="#sec-generator-abstract-operations"></emu-xref> 中。
+
+@2cfcbda9cc3c
+如果对 |GeneratorMethod| 的 HasDirectSuper 为 *true*，则是语法错误（Syntax Error）。
+
+@32f9f9cc2172
+如果 |UniqueFormalParameters| Contains |YieldExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@aa53ec483de1
+如果对 |GeneratorBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |UniqueFormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@5d5db9070f56
+如果对 |UniqueFormalParameters| 的 BoundNames 中的任何元素也出现在对 |GeneratorBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@4b675ca9fae4
+如果对 |GeneratorBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |FormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@d9d2f84d048b
+如果对 |FormalParameters| 的 BoundNames 中的任何元素也出现在对 |GeneratorBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@460a419a5050
+如果 |FormalParameters| Contains |YieldExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@cb0430e46387
+如果 |GeneratorBody| Contains |SuperProperty| 为 *true*，则是语法错误（Syntax Error）。
+
+@e0d2326e6836
+如果 |GeneratorBody| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@5208092d91e6
+令 _gen_ 为 ? OrdinaryCreateFromConstructor(_funcObj_, *"%GeneratorPrototype%"*, « [[GeneratorState]], [[GeneratorContext]], [[GeneratorBrand]] »)。
+
+@35f2f973aaba
+将 _gen_.[[GeneratorBrand]] 设为 ~empty~。
+
+@5289e0c2605a
+将 _gen_.[[GeneratorState]] 设为 ~suspended-start~。
+
+@d98dc11cee14
+执行 GeneratorStart(_gen_, |FunctionBody|)。
+
+@376520e5c6d0
+返回 ReturnCompletion(_gen_)。
+
+@5d77c4816b46
+令 _sourceText_ 为 |GeneratorDeclaration| 所匹配的源文本。
+
+@9d35d48bd5bd
+令 _closure_ 为 OrdinaryFunctionCreate(%GeneratorFunction.prototype%, _sourceText_, |FormalParameters|, |GeneratorBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@9edb9f1948ce
+匿名的 |GeneratorDeclaration| 只能作为 `export default` 声明的一部分出现，因此其函数代码始终是严格模式代码。
+
+@a5ccf36eddb7
+令 _sourceText_ 为 |GeneratorExpression| 所匹配的源文本。
+
+@c78a9dfac2cf
+令 _closure_ 为 OrdinaryFunctionCreate(%GeneratorFunction.prototype%, _sourceText_, |FormalParameters|, |GeneratorBody|, ~non-lexical-this~, _funcEnv_, _privateEnv_)。
+
+@e74c7e041a45
+|GeneratorExpression| 中的 |BindingIdentifier| 可以从该 |GeneratorExpression| 的 |FunctionBody| 内部引用，以允许生成器代码递归调用自身。然而，与 |GeneratorDeclaration| 不同，|GeneratorExpression| 中的 |BindingIdentifier| 不能从包围该 |GeneratorExpression| 的作用域中引用，也不会影响该作用域。
+
+@9e8a872c2b7c
+返回对 |GeneratorExpression| 的 InstantiateGeneratorFunctionExpression。
+
+@bc61837ece3c
+返回 ? Yield(*undefined*)。
+
+@36807f54cbd0
+令 _value_ 为 ? GetValue(_exprRef_)。
+
+@72cb29e62d73
+返回 ? Yield(_value_)。
+
+@87f71859654d
+令 _genKind_ 为 GetGeneratorKind()。
+
+@a3bb14af2768
+断言：_genKind_ 是 ~sync~ 或 ~async~。
+
+@9b38cc043383
+令 _iteratorRecord_ 为 ? GetIterator(_value_, _genKind_)。
+
+@fea3e1b2e303
+令 _received_ 为 NormalCompletion(*undefined*)。
+
+@b6de624e519f
+如果 _received_ 是正常完成，则
+
+@0b6e070eee81
+令 _innerResult_ 为 ? Call(_iteratorRecord_.[[NextMethod]], _iteratorRecord_.[[Iterator]], « _received_.[[Value]] »)。
+
+@cf1d8abab495
+如果 _genKind_ 为 ~async~，将 _innerResult_ 设为 ? Await(_innerResult_)。
+
+@b112428886bf
+如果 _innerResult_ 不是 Object，抛出一个 *TypeError* 异常。
+
+@143525bf7198
+令 _done_ 为 ? IteratorComplete(_innerResult_)。
+
+@fdcf94c14aac
+返回 ? IteratorValue(_innerResult_)。
+
+@42a9f047a00f
+如果 _genKind_ 为 ~async~，将 _received_ 设为 Completion(AsyncGeneratorYield(? IteratorValue(_innerResult_)))。
+
+@b02d3acdd344
+否则，将 _received_ 设为 Completion(GeneratorYield(_innerResult_))。
+
+@8c9b3f7232c5
+否则，如果 _received_ 是抛出完成，则
+
+@01dbeea4b9d2
+令 _throw_ 为 ? GetMethod(_iterator_, *"throw"*)。
+
+@2f3d0d86f9d8
+如果 _throw_ 不是 *undefined*，则
+
+@1af37d0a7323
+令 _innerResult_ 为 ? Call(_throw_, _iterator_, « _received_.[[Value]] »)。
+
+@81a5e0702690
+注：来自内部迭代器 `throw` 方法的异常会被传播。来自内部 `throw` 方法的正常完成会按类似于内部 `next` 的方式处理。
+
+@7e22a70b20db
+注：如果 _iterator_ 没有 `throw` 方法，此次抛出将终止 `yield*` 循环。但首先我们需要给 _iterator_ 一个清理的机会。
+
+@f58a3625753f
+令 _closeCompletion_ 为 NormalCompletion(~empty~)。
+
+@2b42528583f9
+如果 _genKind_ 为 ~async~，执行 ? AsyncIteratorClose(_iteratorRecord_, _closeCompletion_)。
+
+@2c17a7fe1217
+否则，执行 ? IteratorClose(_iteratorRecord_, _closeCompletion_)。
+
+@4112eb05c6ba
+注：下一步抛出一个 *TypeError*，以表明发生了 `yield*` 协议违例：_iterator_ 没有 `throw` 方法。
+
+@126268269360
+断言：_received_ 是返回完成。
+
+@f88f1eb17eb4
+令 _return_ 为 ? GetMethod(_iterator_, *"return"*)。
+
+@5a9562ef7517
+如果 _return_ 为 *undefined*，则
+
+@1a37f366f899
+令 _receivedValue_ 为 _received_.[[Value]]。
+
+@ec9fe427a4da
+如果 _genKind_ 为 ~async~，则
+
+@ec3a2cb73969
+将 _receivedValue_ 设为 ? Await(_receivedValue_)。
+
+@339950605cb0
+返回 ReturnCompletion(_receivedValue_)。
+
+@2673ca8bda75
+令 _innerReturnResult_ 为 ? Call(_return_, _iterator_, « _received_.[[Value]] »)。
+
+@750f5ddd1bc7
+如果 _genKind_ 为 ~async~，将 _innerReturnResult_ 设为 ? Await(_innerReturnResult_)。
+
+@2a497f3a4be3
+如果 _innerReturnResult_ 不是 Object，抛出一个 *TypeError* 异常。
+
+@4bbed6bdf5aa
+令 _done_ 为 ? IteratorComplete(_innerReturnResult_)。
+
+@02c983483a09
+令 _returnedValue_ 为 ? IteratorValue(_innerReturnResult_)。
+
+@e8fe50ff646e
+返回 ReturnCompletion(_returnedValue_)。
+
+@5d784528389b
+如果 _genKind_ 为 ~async~，将 _received_ 设为 Completion(AsyncGeneratorYield(? IteratorValue(_innerReturnResult_)))。
+
+@d8b43ba49e76
+否则，将 _received_ 设为 Completion(GeneratorYield(_innerReturnResult_))。
+
+@07688a1f3d12
+异步生成器函数定义
+
+@8ddfe34b34d8
+|YieldExpression| 和 |AwaitExpression| 不能用在异步生成器函数的 |FormalParameters| 中，因为属于 |FormalParameters| 一部分的任何表达式都是在所得 AsyncGenerator 进入可恢复状态之前求值的。
+
+@f2cd90ced073
+与 AsyncGenerator 相关的抽象操作定义在 <emu-xref href="#sec-asyncgenerator-abstract-operations"></emu-xref> 中。
+
+@4f3451d09d6c
+如果对 |AsyncGeneratorMethod| 的 HasDirectSuper 为 *true*，则是语法错误（Syntax Error）。
+
+@beaadda12a5c
+如果 |UniqueFormalParameters| Contains |AwaitExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@a4504b58d010
+如果对 |AsyncGeneratorBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |UniqueFormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@cc947a041536
+如果对 |UniqueFormalParameters| 的 BoundNames 中的任何元素也出现在对 |AsyncGeneratorBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@a0a22571e6d8
+如果对 |AsyncGeneratorBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |FormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@a200eaa86c67
+如果对 |FormalParameters| 的 BoundNames 中的任何元素也出现在对 |AsyncGeneratorBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@75407ee1f4c1
+如果 |FormalParameters| Contains |AwaitExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@a2631891169f
+如果 |AsyncGeneratorBody| Contains |SuperProperty| 为 *true*，则是语法错误（Syntax Error）。
+
+@07b9fa20f3e1
+如果 |AsyncGeneratorBody| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@ebf7cb59061a
+令 _gen_ 为 ? OrdinaryCreateFromConstructor(_funcObj_, *"%AsyncGeneratorPrototype%"*, « [[AsyncGeneratorState]], [[AsyncGeneratorContext]], [[AsyncGeneratorQueue]], [[GeneratorBrand]] »)。
+
+@9297a9a96a24
+将 _gen_.[[AsyncGeneratorState]] 设为 ~suspended-start~。
+
+@ad243155ff3e
+执行 AsyncGeneratorStart(_gen_, |FunctionBody|)。
+
+@45abea443b0d
+令 _sourceText_ 为 |AsyncGeneratorDeclaration| 所匹配的源文本。
+
+@3314507be11d
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncGeneratorFunction.prototype%, _sourceText_, |FormalParameters|, |AsyncGeneratorBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@8185148281dc
+匿名的 |AsyncGeneratorDeclaration| 只能作为 `export default` 声明的一部分出现。
+
+@13fe5890883e
+令 _sourceText_ 为 |AsyncGeneratorExpression| 所匹配的源文本。
+
+@43a515aef88a
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncGeneratorFunction.prototype%, _sourceText_, |FormalParameters|, |AsyncGeneratorBody|, ~non-lexical-this~, _funcEnv_, _privateEnv_)。
+
+@a59768c6ac38
+|AsyncGeneratorExpression| 中的 |BindingIdentifier| 可以从该 |AsyncGeneratorExpression| 的 |AsyncGeneratorBody| 内部引用，以允许生成器代码递归调用自身。然而，与 |AsyncGeneratorDeclaration| 不同，|AsyncGeneratorExpression| 中的 |BindingIdentifier| 不能从包围该 |AsyncGeneratorExpression| 的作用域中引用，也不会影响该作用域。
+
+@d8074dd46497
+返回对 |AsyncGeneratorExpression| 的 InstantiateAsyncGeneratorFunctionExpression。
+
+@8fd27be6757f
+类定义
+
+@dbc8a5c8f456
+类定义始终是严格模式代码。
+
+@4d854870e7f2
+如果 |ClassHeritage| 不存在且以下算法返回 *true*，则是语法错误（Syntax Error）：
+
+@26c3a3b1b10c
+令 _ctor_ 为对 |ClassBody| 的 ConstructorMethod。
+
+@8f616eb09d20
+如果 _ctor_ 为 ~empty~，返回 *false*。
+
+@902bd048a974
+返回对 _ctor_ 的 HasDirectSuper。
+
+@f69de3308e50
+如果对 |ClassElementList| 的 PrototypePropertyNameList 包含不止一个 *"constructor"*，则是语法错误（Syntax Error）。
+
+@e417eed5b284
+如果对 |ClassElementList| 的 PrivateBoundIdentifiers 包含任何重复条目，除非该名称恰好用于一个 getter 和一个 setter 而未出现在其他条目中，且该 getter 和 setter 要么都是静态的要么都是非静态的，否则是语法错误（Syntax Error）。
+
+@ee3feb76d7e7
+如果对 |MethodDefinition| 的 PropName 不是 *"constructor"* 且对 |MethodDefinition| 的 HasDirectSuper 为 *true*，则是语法错误（Syntax Error）。
+
+@9e8ab06027e0
+如果对 |MethodDefinition| 的 PropName 是 *"constructor"* 且对 |MethodDefinition| 的 SpecialMethod 为 *true*，则是语法错误（Syntax Error）。
+
+@f1ced376e386
+如果对 |MethodDefinition| 的 PropName 是 *"prototype"*，则是语法错误（Syntax Error）。
+
+@714a621f34e8
+如果对 |FieldDefinition| 的 PropName 是 *"constructor"*，则是语法错误（Syntax Error）。
+
+@8ddfad5bf688
+如果对 |FieldDefinition| 的 PropName 是 *"prototype"* 或 *"constructor"*，则是语法错误（Syntax Error）。
+
+@93983eab6a51
+如果 |Initializer| 存在且对 |Initializer| 的 ContainsArguments 为 *true*，则是语法错误（Syntax Error）。
+
+@2a21d9ed16f4
+如果 |Initializer| 存在且 |Initializer| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@fe2a421f927a
+如果对 |PrivateIdentifier| 的 StringValue 是 *"#constructor"*，则是语法错误（Syntax Error）。
+
+@704b359edb6b
+如果对 |ClassStaticBlockStatementList| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@52b1700062bf
+如果对 |ClassStaticBlockStatementList| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |ClassStaticBlockStatementList| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@92dec16da694
+如果带参数 « » 对 |ClassStaticBlockStatementList| 的 ContainsDuplicateLabels 为 *true*，则是语法错误（Syntax Error）。
+
+@3801d9ac7011
+如果带参数 « » 对 |ClassStaticBlockStatementList| 的 ContainsUndefinedBreakTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@a99ad8359f24
+如果带参数 « » 和 « » 对 |ClassStaticBlockStatementList| 的 ContainsUndefinedContinueTarget 为 *true*，则是语法错误（Syntax Error）。
+
+@10def565094d
+如果对 |ClassStaticBlockStatementList| 的 ContainsArguments 为 *true*，则是语法错误（Syntax Error）。
+
+@f4889d643591
+如果 |ClassStaticBlockStatementList| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@6fb4431fe14a
+如果 |ClassStaticBlockStatementList| Contains `await` 为 *true*，则是语法错误（Syntax Error）。
+
+@42da8025c4ee
+如果对 |MethodDefinition| 的 PropName 是 *"constructor"*，返回 ~constructor-method~。
+
+@411a3fc1bfd6
+返回 ~non-constructor-method~。
+
+@595a379d2c90
+如果对 |ClassElement| 的 ClassElementKind 为 ~constructor-method~，返回 |ClassElement|。
+
+@0ddda8738774
+令 _head_ 为对 |ClassElementList| 的 ConstructorMethod。
+
+@96456bb9c0c4
+如果 _head_ 不是 ~empty~，返回 _head_。
+
+@036fa50422eb
+早期错误规则确保最多只有一个名为 *"constructor"* 的方法定义，且它不是访问器属性或生成器定义。
+
+@398bbe263485
+如果对 |ClassElement| 的 ClassElementKind 为 ~non-constructor-method~，则
+
+@b2a86f50c023
+返回 « |ClassElement| »。
+
+@e14969b3da3d
+令 _list_ 为对 |ClassElementList| 的 NonConstructorElements。
+
+@b73c6048273b
+将 |ClassElement| 追加到 _list_。
+
+@af57097eb4a2
+令 _propertyName_ 为对 |ClassElement| 的 PropName。
+
+@1ac0917962b2
+如果对 |ClassElement| 的 IsStatic 为 *true*，返回一个新的空列表。
+
+@41b294177ccd
+令 _list_ 为对 |ClassElementList| 的 PrototypePropertyNameList。
+
+@11424f095e16
+如果对 |ClassElement| 的 IsStatic 为 *true*，返回 _list_。
+
+@99c49b4be82f
+本规范中未在下文列出的每个文法产生式分支都隐式具有以下 AllPrivateIdentifiersValid 的默认定义：
+
+@1b70cdfec758
+如果带参数 _names_ 对 _child_ 的 AllPrivateIdentifiersValid 为 *false*，返回 *false*。
+
+@a65564791472
+如果 _names_ 包含对 |PrivateIdentifier| 的 StringValue，则
+
+@5826a640a03b
+返回带参数 _names_ 对 |MemberExpression| 的 AllPrivateIdentifiersValid。
+
+@2216b8e2273c
+返回带参数 _names_ 对 |CallExpression| 的 AllPrivateIdentifiersValid。
+
+@6b9ca77565e5
+如果 _names_ 包含对 |PrivateIdentifier| 的 StringValue，返回 *true*。
+
+@34d810aad48c
+返回带参数 _names_ 对 |OptionalChain| 的 AllPrivateIdentifiersValid。
+
+@a0fa29edec6e
+令 _newNames_ 为 _names_ 与对 |ClassBody| 的 PrivateBoundIdentifiers 的列表拼接。
+
+@87267cfccea4
+返回带参数 _newNames_ 对 |ClassElementList| 的 AllPrivateIdentifiersValid。
+
+@89b177ad8047
+返回带参数 _names_ 对 |ShiftExpression| 的 AllPrivateIdentifiersValid。
+
+@53e3419cb2a2
+返回对 |ClassElementName| 的 PrivateBoundIdentifiers。
+
+@77d3c5b960a5
+返回一个仅包含对 |PrivateIdentifier| 的 StringValue 作为唯一元素的列表。
+
+@144067e12ba2
+令 _names1_ 为对 |ClassElementList| 的 PrivateBoundIdentifiers。
+
+@566c1afc0c2e
+令 _names2_ 为对 |ClassElement| 的 PrivateBoundIdentifiers。
+
+@767008eaced8
+本规范中未在下文列出的每个文法产生式分支都隐式具有以下 ContainsArguments 的默认定义：
+
+@73edaef50168
+如果对 _child_ 的 ContainsArguments 为 *true*，返回 *true*。
+
+@b886015c9994
+如果对 |Identifier| 的 StringValue 是 *"arguments"*，返回 *true*。
+
+@23643fbf8e1a
+返回对 |ClassElementName| 的 ContainsArguments。
+
+@16078de9e92b
+令 _name_ 为 ? 对 |ClassElementName| 的 Evaluation。
+
+@a54d6d736b8b
+如果 |Initializer| 存在，则
+
+@f2f888a82e20
+令 _sourceText_ 为空 Unicode 码点序列。
+
+@24a9c68f221a
+令 _initializer_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, _formalParamList_, |Initializer|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@94bb4036d1dc
+执行 MakeMethod(_initializer_, _homeObj_)。
+
+@1f006eed6569
+将 _initializer_.[[ClassFieldInitializerName]] 设为 _name_。
+
+@92dfc232a5c3
+令 _initializer_ 为 ~empty~。
+
+@28ab27840243
+返回 ClassFieldDefinition Record { [[Name]]: _name_, [[Initializer]]: _initializer_ }。
+
+@8e7015e7ba29
+为 _initializer_ 创建的函数永远不会直接暴露给 ECMAScript 代码访问。
+
+@36f13625de45
+令 _lexicalEnv_ 为运行中执行上下文的 LexicalEnvironment。
+
+@7fa5be9076b8
+令 _formalParams_ 为产生式 <emu-grammar>FormalParameters : [empty]</emu-grammar> 的一个实例。
+
+@a6b577db2460
+令 _bodyFunc_ 为 OrdinaryFunctionCreate(%Function.prototype%, _sourceText_, _formalParams_, |ClassStaticBlockBody|, ~non-lexical-this~, _lexicalEnv_, _privateEnv_)。
+
+@84348214fd97
+执行 MakeMethod(_bodyFunc_, _homeObj_)。
+
+@f9ecc02627a8
+返回 ClassStaticBlockDefinition Record { [[BodyFunction]]: _bodyFunc_ }。
+
+@71743c49dba3
+函数 _bodyFunc_ 永远不会直接暴露给 ECMAScript 代码访问。
+
+@0cf403dc8806
+断言：_funcObj_ 是由 ClassStaticBlockDefinitionEvaluation 第 <emu-xref href="#step-synthetic-class-static-block-fn"></emu-xref> 步创建的合成函数。
+
+@dd6f18068832
+执行 ! FunctionDeclarationInstantiation(_funcObj_, « »)。
+
+@0f3aaa2e220b
+令 _result_ 为 Completion(对 |ClassStaticBlockStatementList| 的 Evaluation)。
+
+@3f39e8db28c5
+断言：_envRecord_ 是一个声明式环境记录。
+
+@c37e1c2259b5
+执行 ? DisposeResources(_envRecord_.[[DisposableResourceStack]], _result_)。
+
+@a2fbeb69a369
+返回 ? 带参数 _obj_ 对 |FieldDefinition| 的 ClassFieldDefinitionEvaluation。
+
+@b5f29565a7b8
+返回 ? 带参数 _obj_ 和 *false* 对 |MethodDefinition| 的 MethodDefinitionEvaluation。
+
+@f96e63b68ac0
+返回带参数 _obj_ 对 |ClassStaticBlock| 的 ClassStaticBlockDefinitionEvaluation。
+
+@98afbee223e5
+为便于规范说明，私有方法和私有访问器与私有字段一同包含在类实例的 [[PrivateElements]] 内部槽中。然而，对于给定的类，任何给定对象要么拥有该类定义的全部私有方法和访问器，要么一个也没有。这一特性的设计使实现可以选择一种无需逐个跟踪每个方法或访问器的策略来实现私有方法和访问器。
+
+@095e2c2e8af0
+例如，实现可以直接将实例私有方法与其对应的私有名称关联起来，并为每个对象跟踪哪些类构造函数已以该对象作为 `this` 值运行过。在对象上查找实例私有方法只需检查定义该方法的类构造函数是否已用于初始化该对象，然后返回与该私有名称关联的方法。
+
+@168d7cb7c70c
+这与私有字段不同：由于字段初始化器可能在类实例化期间抛出异常，单个对象可能仅拥有给定类私有字段的某个真子集，因此通常必须逐个跟踪私有字段。
+
+@94f9ead691bf
+令 _classEnv_ 为 NewDeclarativeEnvironment(_envRecord_)。
+
+@1d4966758e12
+如果 _classBinding_ 不是 *undefined*，则
+
+@470d0a02a78c
+执行 ! _classEnv_.CreateImmutableBinding(_classBinding_, *true*)。
+
+@3d9039d00eb1
+令 _outerPrivateEnv_ 为运行中执行上下文的 PrivateEnvironment。
+
+@cd6a99911472
+令 _classPrivateEnv_ 为 NewPrivateEnvironment(_outerPrivateEnv_)。
+
+@4f034270c4d8
+如果 |ClassBody| 存在，则
+
+@7d5f988ad62a
+对于对 |ClassBody| 的 PrivateBoundIdentifiers 中的每个 String _description_，执行
+
+@6a978bdc646d
+如果 _classPrivateEnv_.[[Names]] 包含一个私有名称 _privateName_ 使得 _privateName_.[[Description]] 为 _description_，则
+
+@0133feb76d5d
+断言：这仅对 getter/setter 对才可能发生。
+
+@169a95c7d6f1
+令 _name_ 为一个新的私有名称，其 [[Description]] 为 _description_。
+
+@6cd8c6a40637
+将 _name_ 追加到 _classPrivateEnv_.[[Names]]。
+
+@890453841fcb
+如果 |ClassHeritage| 不存在，则
+
+@025415ea023d
+令 _protoParent_ 为 %Object.prototype%。
+
+@5331a17edaf6
+令 _ctorParent_ 为 %Function.prototype%。
+
+@fa937a315144
+将运行中执行上下文的 LexicalEnvironment 设为 _classEnv_。
+
+@69bb979e1787
+注：求值 |ClassHeritage| 时，运行中执行上下文的 PrivateEnvironment 是 _outerPrivateEnv_。
+
+@2612461574a9
+令 _superclassRef_ 为 Completion(对 |ClassHeritage| 的 Evaluation)。
+
+@001faf5e94d5
+将运行中执行上下文的 LexicalEnvironment 设为 _envRecord_。
+
+@ddd9ec72216d
+令 _superclass_ 为 ? GetValue(? _superclassRef_)。
+
+@6a2e7c756a72
+如果 _superclass_ 为 *null*，则
+
+@c0fb8bd2ff2a
+令 _protoParent_ 为 *null*。
+
+@ff464c8ffa48
+否则，如果 IsConstructor(_superclass_) 为 *false*，则
+
+@ce8401bfb9db
+令 _protoParent_ 为 ? Get(_superclass_, *"prototype"*)。
+
+@9c11511043b0
+如果 _protoParent_ 不是 Object 且 _protoParent_ 不是 *null*，抛出一个 *TypeError* 异常。
+
+@b87f2b699d0b
+令 _ctorParent_ 为 _superclass_。
+
+@ae64eba21aa5
+令 _proto_ 为 OrdinaryObjectCreate(_protoParent_)。
+
+@ec9a1ce37d48
+如果 |ClassBody| 不存在，令 _ctor_ 为 ~empty~。
+
+@08899e6bb068
+否则，令 _ctor_ 为对 |ClassBody| 的 ConstructorMethod。
+
+@bdf944fc28bf
+将运行中执行上下文的 PrivateEnvironment 设为 _classPrivateEnv_。
+
+@093a231a064f
+如果 _ctor_ 为 ~empty~，则
+
+@7fcc4166fdaa
+令 _defaultCtor_ 为一个新的无参抽象闭包，它不捕获任何状态，并在被调用时执行以下步骤：
+
+@0d903e382cc8
+令 _args_ 为由 [[Call]] 或 [[Construct]] 传递给此函数的实参列表。
+
+@3093bc58061d
+如果 NewTarget 为 *undefined*，抛出一个 *TypeError* 异常。
+
+@e8eb11f18be1
+令 _ctorFunc_ 为活动函数对象。
+
+@aa25ed31b373
+如果 _ctorFunc_.[[ConstructorKind]] 为 ~derived~，则
+
+@d8fac69c00fd
+注：此分支的行为类似于 `constructor(...args) { super(...args); }`。最显著的区别在于，上述 ECMAScript 源文本会可观测地调用 `%Array.prototype%` 上的 %Symbol.iterator% 方法，而此函数不会。
+
+@a6d6e3840f70
+令 _func_ 为 ! _ctorFunc_.[[GetPrototypeOf]]()。
+
+@1d25b02e792e
+如果 IsConstructor(_func_) 为 *false*，抛出一个 *TypeError* 异常。
+
+@098655467d34
+令 _result_ 为 ? Construct(_func_, _args_, NewTarget)。
+
+@f244f0608017
+注：此分支的行为类似于 `constructor() {}`。
+
+@0bfe191b73c8
+令 _result_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Object.prototype%"*)。
+
+@086d19c5e40b
+执行 ? InitializeInstanceElements(_result_, _ctorFunc_)。
+
+@2f6bff8a88ae
+返回 NormalCompletion(_result_)。
+
+@05d6128686b9
+令 _ctorFunc_ 为 CreateBuiltinFunction(_defaultCtor_, 0, _className_, « [[ConstructorKind]], [[SourceText]], [[PrivateMethods]], [[Fields]] », 当前领域记录, _ctorParent_)。
+
+@b7342bc432e7
+令 _ctorInfo_ 为 ! 带参数 _proto_ 和 _ctorParent_ 对 _ctor_ 的 DefineMethod。
+
+@9ac641ce2b24
+令 _ctorFunc_ 为 _ctorInfo_.[[Closure]]。
+
+@c46a67b84095
+执行 MakeClassConstructor(_ctorFunc_)。
+
+@9d6b5876d90d
+执行 SetFunctionName(_ctorFunc_, _className_)。
+
+@117669ab092e
+将 _ctorFunc_.[[SourceText]] 设为 _sourceText_。
+
+@02da94763dda
+执行 MakeConstructor(_ctorFunc_, *false*, _proto_)。
+
+@c91b7d038809
+如果 |ClassHeritage| 存在，将 _ctorFunc_.[[ConstructorKind]] 设为 ~derived~。
+
+@0dcf87731117
+执行 ! DefineMethodProperty(_proto_, *"constructor"*, _ctorFunc_, *false*)。
+
+@2a41eb23ff50
+如果 |ClassBody| 不存在，令 _classElements_ 为一个新的空列表。
+
+@936ed6df2f30
+否则，令 _classElements_ 为对 |ClassBody| 的 NonConstructorElements。
+
+@ffc199116bdc
+令 _instancePrivateMethods_ 为一个新的空列表。
+
+@408e0a17e39d
+令 _staticPrivateMethods_ 为一个新的空列表。
+
+@f381f407f6ac
+令 _instanceFields_ 为一个新的空列表。
+
+@86a02d8e6e42
+令 _staticElements_ 为一个新的空列表。
+
+@aa5a5a2289b9
+对于 _classElements_ 中的每个 |ClassElement| _classElement_，执行
+
+@bad8691f8094
+如果对 _classElement_ 的 IsStatic 为 *false*，则
+
+@08c4df47dc86
+令 _element_ 为 Completion(带参数 _proto_ 对 _classElement_ 的 ClassElementEvaluation)。
+
+@2a2d5eaee82b
+令 _element_ 为 Completion(带参数 _ctorFunc_ 对 _classElement_ 的 ClassElementEvaluation)。
+
+@ad64b4fc8ab1
+如果 _element_ 是突然完成，则
+
+@ca99dad76725
+将运行中执行上下文的 PrivateEnvironment 设为 _outerPrivateEnv_。
+
+@9926cc214da3
+返回 ? _element_。
+
+@eb601fdb9ff2
+将 _element_ 设为 ! _element_。
+
+@cdb17e3a2219
+如果 _element_ 是 PrivateElement，则
+
+@ff239f010c4c
+断言：_element_.[[Kind]] 为 ~method~ 或 ~accessor~。
+
+@421249e57a6c
+如果对 _classElement_ 的 IsStatic 为 *false*，令 _container_ 为 _instancePrivateMethods_。
+
+@59d2298fea00
+否则，令 _container_ 为 _staticPrivateMethods_。
+
+@45466b787658
+如果 _container_ 包含一个 PrivateElement _existingElement_ 使得 _existingElement_.[[Key]] 为 _element_.[[Key]]，则
+
+@f2a7b21bed44
+断言：_element_.[[Kind]] 和 _existingElement_.[[Kind]] 都是 ~accessor~。
+
+@a07aba4713cd
+如果 _element_.[[Getter]] 为 *undefined*，则
+
+@eb45b3a3efdb
+令 _combined_ 为 PrivateElement { [[Key]]: _element_.[[Key]], [[Kind]]: ~accessor~, [[Getter]]: _existingElement_.[[Getter]], [[Setter]]: _element_.[[Setter]] }。
+
+@e74ff4a94f85
+令 _combined_ 为 PrivateElement { [[Key]]: _element_.[[Key]], [[Kind]]: ~accessor~, [[Getter]]: _element_.[[Getter]], [[Setter]]: _existingElement_.[[Setter]] }。
+
+@87f3c2af67ac
+在 _container_ 中将 _existingElement_ 替换为 _combined_。
+
+@71d7a2ecc012
+将 _element_ 追加到 _container_。
+
+@44fe335d6e69
+否则，如果 _element_ 是 ClassFieldDefinition Record，则
+
+@c1500f85077e
+如果对 _classElement_ 的 IsStatic 为 *false*，将 _element_ 追加到 _instanceFields_。
+
+@4333550c0b34
+否则，将 _element_ 追加到 _staticElements_。
+
+@8f447820e8b1
+否则，如果 _element_ 是 ClassStaticBlockDefinition Record，则
+
+@f27d6a965a75
+将 _element_ 追加到 _staticElements_。
+
+@22a1da6c99c9
+断言：_element_ 为 ~empty~。
+
+@2d1f4251f8e3
+执行 ! _classEnv_.InitializeBinding(_classBinding_, _ctorFunc_)。
+
+@c58c2b66e91f
+将 _ctorFunc_.[[PrivateMethods]] 设为 _instancePrivateMethods_。
+
+@2ebbc419f829
+将 _ctorFunc_.[[Fields]] 设为 _instanceFields_。
+
+@295b69097b7b
+对于 _staticPrivateMethods_ 中的每个 PrivateElement _method_，执行
+
+@bd0640f764bd
+执行 ! PrivateMethodOrAccessorAdd(_ctorFunc_, _method_)。
+
+@96242cc0fdbe
+对于 _staticElements_ 中的每个元素 _elementRecord_，执行
+
+@8fa992d6d001
+如果 _elementRecord_ 是 ClassFieldDefinition Record，则
+
+@5445d04460ab
+令 _result_ 为 Completion(DefineField(_ctorFunc_, _elementRecord_))。
+
+@ee03faffef98
+断言：_elementRecord_ 是 ClassStaticBlockDefinition Record。
+
+@41afbd93e160
+令 _result_ 为 Completion(Call(_elementRecord_.[[BodyFunction]], _ctorFunc_))。
+
+@784b0a0056c8
+如果 _result_ 是突然完成，则
+
+@7ab7ac6dbaf7
+返回 _ctorFunc_。
+
+@2b3dbc22d13a
+令 _className_ 为对 |BindingIdentifier| 的 StringValue。
+
+@77142b508bdc
+令 _sourceText_ 为 |ClassDeclaration| 所匹配的源文本。
+
+@51c39a88bb78
+令 _value_ 为 ? 带参数 _className_、_className_ 和 _sourceText_ 对 |ClassTail| 的 ClassDefinitionEvaluation。
+
+@ef14ab955e8f
+执行 ? InitializeBoundName(_className_, _value_, _envRecord_)。
+
+@37252a4050d0
+返回 ? 带参数 *undefined*、*"default"* 和 _sourceText_ 对 |ClassTail| 的 ClassDefinitionEvaluation。
+
+@9a6e2e40a4ea
+<emu-grammar>ClassDeclaration : `class` ClassTail</emu-grammar> 仅作为 |ExportDeclaration| 的一部分出现，其绑定的建立作为该产生式求值动作的一部分来处理。见 <emu-xref href="#sec-exports-runtime-semantics-evaluation"></emu-xref>。
+
+@c9061ea75d32
+执行 ? 对此 |ClassDeclaration| 的 BindingClassDeclarationEvaluation。
+
+@b57eaad588bd
+<emu-grammar>ClassDeclaration : `class` ClassTail</emu-grammar> 仅作为 |ExportDeclaration| 的一部分出现，从不直接求值。
+
+@4799089cb40e
+返回 ? 带参数 *undefined*、空 String 和 _sourceText_ 对 |ClassTail| 的 ClassDefinitionEvaluation。
+
+@4a0db4c37b5a
+返回 ? 带参数 _className_、_className_ 和 _sourceText_ 对 |ClassTail| 的 ClassDefinitionEvaluation。
+
+@5de62dc98004
+令 _privateEnvRecord_ 为运行中执行上下文的 PrivateEnvironment。
+
+@07e8a04126c9
+令 _names_ 为 _privateEnvRecord_.[[Names]]。
+
+@a40f493d2d4f
+断言：_names_ 中恰好有一个元素是其 [[Description]] 为 _privateIdentifier_ 的私有名称。
+
+@be735e18a8b8
+令 _privateName_ 为 _names_ 中其 [[Description]] 为 _privateIdentifier_ 的私有名称。
+
+@574e18510854
+异步函数定义
+
+@4a71ce934e80
+当存在 <sub>[Await]</sub> 参数时，`await` 被解析为 |AwaitExpression| 的关键字。尽管取决于 |FunctionBody| 等非终结符该参数在某些上下文中可能缺失，但在以下上下文的顶层中 <sub>[Await]</sub> 参数是存在的：
+
+@867d1cd81351
+在 |AsyncFunctionBody| 中。
+
+@2195c82363c4
+在 |AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration| 或 |AsyncGeneratorExpression| 的 |FormalParameters| 中。位于此位置的 |AwaitExpression| 会通过静态语义构成语法错误（Syntax Error）。
+
+@8d72ec34ca00
+在 |Module| 中。
+
+@e8118dcf5e17
+当 |Script| 是语法目标符时，如果 <sub>[Await]</sub> 参数不存在，`await` 可以被解析为标识符。这包括以下上下文：
+
+@c477e059a838
+在 |AsyncFunctionBody| 或 |AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration| 或 |AsyncGeneratorExpression| 的 |FormalParameters| 之外的任何位置。
+
+@07e8356d7656
+在 |FunctionExpression|、|GeneratorExpression| 或 |AsyncGeneratorExpression| 的 |BindingIdentifier| 中。
+
+@c290caf4017a
+与 |YieldExpression| 不同，省略 |AwaitExpression| 的操作数是语法错误（Syntax Error）。必须 await 某个表达式。
+
+@9d445db1263c
+如果对 |AsyncFunctionBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |UniqueFormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@ad217de42212
+如果对 |AsyncMethod| 的 HasDirectSuper 为 *true*，则是语法错误（Syntax Error）。
+
+@fd945edc6320
+如果对 |UniqueFormalParameters| 的 BoundNames 中的任何元素也出现在对 |AsyncFunctionBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@6dbcef4dc94b
+如果对 |AsyncFunctionBody| 的 FunctionBodyContainsUseStrict 为 *true* 且对 |FormalParameters| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@73e83f92c542
+如果对 |FormalParameters| 的 BoundNames 中的任何元素也出现在对 |AsyncFunctionBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@d4469ac7d8f3
+如果 |AsyncFunctionBody| Contains |SuperProperty| 为 *true*，则是语法错误（Syntax Error）。
+
+@401a3fca3d04
+如果 |AsyncFunctionBody| Contains |SuperCall| 为 *true*，则是语法错误（Syntax Error）。
+
+@4df82851fca1
+令 _sourceText_ 为 |AsyncFunctionDeclaration| 所匹配的源文本。
+
+@d06b6816c4fe
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncFunction.prototype%, _sourceText_, |FormalParameters|, |AsyncFunctionBody|, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@8557e3a01436
+令 _sourceText_ 为 |AsyncFunctionExpression| 所匹配的源文本。
+
+@933b9d9d8fbf
+令 _outerEnv_ 为运行中执行上下文的 LexicalEnvironment。
+
+@f02f319932bc
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncFunction.prototype%, _sourceText_, |FormalParameters|, |AsyncFunctionBody|, ~non-lexical-this~, _funcEnv_, _privateEnv_)。
+
+@43e934fd6135
+|AsyncFunctionExpression| 中的 |BindingIdentifier| 可以从该 |AsyncFunctionExpression| 的 |AsyncFunctionBody| 内部引用，以允许函数递归调用自身。然而，与 |FunctionDeclaration| 不同，|AsyncFunctionExpression| 中的 |BindingIdentifier| 不能从包围该 |AsyncFunctionExpression| 的作用域中引用，也不会影响该作用域。
+
+@113236de0cd5
+令 _completion_ 为 Completion(FunctionDeclarationInstantiation(_funcObj_, _argList_))。
+
+@230a2e4a182e
+如果 _completion_ 是突然完成，则
+
+@57c61cb502f8
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _completion_.[[Value]] »)。
+
+@9a140031abbe
+执行 AsyncFunctionStart(_promiseCapability_, |FunctionBody|)。
+
+@148d4c07ea62
+返回 ReturnCompletion(_promiseCapability_.[[Promise]])。
+
+@8f4d6bf73594
+返回对 |AsyncFunctionExpression| 的 InstantiateAsyncFunctionExpression。
+
+@6038efb8feec
+令 _expr_ 为被 |CoverAwaitExpressionAndAwaitUsingDeclarationHead| 覆盖的 |AwaitExpression|。
+
+@6500a3c51a7e
+令 _exprRef_ 为 ? 对 |UnaryExpression| 的 Evaluation。
+
+@c3748cee25dd
+返回 ? Await(_value_)。
+
+@63b861b70bd5
+异步箭头函数定义
+
+@785ad89416e5
+当处理产生式<br> <emu-grammar>AsyncArrowFunction : CoverCallExpressionAndAsyncArrowHead `=>` AsyncConciseBody</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverCallExpressionAndAsyncArrowHead| 的解释：
+
+@ab574fba302f
+如果对 |AsyncArrowBindingIdentifier| 的 BoundNames 中的任何元素也出现在对 |AsyncConciseBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@fd63cc136687
+|CoverCallExpressionAndAsyncArrowHead| 必须覆盖一个 |AsyncArrowHead|。
+
+@8e27f80818db
+如果 |CoverCallExpressionAndAsyncArrowHead| Contains |YieldExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@2f84c3e16e06
+如果 |CoverCallExpressionAndAsyncArrowHead| Contains |AwaitExpression| 为 *true*，则是语法错误（Syntax Error）。
+
+@e3cdf149ab60
+如果对 |CoverCallExpressionAndAsyncArrowHead| 的 BoundNames 中的任何元素也出现在对 |AsyncConciseBody| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@f96af0812dde
+如果对 |AsyncConciseBody| 的 AsyncConciseBodyContainsUseStrict 为 *true* 且对 |CoverCallExpressionAndAsyncArrowHead| 的 IsSimpleParameterList 为 *false*，则是语法错误（Syntax Error）。
+
+@30721e3ebe25
+返回对 |AsyncFunctionBody| 的 FunctionBodyContainsUseStrict。
+
+@21fca9d448a1
+执行 AsyncFunctionStart(_promiseCapability_, |ExpressionBody|)。
+
+@ce9b4a802363
+令 _sourceText_ 为 |AsyncArrowFunction| 所匹配的源文本。
+
+@c0679c46a001
+令 _params_ 为 |AsyncArrowBindingIdentifier|。
+
+@aec6cb41e66d
+令 _closure_ 为 OrdinaryFunctionCreate(%AsyncFunction.prototype%, _sourceText_, _params_, |AsyncConciseBody|, ~lexical-this~, _envRecord_, _privateEnv_)。
+
+@d5e247c2bea7
+令 _params_ 为 _head_ 的 |ArrowFormalParameters|。
+
+@6713dd6778b2
+返回对 |AsyncArrowFunction| 的 InstantiateAsyncArrowFunctionExpression。
+
+@f75fb6fd0444
+尾位置调用
+
+@99a9dcc805c7
+如果 IsStrict(_call_) 为 *false*，返回 *false*。
+
+@9e65c4dcc869
+如果 _call_ 不包含在 |FunctionBody|、|ConciseBody| 或 |AsyncConciseBody| 中，返回 *false*。
+
+@35500075cc3d
+令 _body_ 为最紧密包含 _call_ 的 |FunctionBody|、|ConciseBody| 或 |AsyncConciseBody|。
+
+@d483604861da
+如果 _body_ 是 |GeneratorBody| 的 |FunctionBody|，返回 *false*。
+
+@a1ab1ca7b484
+如果 _body_ 是 |AsyncFunctionBody| 的 |FunctionBody|，返回 *false*。
+
+@6399c02637d5
+如果 _body_ 是 |AsyncGeneratorBody| 的 |FunctionBody|，返回 *false*。
+
+@de010f3e4b74
+如果 _body_ 是 |AsyncConciseBody|，返回 *false*。
+
+@f6e52694fc5e
+返回带参数 _call_ 对 _body_ 的 HasCallInTailPosition 的结果。
+
+@16d2570028de
+尾位置调用仅在严格模式代码中定义，因为一项常见的非标准语言扩展（见 <emu-xref href="#sec-addrestrictedfunctionproperties"></emu-xref>）允许观测调用者上下文链。
+
+@4324184eed94
+_call_ 是一个表示特定源文本范围的解析节点。当以下算法将 _call_ 与另一个解析节点进行比较时，是在检验它们是否表示相同的源文本。
+
+@0b12c8c6bb8f
+紧接着返回对调用结果的 GetValue 的潜在尾位置调用同样是一个可能的尾位置调用。函数调用不能返回 Reference Record，因此这样的 GetValue 操作总是会返回与实际函数调用结果相同的值。
+
+@9d117f15e1a1
+在同一 |Block|、|ForStatement|、|ForInOfStatement|、|FunctionBody|、|GeneratorBody|、|AsyncGeneratorBody|、|AsyncFunctionBody| 或 |ClassStaticBlockBody| 中位于某个调用之前的 `using` 声明或 `await using` 声明会阻止该调用成为可能的尾位置调用。
+
+@9ba8f49d73e7
+令 _has_ 为带参数 _call_ 对派生的 |StatementList| 的 HasCallInTailPosition。
+
+@87825bfe86be
+如果对派生的 |StatementList| 的 ContainsUsing 为 *true*，返回 *false*。
+
+@400cbea8872b
+返回带参数 _call_ 对 |StatementListItem| 的 HasCallInTailPosition。
+
+@88e44bcaefc5
+令 _has_ 为带参数 _call_ 对第一个 |Statement| 的 HasCallInTailPosition。
+
+@6611bfab6a32
+返回带参数 _call_ 对第二个 |Statement| 的 HasCallInTailPosition。
+
+@fbccb688c894
+返回带参数 _call_ 对 |Statement| 的 HasCallInTailPosition。
+
+@1db56edafa49
+返回带参数 _call_ 对 |LabelledItem| 的 HasCallInTailPosition。
+
+@d0e992a76f5b
+返回带参数 _call_ 对 |Expression| 的 HasCallInTailPosition。
+
+@e923a69d8f51
+返回带参数 _call_ 对 |CaseBlock| 的 HasCallInTailPosition。
+
+@2100b3c8441e
+令 _has_ 为 *false*。
+
+@fa08e035b1fa
+如果第一个 |CaseClauses| 存在，将 _has_ 设为带参数 _call_ 对第一个 |CaseClauses| 的 HasCallInTailPosition。
+
+@34a9f28a917a
+将 _has_ 设为带参数 _call_ 对 |DefaultClause| 的 HasCallInTailPosition。
+
+@21c27b111ed2
+如果第二个 |CaseClauses| 存在，将 _has_ 设为带参数 _call_ 对第二个 |CaseClauses| 的 HasCallInTailPosition。
+
+@2bf720a4d1f1
+返回 _has_。
+
+@c100b8b92186
+令 _has_ 为带参数 _call_ 对 |CaseClauses| 的 HasCallInTailPosition。
+
+@f7675dcea616
+返回带参数 _call_ 对 |CaseClause| 的 HasCallInTailPosition。
+
+@7bc84321cb65
+如果 |StatementList| 存在，返回带参数 _call_ 对 |StatementList| 的 HasCallInTailPosition。
+
+@0c7f397c784f
+返回带参数 _call_ 对 |Catch| 的 HasCallInTailPosition。
+
+@3868820f04d6
+返回带参数 _call_ 对 |Finally| 的 HasCallInTailPosition。
+
+@0716970ade50
+返回带参数 _call_ 对 |Block| 的 HasCallInTailPosition。
+
+@07a561cee935
+返回带参数 _call_ 对 |AssignmentExpression| 的 HasCallInTailPosition。
+
+@00df57d1d3bb
+令 _has_ 为带参数 _call_ 对第一个 |AssignmentExpression| 的 HasCallInTailPosition。
+
+@93de6953b833
+返回带参数 _call_ 对第二个 |AssignmentExpression| 的 HasCallInTailPosition。
+
+@8eb747d7b3f2
+返回带参数 _call_ 对 |BitwiseORExpression| 的 HasCallInTailPosition。
+
+@f8c88d701085
+返回带参数 _call_ 对 |LogicalANDExpression| 的 HasCallInTailPosition。
+
+@07e76e2c9a17
+如果此 |CallExpression| 是 _call_，返回 *true*。
+
+@e9ac75b9b18b
+返回带参数 _call_ 对 |OptionalChain| 的 HasCallInTailPosition。
+
+@c9e0a2ff44ac
+如果此 |OptionalChain| 是 _call_，返回 *true*。
+
+@66d7de39860c
+如果此 |MemberExpression| 是 _call_，返回 *true*。
+
+@df9bb29bb793
+返回带参数 _call_ 对 _expr_ 的 HasCallInTailPosition。
+
+@66c41bfa34c2
+断言：当前执行上下文此后不再用于求值任何 ECMAScript 代码或内置函数。在调用此抽象操作之后对 Call 的调用会在执行任何此类求值之前创建并压入一个新的执行上下文。
+
+@4fb3920e0031
+丢弃与当前执行上下文关联的所有资源。
+
+@e3427044bc71
+尾位置调用必须在调用目标函数之前释放与当前正在执行的函数执行上下文关联的任何瞬态内部资源，或者复用这些资源以支持目标函数。
+
+@8f3b0cabd6b2
+例如，尾位置调用使实现的活动记录栈增长的量应当仅限于目标函数的活动记录大小超过调用方函数活动记录大小的部分。如果目标函数的活动记录更小，则栈的总大小应当减小。
