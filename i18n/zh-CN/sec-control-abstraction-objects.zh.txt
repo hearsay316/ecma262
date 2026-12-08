@@ -1,0 +1,3383 @@
+# ECMA-262 简体中文译文 – 第 27 条 控制抽象对象（sec-control-abstraction-objects）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 118 个已复用单元已在第 6–26 章处理，此处不重复。
+
+@01666188a9eb
+控制抽象对象
+
+@18905aab409c
+迭代
+
+@411f57898be9
+通用迭代接口
+
+@c9be5b5a8b4c
+接口是一组属性键，其关联值符合特定规范。任何提供了接口规范所描述全部属性的对象，即<em>符合</em>（conforms to）该接口。接口并不由某个独立对象表示。可能存在许多各自独立实现的对象都符合同一接口，而单个对象也可以同时符合多个接口。
+
+@a68a19d9e9a9
+Iterable 接口
+
+@b5c09eca476c
+<i>可迭代接口</i>（iterable interface）包含 <emu-xref href="#table-iterable-interface-required-properties"></emu-xref> 中描述的属性：
+
+@3e93798891e3
+Iterable 接口必需属性
+
+@9ae33a7d0ecb
+属性
+
+@09a428f93ec0
+要求
+
+@581163a7d0fc
+返回迭代器对象的函数
+
+@1d7b1747235c
+返回的对象必须符合迭代器接口。
+
+@14507d992f81
+Iterator 接口
+
+@f481d24aa231
+实现<i>迭代器接口</i>（iterator interface）的对象必须包含 <emu-xref href="#table-iterator-interface-required-properties"></emu-xref> 中的属性。此类对象还可以实现 <emu-xref href="#table-iterator-interface-optional-properties"></emu-xref> 中的属性。
+
+@6a18d871d84f
+Iterator 接口必需属性
+
+@7ed5b6802296
+返回 IteratorResult 对象的函数
+
+@380e57e28d95
+返回的对象必须符合 IteratorResult 接口。如果此前对某迭代器的 `next` 方法的调用已返回一个 *"done"* 属性为 *true* 的 IteratorResult 对象，则之后对该对象 `next` 方法的所有调用也应当返回 *"done"* 属性为 *true* 的 IteratorResult 对象。不过，此要求并不强制执行。
+
+@59c04f53f6d1
+可以向 `next` 函数传入参数，但其解释与有效性取决于目标迭代器。for-of 语句及其他常见的迭代器使用者不会传入任何参数，因此预期以这种方式使用的迭代器对象必须做好在不传入参数时被调用的准备。
+
+@9d3e03b72a83
+Iterator 接口可选属性
+
+@6ee134608fb7
+返回的对象必须符合 IteratorResult 接口。调用此方法会通知迭代器对象：调用方不再打算对该迭代器发起更多 `next` 方法调用。返回的 IteratorResult 对象通常具有值为 *true* 的 *"done"* 属性，以及值为传给 `return` 方法之参数的 *"value"* 属性。不过，此要求并不强制执行。
+
+@a7b5a5986406
+返回的对象必须符合 IteratorResult 接口。调用此方法会通知迭代器对象：调用方检测到了错误条件。该参数可用于标识错误条件，且通常为异常对象。典型的响应是 `throw` 作为参数传入的值。如果该方法未执行 `throw`，则其返回的 IteratorResult 对象通常具有值为 *true* 的 *"done"* 属性。
+
+@200ef85c19fc
+通常，这些方法的调用方在调用之前应先检查它们是否存在。某些 ECMAScript 语言特性（包括 `for`-`of`、`yield*` 和数组解构）会在执行存在性检查后调用这些方法。大多数接受可迭代对象作为参数的 ECMAScript 库函数也会按条件调用它们。
+
+@2fb3723b5b17
+Async Iterable 接口
+
+@d13b3887c04a
+<i>异步可迭代接口</i>（async iterable interface）包含 <emu-xref href="#table-async-iterable"></emu-xref> 中描述的属性：
+
+@6af1f4a39878
+Async Iterable 接口必需属性
+
+@042d67843075
+返回异步迭代器对象的函数
+
+@66cb5ffd5899
+返回的对象必须符合异步迭代器接口。
+
+@1e901e5581d3
+Async Iterator 接口
+
+@bfa9477a4e24
+实现<i>异步迭代器接口</i>（async iterator interface）的对象必须包含 <emu-xref href="#table-async-iterator-required"></emu-xref> 中的属性。此类对象还可以实现 <emu-xref href="#table-async-iterator-optional"></emu-xref> 中的属性。
+
+@9f86c0c4077e
+Async Iterator 接口必需属性
+
+@3c6fa1f2b7c1
+返回产出 IteratorResult 对象的 Promise 的函数
+
+@a7c2ec8d46a3
+返回的 Promise 在兑现时，必须以符合 IteratorResult 接口的对象兑现。如果此前对某异步迭代器的 `next` 方法的调用已返回一个产出 *"done"* 属性为 *true* 的 IteratorResult 对象的 Promise，则之后对该对象 `next` 方法的所有调用也应当返回一个产出 *"done"* 属性为 *true* 的 IteratorResult 对象的 Promise。不过，此要求并不强制执行。
+
+@fd2417da7961
+此外，作为兑现值的 IteratorResult 对象的 *"value"* 属性的值不应当是 Promise（或“thenable”）。不过，此要求同样不强制执行。
+
+@9014867b81ec
+可以向 `next` 函数传入参数，但其解释与有效性取决于目标异步迭代器。`for`-`await`-`of` 语句及其他常见的异步迭代器使用者不会传入任何参数，因此预期以这种方式使用的异步迭代器对象必须做好在不传入参数时被调用的准备。
+
+@ad82e0be35d4
+Async Iterator 接口可选属性
+
+@11f6d2796c05
+返回的 Promise 在兑现时，必须以符合 IteratorResult 接口的对象兑现。调用此方法会通知异步迭代器对象：调用方不再打算对该异步迭代器发起更多 `next` 方法调用。返回的 Promise 将以一个 IteratorResult 对象兑现，该对象通常具有值为 *true* 的 *"done"* 属性，以及值为传给 `return` 方法之参数的 *"value"* 属性。不过，此要求并不强制执行。
+
+@31df9e4e701f
+此外，作为兑现值的 IteratorResult 对象的 *"value"* 属性的值不应当是 Promise（或“thenable”）。若按典型方式使用该参数值，则当该参数值是被拒绝的 Promise 时，应当返回以相同原因拒绝的 Promise；当它是已兑现的 Promise 时，应当将其兑现值用作所返回 Promise 的 IteratorResult 对象兑现值的 *"value"* 属性。不过，这些要求同样不强制执行。
+
+@4a746ba6dc81
+返回的 Promise 在兑现时，必须以符合 IteratorResult 接口的对象兑现。调用此方法会通知异步迭代器对象：调用方检测到了错误条件。该参数可用于标识错误条件，且通常为异常对象。典型的响应是返回一个以传参值拒绝的 Promise。
+
+@f94535982e79
+如果返回的 Promise 已兑现，则作为兑现值的 IteratorResult 对象通常具有值为 *true* 的 *"done"* 属性。此外，其 *"value"* 属性的值不应当是 Promise（或“thenable”），但此要求并不强制执行。
+
+@1b283d24cc13
+通常，这些方法的调用方在调用之前应先检查它们是否存在。某些 ECMAScript 语言特性（包括 `for`-`await`-`of` 和 `yield*`）会在执行存在性检查后调用这些方法。
+
+@d5193955212e
+IteratorResult 接口
+
+@1f4c948267af
+<i>IteratorResult 接口</i>（IteratorResult interface）包含 <emu-xref href="#table-iteratorresult-interface-properties"></emu-xref> 中列出的属性：
+
+@d70be379c4c1
+IteratorResult 接口属性
+
+@9b5fad34a6bf
+这是迭代器 `next` 方法调用的结果状态。如果已到达迭代器末尾，则 *"done"* 为 *true*。如果尚未到达末尾，则 *"done"* 为 *false* 且有可用值。如果（自有或继承的）*"done"* 属性不存在，则视其值为 *false*。
+
+@c86330cc8d7c
+若 done 为 *false*，则这是当前迭代元素的值。若 done 为 *true*，则这是迭代器的返回值（如果其提供了返回值）。如果迭代器没有返回值，则 *"value"* 为 *undefined*。在这种情况下，只要符合接口的对象没有继承显式的 *"value"* 属性，*"value"* 属性就可以缺省。
+
+@7674b1223d3e
+Iterator Helper 对象
+
+@41c9935c336d
+<i>Iterator Helper 对象</i>（Iterator Helper object）是一种普通对象，表示对某个特定源迭代器对象的惰性变换。Iterator Helper 对象没有具名构造函数；相反，Iterator Helper 对象是通过调用 Iterator 实例对象的某些方法创建的。
+
+@a931e57d4baa
+%IteratorHelperPrototype% 对象
+
+@bf42d514f158
+<i>%IteratorHelperPrototype%</i> 对象：
+
+@7689c816c230
+具有被所有 Iterator Helper 对象继承的属性。
+
+@c9cd607edc37
+返回 ? GeneratorResume(*this* 值, *undefined*, *"Iterator Helper"*)。
+
+@77e9a104b5a9
+令 _obj_ 为 *this* 值。
+
+@64b211294a58
+执行 ? RequireInternalSlot(_obj_, [[UnderlyingIterators]])。
+
+@d7ac1cf6f487
+断言：_obj_ 具有 [[GeneratorState]] 内部槽。
+
+@fc69d821d46f
+如果 _obj_.[[GeneratorState]] 为 ~suspended-start~，则
+
+@782c45221456
+将 _obj_.[[GeneratorState]] 设为 ~completed~。
+
+@5b13b53e0903
+注：生成器一旦进入 completed 状态就永远不会离开，且其关联的执行上下文永远不会被恢复。此时可以丢弃与 _obj_ 关联的任何执行状态。
+
+@b2b976e4c636
+执行 ? IteratorCloseAll(_obj_.[[UnderlyingIterators]], NormalCompletion(~unused~))。
+
+@306e00d15bd8
+令 _completion_ 为 ReturnCompletion(*undefined*)。
+
+@773fd495b2a3
+返回 ? GeneratorResumeAbrupt(_obj_, _completion_, *"Iterator Helper"*)。
+
+@e645b20b841c keep
+
+@835b9890c582
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Iterator Helper"*。
+
+@d0d32a15cbd1
+Iterator 对象
+
+@33e0dd30670d
+Iterator 构造函数
+
+@58b5dba75eba
+<i>Iterator</i> 构造函数：
+
+@cb63fcfdb9dc
+是 <i>%Iterator%</i>。
+
+@9bf3dd09d0b8
+是全局对象的 *"Iterator"* 属性的初始值。
+
+@1b1900f2d1c2
+设计为可子类化。它可以用作类定义中 *extends* 子句的值。
+
+@82337ac51c47
+如果 NewTarget 为 *undefined* 或当前活动函数对象，抛出 *TypeError* 异常。
+
+@2561c0768349
+返回 ? OrdinaryCreateFromConstructor(NewTarget, *"%Iterator.prototype%"*)。
+
+@3535b720bb5c
+Iterator 构造函数的属性
+
+@c758c6463501
+Iterator 构造函数：
+
+@6a68d97f63e2
+令 _iterables_ 为新的空列表。
+
+@5fb9818fdb16
+如果 _item_ 不是对象，抛出 *TypeError* 异常。
+
+@cf9b886708d4
+令 _method_ 为 ? GetMethod(_item_, %Symbol.iterator%)。
+
+@7cdf5e6df745
+将记录 { [[OpenMethod]]: _method_, [[Iterable]]: _item_ } 追加到 _iterables_。
+
+@3965e25371bd
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterables_ 并在被调用时执行以下步骤：
+
+@8e50411e584b
+对于 _iterables_ 中的每个记录 _iterable_，执行
+
+@0e4d3d93ba38
+令 _iterator_ 为 ? Call(_iterable_.[[OpenMethod]], _iterable_.[[Iterable]])。
+
+@2c67ee109494
+令 _iteratorRecord_ 为 ? GetIteratorDirect(_iterator_)。
+
+@72239490a690
+令 _innerAlive_ 为 *true*。
+
+@fc30dd5356f1
+重复，当 _innerAlive_ 为 *true* 时，
+
+@9b12f00c0827
+令 _innerValue_ 为 ? IteratorStepValue(_iteratorRecord_)。
+
+@23075e458e19
+如果 _innerValue_ 为 ~done~，则
+
+@47eb006603c9
+将 _innerAlive_ 设为 *false*。
+
+@cb84b5f4e4d0
+令 _completion_ 为 Completion(Yield(_innerValue_))。
+
+@79102eee4f8e
+返回 ? IteratorClose(_iteratorRecord_, _completion_)。
+
+@268f283cdc0d
+令 _gen_ 为 CreateIteratorFromClosure(_closure_, *"Iterator Helper"*, %IteratorHelperPrototype%, « [[UnderlyingIterators]] »)。
+
+@73690bf374eb
+将 _gen_.[[UnderlyingIterators]] 设为新的空列表。
+
+@2b9549533802
+返回 _gen_。
+
+@b1906ab6b59e
+令 _iteratorRecord_ 为 ? GetIteratorFlattenable(_obj_, ~iterate-string-primitives~)。
+
+@c4900234417e
+令 _hasInstance_ 为 ? OrdinaryHasInstance(%Iterator%, _iteratorRecord_.[[Iterator]])。
+
+@f822cc4bccee
+如果 _hasInstance_ 为 *true*，则
+
+@c471d0d8d715
+返回 _iteratorRecord_.[[Iterator]]。
+
+@0f129ecbf4f8
+令 _wrapper_ 为 OrdinaryObjectCreate(%WrapForValidIteratorPrototype%, « [[Iterated]] »)。
+
+@df37f45cefab
+将 _wrapper_.[[Iterated]] 设为 _iteratorRecord_。
+
+@7711b4b8365f
+返回 _wrapper_。
+
+@93ce442e5448
+%WrapForValidIteratorPrototype% 对象
+
+@39c16b29ebfd
+<i>%WrapForValidIteratorPrototype%</i> 对象：
+
+@8e7e5bdb76a5
+执行 ? RequireInternalSlot(_obj_, [[Iterated]])。
+
+@973a58d7dae4
+令 _iteratorRecord_ 为 _obj_.[[Iterated]]。
+
+@348dd924d659
+返回 ? Call(_iteratorRecord_.[[NextMethod]], _iteratorRecord_.[[Iterator]])。
+
+@95394f372570
+令 _iterator_ 为 _obj_.[[Iterated]].[[Iterator]]。
+
+@54f6c2c5e28b
+令 _returnMethod_ 为 ? GetMethod(_iterator_, *"return"*)。
+
+@0571b7c4ac19
+如果 _returnMethod_ 为 *undefined*，则
+
+@e283e7aec3f7
+返回 ? Call(_returnMethod_, _iterator_)。
+
+@46470d496c91 keep
+
+@8d2df7d09a65
+Iterator.prototype 的初始值是 Iterator 原型对象。
+
+@ddc2f416d048
+如果 _iterables_ 不是对象，抛出 *TypeError* 异常。
+
+@cd67a25f81f7
+将 _options_ 设为 ? GetOptionsObject(_options_)。
+
+@7c95c9ffe3cb
+令 _mode_ 为 ? GetStringOption(_options_, *"mode"*, ~reject~, « *"shortest"*, *"longest"*, *"strict"* », *"shortest"*)。
+
+@909edee5968d
+令 _paddingOption_ 为 *undefined*。
+
+@09cf3741e8dd
+如果 _mode_ 为 *"longest"*，则
+
+@176c17c8ed31
+将 _paddingOption_ 设为 ? Get(_options_, *"padding"*)。
+
+@dba0e897d934
+如果 _paddingOption_ 不是 *undefined* 且 _paddingOption_ 不是对象，抛出 *TypeError* 异常。
+
+@069ea63e7878
+令 _iters_ 为新的空列表。
+
+@0c02de077c30
+令 _padding_ 为新的空列表。
+
+@28e8f9498491
+令 _inputIter_ 为 ? GetIterator(_iterables_, ~sync~)。
+
+@266a90f3f79c
+将 _next_ 设为 Completion(IteratorStepValue(_inputIter_))。
+
+@163900312c54
+IfAbruptCloseIterators(_next_, _iters_)。
+
+@3eb6fd749a86
+令 _iter_ 为 Completion(GetIteratorFlattenable(_next_, ~reject-primitives~))。
+
+@b2d9a404d120
+令 _needClosing_ 为 « _inputIter_ » 与 _iters_ 的列表拼接。
+
+@bf3e4d61bafe
+IfAbruptCloseIterators(_iter_, _needClosing_)。
+
+@a8d98a6e131d
+将 _iter_ 追加到 _iters_。
+
+@d98c7e0e6731
+令 _iterCount_ 为 _iters_ 中的元素个数。
+
+@8f7ee77d15b3
+如果 _paddingOption_ 为 *undefined*，则
+
+@5882a3799b39
+重复 _iterCount_ 次：
+
+@6f0dd8ac8d22
+将 *undefined* 追加到 _padding_。
+
+@938a155b5d65
+令 _paddingIter_ 为 Completion(GetIterator(_paddingOption_, ~sync~))。
+
+@51d2fe467a39
+IfAbruptCloseIterators(_paddingIter_, _iters_)。
+
+@2d987a8b6e1e
+令 _usingIterator_ 为 *true*。
+
+@d2eaca83c332
+如果 _usingIterator_ 为 *true*，则
+
+@930b92325578
+将 _next_ 设为 Completion(IteratorStepValue(_paddingIter_))。
+
+@120a03b133f7
+将 _usingIterator_ 设为 *false*。
+
+@e3a2bf6f78b4
+将 _next_ 追加到 _padding_。
+
+@2c1a5d0b8d8f
+如果 _usingIterator_ 为 *false*，将 *undefined* 追加到 _padding_。
+
+@3c0749f236d7
+令 _completion_ 为 Completion(IteratorClose(_paddingIter_, NormalCompletion(~unused~)))。
+
+@3463fb7e76d6
+IfAbruptCloseIterators(_completion_, _iters_)。
+
+@0ea6cfca9eb8
+令 _finishResults_ 为新的抽象闭包，形参为 (_results_)，不捕获任何内容并在被调用时执行以下步骤：
+
+@02c007ef7910
+返回 CreateArrayFromList(_results_)。
+
+@1a23b07666c5
+返回 IteratorZip(_iters_, _mode_, _padding_, _finishResults_)。
+
+@8d0d01ada70a
+令 _allKeys_ 为 ? _iterables_.[[OwnPropertyKeys]]()。
+
+@f38a9244e1c2
+对于 _allKeys_ 中的每个元素 _key_，执行
+
+@63499b281aa3
+令 _propertyDesc_ 为 Completion(_iterables_.[[GetOwnProperty]](_key_))。
+
+@209a45db9b7e
+IfAbruptCloseIterators(_propertyDesc_, _iters_)。
+
+@feae7983b485
+令 _value_ 为 Completion(Get(_iterables_, _key_))。
+
+@70664d7401cb
+IfAbruptCloseIterators(_value_, _iters_)。
+
+@05a574e6a783
+如果 _value_ 不是 *undefined*，则
+
+@0be9644e6f5b
+将 _key_ 追加到 _keys_。
+
+@f9470c3fa89c
+令 _iter_ 为 Completion(GetIteratorFlattenable(_value_, ~reject-primitives~))。
+
+@3fc95a5551e2
+IfAbruptCloseIterators(_iter_, _iters_)。
+
+@5b4dcdbd5515
+令 _value_ 为 Completion(Get(_paddingOption_, _key_))。
+
+@efae4de76915
+将 _value_ 追加到 _padding_。
+
+@1f8969599976
+令 _finishResults_ 为新的抽象闭包，形参为 (_results_)，捕获 _keys_ 和 _iterCount_ 并在被调用时执行以下步骤：
+
+@be9a39b3c42d
+对于每个满足 0 ≤ _i_ &lt; _iterCount_ 的整数 _i_，按升序执行
+
+@4ae8e64d995c
+执行 ! CreateDataPropertyOrThrow(_obj_, _keys_[_i_], _results_[_i_])。
+
+@fdc51596dfc5
+Iterator 原型对象的属性
+
+@11a9a5025475
+<i>Iterator 原型对象</i>（Iterator prototype object）：
+
+@616473998699
+是 <i>%Iterator.prototype%</i>。
+
+@ae146f6a5667
+本规范中定义的所有实现迭代器接口的对象也继承自 %Iterator.prototype%。ECMAScript 代码也可以定义继承自 %Iterator.prototype% 的对象。%Iterator.prototype% 为添加适用于所有迭代器对象的附加方法提供了位置。
+
+@b7c796a3382e
+以下表达式是 ECMAScript 代码访问 %Iterator.prototype% 对象的一种方式：
+
+@c5d905a09f43
+令 _iterated_ 为 Iterator Record { [[Iterator]]: _obj_, [[NextMethod]]: *undefined*, [[Done]]: *false* }。
+
+@0ebc2157885c
+如果 _chunkSize_ 不是整型 Number，则
+
+@bf681a49c10e
+返回 ? IteratorClose(_iterated_, _error_)。
+
+@68593f79fd6a
+如果 _chunkSize_ 不在从 *1*<sub>𝔽</sub> 到 𝔽(2<sup>32</sup> - 1) 的闭区间内，则
+
+@97d409518b2f
+将 _iterated_ 设为 ? GetIteratorDirect(_obj_)。
+
+@019b79036c22
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterated_ 和 _chunkSize_ 并在被调用时执行以下步骤：
+
+@acb34ab3fd8a
+令 _buffer_ 为新的空列表。
+
+@8b44738336fa
+令 _value_ 为 ? IteratorStepValue(_iterated_)。
+
+@8881f4ebaf43
+如果 _value_ 为 ~done~，则
+
+@387a17b9a1ba
+如果 _buffer_ 非空，则
+
+@6d7e19fad80d
+执行 Completion(Yield(CreateArrayFromList(_buffer_)))。
+
+@83154a355ebc
+将 _value_ 追加到 _buffer_。
+
+@c09c8b66bee4
+如果 _buffer_ 中的元素个数等于 ℝ(_chunkSize_)，则
+
+@064f0a7672cc
+令 _completion_ 为 Completion(Yield(CreateArrayFromList(_buffer_)))。
+
+@e59242ebe3f2
+IfAbruptCloseIterator(_completion_, _iterated_)。
+
+@b9dedddd5764
+将 _buffer_ 设为新的空列表。
+
+@16d5502f9a8e
+令 _result_ 为 CreateIteratorFromClosure(_closure_, *"Iterator Helper"*, %IteratorHelperPrototype%, « [[UnderlyingIterators]] »)。
+
+@315718b568dd
+将 _result_.[[UnderlyingIterators]] 设为 « _iterated_ »。
+
+@6a5b63e2c296 keep
+
+@5f32e32b96e3
+`Iterator.prototype.constructor` 是特性为 { [[Enumerable]]: *false*, [[Configurable]]: *true* } 的访问器属性。其 [[Getter]] 和 [[Setter]] 特性定义如下：
+
+@a34f50e14fbe
+返回 %Iterator%。
+
+@88ee1399e539
+[[Setter]] 特性的值是一个接受单个参数 _v_ 的内置函数。被调用时执行以下步骤：
+
+@be90949f0159
+执行 ? SetterThatIgnoresPrototypeProperties(*this* 值, %Iterator.prototype%, *"constructor"*, _v_)。
+
+@54d43d6d673d
+与大多数内置原型上的 *"constructor"* 属性不同，出于 Web 兼容性原因，此属性必须是一个访问器。
+
+@f4f2f817b27e
+令 _numberLimit_ 为 Completion(ToNumber(_limit_))。
+
+@9836a49bcbcf
+IfAbruptCloseIterator(_numberLimit_, _iterated_)。
+
+@2a5661a29d57
+如果 _numberLimit_ 为 *NaN*，则
+
+@783b5ae71d10
+如果 _numberLimit_ 为有限值且 _numberLimit_ > 𝔽(2<sup>53</sup> - 1)，则
+
+@2c92bb907843
+令 _intLimit_ 为 ! ToIntegerOrInfinity(_numberLimit_)。
+
+@d3b87ff8cc71
+如果 _intLimit_ &lt; 0，则
+
+@1df4723da272
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterated_ 和 _intLimit_ 并在被调用时执行以下步骤：
+
+@87728a0b3389
+令 _remaining_ 为 𝔽(_intLimit_)。
+
+@38db434012b6
+重复，当 _remaining_ > *+0*<sub>𝔽</sub> 时，
+
+@9fd245a7a499
+将 _remaining_ 设为 _remaining_ - *1*<sub>𝔽</sub>。
+
+@b9cb3642ab4a
+令 _next_ 为 ? IteratorStep(_iterated_)。
+
+@8f929149ea81
+如果 _next_ 为 ~done~，返回 ReturnCompletion(*undefined*)。
+
+@1d5c67d9101d
+如果 _value_ 为 ~done~，返回 ReturnCompletion(*undefined*)。
+
+@f6359fd1b18f
+令 _completion_ 为 Completion(Yield(_value_))。
+
+@dbca0bac040b
+如果 IsCallable(_predicate_) 为 *false*，则
+
+@6e9e4b6a7a9b
+令 _counter_ 为 *+0*<sub>𝔽</sub>。
+
+@7f02d2af98b7
+如果 _value_ 为 ~done~，返回 *true*。
+
+@e88866eceda9
+令 _result_ 为 Completion(Call(_predicate_, *undefined*, « _value_, _counter_ »))。
+
+@ad17b8ec4a63
+IfAbruptCloseIterator(_result_, _iterated_)。
+
+@d091e3e3fc48
+如果 ToBoolean(_result_) 为 *false*，返回 ? IteratorClose(_iterated_, NormalCompletion(*false*))。
+
+@17f11ba54f93
+注：以下步骤在 _counter_ 达到 *2<sup>53</sup>*<sub>𝔽</sub> 后将不再改变其值。
+
+@b349cb011052
+将 _counter_ 设为 _counter_ + *1*<sub>𝔽</sub>。
+
+@db764c4385f1
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterated_ 和 _predicate_ 并在被调用时执行以下步骤：
+
+@ab1a5f450967
+令 _selected_ 为 Completion(Call(_predicate_, *undefined*, « _value_, _counter_ »))。
+
+@2b84189f3d6a
+IfAbruptCloseIterator(_selected_, _iterated_)。
+
+@96cd6b25e8dc
+如果 ToBoolean(_selected_) 为 *true*，则
+
+@235d1dce672f
+如果 _value_ 为 ~done~，返回 *undefined*。
+
+@f6b8527eeebf
+如果 ToBoolean(_result_) 为 *true*，返回 ? IteratorClose(_iterated_, NormalCompletion(_value_))。
+
+@697376d23a74
+如果 IsCallable(_mapper_) 为 *false*，则
+
+@7edc7d4e0d6f
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterated_ 和 _mapper_ 并在被调用时执行以下步骤：
+
+@42fdfc30f90e
+令 _mapped_ 为 Completion(Call(_mapper_, *undefined*, « _value_, _counter_ »))。
+
+@8c96e6d2003b
+IfAbruptCloseIterator(_mapped_, _iterated_)。
+
+@8f2e6fb75563
+令 _innerIterator_ 为 Completion(GetIteratorFlattenable(_mapped_, ~reject-primitives~))。
+
+@5c13c0dab0da
+IfAbruptCloseIterator(_innerIterator_, _iterated_)。
+
+@ccc1ae6e1dcd
+令 _innerValue_ 为 Completion(IteratorStepValue(_innerIterator_))。
+
+@fb7e2267103d
+IfAbruptCloseIterator(_innerValue_, _iterated_)。
+
+@8655523738d4
+令 _backupCompletion_ 为 Completion(IteratorClose(_innerIterator_, _completion_))。
+
+@0a4fd91dd42f
+IfAbruptCloseIterator(_backupCompletion_, _iterated_)。
+
+@a9d8f4f6cbeb
+返回 ? IteratorClose(_iterated_, _completion_)。
+
+@d41cabddd315
+如果 IsCallable(_procedure_) 为 *false*，则
+
+@1023986fded8
+令 _result_ 为 Completion(Call(_procedure_, *undefined*, « _value_, _counter_ »))。
+
+@1fbc09adad0f
+如果 _skippedElements_ 为 *undefined*，则
+
+@47b158b2eb1a
+令 _toSkip_ 为 *+0*<sub>𝔽</sub>。
+
+@b639587fc145
+如果 _skippedElements_ 不是 *+∞<sub>𝔽</sub>*、*-∞<sub>𝔽</sub>* 或整型 Number 之一，则
+
+@c735bdb9b6a3
+令 _toSkip_ 为 _skippedElements_。
+
+@722e5546a099
+如果 _toSkip_ &lt; *-0*<sub>𝔽</sub>，则
+
+@2218899be398
+如果 _toSkip_ 为有限值且 _toSkip_ > 𝔽(2<sup>53</sup> - 1)，则
+
+@47b9bad17bb4
+令 _skipped_ 为 *+0*<sub>𝔽</sub>。
+
+@0f849e7d6af3
+如果 _value_ 为 ~done~，返回 *false*。
+
+@6916457ebc31
+如果 _skipped_ &lt; _toSkip_，则
+
+@d0ac79627dd8
+将 _skipped_ 设为 _skipped_ + *1*<sub>𝔽</sub>。
+
+@790f8feb26f2
+否则如果 SameValueZero(_value_, _searchElement_) 为 *true*，则
+
+@9fe076e992d3
+返回 ? IteratorClose(_iterated_, NormalCompletion(*true*))。
+
+@92c66e3d3053
+该方法将迭代器的各个值转换为 String，随后将这些 String 拼接起来，中间用 _separator_ 分隔。如果未提供分隔符，则使用单个逗号作为分隔符。
+
+@070712c79b59
+令 _separatorString_ 为 *","*。
+
+@718d088f578f
+令 _separatorString_ 为 Completion(ToString(_separator_))。
+
+@5368d3cada0b
+IfAbruptCloseIterator(_separatorString_, _iterated_)。
+
+@765ac1fe2150
+令 _first_ 为 *true*。
+
+@a0bc70e6d2ee
+如果 _value_ 为 ~done~，返回 _result_。
+
+@2b015abd1a98
+如果 _first_ 为 *true*，则
+
+@94be1724422e
+将 _first_ 设为 *false*。
+
+@bbb971a3b938
+将 _result_ 设为 _result_ 与 _separatorString_ 的字符串拼接。
+
+@16dc0bb60c22
+如果 _value_ 既不是 *undefined* 也不是 *null*，则
+
+@6ab9ad0382d3
+令 _valueString_ 为 Completion(ToString(_value_))。
+
+@e431a29b8cf8
+IfAbruptCloseIterator(_valueString_, _iterated_)。
+
+@141a2ac4080a
+将 _result_ 设为 _result_ 与 _valueString_ 的字符串拼接。
+
+@28ed16f0e464
+令 _completion_ 为 Completion(Yield(_mapped_))。
+
+@58537d02b849
+如果 IsCallable(_reducer_) 为 *false*，则
+
+@39da13434493
+如果 _initialValue_ 未传入，则
+
+@c1696590f259
+令 _accumulator_ 为 ? IteratorStepValue(_iterated_)。
+
+@eab2e48c2c05
+如果 _accumulator_ 为 ~done~，抛出 *TypeError* 异常。
+
+@292dbe3f4023
+令 _counter_ 为 *1*<sub>𝔽</sub>。
+
+@08895f372e3b
+令 _accumulator_ 为 _initialValue_。
+
+@7df211840451
+如果 _value_ 为 ~done~，返回 _accumulator_。
+
+@16ecc8630d9c
+令 _result_ 为 Completion(Call(_reducer_, *undefined*, « _accumulator_, _value_, _counter_ »))。
+
+@6751e77888d5
+将 _accumulator_ 设为 _result_。
+
+@fb64fc98de52
+如果 ToBoolean(_result_) 为 *true*，返回 ? IteratorClose(_iterated_, NormalCompletion(*true*))。
+
+@412fb0314172
+如果 _remaining_ 为 *+0*<sub>𝔽</sub>，则
+
+@0f73a2de515c
+返回 ? IteratorClose(_iterated_, ReturnCompletion(*undefined*))。
+
+@7f82fddf7105
+令 _iterated_ 为 ? GetIteratorDirect(_obj_)。
+
+@379bdb9ff960
+如果 _value_ 为 ~done~，返回 CreateArrayFromList(_items_)。
+
+@25256cfb4eb3
+将 _value_ 追加到 _items_。
+
+@a03cf2e39a1f
+如果 _windowSize_ 不是整型 Number，则
+
+@7228d314cbdb
+如果 _windowSize_ 不在从 *1*<sub>𝔽</sub> 到 𝔽(2<sup>32</sup> - 1) 的闭区间内，则
+
+@b720f10ad4c5
+如果 _undersized_ 为 *undefined*，将 _undersized_ 设为 *"only-full"*。
+
+@709aa79056dd
+如果 _undersized_ 既不是 *"only-full"* 也不是 *"allow-partial"*，则
+
+@8f76497d484c
+令 _closure_ 为新的无参数抽象闭包，捕获 _iterated_、_windowSize_ 和 _undersized_ 并在被调用时执行以下步骤：
+
+@22275431df09
+如果 _undersized_ 为 *"allow-partial"*、_buffer_ 非空且 _buffer_ 中的元素个数 &lt; ℝ(_windowSize_)，则
+
+@060ef651b4cd
+如果 _buffer_ 中的元素个数等于 ℝ(_windowSize_)，则
+
+@acdbbff7fd28
+移除 _buffer_ 中的第一个元素。
+
+@e69316d2d25b
+令 _return_ 为 ? GetMethod(_obj_, *"return"*)。
+
+@ae0358624c4d
+如果 _return_ 不是 *undefined*，则
+
+@f095f663f03c
+执行 ? Call(_return_, _obj_)。
+
+@5941eb9b86bc
+该方法的 *"name"* 属性的值是 *"[Symbol.dispose]"*。
+
+@f40495465abf
+该函数的 *"name"* 属性的值是 *"[Symbol.iterator]"*。
+
+@e7bdf712c122 keep
+
+@792e0d91be2a
+`Iterator.prototype[%Symbol.toStringTag%]` 是特性为 { [[Enumerable]]: *false*, [[Configurable]]: *true* } 的访问器属性。其 [[Getter]] 和 [[Setter]] 特性定义如下：
+
+@ecd61aa03bd5
+返回 *"Iterator"*。
+
+@7bf7f157655b
+执行 ? SetterThatIgnoresPrototypeProperties(*this* 值, %Iterator.prototype%, %Symbol.toStringTag%, _v_)。
+
+@298a6d550340
+与大多数内置原型上的 %Symbol.toStringTag% 属性不同，出于 Web 兼容性原因，此属性必须是一个访问器。
+
+@7e785bef4357
+迭代器的抽象操作
+
+@feba09e808a2
+令 _openIters_ 为 _iters_ 的一份副本。
+
+@d53da3d8a38e
+令 _closure_ 为新的无参数抽象闭包，捕获 _iters_、_iterCount_、_openIters_、_mode_、_padding_ 和 _finishResults_ 并在被调用时执行以下步骤：
+
+@12a1168e322a
+如果 _iterCount_ = 0，返回 ReturnCompletion(*undefined*)。
+
+@5f40b21cbf60
+断言：_openIters_ 非空。
+
+@fdfd8243f057
+令 _iter_ 为 _iters_[_i_]。
+
+@581482b2967e
+如果 _iter_ 为 *null*，则
+
+@d8b478e4e05f
+断言：_mode_ 为 *"longest"*。
+
+@35d03adf91d2
+令 _result_ 为 _padding_[_i_]。
+
+@ae710d121436
+令 _result_ 为 Completion(IteratorStepValue(_iter_))。
+
+@f57076f75d7f
+从 _openIters_ 中移除 _iter_。
+
+@4f32d894f3d7
+返回 ? IteratorCloseAll(_openIters_, _result_)。
+
+@fa0d72479269
+如果 _mode_ 为 *"shortest"*，则
+
+@b8732d2d5eb8
+返回 ? IteratorCloseAll(_openIters_, ReturnCompletion(*undefined*))。
+
+@95f4220a4ad2
+否则如果 _mode_ 为 *"strict"*，则
+
+@43b67c3f0a6e
+如果 _i_ ≠ 0，则
+
+@ebcc10481a53
+返回 ? IteratorCloseAll(_openIters_, ThrowCompletion(新创建的 *TypeError* 对象))。
+
+@5436554698ed
+对于每个满足 1 ≤ _k_ &lt; _iterCount_ 的整数 _k_，按升序执行
+
+@8f26e97adcf4
+断言：_iters_[_k_] 不为 *null*。
+
+@f1e861c58eb9
+令 _open_ 为 Completion(IteratorStep(_iters_[_k_]))。
+
+@0a64e1805440
+如果 _open_ 为突然完成，则
+
+@73af3f4f2cf7
+从 _openIters_ 中移除 _iters_[_k_]。
+
+@22651b71d982
+返回 ? IteratorCloseAll(_openIters_, _open_)。
+
+@670d5cdda376
+将 _open_ 设为 ! _open_。
+
+@b96d26c7da6d
+如果 _open_ 为 ~done~，则
+
+@9fe019caf354
+如果 _openIters_ 为空，返回 ReturnCompletion(*undefined*)。
+
+@bfab965ae0b4
+将 _iters_[_i_] 设为 *null*。
+
+@73b97d18a311
+将 _result_ 设为 _padding_[_i_]。
+
+@28582fd91743
+将 _results_ 设为 _finishResults_(_results_)。
+
+@e0b8b41cab7c
+令 _completion_ 为 Completion(Yield(_results_))。
+
+@683206902a7b
+IfAbruptCloseIterators(_completion_, _openIters_)。
+
+@ce4c42fe0245
+将 _gen_.[[UnderlyingIterators]] 设为 _openIters_。
+
+@05a6a6f7693d
+%AsyncIteratorPrototype% 对象
+
+@4b72097a4595
+<i>%AsyncIteratorPrototype%</i> 对象：
+
+@e1aa4ecb8078
+本规范中定义的所有实现异步迭代器接口的对象也继承自 %AsyncIteratorPrototype%。ECMAScript 代码也可以定义继承自 %AsyncIteratorPrototype% 的对象。%AsyncIteratorPrototype% 对象为添加适用于所有异步迭代器对象的附加方法提供了位置。
+
+@f3a896ab3413
+令 _return_ 为 Completion(GetMethod(_obj_, *"return"*))。
+
+@54d76c3b211e
+IfAbruptRejectPromise(_return_, _promiseCapability_)。
+
+@8ea0e94fa07c
+令 _result_ 为 Completion(Call(_return_, _obj_, « »))。
+
+@04d7c2130564
+令 _resultWrapper_ 为 Completion(PromiseResolve(%Promise%, _result_))。
+
+@cac8a720eed2
+IfAbruptRejectPromise(_resultWrapper_, _promiseCapability_)。
+
+@1599c846e9bb
+令 _unwrap_ 为新的无参数抽象闭包，不捕获任何内容并在被调用时执行以下步骤：
+
+@e65c65f6101a
+令 _onFulfilled_ 为 CreateBuiltinFunction(_unwrap_, 1, *""*, « »)。
+
+@67faf5933e6d
+执行 PerformPromiseThen(_resultWrapper_, _onFulfilled_, *undefined*, _promiseCapability_)。
+
+@b2092e02fa98
+该方法的 *"name"* 属性的值是 *"[Symbol.asyncDispose]"*。
+
+@efc783b47653
+该函数的 *"name"* 属性的值是 *"[Symbol.asyncIterator]"*。
+
+@a0afa093a135
+Async-from-Sync Iterator 对象
+
+@e7d0738780fb
+<i>Async-from-Sync Iterator 对象</i>（Async-from-Sync Iterator object）是一种适配特定同步迭代器的异步迭代器。Async-from-Sync Iterator 对象对 ECMAScript 代码永远不可直接访问。Async-from-Sync Iterator 对象没有具名构造函数；相反，Async-from-Sync Iterator 对象会在需要时由 CreateAsyncFromSyncIterator 抽象操作创建。
+
+@a4828a1fb518
+它用于从同步 Iterator Record 创建异步 Iterator Record。
+
+@bd98ae41bcb9
+令 _asyncIterator_ 为 OrdinaryObjectCreate(%AsyncFromSyncIteratorPrototype%, « [[SyncIteratorRecord]] »)。
+
+@d33008726b7a
+将 _asyncIterator_.[[SyncIteratorRecord]] 设为 _syncIteratorRecord_。
+
+@b0b7a5ea040f
+令 _nextMethod_ 为 ! Get(_asyncIterator_, *"next"*)。
+
+@4a5294c2c03c
+令 _iteratorRecord_ 为 Iterator Record { [[Iterator]]: _asyncIterator_, [[NextMethod]]: _nextMethod_, [[Done]]: *false* }。
+
+@f3d25427183f
+%AsyncFromSyncIteratorPrototype% 对象
+
+@e361c8124d1f
+<i>%AsyncFromSyncIteratorPrototype%</i> 对象：
+
+@22ec4f1404d0
+具有被所有 Async-from-Sync Iterator 对象继承的属性。
+
+@4608442b9aad
+具有值为 %AsyncIteratorPrototype% 的 [[Prototype]] 内部槽。
+
+@a2bd5e07fe4f
+断言：_obj_ 是具有 [[SyncIteratorRecord]] 内部槽的对象。
+
+@14a0b380cf7e
+令 _syncIteratorRecord_ 为 _obj_.[[SyncIteratorRecord]]。
+
+@8b7f112de35d
+令 _result_ 为 Completion(IteratorNext(_syncIteratorRecord_, _value_))。
+
+@11f997d85461
+令 _result_ 为 Completion(IteratorNext(_syncIteratorRecord_))。
+
+@8329bddb7e57
+返回 AsyncFromSyncIteratorContinuation(_result_, _promiseCapability_, _syncIteratorRecord_, *true*)。
+
+@9a6b93bd47bf
+令 _syncIterator_ 为 _syncIteratorRecord_.[[Iterator]]。
+
+@d03045f776ab
+令 _return_ 为 Completion(GetMethod(_syncIterator_, *"return"*))。
+
+@c06afb877529
+令 _iteratorResult_ 为 CreateIteratorResultObject(_value_, *true*)。
+
+@aa4f6e19f138
+执行 ! <emu-meta effects="user-code">Call(_promiseCapability_.[[Resolve]], *undefined*, « _iteratorResult_ »)</emu-meta>。
+
+@9ce6d1755bf1
+令 _result_ 为 Completion(Call(_return_, _syncIterator_, « _value_ »))。
+
+@241a162085c5
+令 _result_ 为 Completion(Call(_return_, _syncIterator_))。
+
+@f8ae45130786
+返回 AsyncFromSyncIteratorContinuation(_result_, _promiseCapability_, _syncIteratorRecord_, *false*)。
+
+@77902593a775
+在本规范中，_value_ 总是会提供，但为与 <emu-xref title href="#sec-%asyncfromsynciteratorprototype%.return"></emu-xref> 保持一致而保留为可选。
+
+@930507d137cc
+令 _throw_ 为 Completion(GetMethod(_syncIterator_, *"throw"*))。
+
+@3bcf01b4afd0
+IfAbruptRejectPromise(_throw_, _promiseCapability_)。
+
+@e1f25715a0c6
+如果 _throw_ 为 *undefined*，则
+
+@202adfaf3ba6
+注：如果 _syncIterator_ 没有 `throw` 方法，则将其关闭，使其在拒绝该 capability 之前有机会执行清理。
+
+@2aa5782606e2
+令 _result_ 为 Completion(IteratorClose(_syncIteratorRecord_, _closeCompletion_))。
+
+@baadfc483d0c
+注：下一步抛出 *TypeError* 以表明发生了协议违规：_syncIterator_ 没有 `throw` 方法。
+
+@765bd39c677e
+注：如果关闭 _syncIterator_ 未抛出异常，则即使该操作产出被拒绝的 Promise，其结果也会被忽略。
+
+@e024ad69d0ce
+令 _result_ 为 Completion(Call(_throw_, _syncIterator_, « _value_ »))。
+
+@892f4aa91a2a
+令 _result_ 为 Completion(Call(_throw_, _syncIterator_))。
+
+@5c0b78f18c19
+Async-from-Sync Iterator 实例的属性
+
+@6a534bbd9bbb
+Async-from-Sync Iterator 实例是从 %AsyncFromSyncIteratorPrototype% 内在对象继承属性的普通对象。Async-from-Sync Iterator 实例在初始创建时具有 <emu-xref href="#table-async-from-sync-iterator-internal-slots"></emu-xref> 中列出的内部槽。
+
+@58006a037a09
+Async-from-Sync Iterator 实例的内部槽
+
+@dc1ce0ba7e9b
+一个 Iterator Record
+
+@18f22fce2df8
+表示正在被适配的原始同步迭代器。
+
+@3780d23290a5
+注：由于 _promiseCapability_ 派生自内在 %Promise%，下面使用 IfAbruptRejectPromise 所引发的对 _promiseCapability_.[[Reject]] 的调用保证不会抛出异常。
+
+@193e90202d76
+IfAbruptRejectPromise(_done_, _promiseCapability_)。
+
+@0d6f30d792cd
+IfAbruptRejectPromise(_value_, _promiseCapability_)。
+
+@efcd3bfea031
+令 _valueWrapper_ 为 Completion(PromiseResolve(%Promise%, _value_))。
+
+@ca4911bd1979
+如果 _valueWrapper_ 为突然完成、_done_ 为 *false* 且 _closeOnRejection_ 为 *true*，则
+
+@b861e683c8fc
+将 _valueWrapper_ 设为 Completion(IteratorClose(_syncIteratorRecord_, _valueWrapper_))。
+
+@ac9883746249
+IfAbruptRejectPromise(_valueWrapper_, _promiseCapability_)。
+
+@07d515eaba3b
+令 _unwrap_ 为新的抽象闭包，形参为 (_value_)，捕获 _done_ 并在被调用时执行以下步骤：
+
+@5b0f98658198
+返回 CreateIteratorResultObject(_value_, _done_)。
+
+@02326b7bb0e5
+注：_onFulfilled_ 用于在处理 IteratorResult 对象的 *"value"* 属性时，在其值为 Promise 的情况下等待该值，并将结果重新包装到新的“解包后”的 IteratorResult 对象中。
+
+@9181b67c8f0a
+如果 _done_ 为 *true* 或 _closeOnRejection_ 为 *false*，则
+
+@0ff90c418589
+令 _onRejected_ 为 *undefined*。
+
+@4e8620eb85dd
+令 _closeIterator_ 为新的抽象闭包，形参为 (_error_)，捕获 _syncIteratorRecord_ 并在被调用时执行以下步骤：
+
+@63bd67251889
+返回 ? IteratorClose(_syncIteratorRecord_, ThrowCompletion(_error_))。
+
+@8033ffb68ac8
+令 _onRejected_ 为 CreateBuiltinFunction(_closeIterator_, 1, *""*, « »)。
+
+@bda2b980a925
+注：当迭代器产出的 IteratorResult 对象的 *"value"* 属性是被拒绝的 Promise 时，_onRejected_ 用于关闭该迭代器。
+
+@0b01fbefb14e
+执行 PerformPromiseThen(_valueWrapper_, _onFulfilled_, _onRejected_, _promiseCapability_)。
+
+@90b0d5324cf9
+资源管理
+
+@a12c472e689f
+通用资源管理接口
+
+@11051418a435
+Disposable 接口
+
+@fafb7f00a8c8
+<i>Disposable</i> 接口包含 <emu-xref href="#table-disposable-interface-required-properties"></emu-xref> 中描述的属性：
+
+@a77c66ddbd38
+Disposable 接口必需属性
+
+@ca406c215456
+调用此方法会通知 Disposable 对象：调用方不再打算继续使用该对象。此方法应当执行任何必要的逻辑，以对资源进行显式清理，包括但不限于文件系统句柄、流、宿主对象等。当此方法抛出异常时，通常意味着资源未能被显式释放。
+
+@e0057f18d804
+在同一对象上多次调用此方法应当避免对已处置资源重复执行清理逻辑，并且不应抛出异常，即使第一次调用时曾抛出过异常也是如此。不过，此要求并不强制执行。
+
+@f35fa4138d2e
+在 `using` 或 `await using` 声明中使用 Disposable 对象时，当直接包含该声明的 |Block| 或 |Module| 求值完毕后，资源将被自动处置。
+
+@98a2405d1128
+AsyncDisposable 接口
+
+@b0142842d639
+<i>AsyncDisposable</i> 接口包含 <emu-xref href="#table-asyncdisposable-interface-required-properties"></emu-xref> 中描述的属性：
+
+@2890450621f9
+AsyncDisposable 接口必需属性
+
+@ba295ac627fe
+返回 Promise 的函数对象
+
+@414cc18c177a
+调用此方法会通知 AsyncDisposable 对象：调用方不再打算继续使用该对象。此方法应当执行任何必要的逻辑，以对资源进行显式清理，包括但不限于文件系统句柄、流、宿主对象等。当此方法返回的 Promise 被拒绝时，通常意味着资源未能被显式释放。在所产生的 Promise 兑现之前，AsyncDisposable 对象不被视为“已处置”。
+
+@1935e1c8ba8c
+在同一对象上多次调用此方法应当避免对已处置资源重复执行清理逻辑，并且不应抛出异常或返回被拒绝的 Promise，即使第一次调用时曾抛出过异常或返回过被拒绝的 Promise 也是如此。不过，此要求并不强制执行。
+
+@7dfdfbf5b9cd
+在 `await using` 声明中使用 AsyncDisposable 对象时，当直接包含该声明的 |Block| 或 |Module| 求值完毕后，资源将被自动处置。
+
+@3402ae472807
+DisposableStack 对象
+
+@388d4529f5e6
+DisposableStack 是一种可用于容纳一个或多个应当一起处置的资源的对象。
+
+@0dff6ca1a8ca
+任何 DisposableStack 对象都处于两种互斥状态之一：<em>已处置</em>（disposed）或<em>待定</em>（pending）。可处置栈 `d` 处于待定状态，当且仅当对 `d` 既未调用过 `d.dispose()` 也未调用过 `d.move()`。
+
+@f96eb4504638
+DisposableStack 构造函数
+
+@9247ee77b737
+DisposableStack 构造函数：
+
+@072b393321cc
+是 <i>%DisposableStack%</i>。
+
+@e81221edbdcb
+是全局对象的 *"DisposableStack"* 属性的初始值。
+
+@4abf55452c40
+作为构造函数调用时创建并初始化一个新的 DisposableStack。
+
+@e457572fabc1
+可以用作类定义中 `extends` 子句的值。意图继承规定 DisposableStack 行为的子类构造函数必须包含对 DisposableStack 构造函数的 `super` 调用，以创建并初始化带有支持 `DisposableStack.prototype` 内置方法所需内部状态的子类实例。
+
+@2b1a87deea27
+令 _disposableStack_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%DisposableStack.prototype%"*, « [[DisposableState]], [[DisposableResourceStack]] »)。
+
+@13af6526942b
+将 _disposableStack_.[[DisposableState]] 设为 ~pending~。
+
+@f0f06c8b93ac
+将 _disposableStack_.[[DisposableResourceStack]] 设为新的空列表。
+
+@4db3b6cdce12
+返回 _disposableStack_。
+
+@4aee17aa644a
+DisposableStack 构造函数的属性
+
+@0335efa8e01b keep
+
+@ce2bf2270077
+`DisposableStack.prototype` 的初始值是 DisposableStack 原型对象。
+
+@61f9376d3cca
+DisposableStack 原型对象的属性
+
+@a76f145e330f
+<i>DisposableStack 原型对象</i>（DisposableStack prototype object）：
+
+@52544641dfa3
+是 <i>%DisposableStack.prototype%</i>。
+
+@7d42b4dba6b1
+没有 [[DisposableState]] 内部槽或 DisposableStack 实例的任何其他内部槽。
+
+@444a6664d49f
+令 _disposableStack_ 为 *this* 值。
+
+@3600d86630a9
+执行 ? RequireInternalSlot(_disposableStack_, [[DisposableState]])。
+
+@becbc54bcf78
+如果 _disposableStack_.[[DisposableState]] 为 ~disposed~，抛出 *ReferenceError* 异常。
+
+@add0f6c14ca4
+如果 IsCallable(_onDispose_) 为 *false*，抛出 *TypeError* 异常。
+
+@292c85199c52
+令 _closure_ 为新的无参数抽象闭包，捕获 _value_ 和 _onDispose_ 并在被调用时执行以下步骤：
+
+@889c53f6cfa0
+返回 ? Call(_onDispose_, *undefined*, « _value_ »)。
+
+@fb1bc44f9334
+令 _func_ 为 CreateBuiltinFunction(_closure_, 0, *""*, « »)。
+
+@2e9a8122e676
+执行 ! AddDisposableResource(_disposableStack_.[[DisposableResourceStack]], *undefined*, ~sync-dispose~, _func_)。
+
+@7070e8c07796 keep
+
+@26d56936dc7e
+`DisposableStack.prototype.constructor` 的初始值是 %DisposableStack%。
+
+@98ba6b7c4f04
+执行 ! AddDisposableResource(_disposableStack_.[[DisposableResourceStack]], *undefined*, ~sync-dispose~, _onDispose_)。
+
+@e2801033c0c6
+如果 _disposableStack_.[[DisposableState]] 为 ~disposed~，返回 *undefined*。
+
+@48d451be862e
+将 _disposableStack_.[[DisposableState]] 设为 ~disposed~。
+
+@0f6711fa7bb0
+返回 ? DisposeResources(_disposableStack_.[[DisposableResourceStack]], NormalCompletion(*undefined*))。
+
+@b6d1a7591044
+`DisposableStack.prototype.disposed` 是 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数被调用时执行以下步骤：
+
+@b2a41efd18bb
+如果 _disposableStack_.[[DisposableState]] 为 ~disposed~，返回 *true*。
+
+@a2f8853e8b8d
+令 _newDisposableStack_ 为 OrdinaryObjectCreate(%DisposableStack.prototype%, « [[DisposableState]], [[DisposableResourceStack]] »)。
+
+@0cc37c724e72
+将 _newDisposableStack_.[[DisposableState]] 设为 ~pending~。
+
+@1bea8474ed5e
+将 _newDisposableStack_.[[DisposableResourceStack]] 设为 _disposableStack_.[[DisposableResourceStack]]。
+
+@8d961ae7e927
+返回 _newDisposableStack_。
+
+@5dfacc5c7b70
+执行 ? AddDisposableResource(_disposableStack_.[[DisposableResourceStack]], _value_, ~sync-dispose~)。
+
+@782e1b944ad6 keep
+
+@cb6be8cd088e
+`%Symbol.dispose%` 属性的初始值是 %DisposableStack.prototype.dispose%，定义于 <emu-xref href="#sec-disposablestack.prototype.dispose"></emu-xref>。
+
+@92a271fcbc32 keep
+
+@6972e099b984
+`%Symbol.toStringTag%` 属性的初始值是 String 值 *"DisposableStack"*。
+
+@c46cc9c02110
+DisposableStack 实例的属性
+
+@996670fabf6d
+DisposableStack 实例是从 DisposableStack 原型对象（内在对象 %DisposableStack.prototype%）继承属性的普通对象。DisposableStack 实例在初始创建时具有 <emu-xref href="#table-internal-slots-of-disposablestack-instances"></emu-xref> 中描述的内部槽。
+
+@dd3be8a583d3
+DisposableStack 实例的内部槽
+
+@9b39b920a15b
+~pending~ 或 ~disposed~
+
+@6928c938126c
+决定可处置栈如何响应对其 `%Symbol.dispose%` 方法的后续调用。
+
+@617f073a41ff
+DisposableResource Record 列表
+
+@82a0810ca320
+当可处置栈被处置时所要处置的资源。资源按其初始化顺序添加，并按相反顺序处置。
+
+@b0c87c72da97
+AsyncDisposableStack 对象
+
+@cbee6d429f4f
+AsyncDisposableStack 是一种可用于容纳一个或多个应当一起异步处置的资源的对象。
+
+@7f1ee6da20f5
+任何 AsyncDisposableStack 对象都处于两种互斥状态之一：<em>已处置</em>（disposed）或<em>待定</em>（pending）。异步可处置栈 `d` 处于待定状态，当且仅当对 `d` 既未调用过 `d.disposeAsync()` 也未调用过 `d.move()`。
+
+@90b68db7729e
+AsyncDisposableStack 构造函数
+
+@5eb36ee88579
+AsyncDisposableStack 构造函数：
+
+@3311bbb78515
+是 <i>%AsyncDisposableStack%</i>。
+
+@7f20a5cb421f
+是全局对象的 *"AsyncDisposableStack"* 属性的初始值。
+
+@990e7b0b57ae
+作为构造函数调用时创建并初始化一个新的 AsyncDisposableStack。
+
+@140b3c8ef7c7
+可以用作类定义中 `extends` 子句的值。意图继承规定 AsyncDisposableStack 行为的子类构造函数必须包含对 AsyncDisposableStack 构造函数的 `super` 调用，以创建并初始化带有支持 `AsyncDisposableStack.prototype` 内置方法所需内部状态的子类实例。
+
+@5deb47eaea0c
+令 _asyncDisposableStack_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%AsyncDisposableStack.prototype%"*, « [[AsyncDisposableState]], [[DisposableResourceStack]] »)。
+
+@ac0f315014b8
+将 _asyncDisposableStack_.[[AsyncDisposableState]] 设为 ~pending~。
+
+@942b1dedd798
+将 _asyncDisposableStack_.[[DisposableResourceStack]] 设为新的空列表。
+
+@76c1d20fe1e6
+返回 _asyncDisposableStack_。
+
+@7396323f88f9
+AsyncDisposableStack 构造函数的属性
+
+@8904f30cc53e keep
+
+@afbe94267fb2
+`AsyncDisposableStack.prototype` 的初始值是 AsyncDisposableStack 原型对象。
+
+@5459a87e8604
+AsyncDisposableStack 原型对象的属性
+
+@c70b6371621d
+<i>AsyncDisposableStack 原型对象</i>（AsyncDisposableStack prototype object）：
+
+@23ec31a6a171
+是 <i>%AsyncDisposableStack.prototype%</i>。
+
+@f8d9cae8fb03
+没有 [[AsyncDisposableState]] 内部槽或 AsyncDisposableStack 实例的任何其他内部槽。
+
+@cfcc42463a9c
+令 _asyncDisposableStack_ 为 *this* 值。
+
+@3e901ec46c1c
+执行 ? RequireInternalSlot(_asyncDisposableStack_, [[AsyncDisposableState]])。
+
+@f4e380ddcff0
+如果 _asyncDisposableStack_.[[AsyncDisposableState]] 为 ~disposed~，抛出 *ReferenceError* 异常。
+
+@8be458db95b3
+如果 IsCallable(_onDisposeAsync_) 为 *false*，抛出 *TypeError* 异常。
+
+@67f65eb7e854
+令 _closure_ 为新的无参数抽象闭包，捕获 _value_ 和 _onDisposeAsync_ 并在被调用时执行以下步骤：
+
+@85ae8ed95ac2
+返回 ? Call(_onDisposeAsync_, *undefined*, « _value_ »)。
+
+@6070fc40cf88
+执行 ! AddDisposableResource(_asyncDisposableStack_.[[DisposableResourceStack]], *undefined*, ~async-dispose~, _func_)。
+
+@fabae5f2b3e9 keep
+
+@1bd379471011
+`AsyncDisposableStack.prototype.constructor` 的初始值是 %AsyncDisposableStack%。
+
+@7e8b5bda2472
+执行 ! AddDisposableResource(_asyncDisposableStack_.[[DisposableResourceStack]], *undefined*, ~async-dispose~, _onDisposeAsync_)。
+
+@5e7be88e326e
+该异步方法被调用时执行以下步骤：
+
+@0328654a19e5
+如果 _asyncDisposableStack_.[[AsyncDisposableState]] 为 ~disposed~，返回 *undefined*。
+
+@db95428ffd68
+将 _asyncDisposableStack_.[[AsyncDisposableState]] 设为 ~disposed~。
+
+@8263f91d08c8
+返回 ? DisposeResources(_asyncDisposableStack_.[[DisposableResourceStack]], NormalCompletion(*undefined*))。
+
+@0fff34f260f1
+`AsyncDisposableStack.prototype.disposed` 是 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数被调用时执行以下步骤：
+
+@7bcb68c63f88
+如果 _asyncDisposableStack_.[[AsyncDisposableState]] 为 ~disposed~，返回 *true*。
+
+@1d61e2581ae2
+令 _newAsyncDisposableStack_ 为 OrdinaryObjectCreate(%AsyncDisposableStack.prototype%, « [[AsyncDisposableState]], [[DisposableResourceStack]] »)。
+
+@3085a267517c
+将 _newAsyncDisposableStack_.[[AsyncDisposableState]] 设为 ~pending~。
+
+@74a3b532536a
+将 _newAsyncDisposableStack_.[[DisposableResourceStack]] 设为 _asyncDisposableStack_.[[DisposableResourceStack]]。
+
+@fa29fc754110
+返回 _newAsyncDisposableStack_。
+
+@1b1640d94e7a
+执行 ? AddDisposableResource(_asyncDisposableStack_.[[DisposableResourceStack]], _value_, ~async-dispose~)。
+
+@1cc6a6ef1265 keep
+
+@4bdc5215d5ec
+`%Symbol.asyncDispose%` 属性的初始值是 %AsyncDisposableStack.prototype.disposeAsync%，定义于 <emu-xref href="#sec-asyncdisposablestack.prototype.disposeAsync"></emu-xref>。
+
+@c0f92fd624ea keep
+
+@bb8a63945cf5
+`%Symbol.toStringTag%` 属性的初始值是 String 值 *"AsyncDisposableStack"*。
+
+@46e284ff0a3c
+AsyncDisposableStack 实例的属性
+
+@0bcebfef7ba2
+AsyncDisposableStack 实例是从 AsyncDisposableStack 原型对象（内在对象 %AsyncDisposableStack.prototype%）继承属性的普通对象。AsyncDisposableStack 实例在初始创建时具有 <emu-xref href="#table-internal-slots-of-asyncdisposablestack-instances"></emu-xref> 中描述的内部槽。
+
+@943c5a6a744e
+AsyncDisposableStack 实例的内部槽
+
+@ee5067c5def0
+决定可处置栈如何响应对其 `%Symbol.asyncDispose%` 方法的后续调用。
+
+@f7f0e8564044
+Promise 对象
+
+@8d498ffa6ea5
+Promise 是一种用作延迟计算（可能是异步计算）最终结果占位符的对象。
+
+@d8b1cc86469a
+任何 Promise 都处于三种互斥状态之一：<em>已兑现</em>（fulfilled）、<em>已拒绝</em>（rejected）和<em>待定</em>（pending）：
+
+@4cae8006b5cd
+如果 `p.then(f, r)` 会立即将一个调用函数 `f` 的作业入队，则 Promise `p` 处于已兑现状态。
+
+@a20104d36ddd
+如果 `p.then(f, r)` 会立即将一个调用函数 `r` 的作业入队，则 Promise `p` 处于已拒绝状态。
+
+@45df09346135
+如果 Promise 既未兑现也未拒绝，则它处于待定状态。
+
+@24036253a677
+如果 Promise 不处于待定状态，即它要么已兑现要么已拒绝，则称其为<em>已落定</em>（settled）。
+
+@21d60063f6c2
+如果 Promise 已落定，或者已被“锁定”以跟随另一个 Promise 的状态，则称其为<em>已决议</em>（resolved）。试图决议或拒绝已决议的 Promise 不会产生任何效果。如果 Promise 未被决议，则称其为<em>未决议</em>（unresolved）。未决议的 Promise 总是处于待定状态。已决议的 Promise 可能处于待定、已兑现或已拒绝状态。
+
+@ddbaac19542f
+<i>thenable</i> 是指调用 Get(_obj_, *"then"*) 会返回函数对象的对象 _obj_。
+
+@59f28d913a42
+Promise 抽象操作
+
+@a4730e06317a
+PromiseCapability Record
+
+@e86b8a575156
+<i>PromiseCapability Record</i> 是一种用于封装 Promise 或类 Promise 对象以及能够决议或拒绝该 Promise 的函数的记录。PromiseCapability Record 由 NewPromiseCapability 抽象操作生成。
+
+@73b71cc30539
+PromiseCapability Record 具有 <emu-xref href="#table-promisecapability-record-fields"></emu-xref> 中列出的字段。
+
+@86a57c0aa63b
+PromiseCapability Record 字段
+
+@7167312ee35e
+可用作 Promise 的对象。
+
+@cff2b4cfda94
+用于决议给定 Promise 的函数。
+
+@1c73d74cd3f1
+用于拒绝给定 Promise 的函数。
+
+@99a59c44360d keep
+
+@d2cefcdc1885
+IfAbruptRejectPromise 是使用 PromiseCapability Record 的一组算法步骤的简写。如下形式的算法步骤：
+
+@0733ee30616d
+IfAbruptRejectPromise(_value_, _capability_)。
+
+@71070c26b246
+如果 _value_ 为突然完成，则
+
+@8ef4dba20d1f
+执行 ? Call(_capability_.[[Reject]], *undefined*, « _value_.[[Value]] »)。
+
+@8d8aad69637d
+返回 _capability_.[[Promise]]。
+
+@3e7057976f95
+PromiseReaction Record
+
+@dad7231bade7
+<i>PromiseReaction Record</i> 是一种用于存储信息的记录，说明 Promise 在以给定值被决议或拒绝时应当如何响应。PromiseReaction Record 由 PerformPromiseThen 抽象操作创建，并由 NewPromiseReactionJob 返回的抽象闭包使用。
+
+@456ddc4535cf
+PromiseReaction Record 具有 <emu-xref href="#table-promisereaction-record-fields"></emu-xref> 中列出的字段。
+
+@ba95d5cbb920
+PromiseReaction Record 字段
+
+@2509e3df74fc
+一个 PromiseCapability Record 或 *undefined*
+
+@190643c88445
+此记录为其提供响应处理程序的 Promise 的 capability。
+
+@a920bfe7ccbd
+~fulfill~ 或 ~reject~
+
+@621844569822
+当 [[Handler]] 为 ~empty~ 时，使用 [[Type]] 以实现特定于落定类型的行为。
+
+@436f2c0ff316
+一个 JobCallback Record 或 ~empty~
+
+@8e7ebbdb42d1
+应当应用于传入值的函数，其返回值将决定派生 Promise 的后续状态。如果 [[Handler]] 为 ~empty~，则将改用取决于 [[Type]] 值的函数。
+
+@68409986e97d
+令 _promiseOrEmpty_ 为记录 { [[Value]]: _toResolve_ }。
+
+@ce679fea41d0
+令 _resolveSteps_ 为新的抽象闭包，形参为 (_resolution_)，捕获 _promiseOrEmpty_ 并在被调用时执行以下步骤：
+
+@3212d003668b
+如果 _promiseOrEmpty_.[[Value]] 为 ~empty~，返回 *undefined*。
+
+@3a7d8cbf7fea
+令 _promise_ 为 _promiseOrEmpty_.[[Value]]。
+
+@b56a8773e680
+将 _promiseOrEmpty_.[[Value]] 设为 ~empty~。
+
+@7d3c71aab07a
+如果 SameValue(_resolution_, _promise_) 为 *true*，则
+
+@43ba9cb7b090
+令 _selfResolutionError_ 为新创建的 *TypeError* 对象。
+
+@344312e566e2
+执行 RejectPromise(_promise_, _selfResolutionError_)。
+
+@a384c36f5d1b
+如果 _resolution_ 不是对象，则
+
+@8881cb7c1ab5
+执行 FulfillPromise(_promise_, _resolution_)。
+
+@e57f67b19289
+令 _then_ 为 Completion(Get(_resolution_, *"then"*))。
+
+@50dc4adcebcf
+如果 _then_ 为突然完成，则
+
+@7d14914231b0
+执行 RejectPromise(_promise_, _then_.[[Value]])。
+
+@5ffda61c5030
+令 _thenAction_ 为 _then_.[[Value]]。
+
+@e55cc7b9f164
+如果 IsCallable(_thenAction_) 为 *false*，则
+
+@32b5942352b3
+令 _thenJobCallback_ 为 HostMakeJobCallback(_thenAction_)。
+
+@e2aef2ee05b4
+令 _job_ 为 NewPromiseResolveThenableJob(_promise_, _resolution_, _thenJobCallback_)。
+
+@cec6c6d88fe5
+执行 HostEnqueuePromiseJob(_job_.[[Job]], _job_.[[Realm]])。
+
+@a57bed48f9f2
+令 _resolve_ 为 CreateBuiltinFunction(_resolveSteps_, 1, *""*, « »)。
+
+@d0eae629edcc
+令 _rejectSteps_ 为新的抽象闭包，形参为 (_reason_)，捕获 _promiseOrEmpty_ 并在被调用时执行以下步骤：
+
+@5e42fc236e52
+执行 RejectPromise(_promise_, _reason_)。
+
+@e9c1d432aa91
+令 _reject_ 为 CreateBuiltinFunction(_rejectSteps_, 1, *""*, « »)。
+
+@3c49e096a9af
+返回记录 { [[Resolve]]: _resolve_, [[Reject]]: _reject_ }。
+
+@d75dc2074610
+断言：_promise_.[[PromiseState]] 为 ~pending~。
+
+@faab0a8379ae
+令 _reactions_ 为 _promise_.[[PromiseFulfillReactions]]。
+
+@d118561fa316
+将 _promise_.[[PromiseResult]] 设为 _value_。
+
+@373dbdf3051d
+将 _promise_.[[PromiseFulfillReactions]] 设为 *undefined*。
+
+@d3e76b10cbca
+将 _promise_.[[PromiseRejectReactions]] 设为 *undefined*。
+
+@261e3003c72e
+将 _promise_.[[PromiseState]] 设为 ~fulfilled~。
+
+@e09d71a2325e
+执行 TriggerPromiseReactions(_reactions_, _value_)。
+
+@b045e8c7d047
+它尝试按照内置 Promise 构造函数的方式将 _ctor_ 用作构造函数，以创建 Promise 并提取其 `resolve` 和 `reject` 函数。该 Promise 连同 `resolve` 和 `reject` 函数用于初始化一个新的 PromiseCapability Record。
+
+@e8e0c0f191ae
+注：假定 _ctor_ 是支持 Promise 构造函数形参约定的构造函数（参见 <emu-xref href="#sec-promise-executor"></emu-xref>）。
+
+@2019fe97932a
+令 _resolvingFuncs_ 为记录 { [[Resolve]]: *undefined*, [[Reject]]: *undefined* }。
+
+@b2d2881dbee4
+令 _executorClosure_ 为新的抽象闭包，形参为 (_resolve_, _reject_)，捕获 _resolvingFuncs_ 并在被调用时执行以下步骤：
+
+@5ea2731d39bc
+如果 _resolvingFuncs_.[[Resolve]] 不为 *undefined*，抛出 *TypeError* 异常。
+
+@3771b0a32da8
+如果 _resolvingFuncs_.[[Reject]] 不为 *undefined*，抛出 *TypeError* 异常。
+
+@475d66da855d
+将 _resolvingFuncs_.[[Resolve]] 设为 _resolve_。
+
+@5eb3418c559e
+将 _resolvingFuncs_.[[Reject]] 设为 _reject_。
+
+@62d02048e8fd
+令 _executor_ 为 CreateBuiltinFunction(_executorClosure_, 2, *""*, « »)。
+
+@bcf261a1a393
+令 _promise_ 为 ? Construct(_ctor_, « _executor_ »)。
+
+@c5b757fd913e
+如果 IsCallable(_resolvingFuncs_.[[Resolve]]) 为 *false*，抛出 *TypeError* 异常。
+
+@1faa1fffdc4d
+如果 IsCallable(_resolvingFuncs_.[[Reject]]) 为 *false*，抛出 *TypeError* 异常。
+
+@42c1a71b1099
+返回 PromiseCapability Record { [[Promise]]: _promise_, [[Resolve]]: _resolvingFuncs_.[[Resolve]], [[Reject]]: _resolvingFuncs_.[[Reject]] }。
+
+@bd3458ea2cf3
+此抽象操作支持 Promise 子类化，因为它对任何以与 Promise 构造函数相同方式调用所传入执行器函数参数的构造函数都是通用的。它用于将 Promise 构造函数的静态方法泛化到任意子类。
+
+@2a5ca807cb02
+它检查对象上是否存在 Promise 标记（brand）。
+
+@9565f38ae0ff
+如果 _arg_ 没有 [[PromiseState]] 内部槽，返回 *false*。
+
+@42c32e2251fb
+令 _reactions_ 为 _promise_.[[PromiseRejectReactions]]。
+
+@87799d6c1486
+将 _promise_.[[PromiseResult]] 设为 _reason_。
+
+@84b85418a922
+将 _promise_.[[PromiseState]] 设为 ~rejected~。
+
+@4f80d9e33a1c
+如果 _promise_.[[PromiseIsHandled]] 为 *false*，执行 HostPromiseRejectionTracker(_promise_, *"reject"*)。
+
+@74515552a104
+执行 TriggerPromiseReactions(_reactions_, _reason_)。
+
+@47caab26e787
+它为 _reactions_ 中的每条记录入队一个新的作业。每个此类作业处理 PromiseReaction Record 的 [[Type]] 和 [[Handler]]，若 [[Handler]] 不为 ~empty~，则传入给定参数调用之；若 [[Handler]] 为 ~empty~，则行为由 [[Type]] 决定。
+
+@d8eee173a188
+对于 _reactions_ 中的每个元素 _reaction_，执行
+
+@1123fdf791c4
+令 _job_ 为 NewPromiseReactionJob(_reaction_, _arg_)。
+
+@8c6bcbf233a2
+它允许宿主环境跟踪 Promise 拒绝。
+
+@fa63d7cc8745
+HostPromiseRejectionTracker 的默认实现是返回 ~unused~。
+
+@1f2ade1326aa
+HostPromiseRejectionTracker 在两种情形下被调用：
+
+@bc371072990a
+当 Promise 在没有任何处理程序的情况下被拒绝时，以 *"reject"* 作为其 _operation_ 参数调用它。
+
+@c201727f04bb
+当首次为已拒绝的 Promise 添加处理程序时，以 *"handle"* 作为其 _operation_ 参数调用它。
+
+@fea2e9e67474
+HostPromiseRejectionTracker 的典型实现可能会尝试通知开发者存在未处理的拒绝，同时也会注意在后续附加新处理程序使此前通知失效时再次通知开发者。
+
+@611431699a23
+如果 _operation_ 为 *"handle"*，实现不应以会干扰垃圾回收的方式持有对 _promise_ 的引用。如果 _operation_ 为 *"reject"*，实现可以持有对 _promise_ 的引用，因为预期拒绝较为罕见且不在热点代码路径上。
+
+@468229830a37
+Promise 作业
+
+@0458ccc7ad79
+它返回一个新的作业抽象闭包，将适当的处理程序应用于传入值，并使用该处理程序的返回值来决议或拒绝与该处理程序关联的派生 Promise。
+
+@83f5a9f760e1
+令 _job_ 为新的无参数作业抽象闭包，捕获 _reaction_ 和 _arg_ 并在被调用时执行以下步骤：
+
+@d359812c630b
+令 _promiseCapability_ 为 _reaction_.[[Capability]]。
+
+@8c3d1b2190b0
+令 _type_ 为 _reaction_.[[Type]]。
+
+@eb55e05d4d87
+令 _handler_ 为 _reaction_.[[Handler]]。
+
+@99ccfb03482b
+如果 _handler_ 为 ~empty~，则
+
+@9d7cf5af0605
+如果 _type_ 为 ~fulfill~，则
+
+@607179da5ce7
+令 _handlerResult_ 为 NormalCompletion(_arg_)。
+
+@0fe8246cc4a2
+断言：_type_ 为 ~reject~。
+
+@9a79e256adad
+令 _handlerResult_ 为 ThrowCompletion(_arg_)。
+
+@006e301b7a8d
+令 _handlerResult_ 为 Completion(HostCallJobCallback(_handler_, *undefined*, « _arg_ »))。
+
+@f3fd36980edd
+如果 _promiseCapability_ 为 *undefined*，则
+
+@6bc257935555
+断言：_handlerResult_ 不是突然完成。
+
+@bcfac8e03419
+断言：_promiseCapability_ 是一个 PromiseCapability Record。
+
+@8c8369490e3d
+如果 _handlerResult_ 为突然完成，则
+
+@cc1ed8fd28d4
+返回 ? Call(_promiseCapability_.[[Reject]], *undefined*, « _handlerResult_.[[Value]] »)。
+
+@f1d11ab8ef52
+返回 ? Call(_promiseCapability_.[[Resolve]], *undefined*, « _handlerResult_.[[Value]] »)。
+
+@2e69321af1bd
+令 _handlerRealm_ 为 *null*。
+
+@f71851cf1cf5
+如果 _reaction_.[[Handler]] 不为 ~empty~，则
+
+@ceffcaf45d2f
+令 _getHandlerRealmResult_ 为 Completion(GetFunctionRealm(_reaction_.[[Handler]].[[Callback]]))。
+
+@fe579d22faa2
+如果 _getHandlerRealmResult_ 为正常完成，将 _handlerRealm_ 设为 _getHandlerRealmResult_.[[Value]]。
+
+@72eb19e1b2bb
+否则，将 _handlerRealm_ 设为当前 Realm Record。
+
+@c3343520ff10
+注：除非处理程序为 *undefined*，否则 _handlerRealm_ 绝不为 *null*。当处理程序是已撤销的 Proxy 且没有 ECMAScript 代码运行时，使用 _handlerRealm_ 来创建错误对象。
+
+@1d833c77650a
+返回记录 { [[Job]]: _job_, [[Realm]]: _handlerRealm_ }。
+
+@d718a6c04522
+令 _job_ 为新的无参数作业抽象闭包，捕获 _promiseToResolve_、_thenable_ 和 _then_ 并在被调用时执行以下步骤：
+
+@9d24f9b1a30a
+令 _resolvingFuncs_ 为 CreateResolvingFunctions(_promiseToResolve_)。
+
+@a60e8706796f
+令 _thenCallResult_ 为 Completion(HostCallJobCallback(_then_, _thenable_, « _resolvingFuncs_.[[Resolve]], _resolvingFuncs_.[[Reject]] »))。
+
+@13a6e7f215bd
+如果 _thenCallResult_ 为突然完成，则
+
+@30bb102d20a1
+返回 ! Call(_resolvingFuncs_.[[Reject]], *undefined*, « _thenCallResult_.[[Value]] »)。
+
+@e8d7b8655b7e
+返回 ! _thenCallResult_。
+
+@bf9f034e7012
+令 _getThenRealmResult_ 为 Completion(GetFunctionRealm(_then_.[[Callback]]))。
+
+@afd2029871fa
+如果 _getThenRealmResult_ 为正常完成，令 _thenRealm_ 为 _getThenRealmResult_.[[Value]]。
+
+@80651bea30df
+否则，令 _thenRealm_ 为当前 Realm Record。
+
+@cc9f641f753b
+注：_thenRealm_ 绝不为 *null*。当 _then_.[[Callback]] 是已撤销的 Proxy 且没有代码运行时，使用 _thenRealm_ 来创建错误对象。
+
+@033efb0ad88f
+返回记录 { [[Job]]: _job_, [[Realm]]: _thenRealm_ }。
+
+@d63e55254e54
+该作业使用提供的 thenable 及其 `then` 方法来决议给定 Promise。此过程必须作为作业执行，以确保对 `then` 方法的求值发生在任何外围代码的求值完成之后。
+
+@b1477511fb11
+Promise 构造函数
+
+@63cf1f753005
+Promise 构造函数：
+
+@585cfae8559e
+是 <i>%Promise%</i>。
+
+@b6821a8408f6
+是全局对象的 *"Promise"* 属性的初始值。
+
+@de7fea0a45a1
+作为构造函数调用时创建并初始化一个新的 Promise。
+
+@374cea8e4962
+可以用作类定义中 `extends` 子句的值。意图继承规定 Promise 行为的子类构造函数必须包含对 Promise 构造函数的 `super` 调用，以创建并初始化带有支持 `Promise` 和 `Promise.prototype` 内置方法所需内部状态的子类实例。
+
+@b6aeb521edc2
+如果 IsCallable(_executor_) 为 *false*，抛出 *TypeError* 异常。
+
+@539f970a1492
+令 _promise_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Promise.prototype%"*, « [[PromiseState]], [[PromiseResult]], [[PromiseFulfillReactions]], [[PromiseRejectReactions]], [[PromiseIsHandled]] »)。
+
+@e7f7be9a15e7
+将 _promise_.[[PromiseState]] 设为 ~pending~。
+
+@f6d38500c13e
+将 _promise_.[[PromiseResult]] 设为 ~empty~。
+
+@ffba4243b93e
+将 _promise_.[[PromiseFulfillReactions]] 设为新的空列表。
+
+@6c928b972455
+将 _promise_.[[PromiseRejectReactions]] 设为新的空列表。
+
+@e695d3027de6
+将 _promise_.[[PromiseIsHandled]] 设为 *false*。
+
+@61c0eda351ed
+令 _resolvingFuncs_ 为 CreateResolvingFunctions(_promise_)。
+
+@214e7096f86c
+令 _completion_ 为 Completion(Call(_executor_, *undefined*, « _resolvingFuncs_.[[Resolve]], _resolvingFuncs_.[[Reject]] »))。
+
+@366d26291905
+执行 ! Call(_resolvingFuncs_.[[Reject]], *undefined*, « _completion_.[[Value]] »)。
+
+@3d32bca0ac35
+返回 _promise_。
+
+@b830f8e4b621
+_executor_ 参数必须是一个函数对象。调用它是为了启动并报告由该 Promise 表示的（可能延迟的）动作的完成情况。调用执行器时会传入两个参数：_resolve_ 和 _reject_。这两个函数可供 _executor_ 函数用来报告延迟计算的最终完成或失败。从执行器函数返回并不意味着延迟动作已完成，而只意味着最终执行该延迟动作的请求已被接受。
+
+@31f417cf819c
+传给 _executor_ 函数的 _resolve_ 函数接受单个参数。_executor_ 代码最终可以调用 _resolve_ 函数以表明希望决议关联的 Promise。传给 _resolve_ 函数的参数表示延迟动作的最终值，既可以是实际的兑现值，也可以是另一个 Promise（该 Promise 兑现后将提供该值）。
+
+@17e83b4e3c10
+传给 _executor_ 函数的 _reject_ 函数接受单个参数。_executor_ 代码最终可以调用 _reject_ 函数以表明关联的 Promise 被拒绝且永远不会兑现。传给 _reject_ 函数的参数用作该 Promise 的拒绝值，通常是一个 Error 对象。
+
+@6e12b36648a3
+Promise 构造函数传给 _executor_ 函数的 resolve 和 reject 函数具有实际决议和拒绝关联 Promise 的能力。子类可以具有不同的构造函数行为，从而传入自定义的 resolve 和 reject 值。
+
+@68bd6c991c4e
+Promise 构造函数的属性
+
+@2368742a7ce5
+该函数返回一个新 Promise，它以所传入 Promise 的兑现值组成的数组兑现，或者以第一个被拒绝的传入 Promise 的拒绝原因拒绝。它在运行此算法时将所传入可迭代对象的所有元素决议为 Promise。
+
+@cfda727babf2
+令 _promiseCapability_ 为 ? NewPromiseCapability(_ctor_)。
+
+@b4131dc6c092
+令 _promiseResolve_ 为 Completion(GetPromiseResolve(_ctor_))。
+
+@01b76121a48a
+IfAbruptRejectPromise(_promiseResolve_, _promiseCapability_)。
+
+@325344b8008e
+令 _iteratorRecord_ 为 Completion(GetIterator(_iterable_, ~sync~))。
+
+@393d62f38398
+IfAbruptRejectPromise(_iteratorRecord_, _promiseCapability_)。
+
+@0a0fb5823243
+令 _result_ 为 Completion(PerformPromiseAll(_iteratorRecord_, _ctor_, _promiseCapability_, _promiseResolve_))。
+
+@00eb82ca2704
+如果 _iteratorRecord_.[[Done]] 为 *false*，将 _result_ 设为 Completion(IteratorClose(_iteratorRecord_, _result_))。
+
+@19f4180375ff
+返回 ! _result_。
+
+@d8ea16459925
+此函数要求其 *this* 值是支持 Promise 构造函数形参约定的构造函数。
+
+@4edca4b14ff0
+令 _promiseResolve_ 为 ? Get(_promiseCtor_, *"resolve"*)。
+
+@d5061e599fec
+如果 IsCallable(_promiseResolve_) 为 *false*，抛出 *TypeError* 异常。
+
+@676b0b0f84e8
+返回 _promiseResolve_。
+
+@bac2885bdc26
+注：_remainingElementsCount_ 从 1 而非 0 开始，以确保 _resultCapability_.[[Resolve]] 仅被调用一次，即使存在行为不当的 *"then"* 在输入迭代器耗尽之前就调用了传入的回调也是如此。
+
+@b63d8a995e51
+令 _remainingElementsCount_ 为记录 { [[Value]]: 1 }。
+
+@f08027970f9e
+将 _remainingElementsCount_.[[Value]] 设为 _remainingElementsCount_.[[Value]] - 1。
+
+@74634fe8f4ea
+如果 _remainingElementsCount_.[[Value]] = 0，则
+
+@81f89e611c58
+令 _valuesArray_ 为 CreateArrayFromList(_values_)。
+
+@fc671b01cb68
+执行 ? Call(_resultCapability_.[[Resolve]], *undefined*, « _valuesArray_ »)。
+
+@b817d4f8eb48
+返回 _resultCapability_.[[Promise]]。
+
+@000034715864
+将 *undefined* 追加到 _values_。
+
+@5cf527e78f98
+令 _nextPromise_ 为 ? Call(_promiseResolve_, _ctor_, « _next_ »)。
+
+@8c728b360e46
+令 _fulfilledSteps_ 为新的抽象闭包，形参为 (_value_)，捕获 _values_、_resultCapability_ 和 _remainingElementsCount_ 并在被调用时执行以下步骤：
+
+@254c43d46a40
+如果 _activeFunc_.[[AlreadyCalled]] 为 *true*，返回 *undefined*。
+
+@91ebebc4bded
+将 _activeFunc_.[[AlreadyCalled]] 设为 *true*。
+
+@4a68a38bb330
+令 _thisIndex_ 为 _activeFunc_.[[Index]]。
+
+@f4e644dba5f0
+将 _values_[_thisIndex_] 设为 _value_。
+
+@42b8fa960edc
+返回 ? Call(_resultCapability_.[[Resolve]], *undefined*, « _valuesArray_ »)。
+
+@9723a68b577c
+令 _onFulfilled_ 为 CreateBuiltinFunction(_fulfilledSteps_, 1, *""*, « [[AlreadyCalled]], [[Index]] »)。
+
+@1f3de0e2e604
+将 _onFulfilled_.[[AlreadyCalled]] 设为 *false*。
+
+@e7036695e65b
+将 _onFulfilled_.[[Index]] 设为 _index_。
+
+@fecaca52676f
+将 _remainingElementsCount_.[[Value]] 设为 _remainingElementsCount_.[[Value]] + 1。
+
+@ff7edbf921fd
+执行 ? Invoke(_nextPromise_, *"then"*, « _onFulfilled_, _resultCapability_.[[Reject]] »)。
+
+@6daca9c942a4
+该函数返回一个 Promise，它仅在所有原始 Promise 均已落定（即已兑现或已拒绝）后，以 Promise 状态快照组成的数组兑现。它在运行此算法时将所传入可迭代对象的所有元素决议为 Promise。
+
+@03330917a45f
+令 _result_ 为 Completion(PerformPromiseAllSettled(_iteratorRecord_, _ctor_, _promiseCapability_, _promiseResolve_))。
+
+@ec3feee434e3
+注：_remainingElementsCount_ 从 1 而非 0 开始，以确保 _resultCapability_.[[Resolve]] 仅被调用一次，即使存在行为不当的 *"then"* 在输入迭代器耗尽之前就调用了传入的回调之一也是如此。
+
+@ab3a60e25ff4
+令 _alreadyCalled_ 为记录 { [[Value]]: *false* }。
+
+@c20aa7a6aebf
+如果 _activeFunc_.[[AlreadyCalled]].[[Value]] 为 *true*，返回 *undefined*。
+
+@386a4d27d842
+将 _activeFunc_.[[AlreadyCalled]].[[Value]] 设为 *true*。
+
+@db6d0da12ed6
+执行 ! CreateDataPropertyOrThrow(_obj_, *"status"*, *"fulfilled"*)。
+
+@666aa8f5ee61
+将 _values_[_thisIndex_] 设为 _obj_。
+
+@b37126d55809
+将 _onFulfilled_.[[AlreadyCalled]] 设为 _alreadyCalled_。
+
+@9a1b934703b3
+令 _rejectedSteps_ 为新的抽象闭包，形参为 (_error_)，捕获 _values_、_resultCapability_ 和 _remainingElementsCount_ 并在被调用时执行以下步骤：
+
+@89a06b68c6e1
+执行 ! CreateDataPropertyOrThrow(_obj_, *"status"*, *"rejected"*)。
+
+@e630e723e4c1
+执行 ! CreateDataPropertyOrThrow(_obj_, *"reason"*, _error_)。
+
+@1f6f6a300434
+令 _onRejected_ 为 CreateBuiltinFunction(_rejectedSteps_, 1, *""*, « [[AlreadyCalled]], [[Index]] »)。
+
+@a0438c0f478f
+将 _onRejected_.[[AlreadyCalled]] 设为 _alreadyCalled_。
+
+@5df412395b1f
+将 _onRejected_.[[Index]] 设为 _index_。
+
+@b98d41bda363
+执行 ? Invoke(_nextPromise_, *"then"*, « _onFulfilled_, _onRejected_ »)。
+
+@c5f63d317622
+该函数返回一个 Promise，它以第一个兑现的给定 Promise 兑现，或者在所有给定 Promise 均被拒绝时，以一个保存所有拒绝原因的 `AggregateError` 拒绝。它在运行此算法时将所传入可迭代对象的所有元素决议为 Promise。
+
+@cf040021e5e3
+令 _result_ 为 Completion(PerformPromiseAny(_iteratorRecord_, _ctor_, _promiseCapability_, _promiseResolve_))。
+
+@345b9b371e07
+此函数要求其 *this* 值是支持 `Promise` 构造函数形参约定的构造函数。
+
+@c8c2b969844a
+令 _errors_ 为新的空列表。
+
+@82e4b23fc866
+注：_remainingElementsCount_ 从 1 而非 0 开始，以确保 _resultCapability_.[[Reject]] 仅被调用一次，即使存在行为不当的 *"then"* 在输入迭代器耗尽之前就调用了传入的回调也是如此。
+
+@03dc0639c455
+令 _aggregateError_ 为新创建的 *AggregateError* 对象。
+
+@7213fe3aaed7
+执行 ! DefinePropertyOrThrow(_aggregateError_, *"errors"*, PropertyDescriptor { [[Configurable]]: *true*, [[Enumerable]]: *false*, [[Writable]]: *true*, [[Value]]: CreateArrayFromList(_errors_) })。
+
+@93e9ea9578fc
+执行 ? Call(_resultCapability_.[[Reject]], *undefined*, « _aggregateError_ »)。
+
+@2911d6815f52
+将 *undefined* 追加到 _errors_。
+
+@54602416afe1
+令 _rejectedSteps_ 为新的抽象闭包，形参为 (_error_)，捕获 _errors_、_resultCapability_ 和 _remainingElementsCount_ 并在被调用时执行以下步骤：
+
+@ed1c69d0eebf
+将 _errors_[_thisIndex_] 设为 _error_。
+
+@0b6ac9725aa3
+返回 ? Call(_resultCapability_.[[Reject]], *undefined*, « _aggregateError_ »)。
+
+@993fcd15d2f1
+将 _onRejected_.[[AlreadyCalled]] 设为 *false*。
+
+@d1457e5ddf5e
+执行 ? Invoke(_nextPromise_, *"then"*, « _resultCapability_.[[Resolve]], _onRejected_ »)。
+
+@9aae4c180de3 keep
+
+@333896d172fc
+`Promise.prototype` 的初始值是 Promise 原型对象。
+
+@76ae782953f0
+该函数返回一个新 Promise，其落定方式与最先落定的传入 Promise 相同。它在运行此算法时将所传入 _iterable_ 的所有元素决议为 Promise。
+
+@e3e4ce06a412
+令 _result_ 为 Completion(PerformPromiseRace(_iteratorRecord_, _ctor_, _promiseCapability_, _promiseResolve_))。
+
+@1be61eb32090
+如果 _iterable_ 参数不产出任何值，或者 _iterable_ 产出的 Promise 均永不落定，则此方法返回的待定 Promise 将永远不会落定。
+
+@3d4c6e5afbab
+此函数期望其 *this* 值是支持 Promise 构造函数形参约定的构造函数，还期望其 *this* 值提供一个 `resolve` 方法。
+
+@27f6a1af5caa
+执行 ? Invoke(_nextPromise_, *"then"*, « _resultCapability_.[[Resolve]], _resultCapability_.[[Reject]] »)。
+
+@5b8540ee7fbe
+该函数返回一个以传入参数拒绝的新 Promise。
+
+@5882ccbca3c8
+执行 ? Call(_promiseCapability_.[[Reject]], *undefined*, « _reason_ »)。
+
+@2555c3d6ee3d
+此函数期望其 *this* 值是支持 Promise 构造函数形参约定的构造函数。
+
+@9db011cc6be5
+该函数返回以传入参数决议的新 Promise，或者若传入参数本身就是由此构造函数生成的 Promise，则返回该参数本身。
+
+@b44b4994e6f8
+返回 ? PromiseResolve(_ctor_, _resolution_)。
+
+@087be810aac2
+它返回以 _resolution_ 决议的新 Promise，或者若其本身是 *"constructor"* 属性为 _ctor_ 的 Promise，则返回 _resolution_ 本身。
+
+@60ef979a399c
+如果 IsPromise(_resolution_) 为 *true*，则
+
+@b1a69d31ea88
+令 _resolutionCtor_ 为 ? Get(_resolution_, *"constructor"*)。
+
+@cc6d3df03a1a
+如果 SameValue(_resolutionCtor_, _ctor_) 为 *true*，返回 _resolution_。
+
+@be621245ee96
+执行 ? Call(_promiseCapability_.[[Resolve]], *undefined*, « _resolution_ »)。
+
+@96b77cb9c057
+令 _status_ 为 Completion(Call(_callback_, *undefined*, _args_))。
+
+@f0a3133f768c
+执行 ? Call(_promiseCapability_.[[Reject]], *undefined*, « _status_.[[Value]] »)。
+
+@87445fe6d63c
+返回 ? PromiseResolve(_ctor_, ! _status_)。
+
+@88feac77ecdd
+该函数返回一个具有三个属性的对象：一个新的 Promise 以及与其关联的 `resolve` 和 `reject` 函数。
+
+@0a5af131f59b
+执行 ! CreateDataPropertyOrThrow(_obj_, *"promise"*, _promiseCapability_.[[Promise]])。
+
+@54b7a3c46081
+执行 ! CreateDataPropertyOrThrow(_obj_, *"resolve"*, _promiseCapability_.[[Resolve]])。
+
+@237ab8aa85c1
+执行 ! CreateDataPropertyOrThrow(_obj_, *"reject"*, _promiseCapability_.[[Reject]])。
+
+@b61295219c1a
+`Promise[%Symbol.species%]` 是 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数被调用时执行以下步骤：
+
+@9453071b496d
+Promise 原型方法通常使用其 *this* 值的构造函数来创建派生对象。不过，子类构造函数可以通过重新定义其 %Symbol.species% 属性来覆盖该默认行为。
+
+@6ae106d895cc
+Promise 原型对象的属性
+
+@31631be0dafa
+<i>Promise 原型对象</i>（Promise prototype object）：
+
+@9b42f4efe1e6
+是 <i>%Promise.prototype%</i>。
+
+@1512cd15b4cf
+没有 [[PromiseState]] 内部槽或 Promise 实例的任何其他内部槽。
+
+@8bd61d63e27e
+令 _promise_ 为 *this* 值。
+
+@535e2f2ce030
+返回 ? Invoke(_promise_, *"then"*, « *undefined*, _onRejected_ »)。
+
+@4e689df80d8a keep
+
+@d950d20b15fc
+`Promise.prototype.constructor` 的初始值是 %Promise%。
+
+@ba71bc930907
+如果 _promise_ 不是对象，抛出 *TypeError* 异常。
+
+@b78f9bcb4ffd
+令 _ctor_ 为 ? SpeciesConstructor(_promise_, %Promise%)。
+
+@1713f62a7311
+断言：IsConstructor(_ctor_) 为 *true*。
+
+@9136ad68017e
+如果 IsCallable(_onFinally_) 为 *false*，则
+
+@d8cfabfef93d
+令 _thenFinally_ 为 _onFinally_。
+
+@cf545c33922e
+令 _catchFinally_ 为 _onFinally_。
+
+@823fe81ee60b
+令 _thenFinallyClosure_ 为新的抽象闭包，形参为 (_value_)，捕获 _onFinally_ 和 _ctor_ 并在被调用时执行以下步骤：
+
+@9acd0c7f3f6a
+令 _result_ 为 ? Call(_onFinally_, *undefined*)。
+
+@e9b8347a693e
+令 _p_ 为 ? PromiseResolve(_ctor_, _result_)。
+
+@fb3fe7aead64
+令 _returnValue_ 为新的无参数抽象闭包，捕获 _value_ 并在被调用时执行以下步骤：
+
+@73e11d8c6139
+返回 NormalCompletion(_value_)。
+
+@c66727db1700
+令 _valueThunk_ 为 CreateBuiltinFunction(_returnValue_, 0, *""*, « »)。
+
+@a0d274974b80
+返回 ? Invoke(_p_, *"then"*, « _valueThunk_ »)。
+
+@20541325770f
+令 _thenFinally_ 为 CreateBuiltinFunction(_thenFinallyClosure_, 1, *""*, « »)。
+
+@55780ed65add
+令 _catchFinallyClosure_ 为新的抽象闭包，形参为 (_reason_)，捕获 _onFinally_ 和 _ctor_ 并在被调用时执行以下步骤：
+
+@b77e9f7418ac
+令 _throwReason_ 为新的无参数抽象闭包，捕获 _reason_ 并在被调用时执行以下步骤：
+
+@4601dee8a490
+抛出 _reason_。
+
+@d224df3982d1
+令 _thrower_ 为 CreateBuiltinFunction(_throwReason_, 0, *""*, « »)。
+
+@c64172d8e4d2
+返回 ? Invoke(_p_, *"then"*, « _thrower_ »)。
+
+@93c98d9fa54b
+令 _catchFinally_ 为 CreateBuiltinFunction(_catchFinallyClosure_, 1, *""*, « »)。
+
+@3596993567da
+返回 ? Invoke(_promise_, *"then"*, « _thenFinally_, _catchFinally_ »)。
+
+@d455d7f8a784
+如果 IsPromise(_promise_) 为 *false*，抛出 *TypeError* 异常。
+
+@a383831d17d7
+令 _resultCapability_ 为 ? NewPromiseCapability(_ctor_)。
+
+@ae130d74e930
+返回 PerformPromiseThen(_promise_, _onFulfilled_, _onRejected_, _resultCapability_)。
+
+@0b51fb080401
+它使用 _onFulfilled_ 和 _onRejected_ 作为落定动作，在 _promise_ 上执行“then”操作。如果传入了 _resultCapability_，则通过更新 _resultCapability_ 的 Promise 来存储结果。如果未传入，则说明 PerformPromiseThen 正在由规范内部操作调用，结果无关紧要。
+
+@8e73d48a6a45
+断言：IsPromise(_promise_) 为 *true*。
+
+@79d26b4ee3cf
+如果 _resultCapability_ 未传入，则
+
+@9b9a4084d5fe
+将 _resultCapability_ 设为 *undefined*。
+
+@6dc462ce96b1
+如果 IsCallable(_onFulfilled_) 为 *false*，则
+
+@8293ac2892b7
+令 _onFulfilledJobCallback_ 为 ~empty~。
+
+@dd4a5a767a89
+令 _onFulfilledJobCallback_ 为 HostMakeJobCallback(_onFulfilled_)。
+
+@71759d0cd20e
+如果 IsCallable(_onRejected_) 为 *false*，则
+
+@bca0cbb22a0e
+令 _onRejectedJobCallback_ 为 ~empty~。
+
+@43372f4c4eb7
+令 _onRejectedJobCallback_ 为 HostMakeJobCallback(_onRejected_)。
+
+@b199265aedb8
+令 _fulfillReaction_ 为 PromiseReaction Record { [[Capability]]: _resultCapability_, [[Type]]: ~fulfill~, [[Handler]]: _onFulfilledJobCallback_ }。
+
+@a1bf23570ea1
+令 _rejectReaction_ 为 PromiseReaction Record { [[Capability]]: _resultCapability_, [[Type]]: ~reject~, [[Handler]]: _onRejectedJobCallback_ }。
+
+@6622991f5a5f
+如果 _promise_.[[PromiseState]] 为 ~pending~，则
+
+@bd18b5852571
+将 _fulfillReaction_ 追加到 _promise_.[[PromiseFulfillReactions]]。
+
+@6043ce3a32a6
+将 _rejectReaction_ 追加到 _promise_.[[PromiseRejectReactions]]。
+
+@42529e73b71e
+否则如果 _promise_.[[PromiseState]] 为 ~fulfilled~，则
+
+@d3fee655bdf3
+令 _value_ 为 _promise_.[[PromiseResult]]。
+
+@b5e6116a4ca0
+令 _fulfillJob_ 为 NewPromiseReactionJob(_fulfillReaction_, _value_)。
+
+@b735d58a8cd1
+执行 HostEnqueuePromiseJob(_fulfillJob_.[[Job]], _fulfillJob_.[[Realm]])。
+
+@2de24fa6f216
+断言：_promise_.[[PromiseState]] 为 ~rejected~。
+
+@c6144dc76ada
+令 _reason_ 为 _promise_.[[PromiseResult]]。
+
+@3bf5ed5fa366
+令 _rejectJob_ 为 NewPromiseReactionJob(_rejectReaction_, _reason_)。
+
+@ec14fce0552a
+执行 HostEnqueuePromiseJob(_rejectJob_.[[Job]], _rejectJob_.[[Realm]])。
+
+@51e1e624e67c
+如果 _resultCapability_ 为 *undefined*，返回 *undefined*。
+
+@4bffe0cb28ee keep
+
+@cae6eee61310
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Promise"*。
+
+@c18646cd0905
+Promise 实例的属性
+
+@441017c5bb33
+Promise 实例是从 Promise 原型对象（内在对象 %Promise.prototype%）继承属性的普通对象。Promise 实例在初始创建时具有 <emu-xref href="#table-internal-slots-of-promise-instances"></emu-xref> 中描述的内部槽。
+
+@a7c4e2138595
+Promise 实例的内部槽
+
+@a346e584944a
+~pending~、~fulfilled~ 或 ~rejected~
+
+@762e7b067023
+决定 Promise 如何响应对其 `then` 方法的后续调用。
+
+@8c41744d47d3
+Promise 据以兑现或拒绝的值（若有）。当且仅当 [[PromiseState]] 为 ~pending~ 时为 ~empty~。
+
+@d385e93369d5
+PromiseReaction Record 列表
+
+@3d870e0ccfa1
+当/如果 Promise 从 ~pending~ 状态转换到 ~fulfilled~ 状态时要处理的记录。
+
+@2453bd93c9cf
+当/如果 Promise 从 ~pending~ 状态转换到 ~rejected~ 状态时要处理的记录。
+
+@7989786439da
+指示该 Promise 是否曾拥有兑现或拒绝处理程序；用于未处理拒绝跟踪。
+
+@c96b4c0acdee
+GeneratorFunction 对象
+
+@62658e24b602
+GeneratorFunction 是通常通过求值 |GeneratorDeclaration|、|GeneratorExpression| 和 |GeneratorMethod| 创建的函数。它们也可以通过调用 %GeneratorFunction% 内在对象创建。
+
+@1951a12a0bd4
+<emu-xref href="#figure-generator-relationships"></emu-xref> 描述了表示生成器函数所涉及的各个不同对象之间的关系：
+
+@77570f73cc54
+生成器对象关系
+
+@20ed3e789409
+涉及生成器函数、由其创建的生成器实例、两者之间的原型对象以及若干内置对象的隐式与显式关系
+
+@6eca27b6ae36
+GeneratorFunction 构造函数
+
+@1d05b29ac0e5
+GeneratorFunction 构造函数：
+
+@9c78de03ece8
+是 <i>%GeneratorFunction%</i>。
+
+@9016732d33f7
+是 `Function` 的子类。
+
+@960f5aac69b2
+作为函数而非构造函数调用时也会创建并初始化一个新的 GeneratorFunction。因此，函数调用 `GeneratorFunction (…)` 等价于带有相同参数的对象创建表达式 `new GeneratorFunction (…)`。
+
+@5da3058c4df1
+可以用作类定义中 `extends` 子句的值。意图继承规定 GeneratorFunction 行为的子类构造函数必须包含对 GeneratorFunction 构造函数的 `super` 调用，以创建并初始化带有内置 GeneratorFunction 行为所需内部槽的子类实例。所有用于定义生成器函数对象的 ECMAScript 语法形式都会创建 GeneratorFunction 的直接实例。不存在创建 GeneratorFunction 子类实例的语法手段。
+
+@5eed0c46c00d
+最后一个参数（若有）指定生成器函数的主体（可执行代码）；之前的任何参数指定形式参数。
+
+@fb30af601dea
+返回 ? CreateDynamicFunction(_activeFunc_, NewTarget, ~generator~, _paramArgs_, _bodyArg_)。
+
+@2bfbad93356d
+参见 <emu-xref href="#sec-function-p1-p2-pn-body"></emu-xref> 的注。
+
+@8bcc3c3e1614
+GeneratorFunction 构造函数的属性
+
+@55b4e721cf38
+是继承自 Function 构造函数的标准内置函数对象。
+
+@bedde910ec50
+具有值为 %Function% 的 [[Prototype]] 内部槽。
+
+@70b84722ec50
+具有值为 *"GeneratorFunction"* 的 *"name"* 属性。
+
+@2a0186662d51 keep
+
+@95dc35fd3f15
+`GeneratorFunction.prototype` 的初始值是 GeneratorFunction 原型对象。
+
+@05539e665256
+GeneratorFunction 原型对象的属性
+
+@3e2993426019
+<i>GeneratorFunction 原型对象</i>（GeneratorFunction prototype object）：
+
+@e59755ff9d7f
+是 <i>%GeneratorFunction.prototype%</i>（参见 <emu-xref href="#figure-generator-relationships"></emu-xref>）。
+
+@26c51fc865bb
+不是函数对象，且没有 [[ECMAScriptCode]] 内部槽，也没有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 或 <emu-xref href="#table-internal-slots-of-generator-instances"></emu-xref> 中列出的任何其他内部槽。
+
+@c230f41cc4c9 keep
+
+@201cc994a495
+`GeneratorFunction.prototype.constructor` 的初始值是 %GeneratorFunction%。
+
+@a11eccd7f489 keep
+
+@bcc1f4322d6b
+`GeneratorFunction.prototype.prototype` 的初始值是 %GeneratorPrototype%。
+
+@64e2d3492ad8 keep
+
+@94a16fa17a46
+%Symbol.toStringTag% 属性的初始值是 String 值 *"GeneratorFunction"*。
+
+@6b067497422d
+GeneratorFunction 实例
+
+@d404072dfd77
+每个 GeneratorFunction 实例都是一个 ECMAScript 函数对象，并具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。所有此类实例的 [[IsClassConstructor]] 内部槽的值均为 *false*。
+
+@20b6e7a73d13
+每个 GeneratorFunction 实例都具有以下自有属性：
+
+@30c50c4e28be
+<emu-xref href="#sec-function-instances-length"></emu-xref> 中给出的关于 Function 实例 *"length"* 属性的规范同样适用于 GeneratorFunction 实例。
+
+@a1de2f985c93
+<emu-xref href="#sec-function-instances-name"></emu-xref> 中给出的关于 Function 实例 *"name"* 属性的规范同样适用于 GeneratorFunction 实例。
+
+@72fa22ffa520
+每当创建一个 GeneratorFunction 实例时，也会创建另一个普通对象，并作为该生成器函数 *"prototype"* 属性的初始值。当使用 [[Call]] 调用该生成器函数对象时，该 prototype 属性的值用于初始化新创建的 Generator 的 [[Prototype]] 内部槽。
+
+@ddc151f5f713
+与 Function 实例不同，作为 GeneratorFunction 的 *"prototype"* 属性值的对象并不具有值为该 GeneratorFunction 实例的 *"constructor"* 属性。
+
+@051a3f431f73
+AsyncGeneratorFunction 对象
+
+@95fca80fc708
+AsyncGeneratorFunction 是通常通过求值 |AsyncGeneratorDeclaration|、|AsyncGeneratorExpression| 和 |AsyncGeneratorMethod| 语法产生式创建的函数。它们也可以通过调用 %AsyncGeneratorFunction% 内在对象创建。
+
+@f2e019d02322
+AsyncGeneratorFunction 构造函数
+
+@13af214b398d
+AsyncGeneratorFunction 构造函数：
+
+@b2eb2b50817a
+是 <i>%AsyncGeneratorFunction%</i>。
+
+@ecb6c53a7067
+作为函数而非构造函数调用时也会创建并初始化一个新的 AsyncGeneratorFunction。因此，函数调用 `AsyncGeneratorFunction (...)` 等价于带有相同参数的对象创建表达式 `new AsyncGeneratorFunction (...)`。
+
+@eddf17a94712
+可以用作类定义中 `extends` 子句的值。意图继承规定 AsyncGeneratorFunction 行为的子类构造函数必须包含对 AsyncGeneratorFunction 构造函数的 `super` 调用，以创建并初始化带有内置 AsyncGeneratorFunction 行为所需内部槽的子类实例。所有用于定义异步生成器函数对象的 ECMAScript 语法形式都会创建 AsyncGeneratorFunction 的直接实例。不存在创建 AsyncGeneratorFunction 子类实例的语法手段。
+
+@3f38d946dc30
+最后一个参数（若有）指定异步生成器函数的主体（可执行代码）；之前的任何参数指定形式参数。
+
+@819057f1600d
+返回 ? CreateDynamicFunction(_activeFunc_, NewTarget, ~async-generator~, _paramArgs_, _bodyArg_)。
+
+@6ae72ba1099c
+AsyncGeneratorFunction 构造函数的属性
+
+@d32cf380a3f3
+具有值为 *"AsyncGeneratorFunction"* 的 *"name"* 属性。
+
+@e04de81a7ea9 keep
+
+@99c0e2f762cf
+`AsyncGeneratorFunction.prototype` 的初始值是 AsyncGeneratorFunction 原型对象。
+
+@e2ab31bc0589
+AsyncGeneratorFunction 原型对象的属性
+
+@ead7c94a5377
+<i>AsyncGeneratorFunction 原型对象</i>（AsyncGeneratorFunction prototype object）：
+
+@8312d23d9d21
+是 <i>%AsyncGeneratorFunction.prototype%</i>。
+
+@57474e9ea577
+不是函数对象，且没有 [[ECMAScriptCode]] 内部槽，也没有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 或 <emu-xref href="#table-internal-slots-of-asyncgenerator-instances"></emu-xref> 中列出的任何其他内部槽。
+
+@f3d8f89a1bd5 keep
+
+@3ef71812a497
+`AsyncGeneratorFunction.prototype.constructor` 的初始值是 %AsyncGeneratorFunction%。
+
+@3d8b6edf73b9 keep
+
+@83b18b9d7912
+`AsyncGeneratorFunction.prototype.prototype` 的初始值是 %AsyncGeneratorPrototype%。
+
+@778caec2983c keep
+
+@4bbfad268826
+%Symbol.toStringTag% 属性的初始值是 String 值 *"AsyncGeneratorFunction"*。
+
+@d489f2c21f77
+AsyncGeneratorFunction 实例
+
+@a096e7a0995c
+每个 AsyncGeneratorFunction 实例都是一个 ECMAScript 函数对象，并具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。所有此类实例的 [[IsClassConstructor]] 内部槽的值均为 *false*。
+
+@2ea0738da3da
+每个 AsyncGeneratorFunction 实例都具有以下自有属性：
+
+@c0231e50d0d3
+*"length"* 属性的值是一个整型 Number，表示 AsyncGeneratorFunction 通常期望的参数个数。不过，语言允许使用其他个数的参数调用该函数。当使用与 *"length"* 属性指定个数不同的参数调用 AsyncGeneratorFunction 时，其行为取决于该函数本身。
+
+@07f26357fe2e
+<emu-xref href="#sec-function-instances-name"></emu-xref> 中给出的关于 Function 实例 *"name"* 属性的规范同样适用于 AsyncGeneratorFunction 实例。
+
+@d0f7acb87534
+每当创建一个 AsyncGeneratorFunction 实例时，也会创建另一个普通对象，并作为该异步生成器函数 *"prototype"* 属性的初始值。当使用 [[Call]] 调用该生成器函数对象时，该 prototype 属性的值用于初始化新创建的 AsyncGenerator 的 [[Prototype]] 内部槽。
+
+@809ffcff2ba5
+与函数实例不同，作为 AsyncGeneratorFunction 的 *"prototype"* 属性值的对象并不具有值为该 AsyncGeneratorFunction 实例的 *"constructor"* 属性。
+
+@28809311976a
+Generator 对象
+
+@3f50ae15299c
+Generator 通过调用生成器函数创建，并且同时符合迭代器接口和可迭代接口。
+
+@e67b8480d9cc
+Generator 实例直接从创建该实例的生成器函数的 *"prototype"* 属性的初始值继承属性。Generator 实例间接从 %GeneratorPrototype% 继承属性。
+
+@ff2ef7c4298c
+%GeneratorPrototype% 对象
+
+@7db20b40a0ec
+<i>%GeneratorPrototype%</i> 对象：
+
+@f2fb816ffa8c
+是 <i>%GeneratorFunction.prototype.prototype%</i>。
+
+@3d16a222e30c
+不是 Generator 实例，且没有 [[GeneratorState]] 内部槽。
+
+@753442b5ed04
+具有被所有 Generator 实例间接继承的属性。
+
+@dcea3f166fb3 keep
+
+@48964c22587b
+%GeneratorPrototype%`.constructor` 的初始值是 %GeneratorFunction.prototype%。
+
+@779a95cc1325
+返回 ? GeneratorResume(*this* 值, _value_, ~empty~)。
+
+@af9bd59f812a
+令 _gen_ 为 *this* 值。
+
+@61f4361444f7
+令 _completion_ 为 ReturnCompletion(_value_)。
+
+@9e1cfbc550bc
+返回 ? GeneratorResumeAbrupt(_gen_, _completion_, ~empty~)。
+
+@0ac641f9a1e5
+令 _completion_ 为 ThrowCompletion(_exception_)。
+
+@6e3aab358a31 keep
+
+@1813e0909398
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Generator"*。
+
+@563492e75cd2
+Generator 实例的属性
+
+@11d8771afe62
+Generator 实例在初始创建时具有 <emu-xref href="#table-internal-slots-of-generator-instances"></emu-xref> 中描述的内部槽。
+
+@34731fdb2129
+Generator 实例的内部槽
+
+@f9796dc540b5
+~suspended-start~、~suspended-yield~、~executing~ 或 ~completed~
+
+@7cdf8ef79b4a
+生成器的当前执行状态。
+
+@73d0526a0c95
+一个执行上下文
+
+@d0a26b97ec71
+执行该生成器代码时所使用的执行上下文。
+
+@cc1331e455c6
+用于区分不同种类生成器的标记（brand）。由 ECMAScript 源文本声明的生成器的 [[GeneratorBrand]] 始终为 ~empty~。
+
+@2c81074bd552
+Generator 抽象操作
+
+@32f3e2cdc67a
+断言：_gen_.[[GeneratorState]] 为 ~suspended-start~。
+
+@b387a1c75420
+将 _genContext_ 的 Generator 组件设为 _gen_。
+
+@0d9d36b356fe
+令 _closure_ 为新的无参数抽象闭包，捕获 _genBody_ 并在被调用时执行以下步骤：
+
+@dd170aecdd4f
+令 _acGenContext_ 为正在运行的执行上下文。
+
+@8f9a0b778979
+令 _acGen_ 为 _acGenContext_ 的 Generator 组件。
+
+@96f6196b87c1
+如果 _genBody_ 是解析节点，则
+
+@889ff221283b
+令 _result_ 为 Completion(对 _genBody_ 求值)。
+
+@6298ddebcfba
+断言：_genBody_ 是无参数抽象闭包。
+
+@53284078a2db
+令 _result_ 为 Completion(_genBody_())。
+
+@7ede6eeefee1
+断言：如果执行返回到此处，则该生成器要么抛出了异常，要么执行了隐式或显式返回。
+
+@7bf8dc317d53
+从执行上下文栈中移除 _acGenContext_，并将位于执行上下文栈顶的执行上下文恢复为正在运行的执行上下文。
+
+@62083fb55fc5
+将 _acGen_.[[GeneratorState]] 设为 ~completed~。
+
+@5da26567e3d6
+注：生成器一旦进入 ~completed~ 状态就永远不会离开，且其关联的执行上下文永远不会被恢复。此时可以丢弃与 _acGen_ 关联的任何执行状态。
+
+@085c378df22b
+令 _resumption_ 为 _result_。
+
+@7a0f6585b70b
+否则如果 _result_ 为返回完成，则
+
+@60f09ec3dcba
+令 _resultValue_ 为 _result_.[[Value]]。
+
+@2ebd0acda3dd
+令 _resumption_ 为 NormalCompletion(CreateIteratorResultObject(_resultValue_, *true*))。
+
+@c2cf9a38eb84
+恢复 _callerContext_，传入 _resumption_。
+
+@d3a4d57c7bbd
+设置 _genContext_ 的代码求值状态，使得当该执行上下文的求值恢复时，将无参数调用 _closure_。
+
+@a73fa2999238
+将 _gen_.[[GeneratorContext]] 设为 _genContext_。
+
+@2b741e1477ad
+执行 ? RequireInternalSlot(_gen_, [[GeneratorState]])。
+
+@25c3d6e8bc70
+执行 ? RequireInternalSlot(_gen_, [[GeneratorBrand]])。
+
+@e76d9f705af7
+如果 _gen_.[[GeneratorBrand]] 不是 _genBrand_，抛出 *TypeError* 异常。
+
+@b55683f14547
+断言：_gen_ 具有 [[GeneratorContext]] 内部槽。
+
+@bb9cda91eb7c
+令 _state_ 为 _gen_.[[GeneratorState]]。
+
+@f81cc7f1cea5
+如果 _state_ 为 ~executing~，抛出 *TypeError* 异常。
+
+@980e6d259644
+返回 _state_。
+
+@bf1afcd23c2b
+令 _state_ 为 ? GeneratorValidate(_gen_, _genBrand_)。
+
+@4ff50d5e7d01
+如果 _state_ 为 ~completed~，返回 CreateIteratorResultObject(*undefined*, *true*)。
+
+@cf524ca01d70
+断言：_state_ 为 ~suspended-start~ 或 ~suspended-yield~。
+
+@913b38319122
+令 _genContext_ 为 _gen_.[[GeneratorContext]]。
+
+@3f562e078fb2
+将 _gen_.[[GeneratorState]] 设为 ~executing~。
+
+@5f03a828ed15
+返回 ? RunSuspendedContext(_genContext_, NormalCompletion(_value_))。
+
+@1e0c7847966f
+如果 _state_ 为 ~suspended-start~，则
+
+@c301a8d8b92a
+将 _gen_.[[GeneratorState]] 设为 ~completed~。
+
+@c09ff55ffd2a
+注：生成器一旦进入 ~completed~ 状态就永远不会离开，且其关联的执行上下文永远不会被恢复。此时可以丢弃与 _gen_ 关联的任何执行状态。
+
+@4cd859ad77df
+将 _state_ 设为 ~completed~。
+
+@66acbd286ca7
+如果 _state_ 为 ~completed~，则
+
+@d36c8e7589a6
+如果 _abruptCompletion_ 为返回完成，则
+
+@2e564d7fefa2
+返回 CreateIteratorResultObject(_abruptCompletion_.[[Value]], *true*)。
+
+@79ab66a6245c
+返回 ? _abruptCompletion_。
+
+@544bfb26a553
+断言：_state_ 为 ~suspended-yield~。
+
+@85cfb9cc6766
+返回 ? RunSuspendedContext(_genContext_, _abruptCompletion_)。
+
+@55aa10ecd0c2
+如果 _genContext_ 没有 Generator 组件，返回 ~non-generator~。
+
+@a7a90b0a4ebc
+令 _gen_ 为 _genContext_ 的 Generator 组件。
+
+@576c645fb4bd
+如果 _gen_ 具有 [[AsyncGeneratorState]] 内部槽，返回 ~async~。
+
+@044755da9a73
+返回 ~sync~。
+
+@1800fabcfa5c
+断言：_genContext_ 是某个生成器的执行上下文。
+
+@da4ea1116a5e
+令 _gen_ 为 _genContext_ 的 Generator 组件的值。
+
+@8dc711b25f29
+断言：GetGeneratorKind() 为 ~sync~。
+
+@613af05767c5
+将 _gen_.[[GeneratorState]] 设为 ~suspended-yield~。
+
+@2ebef9307c66
+返回 ? RunCallerContext(_iteratorResult_)。
+
+@9514d1d514ba
+如果 _genKind_ 为 ~async~，返回 ? AsyncGeneratorYield(? Await(_arg_))。
+
+@09ec2202d57f
+返回 ? GeneratorYield(CreateIteratorResultObject(_arg_, *false*))。
+
+@790347717cea
+注：_closure_ 中可以包含对 Yield 操作的使用，以产出 IteratorResult 对象。
+
+@ab729cf7313b
+如果 _extraSlots_ 未传入，将 _extraSlots_ 设为新的空列表。
+
+@561d77a32962
+令 _internalSlotsList_ 为 _extraSlots_ 与 « [[GeneratorState]], [[GeneratorContext]], [[GeneratorBrand]] » 的列表拼接。
+
+@dea02735ce45
+令 _gen_ 为 OrdinaryObjectCreate(_genProto_, _internalSlotsList_)。
+
+@c42602fb6257
+将 _gen_.[[GeneratorBrand]] 设为 _genBrand_。
+
+@749a4064640e
+将 _calleeContext_ 的 Function 设为 *null*。
+
+@b8e20b92f8ae
+将 _calleeContext_ 的 Realm 设为当前 Realm Record。
+
+@ee1317987c6c
+将 _calleeContext_ 的 ScriptOrModule 设为 _callerContext_ 的 ScriptOrModule。
+
+@b3ff2e884a68
+执行 GeneratorStart(_gen_, _closure_)。
+
+@c31491c89e33
+AsyncGenerator 对象
+
+@b38acaddc68b
+AsyncGenerator 通过调用异步生成器函数创建，并且同时符合异步迭代器接口和异步可迭代接口。
+
+@95c407ee294c
+AsyncGenerator 实例直接从创建该实例的异步生成器函数的 *"prototype"* 属性的初始值继承属性。AsyncGenerator 实例间接从 %AsyncGeneratorPrototype% 继承属性。
+
+@37083e8c2eaf
+%AsyncGeneratorPrototype% 对象
+
+@3f07594e56ba
+<i>%AsyncGeneratorPrototype%</i> 对象：
+
+@3d57a5c90213
+是 <i>%AsyncGeneratorFunction.prototype.prototype%</i>。
+
+@d151537d118d
+不是 AsyncGenerator 实例，且没有 [[AsyncGeneratorState]] 内部槽。
+
+@6f895f0f34cb
+具有被所有 AsyncGenerator 实例间接继承的属性。
+
+@dd1c08e4513c keep
+
+@1510adccda60
+%AsyncGeneratorPrototype%`.constructor` 的初始值是 %AsyncGeneratorFunction.prototype%。
+
+@2e156b6ee97e
+令 _result_ 为 Completion(AsyncGeneratorValidate(_gen_, ~empty~))。
+
+@24c09db4d2c3
+令 _state_ 为 _gen_.[[AsyncGeneratorState]]。
+
+@f6d99ca8d6d4
+令 _iteratorResult_ 为 CreateIteratorResultObject(*undefined*, *true*)。
+
+@9098a9325055
+令 _completion_ 为 NormalCompletion(_value_)。
+
+@825e12339225
+执行 AsyncGeneratorEnqueue(_gen_, _completion_, _promiseCapability_)。
+
+@93b85deaff26
+如果 _state_ 为 ~suspended-start~ 或 ~suspended-yield~，则
+
+@b1a88eb2f7a4
+执行 AsyncGeneratorResume(_gen_, _completion_)。
+
+@c02a34e23b2b
+断言：_state_ 为 ~executing~ 或 ~draining-queue~。
+
+@2d179f9774cc
+如果 _state_ 为 ~suspended-start~ 或 ~completed~，则
+
+@cf7957b86282
+将 _gen_.[[AsyncGeneratorState]] 设为 ~draining-queue~。
+
+@5ac309451016
+执行 AsyncGeneratorAwaitReturn(_gen_)。
+
+@a4c385434e05
+否则如果 _state_ 为 ~suspended-yield~，则
+
+@a76daaf980ca
+将 _gen_.[[AsyncGeneratorState]] 设为 ~completed~。
+
+@fcad8d09e994
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _exception_ »)。
+
+@056ba3a7d17e
+如果 _state_ 为 ~suspended-yield~，则
+
+@f4258531d69e keep
+
+@3d7b37abe5d8
+%Symbol.toStringTag% 属性的初始值是 String 值 *"AsyncGenerator"*。
+
+@942e902cf9a4
+AsyncGenerator 实例的属性
+
+@724abacb67ba
+AsyncGenerator 实例在初始创建时具有下述内部槽：
+
+@e027a63db49f
+AsyncGenerator 实例的内部槽
+
+@d889fb59d1a2
+~suspended-start~、~suspended-yield~、~executing~、~draining-queue~ 或 ~completed~
+
+@e5f1397f0e40
+异步生成器的当前执行状态。
+
+@ad92939b820a
+执行该异步生成器代码时所使用的执行上下文。
+
+@ed9f48453b58
+AsyncGeneratorRequest Record 列表
+
+@ae45eb5cb6fb
+表示恢复异步生成器请求的记录。除状态转换期间外，当且仅当 [[AsyncGeneratorState]] 为 ~executing~ 或 ~draining-queue~ 时该列表非空。
+
+@36452abcbf08
+用于区分不同种类异步生成器的标记（brand）。由 ECMAScript 源文本声明的异步生成器的 [[GeneratorBrand]] 始终为 ~empty~。
+
+@72d9de6142d3
+AsyncGenerator 抽象操作
+
+@325ed3990b0b
+AsyncGeneratorRequest Record
+
+@eb55a74310e4
+<i>AsyncGeneratorRequest</i> 是一种记录，用于存储有关如何恢复异步生成器的信息，并包含用于兑现或拒绝相应 Promise 的 capability。
+
+@fe2d52dd1afa
+它们具有以下字段：
+
+@a2f48a9e8ddc
+AsyncGeneratorRequest Record 字段
+
+@0b28ca0a2701
+一个 Completion Record
+
+@2809fb2f34d2
+应当用于恢复异步生成器的 Completion Record。
+
+@560daecf38f6
+与此请求关联的 Promise capability。
+
+@9f39c9db1268
+断言：_gen_.[[AsyncGeneratorState]] 为 ~suspended-start~。
+
+@6db87a2f6f12
+断言：如果执行返回到此处，则该异步生成器要么抛出了异常，要么执行了隐式或显式返回。
+
+@c3af3253b361
+将 _acGen_.[[AsyncGeneratorState]] 设为 ~draining-queue~。
+
+@f2010228813f
+如果 _result_ 为正常完成，将 _result_ 设为 NormalCompletion(*undefined*)。
+
+@44f3950f1206
+如果 _result_ 为返回完成，将 _result_ 设为 NormalCompletion(_result_.[[Value]])。
+
+@14135d8b1543
+执行 AsyncGeneratorCompleteStep(_acGen_, _result_, *true*)。
+
+@0d8242901137
+执行 AsyncGeneratorDrainQueue(_acGen_)。
+
+@eb3208ea0836
+恢复 _callerContext_，传入 NormalCompletion(*undefined*)。
+
+@309635c5a125
+将 _gen_.[[AsyncGeneratorContext]] 设为 _genContext_。
+
+@a3ed7b3f1977
+将 _gen_.[[AsyncGeneratorQueue]] 设为新的空列表。
+
+@fa86fdb94ae7
+执行 ? RequireInternalSlot(_gen_, [[AsyncGeneratorContext]])。
+
+@c5effb35345a
+执行 ? RequireInternalSlot(_gen_, [[AsyncGeneratorState]])。
+
+@67a849f95e2f
+执行 ? RequireInternalSlot(_gen_, [[AsyncGeneratorQueue]])。
+
+@fa4175784820
+令 _request_ 为 AsyncGeneratorRequest { [[Completion]]: _completion_, [[Capability]]: _promiseCapability_ }。
+
+@c9793954277f
+将 _request_ 追加到 _gen_.[[AsyncGeneratorQueue]]。
+
+@36bf3e86b953
+断言：_gen_.[[AsyncGeneratorQueue]] 非空。
+
+@cbc00695b4a4
+令 _next_ 为 _gen_.[[AsyncGeneratorQueue]] 的第一个元素。
+
+@debc586f78be
+从 _gen_.[[AsyncGeneratorQueue]] 中移除第一个元素。
+
+@2a777ef388dd
+令 _promiseCapability_ 为 _next_.[[Capability]]。
+
+@0c58733770e8
+令 _value_ 为 _completion_.[[Value]]。
+
+@1c99b0ee4263
+如果 _completion_ 为抛出完成，则
+
+@db8c7a13472b
+执行 ! Call(_promiseCapability_.[[Reject]], *undefined*, « _value_ »)。
+
+@f73e80fa16d9
+断言：_completion_ 为正常完成。
+
+@719416332333
+如果 _realm_ 已传入，则
+
+@8c2572a45e70
+令 _oldRealm_ 为正在运行的执行上下文的 Realm。
+
+@9a375f365e5e
+将正在运行的执行上下文的 Realm 设为 _realm_。
+
+@b00536503373
+令 _iteratorResult_ 为 CreateIteratorResultObject(_value_, _done_)。
+
+@5685ab945909
+将正在运行的执行上下文的 Realm 设为 _oldRealm_。
+
+@fdfc45c3b1a7
+断言：_gen_.[[AsyncGeneratorState]] 为 ~suspended-start~ 或 ~suspended-yield~。
+
+@62d81cf9b09c
+令 _genContext_ 为 _gen_.[[AsyncGeneratorContext]]。
+
+@2ae1c2e707dc
+将 _gen_.[[AsyncGeneratorState]] 设为 ~executing~。
+
+@0b2da8a22d79
+执行 ! RunSuspendedContext(_genContext_, _completion_)。
+
+@c7865d9c9e4c
+如果 _resumptionValue_ 不是返回完成，返回 ? _resumptionValue_。
+
+@b79653778d51
+令 _awaited_ 为 Completion(Await(_resumptionValue_.[[Value]]))。
+
+@406012a69563
+如果 _awaited_ 为抛出完成，返回 ? _awaited_。
+
+@1c66b56b42e7
+断言：_awaited_ 为正常完成。
+
+@35de607e812a
+返回 ReturnCompletion(_awaited_.[[Value]])。
+
+@4ce9ac94db36
+断言：GetGeneratorKind() 为 ~async~。
+
+@fea59fc726cb
+令 _completion_ 为 NormalCompletion(_arg_)。
+
+@e4da7fc824e7
+断言：执行上下文栈至少有两个元素。
+
+@473fdcd424db
+令 _previousContext_ 为执行上下文栈从栈顶数第二个元素。
+
+@bd93e579d26b
+令 _previousRealm_ 为 _previousContext_ 的 Realm。
+
+@53a048b83fcc
+执行 AsyncGeneratorCompleteStep(_gen_, _completion_, *false*, _previousRealm_)。
+
+@8f55b0b51d4e
+令 _queue_ 为 _gen_.[[AsyncGeneratorQueue]]。
+
+@e1e79e3c4837
+如果 _queue_ 非空，则
+
+@da5f0c50088b
+注：执行继续而不挂起该生成器。
+
+@0d8a2532f2b1
+令 _toYield_ 为 _queue_ 的第一个元素。
+
+@086c8f67915c
+令 _resumptionValue_ 为 Completion(_toYield_.[[Completion]])。
+
+@73e3a5b0dfe5
+返回 ? AsyncGeneratorUnwrapYieldResumption(_resumptionValue_)。
+
+@95d784c3b8fa
+将 _gen_.[[AsyncGeneratorState]] 设为 ~suspended-yield~。
+
+@d5b4ac65f0e5
+令 _resumptionValue_ 为 Completion(RunCallerContext(*undefined*))。
+
+@ae7097feb37e
+断言：_gen_.[[AsyncGeneratorState]] 为 ~draining-queue~。
+
+@e24b6a699431
+断言：_queue_ 非空。
+
+@21a4e1bea50e
+令 _next_ 为 _queue_ 的第一个元素。
+
+@fdc59cf76a88
+令 _completion_ 为 Completion(_next_.[[Completion]])。
+
+@a2a04020891b
+断言：_completion_ 为返回完成。
+
+@cc15f8b7b35c
+令 _promiseCompletion_ 为 Completion(PromiseResolve(%Promise%, _completion_.[[Value]]))。
+
+@43b4e113c274
+如果 _promiseCompletion_ 为突然完成，则
+
+@2a772c4c2804
+执行 AsyncGeneratorCompleteStep(_gen_, _promiseCompletion_, *true*)。
+
+@f39c5da82ad6
+执行 AsyncGeneratorDrainQueue(_gen_)。
+
+@c5e45375a40a
+断言：_promiseCompletion_ 为正常完成。
+
+@c20583553b99
+令 _promise_ 为 _promiseCompletion_.[[Value]]。
+
+@3de1f9e8be6a
+令 _fulfilledClosure_ 为新的抽象闭包，形参为 (_value_)，捕获 _gen_ 并在被调用时执行以下步骤：
+
+@4ca86fad8997
+令 _result_ 为 NormalCompletion(_value_)。
+
+@3c275df515ef
+执行 AsyncGeneratorCompleteStep(_gen_, _result_, *true*)。
+
+@75bf5ab8fcfd
+令 _onFulfilled_ 为 CreateBuiltinFunction(_fulfilledClosure_, 1, *""*, « »)。
+
+@f63a6f69697c
+令 _rejectedClosure_ 为新的抽象闭包，形参为 (_reason_)，捕获 _gen_ 并在被调用时执行以下步骤：
+
+@d783623339e6
+令 _result_ 为 ThrowCompletion(_reason_)。
+
+@1f80b03da8c9
+执行 PerformPromiseThen(_promise_, _onFulfilled_, _onRejected_)。
+
+@678393349f0d
+它持续排空生成器的 AsyncGeneratorQueue，直到遇到持有返回完成的 AsyncGeneratorRequest。
+
+@90fce75543a7
+如果 _completion_ 为返回完成，则
+
+@23aefaace9e3
+如果 _completion_ 为正常完成，则
+
+@d4de3b29c091
+将 _completion_ 设为 NormalCompletion(*undefined*)。
+
+@c0c62df50b63
+执行 AsyncGeneratorCompleteStep(_gen_, _completion_, *true*)。
+
+@30b17d89339c
+AsyncFunction 对象
+
+@a02a1ce7fe24
+AsyncFunction 是通常通过求值 |AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncMethod| 和 |AsyncArrowFunction| 创建的函数。它们也可以通过调用 %AsyncFunction% 内在对象创建。
+
+@65a845aac332
+AsyncFunction 构造函数
+
+@73f74e6a3999
+AsyncFunction 构造函数：
+
+@7a5410839fea
+是 <i>%AsyncFunction%</i>。
+
+@37a715953c9c
+作为函数而非构造函数调用时也会创建并初始化一个新的 AsyncFunction。因此，函数调用 `AsyncFunction(…)` 等价于带有相同参数的对象创建表达式 `new AsyncFunction(…)`。
+
+@c3a0657deda2
+可以用作类定义中 `extends` 子句的值。意图继承规定 AsyncFunction 行为的子类构造函数必须包含对 AsyncFunction 构造函数的 `super` 调用，以创建并初始化带有内置异步函数行为所需内部槽的子类实例。所有用于定义异步函数对象的 ECMAScript 语法形式都会创建 AsyncFunction 的直接实例。不存在创建 AsyncFunction 子类实例的语法手段。
+
+@d279abb2d79b
+最后一个参数（若有）指定异步函数的主体（可执行代码）。之前的任何参数指定形式参数。
+
+@dfd3194ab71f
+返回 ? CreateDynamicFunction(_activeFunc_, NewTarget, ~async~, _paramArgs_, _bodyArg_)。
+
+@d9cf94276980
+AsyncFunction 构造函数的属性
+
+@6ce484cfe857
+具有值为 *"AsyncFunction"* 的 *"name"* 属性。
+
+@675d9dafc3dd keep
+
+@da8170c6a812
+`AsyncFunction.prototype` 的初始值是 AsyncFunction 原型对象。
+
+@764164d6824b
+AsyncFunction 原型对象的属性
+
+@bc4833ab45be
+<i>AsyncFunction 原型对象</i>（AsyncFunction prototype object）：
+
+@7534b572c6f4
+是 <i>%AsyncFunction.prototype%</i>。
+
+@882ebaa6d2b5
+不是函数对象，且没有 [[ECMAScriptCode]] 内部槽，也没有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的任何其他内部槽。
+
+@744a3a345527 keep
+
+@f473f506b802
+`AsyncFunction.prototype.constructor` 的初始值是 %AsyncFunction%。
+
+@4431664d1c61 keep
+
+@2517336d4c23
+%Symbol.toStringTag% 属性的初始值是 String 值 *"AsyncFunction"*。
+
+@f151642e8bb7
+AsyncFunction 实例
+
+@983f1e1485a1
+每个 AsyncFunction 实例都是一个 ECMAScript 函数对象，并具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。所有此类实例的 [[IsClassConstructor]] 内部槽的值均为 *false*。AsyncFunction 实例不是构造函数，也没有 [[Construct]] 内部方法。由于不可构造，AsyncFunction 实例没有 prototype 属性。
+
+@7da90249ba33
+每个 AsyncFunction 实例都具有以下自有属性：
+
+@f6d46c2d2fb0
+<emu-xref href="#sec-function-instances-length"></emu-xref> 中给出的关于 Function 实例 *"length"* 属性的规范同样适用于 AsyncFunction 实例。
+
+@52f8fb0bc9c1
+<emu-xref href="#sec-function-instances-name"></emu-xref> 中给出的关于 Function 实例 *"name"* 属性的规范同样适用于 AsyncFunction 实例。
+
+@24f300f0de1e
+Async 函数抽象操作
+
+@afc14b45df6b
+令 _asyncContext_ 为 _runningContext_ 的一份副本。
+
+@9703cf99490b
+注：AsyncBlockStart 恢复其执行需要复制执行状态。恢复当前正在执行的上下文是良定义之外的。
+
+@0fe82513124a
+执行 AsyncBlockStart(_promiseCapability_, _asyncFuncBody_, _asyncContext_)。
+
+@d03ed9121f56
+令 _closure_ 为新的无参数抽象闭包，捕获 _promiseCapability_ 和 _asyncBody_ 并在被调用时执行以下步骤：
+
+@b8a5f753f113
+令 _acAsyncContext_ 为正在运行的执行上下文。
+
+@a829bd591091
+如果 _asyncBody_ 是解析节点，则
+
+@e78bca0fb978
+令 _result_ 为 Completion(对 _asyncBody_ 求值)。
+
+@92d635235c69
+断言：_asyncBody_ 是无参数抽象闭包。
+
+@2f50fed2ae39
+令 _result_ 为 Completion(_asyncBody_())。
+
+@60e104d51bbb
+断言：如果执行返回到此处，则该异步函数要么抛出了异常，要么执行了隐式或显式返回；所有等待均已完成。
+
+@064c74eb7766
+从执行上下文栈中移除 _acAsyncContext_，并将位于执行上下文栈顶的执行上下文恢复为正在运行的执行上下文。
+
+@b4364542378a
+执行 ! <emu-meta effects="user-code">Call(_promiseCapability_.[[Resolve]], *undefined*, « _result_.[[Value]] »)</emu-meta>。
+
+@61f31c4a0dbe
+断言：_result_ 为抛出完成。
+
+@e7aef3d592cb
+恢复 _callerContext_，传入 NormalCompletion(~unused~)。
+
+@2d3a5827a3a0
+设置 _asyncContext_ 的代码求值状态，使得当该执行上下文的求值恢复时，将无参数调用 _closure_。
+
+@40ec4cfb4769
+令 _result_ 为 ! RunSuspendedContext(_asyncContext_, NormalCompletion(~empty~))。
+
+@eee1c97202c5
+断言：_result_ 为 ~unused~。
+
+@01ae47488ece
+注：_result_ 值的可能来源是 Await，或者如果异步函数不等待任何内容，则是上面的步骤 <emu-xref href="#step-asyncblockstart-return-undefined"></emu-xref>。
+
+@4d5635124fa1
+令 _asyncContext_ 为正在运行的执行上下文。
+
+@3059aa27fdaf
+令 _promise_ 为 ? PromiseResolve(%Promise%, _arg_)。
+
+@175fb5ceeae5
+令 _fulfilledClosure_ 为新的抽象闭包，形参为 (_value_)，捕获 _asyncContext_ 并在被调用时执行以下步骤：
+
+@920b1623886f
+执行 Completion(RunSuspendedContext(_asyncContext_, NormalCompletion(_value_)))。
+
+@a58ff9c30b8b
+注：有意忽略 RunSuspendedContext 返回的 Completion Record。
+
+@c1033f4afe4b
+令 _rejectedClosure_ 为新的抽象闭包，形参为 (_reason_)，捕获 _asyncContext_ 并在被调用时执行以下步骤：
+
+@7b950344445e
+执行 Completion(RunSuspendedContext(_asyncContext_, ThrowCompletion(_reason_)))。
+
+@b89034f47427
+返回 ? RunCallerContext(~empty~)。
