@@ -1,0 +1,935 @@
+# ECMA-262 简体中文译文 – 第 12 条 ECMAScript 语言：词法文法（sec-ecmascript-language-lexical-grammar）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 4 个已复用单元已在第 6–7 章翻译，此处不重复。
+
+@283802c21f7b
+ECMAScript 语言：词法文法
+
+@f6ed6919e5c6
+ECMAScript |Script| 或 |Module| 的源文本首先被转换为一个输入元素序列，这些输入元素包括记号、行终止符、注释或空白。源文本从左到右扫描，反复选取可能的最长码点序列作为下一个输入元素。
+
+@83f3a9a9b771
+在某些情况下，词法输入元素的识别对消费这些输入元素的语法文法上下文敏感。这就要求词法文法具有多个目标符。在 |Script| 或 |Module| 的开头使用 |InputElementHashbangOrRegExp| 目标符。在允许 |RegularExpressionLiteral|、|TemplateMiddle| 或 |TemplateTail| 的语法文法上下文中使用 |InputElementRegExpOrTemplateTail| 目标符。在允许 |RegularExpressionLiteral| 但不允许 |TemplateMiddle| 也不允许 |TemplateTail| 的所有语法文法上下文中使用 |InputElementRegExp| 目标符。在允许 |TemplateMiddle| 或 |TemplateTail| 但不允许 |RegularExpressionLiteral| 的所有语法文法上下文中使用 |InputElementTemplateTail| 目标符。在所有其他上下文中，使用 |InputElementDiv| 作为词法目标符。
+
+@71e8b4269191
+使用多个词法目标符可确保不存在会影响自动分号插入的词法歧义。例如，不存在既允许前导除法或除法赋值运算符又允许前导 |RegularExpressionLiteral| 的语法文法上下文。这不受分号插入（见 <emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）的影响；在如下示例中：
+
+@77e4af282a64
+其中 |LineTerminator| 之后第一个非空白、非注释的码点是 U+002F (SOLIDUS)，且语法上下文允许除法或除法赋值，因此不会在 |LineTerminator| 处插入分号。也就是说，上述示例按如下方式解释：
+
+@d65cd8c0d693
+Unicode 格式控制字符
+
+@7c3f62cd8c41
+Unicode 格式控制字符（即 Unicode 字符数据库中属于“Cf”类别的字符，如 LEFT-TO-RIGHT MARK 或 RIGHT-TO-LEFT MARK）是在缺乏更高层协议（例如标记语言）时用于控制一段文本格式的控制码。
+
+@2cc6ce9f30c6
+在源文本中允许格式控制字符有助于编辑和显示。所有格式控制字符都可以在注释、字符串字面量、模板字面量和正则表达式字面量中使用。
+
+@a54c1524e15f
+U+FEFF (ZERO WIDTH NO-BREAK SPACE) 是一种格式控制字符，主要用于文本开头将其标记为 Unicode 并允许检测文本的编码和字节序。出于此目的的 &lt;ZWNBSP> 字符有时也会出现在文本开头之后，例如由于拼接文件所致。在 ECMAScript 源文本中，注释、字符串字面量、模板字面量和正则表达式字面量之外的 &lt;ZWNBSP> 码点均被视为空白字符（见 <emu-xref href="#sec-white-space"></emu-xref>）。
+
+@ff0f36602d56
+空白
+
+@efeba72ff516
+空白码点用于提高源文本的可读性以及将各个记号（不可分割的词法单元）彼此隔开，除此之外没有其他意义。空白码点可以出现在任意两个记号之间以及输入的开头或结尾。空白码点可以出现在 |StringLiteral|、|RegularExpressionLiteral|、|Template| 或 |TemplateSubstitutionTail| 中，在其中被视为构成字面量值一部分的有效码点。它们也可以出现在 |Comment| 中，但不能出现在任何其他种类的记号中。
+
+@b865e3ff4048
+ECMAScript 空白码点列于 <emu-xref href="#table-white-space-code-points"></emu-xref>。
+
+@c548b35c5f77
+空白码点
+
+@808bb0dda437
+码点
+
+@709a23220f2c
+名称
+
+@cd437865cbac
+缩写
+
+@94d98d5c5d79
+CHARACTER TABULATION（水平制表符）
+
+@7ec3cf77b3db keep
+
+@a7b53df470eb
+LINE TABULATION（垂直制表符）
+
+@3e446c904426 keep
+
+@0b23ff0ee821
+FORM FEED (FF)（换页符）
+
+@060d92ec53dd keep
+
+@1be570d922c8
+ZERO WIDTH NO-BREAK SPACE（零宽不换行空格）
+
+@1f60511c3173 keep
+
+@64d6066b85e3
+常规类别“Space_Separator”中的任意码点
+
+@465bbde8995f keep
+
+@8a447ae91410
+U+0020 (SPACE) 和 U+00A0 (NO-BREAK SPACE) 码点属于 &lt;USP>。
+
+@41e0b26119a7
+除了 <emu-xref href="#table-white-space-code-points"></emu-xref> 中列出的码点之外，ECMAScript |WhiteSpace| 有意排除了所有具有 Unicode“White_Space”属性但未归类在常规类别“Space_Separator”（“Zs”）中的码点。
+
+@235db0892c13
+行终止符
+
+@59ae873491a4
+与空白码点一样，行终止符码点用于提高源文本的可读性并将各个记号（不可分割的词法单元）彼此隔开。但与空白码点不同，行终止符对语法文法的行为有一定影响。一般来说，行终止符可以出现在任意两个记号之间，但有少数位置被语法文法禁止出现行终止符。行终止符还会影响自动分号插入过程（<emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）。除 |StringLiteral|、|Template| 或 |TemplateSubstitutionTail| 外，行终止符不能出现在任何记号内部。&lt;LF> 和 &lt;CR> 行终止符不能出现在 |StringLiteral| 记号内部，除非作为 |LineContinuation| 的一部分。
+
+@b2287fee8d95
+行终止符可以出现在 |MultiLineComment| 中，但不能出现在 |SingleLineComment| 中。
+
+@555645a5f4c9
+行终止符包含在正则表达式中由 `\\s` 字符类匹配的空白码点集合中。
+
+@4928ec839799
+ECMAScript 行终止符码点列于 <emu-xref href="#table-line-terminator-code-points"></emu-xref>。
+
+@f25c77055937
+行终止符码点
+
+@a53d3effd7f1
+码点
+
+@3a4dd654fed1
+Unicode 名称
+
+@100ce07e75e0
+LINE FEED (LF)（换行符）
+
+@51265c564bf5 keep
+
+@02da1d0fd7b8
+CARRIAGE RETURN (CR)（回车符）
+
+@c08391145fb4 keep
+
+@3dcbb8eab054
+LINE SEPARATOR（行分隔符）
+
+@d8f6e568c16a keep
+
+@15b109ee5742
+PARAGRAPH SEPARATOR（段分隔符）
+
+@9bea0ceaaea1 keep
+
+@83bc1282eda5
+只有 <emu-xref href="#table-line-terminator-code-points"></emu-xref> 中的 Unicode 码点被视为行终止符。其他换行或断行 Unicode 码点不被视为行终止符，但如果满足 <emu-xref href="#table-white-space-code-points"></emu-xref> 中列出的要求，则被视为空白。
+
+@8042ff6bf625
+产生式 <emu-grammar>LineTerminatorSequence :: &lt;CR&gt; &lt;LF&gt;</emu-grammar> 匹配一个应当整体作为单个行终止符起作用的码点序列，例如在诊断信息中报告行号时。
+
+@fce06e20e5f7
+注释
+
+@2a304792d609
+注释可以是单行的或多行的。多行注释不能嵌套。
+
+@49c7bc73ea5e
+由于单行注释可以包含除 |LineTerminator| 码点以外的任何 Unicode 码点，并且由于记号总是尽可能长的一般规则，单行注释始终由从 `//` 标记到行尾的所有码点组成。然而，行尾的 |LineTerminator| 不被视为单行注释的一部分；它由词法文法单独识别，并成为语法文法输入元素流的一部分。这一点非常重要，因为它意味着单行注释的有无不会影响自动分号插入过程（见 <emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）。
+
+@b72916cce76d
+注释的行为类似于空白并且会被丢弃，但有一点例外：如果一个 |MultiLineComment| 包含行终止符码点，则在由语法文法解析时，整个注释被视为一个 |LineTerminator|。
+
+@c954a9b1ddc0
+本节中的若干产生式在 <emu-xref href="#sec-html-like-comments"></emu-xref> 节中给出了替代定义。
+
+@aca20371765c
+Hashbang 注释
+
+@35bca1132b3d
+Hashbang 注释对位置敏感，并且与其他类型的注释一样会从供语法文法使用的输入元素流中丢弃。
+
+@c38c6c1f3a27
+记号
+
+@4a14773bbd63
+|DivPunctuator|、|RegularExpressionLiteral|、|RightBracePunctuator| 和 |TemplateSubstitutionTail| 产生式派生出未包含在 |CommonToken| 产生式中的额外记号。
+
+@427fac716e90
+名称与关键字
+
+@8cc5b34bf3a1
+|IdentifierName| 和 |ReservedWord| 是按照 Unicode 标准附录 #31《标识符与模式语法》（Identifier and Pattern Syntax）中给出的默认标识符语法（略有修改）解释的记号。|ReservedWord| 是 |IdentifierName| 的一个枚举子集。语法文法将 |Identifier| 定义为不是 |ReservedWord| 的 |IdentifierName|。Unicode 标识符文法基于 Unicode 标准规定的字符属性。所有符合规范的 ECMAScript 实现都必须将最新版 Unicode 标准中处于规定类别的 Unicode 码点视为属于这些类别。ECMAScript 实现可以识别后续版本 Unicode 标准中定义的标识符码点。
+
+@70b124a8365f
+本标准规定了特定的码点增补：U+0024 (DOLLAR SIGN) 和 U+005F (LOW LINE) 允许出现在 |IdentifierName| 的任意位置。
+
+@34585a303879
+非终结符 |UnicodeEscapeSequence| 的定义在 <emu-xref href="#sec-literals-string-literals"></emu-xref> 中给出。
+
+@7e1e5718eba6
+非终结符 |IdentifierPart| 通过 |UnicodeIDContinue| 派生出 `_`。
+
+@712a93103b95
+具有 Unicode 属性“ID_Start”和“ID_Continue”的码点集合分别包含具有 Unicode 属性“Other_ID_Start”和“Other_ID_Continue”的码点。
+
+@5ef6050e24ee
+标识符名称
+
+@fb7b93a4870f
+|IdentifierName| 中允许使用 Unicode 转义序列，在其中它们贡献一个等于该 |UnicodeEscapeSequence| 的 IdentifierCodePoint 的单个 Unicode 码点。位于 |UnicodeEscapeSequence| 之前的 `\\` 不贡献任何码点。不能使用 |UnicodeEscapeSequence| 向 |IdentifierName| 贡献原本无效的码点。换言之，如果将 `\\` |UnicodeEscapeSequence| 序列替换为其贡献的 |SourceCharacter|，结果必须仍然是一个有效的 |IdentifierName|，且具有与原 |IdentifierName| 完全相同的 |SourceCharacter| 元素序列。本规范中对 |IdentifierName| 的所有解释都基于其实际码点，而不管某个特定码点是否是通过转义序列贡献的。
+
+@60d5a7c272ef
+根据 Unicode 标准规范等价的两个 |IdentifierName| <em>并不</em>相等，除非在替换每个 |UnicodeEscapeSequence| 之后，它们由完全相同的码点序列表示。
+
+@e052c14c2d3a
+静态语义：早期错误
+
+@9677d9c81f0f
+如果对 |UnicodeEscapeSequence| 的 IdentifierCodePoint 不是词法文法产生式 |IdentifierStartChar| 所匹配的某个 Unicode 码点，则是语法错误（Syntax Error）。
+
+@ea31ace287db
+如果对 |UnicodeEscapeSequence| 的 IdentifierCodePoint 不是词法文法产生式 |IdentifierPartChar| 所匹配的某个 Unicode 码点，则是语法错误（Syntax Error）。
+
+@b5ab4d010c0c
+令 _codePoint_ 为对 |IdentifierStart| 的 IdentifierCodePoint。
+
+@5c4f72e7d5da
+返回 « _codePoint_ »。
+
+@3de89ff012bd
+令 _codePoints_ 为对派生 |IdentifierName| 的 IdentifierCodePoints。
+
+@1744e175db06
+令 _codePoint_ 为对 |IdentifierPart| 的 IdentifierCodePoint。
+
+@ee6ccbcc032c
+返回 _codePoints_ 与 « _codePoint_ » 的列表拼接。
+
+@8e14dd0cbbcd
+返回 |IdentifierStartChar| 所匹配的码点。
+
+@7d7dfdf4305e
+返回 |IdentifierPartChar| 所匹配的码点。
+
+@1117846a83db
+返回数值等于对 |Hex4Digits| 的 MV 的码点。
+
+@b4446ad96c4e
+返回数值等于对 |CodePoint| 的 MV 的码点。
+
+@0b9d019219d7
+关键字与保留字
+
+@29f7ef83d1e1
+<i>关键字</i>（keyword）是匹配 |IdentifierName| 但同时具有语法用途的记号；也就是说，它以 `fixed width` 字体按字面出现在某个语法产生式中。ECMAScript 的关键字包括 `if`、`while`、`async`、`await` 以及许多其他词。
+
+@c26f1bcf3145
+<i>保留字</i>（reserved word）是不能用作标识符的 |IdentifierName|。许多关键字是保留字，但有些不是，还有一些仅在特定上下文中保留。`if` 和 `while` 是保留字。`await` 仅在异步函数和模块内部保留。`async` 不是保留字；它可以不受限制地用作变量名或语句标签。
+
+@7fa1c61b0f3b
+本规范结合使用文法产生式和早期错误规则来规定哪些名称是有效标识符、哪些是保留字。下面 |ReservedWord| 列表中的所有记号（除 `await` 和 `yield` 外）都是无条件保留的。对 `await` 和 `yield` 的例外情况在 <emu-xref href="#sec-identifiers"></emu-xref> 中使用参数化语法产生式加以规定。最后，若干早期错误规则进一步限制了有效标识符的集合。见 <emu-xref href="#sec-identifiers-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-let-and-const-declarations-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-for-in-and-for-of-statements-static-semantics-early-errors"></emu-xref> 和 <emu-xref href="#sec-class-definitions-static-semantics-early-errors"></emu-xref>。总之，标识符名称分为五类：
+
+@93b839aac985
+始终允许用作标识符且不是关键字的名称，例如 `Math`、`window`、`toString` 和 `_`；
+
+@562d9d2c2cca
+绝不允许用作标识符的名称，即下面列出的除 `await` 和 `yield` 之外的 |ReservedWord|；
+
+@41dca4c2dc1a
+依上下文允许用作标识符的名称，即 `await` 和 `yield`；
+
+@10d94b59e7e5
+在严格模式代码中依上下文禁止用作标识符的名称：`let`、`static`、`implements`、`interface`、`package`、`private`、`protected` 和 `public`；
+
+@b92a0efa6d7f
+始终允许用作标识符，但也作为关键字出现在某些语法产生式中不允许 |Identifier| 的位置的名称：`as`、`async`、`from`、`get`、`meta`、`of`、`set` 和 `target`。
+
+@465a16ddfcf5
+术语<i>条件关键字</i>（conditional keyword）或<i>上下文关键字</i>（contextual keyword）有时用于指代属于后三类的关键字，它们因此在某些上下文中可用作标识符而在另一些上下文中用作关键字。
+
+@9eb026b2311d
+根据 <emu-xref href="#sec-grammar-notation"></emu-xref>，文法中的关键字匹配特定 |SourceCharacter| 元素的字面序列。关键字中的码点不能使用 `\\` |UnicodeEscapeSequence| 来表示。
+
+@c87fad911c54
+|IdentifierName| 可以包含 `\\` |UnicodeEscapeSequence|，但不能通过将其拼写为 `els\u{65}` 来声明名为“else”的变量。<emu-xref href="#sec-identifiers-static-semantics-early-errors"></emu-xref> 中的早期错误规则排除了与保留字具有相同 StringValue 的标识符。
+
+@76bb3e60ad83
+`enum` 当前在本规范中不用作关键字。它是一个<em>未来保留字</em>，留作未来语言扩展中的关键字使用。
+
+@a4c9b7044ac3
+类似地，`implements`、`interface`、`package`、`private`、`protected` 和 `public` 在严格模式代码中是未来保留字。
+
+@c9d34f00459f
+名称 `arguments` 和 `eval` 不是关键字，但它们在严格模式代码中受到若干限制。见 <emu-xref href="#sec-identifiers-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-static-semantics-assignmenttargettype"></emu-xref>、<emu-xref href="#sec-function-definitions-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-generator-function-definitions-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-async-generator-function-definitions-static-semantics-early-errors"></emu-xref> 和 <emu-xref href="#sec-async-function-definitions-static-semantics-early-errors"></emu-xref>。
+
+@bc8f59aa9f2a
+标点符
+
+@c7ba7dcf6623
+字面量
+
+@305875ac0f02
+Null 字面量
+
+@6aa3ce597af0
+Boolean 字面量
+
+@11401a442631
+数值字面量
+
+@f84b9ef5f0ea
+紧跟在 |NumericLiteral| 之后的 |SourceCharacter| 不得是 |IdentifierStart| 或 |DecimalDigit|。
+
+@89d512fdb21f
+例如：`3in` 是一个错误，而不是 `3` 和 `in` 两个输入元素。
+
+@360ee9bb282e
+如果 IsStrict(此产生式) 是 *true*，则是语法错误（Syntax Error）。
+
+@c397dbf88c6b
+在非严格代码中，此语法为遗留语法。
+
+@277920417376
+静态语义：MV
+
+@8f09a03d5596
+数值字面量代表 Number 类型或 BigInt 类型的一个值。
+
+@6b7a1617049d
+<emu-grammar>DecimalLiteral :: DecimalIntegerLiteral `.` DecimalDigits</emu-grammar> 的 MV 是 |DecimalIntegerLiteral| 的 MV + (|DecimalDigits| 的 MV × 10<sup>-_n_</sup>)，其中 _n_ 是 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量。
+
+@862b9da50b0a
+<emu-grammar>DecimalLiteral :: DecimalIntegerLiteral `.` ExponentPart</emu-grammar> 的 MV 是 |DecimalIntegerLiteral| 的 MV × 10<sup>_e_</sup>，其中 _e_ 是 |ExponentPart| 的 MV。
+
+@b7adc293f539
+<emu-grammar>DecimalLiteral :: DecimalIntegerLiteral `.` DecimalDigits ExponentPart</emu-grammar> 的 MV 是 (|DecimalIntegerLiteral| 的 MV + (|DecimalDigits| 的 MV × 10<sup>-_n_</sup>)) × 10<sup>_e_</sup>，其中 _n_ 是 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量，_e_ 是 |ExponentPart| 的 MV。
+
+@e92746c6de69
+<emu-grammar>DecimalLiteral :: `.` DecimalDigits</emu-grammar> 的 MV 是 |DecimalDigits| 的 MV × 10<sup>-_n_</sup>，其中 _n_ 是 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量。
+
+@d31753f36830
+<emu-grammar>DecimalLiteral :: `.` DecimalDigits ExponentPart</emu-grammar> 的 MV 是 |DecimalDigits| 的 MV × 10<sup>_e_ - _n_</sup>，其中 _n_ 是 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量，_e_ 是 |ExponentPart| 的 MV。
+
+@6614f5914a90
+<emu-grammar>DecimalLiteral :: DecimalIntegerLiteral ExponentPart</emu-grammar> 的 MV 是 |DecimalIntegerLiteral| 的 MV × 10<sup>_e_</sup>，其中 _e_ 是 |ExponentPart| 的 MV。
+
+@c45081e7b513
+<emu-grammar>DecimalIntegerLiteral :: `0`</emu-grammar> 的 MV 是 0。
+
+@3cf913cdcf6a
+<emu-grammar>DecimalIntegerLiteral :: NonZeroDigit NumericLiteralSeparator? DecimalDigits</emu-grammar> 的 MV 是 (|NonZeroDigit| 的 MV × 10<sup>_n_</sup>) + |DecimalDigits| 的 MV，其中 _n_ 是 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量。
+
+@457fa3fa0612
+<emu-grammar>DecimalDigits :: DecimalDigits DecimalDigit</emu-grammar> 的 MV 是 (|DecimalDigits| 的 MV × 10) + |DecimalDigit| 的 MV。
+
+@61591d2dfcfd
+<emu-grammar>DecimalDigits :: DecimalDigits NumericLiteralSeparator DecimalDigit</emu-grammar> 的 MV 是 (|DecimalDigits| 的 MV × 10) + |DecimalDigit| 的 MV。
+
+@82c9e92476f8
+<emu-grammar>ExponentPart :: ExponentIndicator SignedInteger</emu-grammar> 的 MV 是 |SignedInteger| 的 MV。
+
+@c2a9b46155f9
+<emu-grammar>SignedInteger :: `-` DecimalDigits</emu-grammar> 的 MV 是 |DecimalDigits| 的 MV 的相反数。
+
+@f17bf07b10dc
+<emu-grammar>DecimalDigit :: `0`</emu-grammar>、<emu-grammar>HexDigit :: `0`</emu-grammar>、<emu-grammar>OctalDigit :: `0`</emu-grammar>、<emu-grammar>LegacyOctalEscapeSequence :: `0`</emu-grammar> 或 <emu-grammar>BinaryDigit :: `0`</emu-grammar> 的 MV 是 0。
+
+@53ea6fa5e820
+<emu-grammar>DecimalDigit :: `1`</emu-grammar>、<emu-grammar>NonZeroDigit :: `1`</emu-grammar>、<emu-grammar>HexDigit :: `1`</emu-grammar>、<emu-grammar>OctalDigit :: `1`</emu-grammar> 或 <emu-grammar>BinaryDigit :: `1`</emu-grammar> 的 MV 是 1。
+
+@4b4fd3b9c81c
+<emu-grammar>DecimalDigit :: `2`</emu-grammar>、<emu-grammar>NonZeroDigit :: `2`</emu-grammar>、<emu-grammar>HexDigit :: `2`</emu-grammar>、<emu-grammar>OctalDigit :: `2`</emu-grammar> 的 MV 是 2。
+
+@2b163714dc81
+<emu-grammar>DecimalDigit :: `3`</emu-grammar>、<emu-grammar>NonZeroDigit :: `3`</emu-grammar>、<emu-grammar>HexDigit :: `3`</emu-grammar>、<emu-grammar>OctalDigit :: `3`</emu-grammar> 的 MV 是 3。
+
+@725737e71a9f
+<emu-grammar>DecimalDigit :: `4`</emu-grammar>、<emu-grammar>NonZeroDigit :: `4`</emu-grammar>、<emu-grammar>HexDigit :: `4`</emu-grammar>、<emu-grammar>OctalDigit :: `4`</emu-grammar> 的 MV 是 4。
+
+@691a147df067
+<emu-grammar>DecimalDigit :: `5`</emu-grammar>、<emu-grammar>NonZeroDigit :: `5`</emu-grammar>、<emu-grammar>HexDigit :: `5`</emu-grammar>、<emu-grammar>OctalDigit :: `5`</emu-grammar> 的 MV 是 5。
+
+@50f3ac8310ea
+<emu-grammar>DecimalDigit :: `6`</emu-grammar>、<emu-grammar>NonZeroDigit :: `6`</emu-grammar>、<emu-grammar>HexDigit :: `6`</emu-grammar>、<emu-grammar>OctalDigit :: `6`</emu-grammar> 的 MV 是 6。
+
+@75e8c36f2874
+<emu-grammar>DecimalDigit :: `7`</emu-grammar>、<emu-grammar>NonZeroDigit :: `7`</emu-grammar>、<emu-grammar>HexDigit :: `7`</emu-grammar>、<emu-grammar>OctalDigit :: `7`</emu-grammar> 的 MV 是 7。
+
+@35ce8f9acc7b
+<emu-grammar>DecimalDigit :: `8`</emu-grammar>、<emu-grammar>NonZeroDigit :: `8`</emu-grammar>、<emu-grammar>NonOctalDigit :: `8`</emu-grammar> 或 <emu-grammar>HexDigit :: `8`</emu-grammar> 的 MV 是 8。
+
+@ee319bc8dd33
+<emu-grammar>DecimalDigit :: `9`</emu-grammar>、<emu-grammar>NonZeroDigit :: `9`</emu-grammar>、<emu-grammar>NonOctalDigit :: `9`</emu-grammar> 或 <emu-grammar>HexDigit :: `9`</emu-grammar> 的 MV 是 9。
+
+@e4d051fcfa3e
+<emu-grammar>HexDigit :: `a`</emu-grammar> 或 <emu-grammar>HexDigit :: `A`</emu-grammar> 的 MV 是 10。
+
+@09c96fe39637
+<emu-grammar>HexDigit :: `b`</emu-grammar> 或 <emu-grammar>HexDigit :: `B`</emu-grammar> 的 MV 是 11。
+
+@2b740177eb09
+<emu-grammar>HexDigit :: `c`</emu-grammar> 或 <emu-grammar>HexDigit :: `C`</emu-grammar> 的 MV 是 12。
+
+@78933687e447
+<emu-grammar>HexDigit :: `d`</emu-grammar> 或 <emu-grammar>HexDigit :: `D`</emu-grammar> 的 MV 是 13。
+
+@044f7e4d1fa1
+<emu-grammar>HexDigit :: `e`</emu-grammar> 或 <emu-grammar>HexDigit :: `E`</emu-grammar> 的 MV 是 14。
+
+@1ea73041397a
+<emu-grammar>HexDigit :: `f`</emu-grammar> 或 <emu-grammar>HexDigit :: `F`</emu-grammar> 的 MV 是 15。
+
+@406540c6c086
+<emu-grammar>BinaryDigits :: BinaryDigits BinaryDigit</emu-grammar> 的 MV 是 (|BinaryDigits| 的 MV × 2) + |BinaryDigit| 的 MV。
+
+@d88939f2cd85
+<emu-grammar>BinaryDigits :: BinaryDigits NumericLiteralSeparator BinaryDigit</emu-grammar> 的 MV 是 (|BinaryDigits| 的 MV × 2) + |BinaryDigit| 的 MV。
+
+@c4553bfe4310
+<emu-grammar>OctalDigits :: OctalDigits OctalDigit</emu-grammar> 的 MV 是 (|OctalDigits| 的 MV × 8) + |OctalDigit| 的 MV。
+
+@d24603268f61
+<emu-grammar>OctalDigits :: OctalDigits NumericLiteralSeparator OctalDigit</emu-grammar> 的 MV 是 (|OctalDigits| 的 MV × 8) + |OctalDigit| 的 MV。
+
+@b5666bfd812a
+<emu-grammar>LegacyOctalIntegerLiteral :: LegacyOctalIntegerLiteral OctalDigit</emu-grammar> 的 MV 是 (|LegacyOctalIntegerLiteral| 的 MV × 8) + |OctalDigit| 的 MV。
+
+@bad120dad891
+<emu-grammar>NonOctalDecimalIntegerLiteral :: `0` LegacyOctalLikeDecimalDigits NonOctalDigit</emu-grammar> 的 MV 是 (|LegacyOctalLikeDecimalDigits| 的 MV × 10) + |NonOctalDigit| 的 MV。
+
+@c6d0fe01fd05
+<emu-grammar>NonOctalDecimalIntegerLiteral :: NonOctalDecimalIntegerLiteral DecimalDigit</emu-grammar> 的 MV 是 (|NonOctalDecimalIntegerLiteral| 的 MV × 10) + |DecimalDigit| 的 MV。
+
+@19f48e7c94f3
+<emu-grammar>LegacyOctalLikeDecimalDigits :: LegacyOctalLikeDecimalDigits OctalDigit</emu-grammar> 的 MV 是 (|LegacyOctalLikeDecimalDigits| 的 MV × 10) + |OctalDigit| 的 MV。
+
+@2fe4f29ebc5a
+<emu-grammar>HexDigits :: HexDigits HexDigit</emu-grammar> 的 MV 是 (|HexDigits| 的 MV × 16) + |HexDigit| 的 MV。
+
+@22fbc3d1ee98
+<emu-grammar>HexDigits :: HexDigits NumericLiteralSeparator HexDigit</emu-grammar> 的 MV 是 (|HexDigits| 的 MV × 16) + |HexDigit| 的 MV。
+
+@7cf038877a5a
+返回 RoundMVResult(对 |DecimalLiteral| 的 MV)。
+
+@58924921e18c
+返回 𝔽(对 |LegacyOctalIntegerLiteral| 的 MV)。
+
+@bb75d6200c28
+返回对应于对 |NonDecimalIntegerLiteral| 的 MV 的 BigInt 值。
+
+@7d68715c5ee7
+返回 *0*<sub>ℤ</sub>。
+
+@06a81de9451e
+返回对应于对 |NonZeroDigit| 的 MV 的 BigInt 值。
+
+@4b11a5a1a57d
+令 _n_ 为 |DecimalDigits| 中排除所有 |NumericLiteralSeparator| 出现后的码点数量。
+
+@f05b5d200d0d
+令 _mv_ 为 (对 |NonZeroDigit| 的 MV × 10<sup>_n_</sup>) + 对 |DecimalDigits| 的 MV。
+
+@18c909570fe3
+字符串字面量
+
+@fbd10580b734
+字符串字面量是用单引号或双引号括起来的 0 个或多个 Unicode 码点。Unicode 码点也可以由转义序列表示。除闭合引号码点、U+005C (REVERSE SOLIDUS)、U+000D (CARRIAGE RETURN) 和 U+000A (LINE FEED) 外，所有码点都可以按字面出现在字符串字面量中。任何码点都可以以转义序列的形式出现。字符串字面量求值为 ECMAScript String 值。生成这些 String 值时，Unicode 码点按 <emu-xref href="#sec-utf16encodecodepoint"></emu-xref> 中的定义进行 UTF-16 编码。属于基本多文种平面（Basic Multilingual Plane）的码点编码为字符串的单个码元元素。所有其他码点编码为字符串的两个码元元素。
+
+@7e7d89d16ba9
+非终结符 |HexDigit| 的定义在 <emu-xref href="#sec-literals-numeric-literals"></emu-xref> 中给出。|SourceCharacter| 定义于 <emu-xref href="#sec-source-text"></emu-xref>。
+
+@34addc1a00f1
+&lt;LF> 和 &lt;CR> 不能出现在字符串字面量中，除非作为 |LineContinuation| 的一部分以产生空码点序列。在字符串字面量的 String 值中包含这两者的正确方式是使用转义序列，例如 `\\n` 或 `\\u000A`。
+
+@21f2d6093b94
+字符串字面量可能出现在将外围代码置为<emu-xref href="#sec-strict-mode-code">严格模式</emu-xref>的 Use Strict 指令之前，实现必须注意对此类字面量也强制执行上述规则。例如，以下源文本包含语法错误：
+
+@5e4c28898fbe
+字符串字面量代表 String 类型的一个值。SV 通过对字符串字面量的各个部分递归应用来产生 String 值。在此过程中，字符串字面量中的某些 Unicode 码点按如下或 <emu-xref href="#sec-literals-numeric-literals"></emu-xref> 中所述被解释为具有数学值。
+
+@808b958ce963
+<emu-grammar>StringLiteral :: `"` `"`</emu-grammar> 的 SV 是空 String。
+
+@00a7e3072e74
+<emu-grammar>StringLiteral :: `'` `'`</emu-grammar> 的 SV 是空 String。
+
+@93622ffb9ed7
+<emu-grammar>DoubleStringCharacters :: DoubleStringCharacter DoubleStringCharacters</emu-grammar> 的 SV 是 |DoubleStringCharacter| 的 SV 与 |DoubleStringCharacters| 的 SV 的字符串拼接。
+
+@3fca4f4c2447
+<emu-grammar>SingleStringCharacters :: SingleStringCharacter SingleStringCharacters</emu-grammar> 的 SV 是 |SingleStringCharacter| 的 SV 与 |SingleStringCharacters| 的 SV 的字符串拼接。
+
+@bbdfaf588a3b
+<emu-grammar>DoubleStringCharacter :: SourceCharacter but not one of `"` or `\` or LineTerminator</emu-grammar> 的 SV 是对 |SourceCharacter| 所匹配码点执行 UTF16EncodeCodePoint 的结果。
+
+@8d048e4fdf14
+<emu-grammar>DoubleStringCharacter :: &lt;LS&gt;</emu-grammar> 的 SV 是由码元 0x2028 (LINE SEPARATOR) 组成的 String 值。
+
+@ff7ea409c04b
+<emu-grammar>DoubleStringCharacter :: &lt;PS&gt;</emu-grammar> 的 SV 是由码元 0x2029 (PARAGRAPH SEPARATOR) 组成的 String 值。
+
+@3fc531477c43
+<emu-grammar>DoubleStringCharacter :: LineContinuation</emu-grammar> 的 SV 是空 String。
+
+@02bc2eb2080c
+<emu-grammar>SingleStringCharacter :: SourceCharacter but not one of `'` or `\` or LineTerminator</emu-grammar> 的 SV 是对 |SourceCharacter| 所匹配码点执行 UTF16EncodeCodePoint 的结果。
+
+@a812f6722c5d
+<emu-grammar>SingleStringCharacter :: &lt;LS&gt;</emu-grammar> 的 SV 是由码元 0x2028 (LINE SEPARATOR) 组成的 String 值。
+
+@0317b60eaab4
+<emu-grammar>SingleStringCharacter :: &lt;PS&gt;</emu-grammar> 的 SV 是由码元 0x2029 (PARAGRAPH SEPARATOR) 组成的 String 值。
+
+@64786a8777f7
+<emu-grammar>SingleStringCharacter :: LineContinuation</emu-grammar> 的 SV 是空 String。
+
+@c29be0c5d938
+<emu-grammar>EscapeSequence :: `0`</emu-grammar> 的 SV 是由码元 0x0000 (NULL) 组成的 String 值。
+
+@740fbc7772d0
+<emu-grammar>CharacterEscapeSequence :: SingleEscapeCharacter</emu-grammar> 的 SV 是由根据 <emu-xref href="#table-string-single-character-escape-sequences"></emu-xref> 由 |SingleEscapeCharacter| 确定数值的码元组成的 String 值。
+
+@a6ed53131bed
+字符串单字符转义序列
+
+@12d8b3a15e0f
+转义序列
+
+@c72700bdc62e
+码元值
+
+@f00acaa71d8c
+Unicode 字符名称
+
+@fcdb4dba5c8e
+BACKSPACE（退格符）
+
+@6f04f0ba488e keep
+
+@095225f1f928 keep
+
+@6e6da28ca73f
+QUOTATION MARK（双引号）
+
+@d34bcecec12b
+APOSTROPHE（单引号）
+
+@7e3288cccdab
+REVERSE SOLIDUS（反斜杠）
+
+@fe752f147ed5
+<emu-grammar>NonEscapeCharacter :: SourceCharacter but not one of EscapeCharacter or LineTerminator</emu-grammar> 的 SV 是对 |SourceCharacter| 所匹配码点执行 UTF16EncodeCodePoint 的结果。
+
+@1dec8dcc7591
+<emu-grammar>EscapeSequence :: LegacyOctalEscapeSequence</emu-grammar> 的 SV 是由数值为 |LegacyOctalEscapeSequence| 的 MV 的码元组成的 String 值。
+
+@213b5736db5c
+<emu-grammar>NonOctalDecimalEscapeSequence :: `8`</emu-grammar> 的 SV 是由码元 0x0038 (DIGIT EIGHT) 组成的 String 值。
+
+@f66613759c5a
+<emu-grammar>NonOctalDecimalEscapeSequence :: `9`</emu-grammar> 的 SV 是由码元 0x0039 (DIGIT NINE) 组成的 String 值。
+
+@ca8553aaf0a7
+<emu-grammar>HexEscapeSequence :: `x` HexDigit HexDigit</emu-grammar> 的 SV 是由数值为 |HexEscapeSequence| 的 MV 的码元组成的 String 值。
+
+@07df98463fed
+<emu-grammar>Hex4Digits :: HexDigit HexDigit HexDigit HexDigit</emu-grammar> 的 SV 是由数值为 |Hex4Digits| 的 MV 的码元组成的 String 值。
+
+@005af960e8d6
+<emu-grammar>UnicodeEscapeSequence :: `u{` CodePoint `}`</emu-grammar> 的 SV 是对 |CodePoint| 的 MV 执行 UTF16EncodeCodePoint 的结果。
+
+@0fe5afa1a0be
+<emu-grammar>TemplateEscapeSequence :: `0`</emu-grammar> 的 SV 是由码元 0x0000 (NULL) 组成的 String 值。
+
+@486a368f8e79
+<emu-grammar>LegacyOctalEscapeSequence :: ZeroToThree OctalDigit</emu-grammar> 的 MV 是 (|ZeroToThree| 的 MV × 8) + |OctalDigit| 的 MV。
+
+@79d1a57472e5
+<emu-grammar>LegacyOctalEscapeSequence :: FourToSeven OctalDigit</emu-grammar> 的 MV 是 (|FourToSeven| 的 MV × 8) + |OctalDigit| 的 MV。
+
+@4d7351316ee8
+<emu-grammar>LegacyOctalEscapeSequence :: ZeroToThree OctalDigit OctalDigit</emu-grammar> 的 MV 是 (|ZeroToThree| 的 MV × 64) + (第一个 |OctalDigit| 的 MV × 8) + 第二个 |OctalDigit| 的 MV。
+
+@a855facef532
+<emu-grammar>ZeroToThree :: `0`</emu-grammar> 的 MV 是 0。
+
+@accad9d2f27d
+<emu-grammar>ZeroToThree :: `1`</emu-grammar> 的 MV 是 1。
+
+@e540b4a580d3
+<emu-grammar>ZeroToThree :: `2`</emu-grammar> 的 MV 是 2。
+
+@966e57312bad
+<emu-grammar>ZeroToThree :: `3`</emu-grammar> 的 MV 是 3。
+
+@878bf831e172
+<emu-grammar>FourToSeven :: `4`</emu-grammar> 的 MV 是 4。
+
+@06bac0a3517a
+<emu-grammar>FourToSeven :: `5`</emu-grammar> 的 MV 是 5。
+
+@24d6c71d3443
+<emu-grammar>FourToSeven :: `6`</emu-grammar> 的 MV 是 6。
+
+@09a58e3e33d0
+<emu-grammar>FourToSeven :: `7`</emu-grammar> 的 MV 是 7。
+
+@e9f279e2ccb7
+<emu-grammar>HexEscapeSequence :: `x` HexDigit HexDigit</emu-grammar> 的 MV 是 (第一个 |HexDigit| 的 MV × 16) + 第二个 |HexDigit| 的 MV。
+
+@a2ba5f042b4a
+<emu-grammar>Hex4Digits :: HexDigit HexDigit HexDigit HexDigit</emu-grammar> 的 MV 是 (0x1000 × 第一个 |HexDigit| 的 MV) + (0x100 × 第二个 |HexDigit| 的 MV) + (0x10 × 第三个 |HexDigit| 的 MV) + 第四个 |HexDigit| 的 MV。
+
+@c019abf5995d
+正则表达式字面量
+
+@6248d686edf0
+正则表达式字面量是一种每次求值时都会转换为 RegExp 对象（见 <emu-xref href="#sec-regexp-regular-expression-objects"></emu-xref>）的输入元素。程序中的两个正则表达式字面量求值所得的正则表达式对象即使内容完全相同，彼此用 `===` 比较也绝不相等。RegExp 对象也可以在运行时通过 `new RegExp` 或将 RegExp 构造函数作为函数调用来创建（见 <emu-xref href="#sec-regexp-constructor"></emu-xref>）。
+
+@c42bf9a3d479
+下面的产生式描述了正则表达式字面量的语法，并由输入元素扫描器用于寻找正则表达式字面量的结尾。构成 |RegularExpressionBody| 和 |RegularExpressionFlags| 的源文本随后会使用更严格的 ECMAScript 正则表达式文法（<emu-xref href="#sec-patterns"></emu-xref>）再次解析。
+
+@7c7a0867cfb4
+实现可以扩展 <emu-xref href="#sec-patterns"></emu-xref> 中定义的 ECMAScript 正则表达式文法，但不得扩展下面定义的 |RegularExpressionBody| 和 |RegularExpressionFlags| 产生式以及这些产生式所使用的产生式。
+
+@0a5163b20339
+正则表达式字面量不能为空；码元序列 `//` 并不表示空正则表达式字面量，而是开始一段单行注释。要指定空正则表达式，请使用：`/(?:)/`。
+
+@dbf9ece42c33
+返回 |RegularExpressionBody| 所匹配的源文本。
+
+@68afdbf929e5
+返回 |RegularExpressionFlags| 所匹配的源文本。
+
+@88e46e6e004b
+模板字面量词法组件
+
+@d9f53b597865
+|TemplateSubstitutionTail| 由替代词法目标 |InputElementTemplateTail| 使用。
+
+@3c347a44af15
+模板字面量组件由 TV 解释为 String 类型的值。TV 用于构造模板对象的索引组件（通俗地说，即模板值）。在 TV 中，转义序列会被替换为该转义序列所表示 Unicode 码点的 UTF-16 码元。
+
+@4aa631e7da17
+<emu-grammar>NoSubstitutionTemplate :: ``` ```</emu-grammar> 的 TV 是空 String。
+
+@1616f71d524c
+<emu-grammar>TemplateHead :: ``` `${`</emu-grammar> 的 TV 是空 String。
+
+@0f6d4eeffb44
+<emu-grammar>TemplateMiddle :: `}` `${`</emu-grammar> 的 TV 是空 String。
+
+@6fd7163d19fc
+<emu-grammar>TemplateTail :: `}` ```</emu-grammar> 的 TV 是空 String。
+
+@91b0e54c1c66
+如果 |TemplateCharacter| 的 TV 是 *undefined* 或 |TemplateCharacters| 的 TV 是 *undefined*，则 <emu-grammar>TemplateCharacters :: TemplateCharacter TemplateCharacters</emu-grammar> 的 TV 是 *undefined*。否则，它是 |TemplateCharacter| 的 TV 与 |TemplateCharacters| 的 TV 的字符串拼接。
+
+@36295fcc0687
+<emu-grammar>TemplateCharacter :: SourceCharacter but not one of ``` or `\` or `$` or LineTerminator</emu-grammar> 的 TV 是对 |SourceCharacter| 所匹配码点执行 UTF16EncodeCodePoint 的结果。
+
+@3d6ae5a08c8f
+<emu-grammar>TemplateCharacter :: `$`</emu-grammar> 的 TV 是由码元 0x0024 (DOLLAR SIGN) 组成的 String 值。
+
+@1d063d470e1b
+<emu-grammar>TemplateCharacter :: `\` TemplateEscapeSequence</emu-grammar> 的 TV 是 |TemplateEscapeSequence| 的 SV。
+
+@fa0dcac9aa0c
+<emu-grammar>TemplateCharacter :: `\` NotEscapeSequence</emu-grammar> 的 TV 是 *undefined*。
+
+@6720cee70c7c
+<emu-grammar>TemplateCharacter :: LineTerminatorSequence</emu-grammar> 的 TV 是 |LineTerminatorSequence| 的 TRV。
+
+@82ade3a009ab
+<emu-grammar>LineContinuation :: `\` LineTerminatorSequence</emu-grammar> 的 TV 是空 String。
+
+@3f859285a0f4
+模板字面量组件由 TRV 解释为 String 类型的值。TRV 用于构造模板对象的原始组件（通俗地说，即模板原始值）。TRV 与 TV 类似，区别在于 TRV 中转义序列按其在字面量中出现的原样解释。
+
+@d8a094f3f1a3
+<emu-grammar>NoSubstitutionTemplate :: ``` ```</emu-grammar> 的 TRV 是空 String。
+
+@253361b56406
+<emu-grammar>TemplateHead :: ``` `${`</emu-grammar> 的 TRV 是空 String。
+
+@b7e2130477d0
+<emu-grammar>TemplateMiddle :: `}` `${`</emu-grammar> 的 TRV 是空 String。
+
+@4964f05d1c99
+<emu-grammar>TemplateTail :: `}` ```</emu-grammar> 的 TRV 是空 String。
+
+@cf79c637ca81
+<emu-grammar>TemplateCharacters :: TemplateCharacter TemplateCharacters</emu-grammar> 的 TRV 是 |TemplateCharacter| 的 TRV 与 |TemplateCharacters| 的 TRV 的字符串拼接。
+
+@036b9e802351
+<emu-grammar>TemplateCharacter :: SourceCharacter but not one of ``` or `\` or `$` or LineTerminator</emu-grammar> 的 TRV 是对 |SourceCharacter| 所匹配码点执行 UTF16EncodeCodePoint 的结果。
+
+@30f05d35ffd2
+<emu-grammar>TemplateCharacter :: `$`</emu-grammar> 的 TRV 是由码元 0x0024 (DOLLAR SIGN) 组成的 String 值。
+
+@c5862b1becca
+<emu-grammar>TemplateCharacter :: `\` TemplateEscapeSequence</emu-grammar> 的 TRV 是码元 0x005C (REVERSE SOLIDUS) 与 |TemplateEscapeSequence| 的 TRV 的字符串拼接。
+
+@1918e8c93cb9
+<emu-grammar>TemplateCharacter :: `\` NotEscapeSequence</emu-grammar> 的 TRV 是码元 0x005C (REVERSE SOLIDUS) 与 |NotEscapeSequence| 的 TRV 的字符串拼接。
+
+@e31eb38c8350
+<emu-grammar>TemplateEscapeSequence :: `0`</emu-grammar> 的 TRV 是由码元 0x0030 (DIGIT ZERO) 组成的 String 值。
+
+@9a95e61d93e5
+<emu-grammar>NotEscapeSequence :: `0` DecimalDigit</emu-grammar> 的 TRV 是码元 0x0030 (DIGIT ZERO) 与 |DecimalDigit| 的 TRV 的字符串拼接。
+
+@f678d12beed5
+<emu-grammar>NotEscapeSequence :: `x` [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是由码元 0x0078 (LATIN SMALL LETTER X) 组成的 String 值。
+
+@cea2b48424c9
+<emu-grammar>NotEscapeSequence :: `x` HexDigit [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0078 (LATIN SMALL LETTER X) 与 |HexDigit| 的 TRV 的字符串拼接。
+
+@737fd863bf97
+<emu-grammar>NotEscapeSequence :: `u` [lookahead &notin; HexDigit] [lookahead != `{`]</emu-grammar> 的 TRV 是由码元 0x0075 (LATIN SMALL LETTER U) 组成的 String 值。
+
+@62be9758a4e8
+<emu-grammar>NotEscapeSequence :: `u` HexDigit [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U) 与 |HexDigit| 的 TRV 的字符串拼接。
+
+@4a0a40229378
+<emu-grammar>NotEscapeSequence :: `u` HexDigit HexDigit [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U)、第一个 |HexDigit| 的 TRV 和第二个 |HexDigit| 的 TRV 的字符串拼接。
+
+@d04f46ae43c1
+<emu-grammar>NotEscapeSequence :: `u` HexDigit HexDigit HexDigit [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U)、第一个 |HexDigit| 的 TRV、第二个 |HexDigit| 的 TRV 和第三个 |HexDigit| 的 TRV 的字符串拼接。
+
+@866fa1064fb4
+<emu-grammar>NotEscapeSequence :: `u` `{` [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U) 与码元 0x007B (LEFT CURLY BRACKET) 的字符串拼接。
+
+@ada226759f09
+<emu-grammar>NotEscapeSequence :: `u` `{` NotCodePoint [lookahead &notin; HexDigit]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U)、码元 0x007B (LEFT CURLY BRACKET) 和 |NotCodePoint| 的 TRV 的字符串拼接。
+
+@8c183e24f02e
+<emu-grammar>NotEscapeSequence :: `u` `{` CodePoint [lookahead &notin; HexDigit] [lookahead != `}`]</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U)、码元 0x007B (LEFT CURLY BRACKET) 和 |CodePoint| 的 TRV 的字符串拼接。
+
+@11e559d653b7
+<emu-grammar>DecimalDigit :: one of `0` `1` `2` `3` `4` `5` `6` `7` `8` `9`</emu-grammar> 的 TRV 是对此产生式所匹配的单个码点执行 UTF16EncodeCodePoint 的结果。
+
+@239aa21b8383
+<emu-grammar>CharacterEscapeSequence :: NonEscapeCharacter</emu-grammar> 的 TRV 是 |NonEscapeCharacter| 的 SV。
+
+@7068035c566b
+<emu-grammar>SingleEscapeCharacter :: one of `'` `"` `\` `b` `f` `n` `r` `t` `v`</emu-grammar> 的 TRV 是对此产生式所匹配的单个码点执行 UTF16EncodeCodePoint 的结果。
+
+@de442b16004a
+<emu-grammar>HexEscapeSequence :: `x` HexDigit HexDigit</emu-grammar> 的 TRV 是码元 0x0078 (LATIN SMALL LETTER X)、第一个 |HexDigit| 的 TRV 和第二个 |HexDigit| 的 TRV 的字符串拼接。
+
+@ffecda4481c4
+<emu-grammar>UnicodeEscapeSequence :: `u` Hex4Digits</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U) 与 |Hex4Digits| 的 TRV 的字符串拼接。
+
+@9652decd2608
+<emu-grammar>UnicodeEscapeSequence :: `u{` CodePoint `}`</emu-grammar> 的 TRV 是码元 0x0075 (LATIN SMALL LETTER U)、码元 0x007B (LEFT CURLY BRACKET)、|CodePoint| 的 TRV 和码元 0x007D (RIGHT CURLY BRACKET) 的字符串拼接。
+
+@a061ba322850
+<emu-grammar>Hex4Digits :: HexDigit HexDigit HexDigit HexDigit</emu-grammar> 的 TRV 是第一个 |HexDigit| 的 TRV、第二个 |HexDigit| 的 TRV、第三个 |HexDigit| 的 TRV 和第四个 |HexDigit| 的 TRV 的字符串拼接。
+
+@e592407c70dd
+<emu-grammar>HexDigits :: HexDigits HexDigit</emu-grammar> 的 TRV 是 |HexDigits| 的 TRV 与 |HexDigit| 的 TRV 的字符串拼接。
+
+@9a42a4bba834
+<emu-grammar>HexDigit :: one of `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `a` `b` `c` `d` `e` `f` `A` `B` `C` `D` `E` `F`</emu-grammar> 的 TRV 是对此产生式所匹配的单个码点执行 UTF16EncodeCodePoint 的结果。
+
+@26928af51660
+<emu-grammar>LineContinuation :: `\` LineTerminatorSequence</emu-grammar> 的 TRV 是码元 0x005C (REVERSE SOLIDUS) 与 |LineTerminatorSequence| 的 TRV 的字符串拼接。
+
+@587efa096d5b
+<emu-grammar>LineTerminatorSequence :: &lt;LF&gt;</emu-grammar> 的 TRV 是由码元 0x000A (LINE FEED) 组成的 String 值。
+
+@8e16ee398b68
+<emu-grammar>LineTerminatorSequence :: &lt;CR&gt;</emu-grammar> 的 TRV 是由码元 0x000A (LINE FEED) 组成的 String 值。
+
+@e40e18c4e6e0
+<emu-grammar>LineTerminatorSequence :: &lt;LS&gt;</emu-grammar> 的 TRV 是由码元 0x2028 (LINE SEPARATOR) 组成的 String 值。
+
+@046729398176
+<emu-grammar>LineTerminatorSequence :: &lt;PS&gt;</emu-grammar> 的 TRV 是由码元 0x2029 (PARAGRAPH SEPARATOR) 组成的 String 值。
+
+@57e46fb03b79
+<emu-grammar>LineTerminatorSequence :: &lt;CR&gt; &lt;LF&gt;</emu-grammar> 的 TRV 是由码元 0x000A (LINE FEED) 组成的 String 值。
+
+@4ba8cadf86c5
+TV 不包含 |LineContinuation| 的码元，而 TRV 包含它们。对于 TV 和 TRV，&lt;CR>&lt;LF> 和 &lt;CR> 的 |LineTerminatorSequence| 都会被规范化为 &lt;LF>。要包含 &lt;CR> 或 &lt;CR>&lt;LF> 序列，需要显式使用 |TemplateEscapeSequence|。
+
+@ef03d415de3b
+自动分号插入
+
+@17e8ac087797
+大多数 ECMAScript 语句和声明必须以分号结尾。此类分号总是可以显式出现在源文本中。不过，为了方便起见，在某些情况下可以从源文本中省略这些分号。这些情况被描述为在这些位置将分号自动插入到源代码记号流中。
+
+@2e2a5fb01824
+自动分号插入规则
+
+@7215f10ff3be
+在以下规则中，“记号”是指按条款 <emu-xref href="#sec-ecmascript-language-lexical-grammar"></emu-xref> 所述使用当前词法目标符实际识别出的词法记号。
+
+@5e00fc24127d
+分号插入有三条基本规则：
+
+@f7fbdda32915
+当从左到右解析源文本时，如果遇到一个不为任何文法产生式所允许的记号（称为<em>违例记号</em>，offending token），且满足以下一个或多个条件，则在该违例记号之前自动插入一个分号：
+
+@c2235a8daf16
+该违例记号与前一个记号之间至少相隔一个 |LineTerminator|。
+
+@e3c223e8b9e7
+该违例记号是 `}`。
+
+@d3d108e02f73
+前一个记号是 `)`，且插入的分号随后会被解析为 do-while 语句（<emu-xref href="#sec-do-while-statement"></emu-xref>）的终止分号。
+
+@407e813b5994
+当从左到右解析源文本时，如果遇到输入记号流的末尾，且解析器无法将输入记号流解析为目标非终结符的单个实例，则在输入流的末尾自动插入一个分号。
+
+@ad84ff353b23
+当从左到右解析源文本时，如果遇到一个为某文法产生式所允许的记号，但该产生式是<em>受限产生式</em>（restricted production），且该记号将成为紧跟在受限产生式中注解“[no |LineTerminator| here]”之后的终结符或非终结符的第一个记号（因此该记号称为受限记号），并且该受限记号与前一个记号之间至少相隔一个 |LineTerminator|，则在该受限记号之前自动插入一个分号。
+
+@0cc9a88b0851
+然而，对前述规则还有一条额外的优先覆盖条件：如果自动插入的分号随后会被解析为空语句，或者该分号将成为 `for` 语句（见 <emu-xref href="#sec-for-statement"></emu-xref>）头部的两个分号之一，则绝不自动插入分号。
+
+@dffa9e5e6273
+以下是文法中仅有的受限产生式：
+
+@52087605e06d
+这些受限产生式的实际效果如下：
+
+@9b8b2d7bd34d
+当在解析器会将其视为后缀运算符的位置遇到 `++` 或 `--` 记号，且前一个记号与该 `++` 或 `--` 记号之间至少出现了一个 |LineTerminator| 时，会在 `++` 或 `--` 记号之前自动插入一个分号。
+
+@281532dcc051
+当遇到 `using` 记号且在 |IdentifierName| 记号之前遇到 |LineTerminator| 时，会在 `using` 记号之后自动插入一个分号。
+
+@65205af26176
+当遇到 `continue`、`break`、`return`、`throw` 或 `yield` 记号且在下一个记号之前遇到 |LineTerminator| 时，会在 `continue`、`break`、`return`、`throw` 或 `yield` 记号之后自动插入一个分号。
+
+@bd93179b1cde
+当箭头函数参数后方、在 `=>` 记号之前出现 |LineTerminator| 时，会自动插入一个分号，从而该标点符会导致语法错误。
+
+@a8edd7e9a643
+当 `async` 记号后方、在 `function`、|IdentifierName| 或 `(` 记号之前出现 |LineTerminator| 时，会自动插入一个分号，该 `async` 记号不会被视为与后续记号同属一个表达式或类元素。
+
+@6d3a53b72438
+当 `async` 记号后方、在 `*` 记号之前出现 |LineTerminator| 时，会自动插入一个分号，从而该标点符会导致语法错误。
+
+@6c8ed2629fa1
+由此给 ECMAScript 程序员的实用建议是：
+
+@6fad2044680a
+后缀 `++` 或 `--` 运算符应当与其操作数位于同一行。
+
+@cfa3ca1762dd
+`using` 声明中的 |BindingList| 应当与 `using` 记号从同一行开始。
+
+@a3ee6e3a5880
+`return` 或 `throw` 语句中的 |Expression| 或 `yield` 表达式中的 |AssignmentExpression| 应当与 `return`、`throw` 或 `yield` 记号从同一行开始。
+
+@d3c445cfe4d8
+`break` 或 `continue` 语句中的 |LabelIdentifier| 应当与 `break` 或 `continue` 记号位于同一行。
+
+@37ec05d91929
+箭头函数参数的结尾与其 `=>` 应当位于同一行。
+
+@a3a69b15323f
+位于异步函数或异步方法之前的 `async` 记号应当与紧随其后的记号位于同一行。
+
+@7d883287ca5d
+自动分号插入示例
+
+@5f0eb343b2ac
+源代码
+
+@fbe3cbd8a6ae
+即使应用自动分号插入规则，也不是 ECMAScript 文法中的有效句子。相比之下，源代码
+
+@ef97c764da3d
+也不是有效的 ECMAScript 句子，但经自动分号插入变换为以下形式：
+
+@bc952f8d36b7
+这是一个有效的 ECMAScript 句子。
+
+@145f57ff7de8
+不是有效的 ECMAScript 句子，且不会被自动分号插入所改变，因为 `for` 语句的头部需要分号。自动分号插入绝不会插入 `for` 语句头部两个分号中的任何一个。
+
+@38df0002f44c
+经自动分号插入变换为以下形式：
+
+@f5cd811a27eb
+表达式 `a + b` 不会被视为 `return` 语句要返回的值，因为有一个 |LineTerminator| 将它与记号 `return` 隔开。
+
+@322a47df9b21
+记号 `++` 不会被视为应用于变量 `b` 的后缀运算符，因为在 `b` 和 `++` 之间出现了 |LineTerminator|。
+
+@a88cba3fb263
+不是有效的 ECMAScript 句子，且即使该位置没有适用的文法产生式，也不会在 `else` 记号之前经由自动分号插入而改变，因为自动插入的分号随后会被解析为空语句。
+
+@702a890d8424
+<em>不会</em>经由自动分号插入变换，因为第二行开头的括号表达式可以被解释为函数调用的实参列表：
+
+@e236b18f2860
+在赋值语句必须以左圆括号开头的情况下，程序员最好在前一条语句末尾提供显式分号，而不要依赖自动分号插入。
+
+@9fd4f1b9d57c
+自动分号插入的有趣情形
+
+@380e2979d5f0
+ECMAScript 程序可以依靠自动分号插入以极少分号的风格编写。如上所述，并非每个换行处都会插入分号，且自动分号插入可能依赖于跨行终止符的多个记号。
+
+@8332d0a0805f
+随着新语法功能被添加到 ECMAScript，新增的文法产生式可能会导致在其之前依赖自动分号插入的代码行在解析时改变所匹配的文法产生式。
+
+@e12682c3583a
+就本节而言，如果某一位置是否插入分号取决于其前面的源文本，则认为该自动分号插入情形是有趣的。本节其余部分描述了本版 ECMAScript 中若干有趣的自动分号插入情形。
+
+@dcef53bd2cfd
+语句列表中有趣的自动分号插入情形
+
+@33b2a4467560
+在 |StatementList| 中，许多 |StatementListItem| 以分号结尾，这些分号可借助自动分号插入省略。作为上述规则的推论，在以表达式结尾的行末，如果下一行以下列任意一项开头，则需要分号：
+
+@8ff35fb569eb
+<strong>左圆括号（<code>(</code>）</strong>。若无分号，这两行合在一起会被视为一个 |CallExpression|。
+
+@8f156fc75715
+<strong>左方括号（<code>[</code>）</strong>。若无分号，这两行合在一起会被视为属性访问，而不是 |ArrayLiteral| 或 |ArrayAssignmentPattern|。
+
+@795647a950f2
+<strong>模板字面量（<code>`</code>）</strong>。若无分号，这两行合在一起会被解释为带标签模板（<emu-xref href="#sec-tagged-templates"></emu-xref>），并将前一个表达式作为 |MemberExpression|。
+
+@135dfbd076a2
+<strong>一元 <code>+</code> 或 <code>-</code></strong>。若无分号，这两行合在一起会被解释为对应二元运算符的使用。
+
+@66f4bda98964
+<strong>RegExp 字面量</strong>。若无分号，这两行合在一起可能会被解析为 `/` |MultiplicativeOperator|，例如当该 RegExp 带有标志时。
+
+@4d99997ac865
+自动分号插入与“[no |LineTerminator| here]”的情形
+
+@66da4e97fe0e
+ECMAScript 包含带有“[no |LineTerminator| here]”的文法产生式。这些产生式有时是在文法中引入可选操作数的手段。在这些位置引入 |LineTerminator| 会导致源文本改用不带可选操作数的文法产生式，从而改变其文法产生式。
+
+@a1f8770d47cd
+本节其余部分描述了本版 ECMAScript 中若干使用“[no |LineTerminator| here]”的产生式。
+
+@6237d69d5e6f
+带有可选操作数与“[no |LineTerminator| here]”的文法产生式列表
+
+@2f02d96f6e23 keep
+
+@df66d106abd7 keep
+
+@bd2f38c8420f keep
+
+@1d305d346a76 keep
+
+@45dc4ea55d15 keep
+
+@bd7211dcdc83
+异步函数定义（<emu-xref href="#sec-async-function-definitions"></emu-xref>）相对于函数定义（<emu-xref href="#sec-function-definitions"></emu-xref>）
