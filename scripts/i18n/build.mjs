@@ -507,7 +507,36 @@ function postProcess(html, mode) {
       '<button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="bi">双语</button><button type="button" data-lang="zh">中</button>';
     doc.body.prepend(bar);
   } else {
-    for (const s of [...doc.querySelectorAll('span.i18n-en, span.i18n-bi-only')]) s.remove();
+    // Preserve semantic anchors (e.g. <dfn id="...">, <emu-eqn id="...">, <span id="...">)
+    // that live inside English spans before removing those spans in the Chinese-only edition.
+    const referencedIds = new Set();
+    for (const a of doc.querySelectorAll('a[href^="#"]')) {
+      const h = a.getAttribute('href').slice(1);
+      try {
+        referencedIds.add(decodeURIComponent(h));
+      } catch {
+        referencedIds.add(h);
+      }
+    }
+    const survivingIds = new Set();
+    for (const el of doc.querySelectorAll('[id]')) {
+      if (!el.closest('span.i18n-en')) survivingIds.add(el.getAttribute('id'));
+    }
+    const preserved = new Set();
+    for (const s of [...doc.querySelectorAll('span.i18n-en')]) {
+      for (const el of s.querySelectorAll('[id]')) {
+        const id = el.getAttribute('id');
+        if (!id || preserved.has(id) || survivingIds.has(id)) continue;
+        if (/^_ref_/.test(id) && !referencedIds.has(id)) continue;
+        preserved.add(id);
+        const anchor = doc.createElement('span');
+        anchor.setAttribute('id', id);
+        anchor.className = 'i18n-anchor';
+        s.parentNode.insertBefore(anchor, s);
+      }
+      s.remove();
+    }
+    for (const s of [...doc.querySelectorAll('span.i18n-bi-only')]) s.remove();
     for (const s of [...doc.querySelectorAll('span.i18n[lang="zh-CN"]')]) {
       if (!s.classList.contains('i18n-title')) s.replaceWith(...s.childNodes);
     }
