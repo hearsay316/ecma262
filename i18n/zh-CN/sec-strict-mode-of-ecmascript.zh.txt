@@ -1,0 +1,59 @@
+# ECMA-262 简体中文译文 – 附录 C ECMAScript 的严格模式（sec-strict-mode-of-ecmascript）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@9c6df8ff469e
+ECMAScript 的严格模式
+
+@d1b28b54df76
+<b>严格模式的限制与例外</b>
+
+@390ca30ce5d9
+在严格模式代码中，`implements`、`interface`、`let`、`package`、`private`、`protected`、`public`、`static` 和 `yield` 均为保留字（<emu-xref href="#sec-keywords-and-reserved-words"></emu-xref>）。
+
+@6f922670dc06
+符合标准的实现在处理严格模式代码时，必须禁止产生式 <emu-grammar>NumericLiteral :: LegacyOctalIntegerLiteral</emu-grammar> 和 <emu-grammar>DecimalIntegerLiteral :: NonOctalDecimalIntegerLiteral</emu-grammar> 的实例。
+
+@a8b03fc58994
+符合标准的实现在处理严格模式代码时，必须禁止产生式 <emu-grammar>EscapeSequence :: LegacyOctalEscapeSequence</emu-grammar> 和 <emu-grammar>EscapeSequence :: NonOctalDecimalEscapeSequence</emu-grammar> 的实例。
+
+@d89bfb641c29
+对未声明标识符或其他不可解析引用的赋值不会在全局对象上创建属性。当严格模式代码中发生简单赋值时，其 |LeftHandSideExpression| 不得求值为不可解析的 Reference；否则抛出 *ReferenceError* 异常（<emu-xref href="#sec-putvalue"></emu-xref>）。此外，|LeftHandSideExpression| 也不得引用特性值为 { [[Writable]]: *false* } 的数据属性、特性值为 { [[Setter]]: *undefined* } 的访问器属性，或 [[Extensible]] 内部槽为 *false* 的对象上不存在的属性；在这些情况下将抛出 `TypeError` 异常（<emu-xref href="#sec-assignment-operators"></emu-xref>）。
+
+@fa30d7cb8039
+StringValue 为 *"eval"* 或 *"arguments"* 的 |IdentifierReference| 不得作为赋值运算符（<emu-xref href="#sec-assignment-operators"></emu-xref>）或 |UpdateExpression|（<emu-xref href="#sec-update-expressions"></emu-xref>）的 |LeftHandSideExpression| 出现，也不得作为前缀递增（<emu-xref href="#sec-prefix-increment-operator"></emu-xref>）或前缀递减（<emu-xref href="#sec-prefix-decrement-operator"></emu-xref>）运算符所作用的 |UnaryExpression| 出现。
+
+@b226095b5de0
+严格函数的 arguments 对象定义了一个不可配置的访问器属性 *"callee"*，访问该属性时会抛出 *TypeError* 异常（<emu-xref href="#sec-createunmappedargumentsobject"></emu-xref>）。
+
+@9c7c9d76b2cd
+严格函数的 arguments 对象不会将其<emu-xref href="#array-index">数组索引</emu-xref>属性值与所属函数对应的形式参数绑定动态共享（<emu-xref href="#sec-arguments-exotic-objects"></emu-xref>）。
+
+@de920c596cdb
+对于严格函数，如果创建了 arguments 对象，则局部标识符 `arguments` 到该 arguments 对象的绑定是不可变的，因而不得作为赋值表达式的目标（<emu-xref href="#sec-functiondeclarationinstantiation"></emu-xref>）。
+
+@85c14e736cf2
+在严格模式代码中，如果 |BindingIdentifier| 的 StringValue 为 *"eval"* 或 *"arguments"*，则为 *SyntaxError*（<emu-xref href="#sec-identifiers-static-semantics-early-errors"></emu-xref>）。
+
+@f709d93602a4
+严格模式 eval 代码不能在 eval 调用方的变量环境中实例化变量或函数；相反，会创建一个新的变量环境，并将该环境用于 eval 代码的声明绑定实例化（<emu-xref href="#sec-eval-x"></emu-xref>）。
+
+@584dc947ef2a
+如果在严格模式代码中对 *this* 求值，则 *this* 值不会被强制转换为对象。值为 *undefined* 或 *null* 的 *this* 值不会被转换为全局对象，原始值也不会被转换为包装对象。通过函数调用（包括使用 `Function.prototype.apply` 和 `Function.prototype.call` 发起的调用）传入的 *this* 值不会将所传入的 *this* 值强制转换为对象（<emu-xref href="#sec-ordinarycallbindthis"></emu-xref>、<emu-xref href="#sec-function.prototype.apply"></emu-xref>、<emu-xref href="#sec-function.prototype.call"></emu-xref>）。
+
+@9b10bbea6ce4
+当严格模式代码中出现 `delete` 运算符时，如果其 |UnaryExpression| 是对变量、函数参数或函数名的直接引用，则抛出 *SyntaxError*（<emu-xref href="#sec-delete-operator-static-semantics-early-errors"></emu-xref>）。
+
+@d8495776d024
+当严格模式代码中出现 `delete` 运算符时，如果待删除的属性具有特性 { [[Configurable]]: *false* } 或因其他原因无法删除，则抛出 *TypeError*（<emu-xref href="#sec-delete-operator-runtime-semantics-evaluation"></emu-xref>）。
+
+@c5d7c70988b8
+严格模式代码不得包含 |WithStatement|。在此上下文中出现 |WithStatement| 为 *SyntaxError*（<emu-xref href="#sec-with-statement-static-semantics-early-errors"></emu-xref>）。
+
+@1e89c54ce787
+如果严格模式代码中出现 |CatchParameter| 且 |CatchParameter| 的 BoundNames 包含 `eval` 或 `arguments`，则为 *SyntaxError*（<emu-xref href="#sec-try-statement-static-semantics-early-errors"></emu-xref>）。
+
+@96e43a054663
+如果同一个 |BindingIdentifier| 在严格函数的 |FormalParameters| 中出现不止一次，则为 *SyntaxError*。尝试使用 Function、Generator 或 AsyncFunction 构造函数创建此类函数也会导致 *SyntaxError*（<emu-xref href="#sec-function-definitions-static-semantics-early-errors"></emu-xref>、<emu-xref href="#sec-createdynamicfunction"></emu-xref>）。
+
+@8db4bcacc565
+实现不得超出本规范所定义的范围，在严格函数内扩展函数实例上名为 *"caller"* 或 *"arguments"* 的属性的含义。
