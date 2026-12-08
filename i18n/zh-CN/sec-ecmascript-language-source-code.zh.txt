@@ -1,0 +1,237 @@
+# ECMA-262 简体中文译文 – 第 11 条 ECMAScript 语言：源文本（sec-ecmascript-language-source-code）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 3 个已复用单元已在第 6–10 章翻译，此处不重复。
+
+@19a3ecbb233e
+ECMAScript 语言：源文本
+
+@ee8802351d6e
+源文本
+
+@075bb0c82854
+<i>ECMAScript 源文本</i>（ECMAScript source text）是一个 Unicode 码点序列。在 ECMAScript 文法允许的位置，从 U+0000 到 U+10FFFF 的所有 Unicode 码点值（包括代理码点）都可以出现在 ECMAScript 源文本中。用于存储和交换 ECMAScript 源文本的实际编码与本规范无关。无论外部源文本采用何种编码，符合规范的 ECMAScript 实现都如同将源文本作为等价的 |SourceCharacter| 值序列来处理，每个 |SourceCharacter| 都是一个 Unicode 码点。符合规范的 ECMAScript 实现无需对源文本执行任何规范化，也无需表现得如同正在对源文本执行规范化一样。
+
+@abcc1d7fcc46
+组合字符序列的各个组成部分被视为独立的 Unicode 码点，尽管用户可能会将整个序列视为单个字符。
+
+@f834db425ea4
+在字符串字面量、正则表达式字面量、模板字面量和标识符中，任意 Unicode 码点也可以使用显式表达码点数值的 Unicode 转义序列来表示。在注释中，此类转义序列作为注释的一部分实际上会被忽略。
+
+@ffed3c7bef9b
+ECMAScript 在 Unicode 转义序列的行为上与 Java 编程语言不同。例如，在 Java 程序中，如果 Unicode 转义序列 `\\u000A` 出现在单行注释中，它会被解释为行终止符（Unicode 码点 U+000A 是 LINE FEED (LF)），因此下一个码点不再是注释的一部分。类似地，如果 Unicode 转义序列 `\\u000A` 出现在 Java 程序的字符串字面量中，它同样会被解释为行终止符，而字符串字面量中不允许出现行终止符——必须写 `\\n` 而不是 `\\u000A` 才能使 LINE FEED (LF) 成为字符串字面量值的一部分。而在 ECMAScript 程序中，出现在注释中的 Unicode 转义序列永远不会被解释，因此不会促使注释终止。类似地，出现在 ECMAScript 程序字符串字面量中的 Unicode 转义序列总是贡献于字面量的值，绝不会被解释为行终止符或可能终止该字符串字面量的码点。
+
+@10691a1453b8
+断言：0 ≤ _codePoint_ ≤ 0x10FFFF。
+
+@fa60ca127e98
+如果 _codePoint_ ≤ 0xFFFF，返回由数值为 _codePoint_ 的码元组成的 String 值。
+
+@02824e191a96
+令 _cu1_ 为数值为 floor((_codePoint_ - 0x10000) / 0x400) + 0xD800 的码元。
+
+@92eec923683d
+令 _cu2_ 为数值为 ((_codePoint_ - 0x10000) modulo 0x400) + 0xDC00 的码元。
+
+@b175cdeac08b
+返回 _cu1_ 与 _cu2_ 的字符串拼接。
+
+@cc76dfaae8e8
+将 _text_ 转换为 String 值，如 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述。
+
+@142adb32e022
+令 _result_ 为空 String。
+
+@a78d91dd8a23
+对于 _text_ 中的每个码点 _codePoint_，执行
+
+@42a5b769a1df
+将 _result_ 设为 _result_ 与 UTF16EncodeCodePoint(_codePoint_) 的字符串拼接。
+
+@f37a48ac389c
+将构成 UTF-16 代理对的两个码元转换为一个码点。
+
+@8e637e4107f5
+断言：_lead_ 是前导代理且 _trail_ 是尾随代理。
+
+@7425337ae386
+令 _codePoint_ 为 (_lead_ - 0xD800) × 0x400 + (_trail_ - 0xDC00) + 0x10000。
+
+@9f0cdb66ba9f
+返回码点 _codePoint_。
+
+@bee8b5896fd8
+按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 _string_ 解释为 UTF-16 编码的码点序列，并从索引 _position_ 处的码元开始读取单个码点。
+
+@f996492e3887
+令 _size_ 为 _string_ 的长度。
+
+@165d7bfaf5ab
+断言：_position_ ≥ 0 且 _position_ &lt; _size_。
+
+@b830b424294c
+令 _first_ 为 _string_ 中索引 _position_ 处的码元。
+
+@85b0ca3a5604
+令 _codePoint_ 为数值等于 _first_ 数值的码点。
+
+@66987ae81167
+如果 _first_ 既不是前导代理也不是尾随代理，则
+
+@c6c57235ffb4
+返回 Record { [[CodePoint]]: _codePoint_, [[CodeUnitCount]]: 1, [[IsUnpairedSurrogate]]: *false* }。
+
+@4d49d7737004
+如果 _first_ 是尾随代理或 _position_ + 1 = _size_，则
+
+@0fd74543b3a1
+返回 Record { [[CodePoint]]: _codePoint_, [[CodeUnitCount]]: 1, [[IsUnpairedSurrogate]]: *true* }。
+
+@a4380cc986e5
+令 _second_ 为 _string_ 中索引 _position_ + 1 处的码元。
+
+@ee87e70286a6
+如果 _second_ 不是尾随代理，则
+
+@81980d5981eb
+将 _codePoint_ 设为 UTF16SurrogatePairToCodePoint(_first_, _second_)。
+
+@6035f9aee3ca
+返回 Record { [[CodePoint]]: _codePoint_, [[CodeUnitCount]]: 2, [[IsUnpairedSurrogate]]: *false* }。
+
+@75adb1e4f0b7
+返回按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 _string_ 解释为 UTF-16 编码的 Unicode 文本所得的 Unicode 码点序列。
+
+@9ac4c9ae6a4c
+令 _codePoints_ 为一个新的空列表。
+
+@f0bc874ab2f6
+令 _position_ 为 0。
+
+@a722b950c0c7
+重复，当 _position_ &lt; _size_ 时，
+
+@1c6cfc2bc5b3
+令 _codePoint_ 为 CodePointAt(_string_, _position_)。
+
+@12ef1f02913e
+将 _codePoint_.[[CodePoint]] 追加到 _codePoints_。
+
+@bb274c0d39ec
+将 _position_ 设为 _position_ + _codePoint_.[[CodeUnitCount]]。
+
+@d5bad88be1e8
+返回 _codePoints_。
+
+@d98eab04ff72
+如果 _sourceText_ 是 String，将 _sourceText_ 设为 StringToCodePoints(_sourceText_)。
+
+@cd1387dfa582
+尝试以 _goalSymbol_ 作为目标符<emu-xref href="#sec-parsing">解析</emu-xref> _sourceText_，并分析解析结果是否存在任何早期错误条件。解析与早期错误检测可以按实现定义的方式交错进行。
+
+@5565e31e4be9
+注：当 _goalSymbol_ 是语法文法的非终结符时，解析过程包括按 <emu-xref href="#sec-syntactic-grammar"></emu-xref> 所述将 _sourceText_ 从码点转换为输入元素流。
+
+@3a1a965d8b78
+如果解析成功且未发现早期错误，返回解析所得解析树根部的解析节点（_goalSymbol_ 的一个实例）。
+
+@64c3caea9199
+返回一个包含一个或多个 *SyntaxError* 对象的列表，表示解析错误和/或早期错误。如果存在不止一个解析错误或早期错误，列表中错误对象的数量和顺序是实现定义的，但必须至少存在一个。
+
+@839889a4d4ca
+考虑一段在某处存在早期错误且在后方存在语法错误的文本。先执行解析遍再执行早期错误遍的实现可能会报告语法错误而不再进入早期错误遍。将这两项活动交错执行的实现可能会报告早期错误而不再继续查找语法错误。第三种实现可能会同时报告两个错误。所有这些行为都是符合规范的。
+
+@6b45c75221d2
+另见条款 <emu-xref href="#sec-error-handling-and-language-extensions"></emu-xref>。
+
+@f4d33dd6e5f3
+源代码类型
+
+@672e7ce13079
+ECMAScript 代码有四种类型：
+
+@e28b633b583f
+<i>全局代码</i>（Global code）是被视为 ECMAScript |Script| 的源文本。特定 |Script| 的全局代码不包含任何作为 |FunctionDeclaration|、|FunctionExpression|、|GeneratorDeclaration|、|GeneratorExpression|、|AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration|、|AsyncGeneratorExpression|、|MethodDefinition|、|ArrowFunction|、|AsyncArrowFunction|、|ClassDeclaration| 或 |ClassExpression| 一部分解析的源文本。
+
+@8e9fb7fc96cc
+<i>Eval 代码</i>（Eval code）是提供给内置 `eval` 函数的源文本。更准确地说，如果传给内置 `eval` 函数的参数是 String，则将其视为 ECMAScript |Script|。特定 `eval` 调用的 eval 代码是该 |Script| 的全局代码部分。
+
+@a047b21cd92a
+<i>函数代码</i>（Function code）是经解析用于提供 ECMAScript 函数对象的 [[ECMAScriptCode]] 和 [[FormalParameters]] 内部槽（见 <emu-xref href="#sec-ecmascript-function-objects"></emu-xref>）的值的源文本。特定 ECMAScript 函数的函数代码不包含任何作为嵌套的 |FunctionDeclaration|、|FunctionExpression|、|GeneratorDeclaration|、|GeneratorExpression|、|AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration|、|AsyncGeneratorExpression|、|MethodDefinition|、|ArrowFunction|、|AsyncArrowFunction|、|ClassDeclaration| 或 |ClassExpression| 的函数代码解析的源文本。
+
+@4e671f599d8f
+此外，如果上述源文本被解析为：
+
+@a78bcd9ebae9
+|FunctionDeclaration| 或 |FunctionExpression| 的 |FormalParameters| 和 |FunctionBody|，
+
+@5b85360ce2fe
+|GeneratorDeclaration| 或 |GeneratorExpression| 的 |FormalParameters| 和 |GeneratorBody|，
+
+@851242e8c7d8
+|AsyncFunctionDeclaration| 或 |AsyncFunctionExpression| 的 |FormalParameters| 和 |AsyncFunctionBody|，或
+
+@a73b546cee68
+|AsyncGeneratorDeclaration| 或 |AsyncGeneratorExpression| 的 |FormalParameters| 和 |AsyncGeneratorBody|，
+
+@ab409f021740
+则该声明或表达式的 |BindingIdentifier|（如有）所匹配的源文本也包含在对应函数的函数代码中。
+
+@16352e7d1882
+<i>模块代码</i>（Module code）是作为 |ModuleBody| 提供的源文本代码。它是在模块初始化时直接求值的代码。特定模块的模块代码不包含任何作为嵌套的 |FunctionDeclaration|、|FunctionExpression|、|GeneratorDeclaration|、|GeneratorExpression|、|AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration|、|AsyncGeneratorExpression|、|MethodDefinition|、|ArrowFunction|、|AsyncArrowFunction|、|ClassDeclaration| 或 |ClassExpression| 一部分解析的源文本。
+
+@9db519dadfd4
+函数代码通常作为函数定义（<emu-xref href="#sec-function-definitions"></emu-xref>）、箭头函数定义（<emu-xref href="#sec-arrow-function-definitions"></emu-xref>）、方法定义（<emu-xref href="#sec-method-definitions"></emu-xref>）、生成器函数定义（<emu-xref href="#sec-generator-function-definitions"></emu-xref>）、异步函数定义（<emu-xref href="#sec-async-function-definitions"></emu-xref>）、异步生成器函数定义（<emu-xref href="#sec-async-generator-function-definitions"></emu-xref>）以及异步箭头函数（<emu-xref href="#sec-async-arrow-function-definitions"></emu-xref>）的主体提供。函数代码也可由传给 Function 构造函数（<emu-xref href="#sec-function-p1-p2-pn-body"></emu-xref>）、GeneratorFunction 构造函数（<emu-xref href="#sec-generatorfunction"></emu-xref>）、AsyncFunction 构造函数（<emu-xref href="#sec-async-function-constructor-arguments"></emu-xref>）和 AsyncGeneratorFunction 构造函数（<emu-xref href="#sec-asyncgeneratorfunction"></emu-xref>）的实参派生而来。
+
+@6ccf0a0acba5
+将 |BindingIdentifier| 包含在函数代码中的实际效果是：对于函数体中包含 <emu-xref href="#use-strict-directive" title></emu-xref> 的函数，即使其外围代码不是严格模式代码，严格模式代码的早期错误也会应用于作为该函数名称的 |BindingIdentifier|。
+
+@090bc4fcd0d9
+指令序言与 Use Strict 指令
+
+@10c26a8ee5e7
+<i>指令序言</i>（Directive Prologue）是作为 |FunctionBody|、|ScriptBody| 或 |ModuleBody| 初始的 |StatementListItem| 或 |ModuleItem| 出现的最长 |ExpressionStatement| 序列，其中序列中的每个 |ExpressionStatement| 都完全由一个 |StringLiteral| 记号后跟一个分号组成。分号可以显式出现，也可以由自动分号插入（<emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）插入。指令序言可以是空序列。
+
+@f4a90008a83a
+<i>Use Strict 指令</i>（Use Strict Directive）是指令序言中的一个 |ExpressionStatement|，其 |StringLiteral| 恰好是码点序列 `"use strict"` 或 `'use strict'` 之一。Use Strict 指令不得包含 |EscapeSequence| 或 |LineContinuation|。
+
+@88bce64afbe1
+指令序言可以包含不止一条 Use Strict 指令。不过，如果出现这种情况，实现可以发出警告。
+
+@252b313ad41c
+指令序言中的 |ExpressionStatement| 在对包含它的产生式求值期间正常求值。实现可以为出现在指令序言中且不是 Use Strict 指令的 |ExpressionStatement| 定义实现特定的含义。如果存在适当的通知机制，当实现在指令序言中遇到既不是 Use Strict 指令又没有实现所定义含义的 |ExpressionStatement| 时，应当发出警告。
+
+@6d6598dab06a
+严格模式代码
+
+@02b2f7c09a56
+ECMAScript 语法单元可以采用非受限或严格模式的语法和语义（<emu-xref href="#sec-strict-variant-of-ecmascript"></emu-xref>）进行处理。在以下情况下，代码被解释为<i>严格模式代码</i>（strict mode code）：
+
+@4083845ee76e
+如果全局代码以包含 Use Strict 指令的指令序言开头，则该全局代码是严格模式代码。
+
+@5469b8b61ffe
+模块代码始终是严格模式代码。
+
+@843d340d7b78
+|ClassDeclaration| 或 |ClassExpression| 的所有部分都是严格模式代码。
+
+@56f0bea3151a
+如果 eval 代码以包含 Use Strict 指令的指令序言开头，或者对 `eval` 的调用是包含在严格模式代码中的直接 eval，则该 eval 代码是严格模式代码。
+
+@be7c26a27905
+如果关联的 |FunctionDeclaration|、|FunctionExpression|、|GeneratorDeclaration|、|GeneratorExpression|、|AsyncFunctionDeclaration|、|AsyncFunctionExpression|、|AsyncGeneratorDeclaration|、|AsyncGeneratorExpression|、|MethodDefinition|、|ArrowFunction| 或 |AsyncArrowFunction| 包含在严格模式代码中，或者产生该函数 [[ECMAScriptCode]] 内部槽值的代码以包含 Use Strict 指令的指令序言开头，则该函数代码是严格模式代码。
+
+@45dce5327ce5
+如果作为实参提供给内置 Function、Generator、AsyncFunction 和 AsyncGenerator 构造函数的最后一个实参是一个 String，且处理后是以包含 Use Strict 指令的指令序言开头的 |FunctionBody|，则该函数代码是严格模式代码。
+
+@2ff11ed14f71
+不是严格模式代码的 ECMAScript 代码称为<i>非严格代码</i>（non-strict code）。
+
+@e29a86ab5747
+如果 _parseNode_ 所匹配的源文本是严格模式代码，返回 *true*。
+
+@0ad00fbb077d
+非 ECMAScript 函数
+
+@a61d8de10cce
+ECMAScript 实现可以支持对函数奇异对象的求值，其求值行为以某种宿主定义的可执行代码形式而非 ECMAScript 源文本表达。对于调用此类函数对象或被其调用的 ECMAScript 代码而言，该函数对象是在 ECMAScript 代码中定义的还是内置函数是不可观测的。
