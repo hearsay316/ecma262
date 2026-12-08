@@ -1,0 +1,11 @@
+# ECMA-262 简体中文译文 – 版权页（sec-colophon）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@a7cee14dea5f
+版权页
+
+@b6ec2bade349
+本规范在 <a href="https://github.com/tc39/ecma262">GitHub</a> 上使用一种名为 <a href="https://github.com/bterlson/ecmarkup">Ecmarkup</a> 的纯文本源格式编写。Ecmarkup 是一种 HTML 和 Markdown 方言，提供了用于以纯文本编写 Ecma 规范的框架和工具集，并能将规范处理为遵循本文件编辑约定的全功能 HTML 渲染文档。Ecmarkup 构建并集成了多种其他格式与技术，包括用于定义语法的 <a href="https://github.com/rbuckton/grammarkdown">Grammarkdown</a> 和用于编写算法步骤的 <a href="https://github.com/domenic/ecmarkdown">Ecmarkdown</a>。本规范的 PDF 渲染稿通过利用 CSS Paged Media 规范的打印样式表生成，并使用 <a href="https://www.princexml.com/">PrinceXML</a> 转换。
+
+@5cff5a807b42
+本规范的早期版本是使用 Word 编写的——构成本版基础的 Ecmarkup 源文本是通过自动转换工具将 ECMAScript 2015 Word 文档转换为 Ecmarkup 而生成的。
