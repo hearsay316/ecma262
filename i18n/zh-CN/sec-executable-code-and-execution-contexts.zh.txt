@@ -1,0 +1,1685 @@
+# ECMA-262 简体中文译文 – 第 9 条 可执行代码与执行上下文（sec-executable-code-and-execution-contexts）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 16 个已复用单元已在第 5–8 章翻译，此处不重复。
+
+@f50aab4586d5
+可执行代码与执行上下文
+
+@6011e8281f81
+环境记录
+
+@ecfa7bb83b12
+<i>环境记录</i>（Environment Record）是一种规范类型，用于基于 ECMAScript 代码的词法嵌套结构定义 |Identifier| 与特定变量及函数之间的关联。通常，每个环境记录都与 ECMAScript 代码的某种特定语法结构相关联，例如 |FunctionDeclaration|、|BlockStatement| 或 |TryStatement| 的 |Catch| 子句。每当对这类代码求值时，都会创建一个新的环境记录来记录该代码所创建的标识符绑定。
+
+@e8d6d8bf370a
+每个环境记录都有一个 [[OuterEnv]] 字段，其值要么为 *null*，要么是对某个外层环境记录的引用。这用于对环境记录的逻辑嵌套进行建模。一个（内层）环境记录的外层引用指向在逻辑上包围该内层环境记录的环境记录。外层环境记录当然也可以拥有它自己的外层环境记录。同一个环境记录可以作为多个内层环境记录的外层环境。例如，如果一个 |FunctionDeclaration| 包含两个嵌套的 |FunctionDeclaration|，那么每个嵌套函数的环境记录都将把包围它们的函数当前求值时的环境记录作为其外层环境记录。
+
+@ad0d9a357476
+环境记录纯粹是规范机制，不必对应于 ECMAScript 实现中的任何特定实体。ECMAScript 程序不可能直接访问或操作这类值。
+
+@7d76a5459706
+环境记录类型层次结构
+
+@71fd58e721a3
+环境记录可以视为存在于一个简单的面向对象层次结构中，其中环境记录（Environment Record）是一个抽象类，有三个具体子类：声明式环境记录（Declarative Environment Record）、对象环境记录（Object Environment Record）和全局环境记录（Global Environment Record）。函数环境记录（Function Environment Record）和模块环境记录（Module Environment Record）是声明式环境记录的子类。
+
+@4d996564485d
+环境记录（抽象）
+
+@805215d38a2a
+<em>声明式环境记录</em>用于定义那些将标识符绑定直接关联到 ECMAScript 语言值的 ECMAScript 语言语法元素的效果，例如 |FunctionDeclaration|、|VariableDeclaration| 和 |Catch| 子句。
+
+@408eda7d0b97
+<em>函数环境记录</em>对应于 ECMAScript 函数对象的调用，并包含该函数内顶层声明的绑定。它可能建立一个新的 `this` 绑定。它还会捕获支持 `super` 方法调用所需的状态。
+
+@b606d3e63a30
+<em>模块环境记录</em>包含 |Module| 中顶层声明的绑定，也包含该 |Module| 显式导入的绑定。其 [[OuterEnv]] 是一个全局环境记录。
+
+@7760f21b41c4
+<em>对象环境记录</em>用于定义将标识符绑定与某个对象的属性相关联的 ECMAScript 元素（例如 |WithStatement|）的效果。
+
+@e19d6d11e276
+<em>全局环境记录</em>用于 |Script| 的全局声明。它没有外层环境；其 [[OuterEnv]] 为 *null*。它可能预先填充有标识符绑定，并且包含一个关联的全局对象，该对象的属性提供全局环境的部分标识符绑定。随着 ECMAScript 代码的执行，可能会向全局对象添加额外属性，初始属性也可能会被修改。
+
+@c0258fbf8f83
+环境记录抽象类包含 <emu-xref href="#table-abstract-methods-of-environment-records"></emu-xref> 中定义的抽象规范方法。这些抽象方法在每个具体子类中都有各自不同的具体算法。
+
+@88306943fea7
+方法
+
+@a0fb821bdaf9
+用途
+
+@0b6acdb11425
+判断环境记录是否存在名为 _name_ 的绑定。
+
+@9877eb474427
+它在以下类型中具有具体定义：
+
+@beaff1b783f1
+在环境记录中创建一个新的未初始化的可变绑定。_name_ 是绑定名称的文本。如果 _deletable_ 是 *true*，则该绑定后续可以被删除。
+
+@e2973d80944f
+在环境记录中创建一个新的未初始化的不可变绑定。_name_ 是绑定名称的文本。如果 _strict_ 是 *true*，那么在它初始化之后试图对其赋值的操作将始终抛出异常，无论引用该绑定的操作是否处于严格模式。
+
+@0e350d2859d9
+为环境记录中已存在但尚未初始化的绑定设置值。_name_ 是绑定名称的文本。_value_ 是该绑定的值。
+
+@54b783a20cd9
+为环境记录中已存在的可变绑定设置值。_name_ 是绑定名称的文本。_value_ 是该绑定的值。如果 _strict_ 是 *true* 且该绑定无法设置，则会抛出 *TypeError* 异常。
+
+@d46af384263c
+返回环境记录中已存在绑定的值。_name_ 是绑定名称的文本。_strict_ 用于标识引用是否源自严格模式代码或因其他原因需要严格模式引用语义。如果 _strict_ 是 *true* 且该绑定不存在，则会抛出 *ReferenceError* 异常。如果该绑定存在但未初始化，则无论 _strict_ 的值如何，都会抛出 *ReferenceError*。
+
+@24fbae348048
+从环境记录中删除一个绑定。_name_ 是绑定名称的文本。如果存在 _name_ 的绑定，则移除该绑定并返回 *true*。如果该绑定存在但无法移除，则返回 *false*。如果该绑定不存在，则返回 *true*。
+
+@a620c35149ee
+判断环境记录是否建立了 `this` 绑定。如果建立了则返回 *true*，否则返回 *false*。
+
+@3387abc0418a
+返回此环境记录的 `this` 绑定的值。如果该 `this` 绑定尚未初始化，则抛出 *ReferenceError*。
+
+@85edaf20a186
+判断环境记录是否建立了 `super` 方法绑定。如果建立了则返回 *true*，否则返回 *false*。如果它返回 *true*，则意味着该环境记录是函数环境记录，但反之不一定成立。
+
+@7d6184ca40fc
+如果此环境记录与 `with` 语句相关联，则返回该 with 对象。否则返回 *undefined*。
+
+@8b35cf6b9b28
+声明式环境记录
+
+@1d3411b52e0f
+每个<i>声明式环境记录</i>（Declarative Environment Record）都与一个包含变量、常量、let、类、模块、导入和/或函数声明的 ECMAScript 程序作用域相关联。声明式环境记录绑定了其作用域内各声明所定义的标识符集合。
+
+@f9bb60c76956
+每个声明式环境记录还具有一个 [[DisposableResourceStack]] 字段，其中包含一个 DisposableResource Record 列表。此列表中的元素由 `using` 声明和 `await using` 声明追踪，必须在构造该环境记录的求值步骤完成时予以处置。
+
+@2585a2bc561b
+声明式环境记录 _envRecord_
+
+@f13132682f59
+判断参数标识符是否为该记录所绑定的标识符之一。
+
+@a0fd10ab628a
+如果 _envRecord_ 存在 _name_ 的绑定，返回 *true*。
+
+@dbe81da8275d
+为名称 _name_ 创建一个新的未初始化的可变绑定。此环境记录中必须尚不存在 _name_ 的绑定。如果 _deletable_ 是 *true*，则将新绑定标记为可删除。
+
+@81360011d996
+断言：_envRecord_ 尚不存在 _name_ 的绑定。
+
+@bda5dd2e4374
+在 _envRecord_ 中为 _name_ 创建一个可变绑定，并记录其为未初始化状态。如果 _deletable_ 是 *true*，则记录该新建绑定可由后续的 DeleteBinding 调用删除。
+
+@8654206c1286
+为名称 _name_ 创建一个新的未初始化的不可变绑定。此环境记录中必须尚不存在 _name_ 的绑定。如果 _strict_ 是 *true*，则将新绑定标记为严格绑定。
+
+@9c2cc9370c42
+在 _envRecord_ 中为 _name_ 创建一个不可变绑定，并记录其为未初始化状态。如果 _strict_ 是 *true*，则记录该新建绑定为严格绑定。
+
+@b5ffc9ac151a
+用于将名称为 _name_ 的标识符的当前绑定值设为 _value_。_name_ 的未初始化绑定必须已经存在。
+
+@1ce4b1a4b954
+断言：_envRecord_ 必须存在 _name_ 的未初始化绑定。
+
+@b4d99779dc0e
+将 _envRecord_ 中 _name_ 的绑定值设为 _value_。
+
+@2ba483d4a8b0
+记录 _envRecord_ 中 _name_ 的绑定已初始化。
+
+@0eaeeda839d2
+尝试将名称为 _name_ 的标识符的当前绑定值修改为 _value_。_name_ 的绑定通常已经存在，但在极少数情况下可能不存在。如果该绑定是不可变绑定，且 _strict_ 是 *true*，则会抛出 *TypeError*。
+
+@e73ef6dfca3e
+如果 _envRecord_ 不存在 _name_ 的绑定，则
+
+@06465b5da533
+如果 _strict_ 是 *true*，抛出 *ReferenceError* 异常。
+
+@ba31f76b9d9d
+执行 ! _envRecord_.CreateMutableBinding(_name_, *true*)。
+
+@7d2719336464
+如果 _envRecord_ 中 _name_ 的绑定是严格绑定，将 _strict_ 设为 *true*。
+
+@ba403dd1096f
+如果 _envRecord_ 中 _name_ 的绑定尚未初始化，则
+
+@4753ef8f48d6
+抛出 *ReferenceError* 异常。
+
+@e081155bba46
+否则，如果 _envRecord_ 中 _name_ 的绑定是可变绑定，则
+
+@cf7715d806cc
+将其绑定值修改为 _value_。
+
+@1b84a0e25788
+断言：这是一次试图修改不可变绑定值的操作。
+
+@67b1c05cdb64
+如果 _strict_ 是 *true*，抛出 *TypeError* 异常。
+
+@cbf338582c49
+下面是一段会导致步骤 <emu-xref href="#step-setmutablebinding-missing-binding"></emu-xref> 处缺少绑定的 ECMAScript 代码示例：
+
+@d05c6f423eff
+返回其名称为 _name_ 的已绑定标识符的值。如果该绑定存在但未初始化，无论 _strict_ 的值如何，都会抛出 *ReferenceError*。
+
+@0d9ac22d275d
+断言：_envRecord_ 存在 _name_ 的绑定。
+
+@8d481523790d
+如果 _envRecord_ 中 _name_ 的绑定是未初始化的绑定，抛出 *ReferenceError* 异常。
+
+@b8bafcf8c56d
+返回当前在 _envRecord_ 中绑定到 _name_ 的值。
+
+@0c246d8a5bd6
+只能删除已被显式指定为可删除的绑定。
+
+@6b60f7df5731
+如果 _envRecord_ 中 _name_ 的绑定不能被删除，返回 *false*。
+
+@60852fea43f8
+从 _envRecord_ 中移除 _name_ 的绑定。
+
+@e1fc2621b215
+常规声明式环境记录（即既不是函数环境记录也不是模块环境记录）不提供 `this` 绑定。
+
+@c50d1f42eb91 keep
+
+@39a417ec7af8
+声明式环境记录的 GetThisBinding 具体方法在本规范中从未使用。
+
+@502ab45b4f19
+常规声明式环境记录（即既不是函数环境记录也不是模块环境记录）不提供 `super` 绑定。
+
+@386df7cec707
+对象环境记录
+
+@1a88b285420a
+每个<i>对象环境记录</i>（Object Environment Record）都关联一个称为其<em>绑定对象</em>（binding object）的对象。对象环境记录绑定与其绑定对象的属性名直接对应的字符串标识符名称集合。不属于 |IdentifierName| 形式字符串的属性键不包含在已绑定标识符集合中。无论 [[Enumerable]] 特性的设置如何，自有属性和继承属性都包含在该集合中。由于属性可以动态地添加到对象或从对象中删除，因此任何添加或删除属性的操作的副作用都可能导致对象环境记录所绑定的标识符集合发生变化。作为此类副作用创建的任何绑定都被视为可变绑定，即使对应属性的 Writable 特性为 *false*。对象环境记录不存在不可变绑定。
+
+@b4ef1a08f1b7
+为 `with` 语句（<emu-xref href="#sec-with-statement"></emu-xref>）创建的对象环境记录可以将其绑定对象作为函数调用中的隐式 *this* 值。此能力由一个布尔型 [[IsWithEnvironment]] 字段控制。
+
+@9436ee9df4a9
+对象环境记录具有 <emu-xref href="#table-additional-fields-of-object-environment-records"></emu-xref> 中列出的附加状态字段。
+
+@97df53a4fd30
+对象环境记录的附加字段
+
+@175c51769453
+此环境记录的绑定对象。
+
+@f50bad47535e
+指示此环境记录是否为 `with` 语句而创建。
+
+@8382faa56a90
+对象环境记录 _envRecord_
+
+@fe2e8f10567c
+判断其关联的绑定对象是否具有名为 _name_ 的属性。
+
+@73838d69a30f
+令 _bindingObj_ 为 _envRecord_.[[BindingObject]]。
+
+@1044c901a5f4
+令 _foundBinding_ 为 ? HasProperty(_bindingObj_, _name_)。
+
+@d93ee23dc546
+如果 _foundBinding_ 是 *false*，返回 *false*。
+
+@d3089f7f3611
+如果 _envRecord_.[[IsWithEnvironment]] 是 *false*，返回 *true*。
+
+@47bfdd7ca97a
+令 _unscopables_ 为 ? Get(_bindingObj_, %Symbol.unscopables%)。
+
+@56acd582b9d1
+如果 _unscopables_ 是 Object，则
+
+@bbb6c014a0a6
+令 _blocked_ 为 ToBoolean(? Get(_unscopables_, _name_))。
+
+@09a3375841c2
+如果 _blocked_ 是 *true*，返回 *false*。
+
+@3716c3a060f1
+在环境记录关联的绑定对象上创建一个名为 _name_ 的属性，并将其初始化为值 *undefined*。如果 _deletable_ 是 *true*，则将新属性的 [[Configurable]] 特性设为 *true*；否则设为 *false*。
+
+@4cc4448c83b9
+执行 ? DefinePropertyOrThrow(_bindingObj_, _name_, PropertyDescriptor { [[Value]]: *undefined*, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: _deletable_ })。
+
+@7a484eefa55a
+通常 _envRecord_ 不会存在 _name_ 的绑定，但如果存在，DefinePropertyOrThrow 的语义可能会导致现有绑定被替换或遮蔽，或者导致返回突然完成。
+
+@d05140320a8f keep
+
+@97a2dea83c7e
+对象环境记录的 CreateImmutableBinding 具体方法在本规范中从未使用。
+
+@296fcdaa8c85
+用于将名称为 _name_ 的标识符的当前绑定值设为 _value_。
+
+@a9ab5be58c46
+执行 ? <emu-meta effects="user-code">_envRecord_.SetMutableBinding(_name_, _value_, *false*)</emu-meta>。
+
+@7c15144b2df2
+在本规范中，所有针对对象环境记录的 CreateMutableBinding 调用之后都会紧跟着对同一名称调用 InitializeBinding。因此，本规范不显式追踪对象环境记录中绑定的初始化状态。
+
+@a51eabdc693d
+尝试将环境记录关联的绑定对象上名为 _name_ 的属性的值设为 _value_。名为 _name_ 的属性通常已经存在，但如果它不存在或当前不可写，则错误处理由 _strict_ 决定。
+
+@55b4afba16ef
+令 _stillExists_ 为 ? HasProperty(_bindingObj_, _name_)。
+
+@3786c51a57c9
+如果 _stillExists_ 是 *false* 且 _strict_ 是 *true*，抛出 *ReferenceError* 异常。
+
+@ac8eb3626514
+执行 ? Set(_bindingObj_, _name_, _value_, _strict_)。
+
+@ff0ad5f3976b
+返回其关联绑定对象上名为 _name_ 的属性的值。该属性理应已经存在，但如果它不存在，结果取决于 _strict_。
+
+@f822b977b45d
+令 _value_ 为 ? HasProperty(_bindingObj_, _name_)。
+
+@09756b2f53ff
+如果 _value_ 是 *false*，则
+
+@7f7c57c62a35
+如果 _strict_ 是 *false*，返回 *undefined*。
+
+@97c1284a99ee
+返回 ? Get(_bindingObj_, _name_)。
+
+@3e829b1962a0
+只能删除对应于环境对象上 [[Configurable]] 特性值为 *true* 的属性的绑定。
+
+@7de1c4e0560b
+返回 ? <emu-meta effects="user-code">_bindingObj_.[[Delete]](_name_)</emu-meta>。
+
+@934266b6fc45
+对象环境记录不提供 `this` 绑定。
+
+@a2937f6d217e
+对象环境记录的 GetThisBinding 具体方法在本规范中从未使用。
+
+@406075da42df
+对象环境记录不提供 `super` 绑定。
+
+@612aacad3dec
+如果 _envRecord_.[[IsWithEnvironment]] 是 *true*，返回 _envRecord_.[[BindingObject]]。
+
+@61d8879d738c
+函数环境记录
+
+@0b32118f4516
+<i>函数环境记录</i>（Function Environment Record）是一种声明式环境记录，用于表示函数的顶层作用域；并且如果该函数不是 |ArrowFunction| 函数或 |AsyncArrowFunction| 函数，则提供 `this` 绑定。如果函数不是 |ArrowFunction| 函数或 |AsyncArrowFunction| 函数且引用了 `super`，其函数环境记录还包含用于在函数内执行 `super` 方法调用的状态。
+
+@495a155cadd9
+函数环境记录具有 <emu-xref href="#table-additional-fields-of-function-environment-records"></emu-xref> 中列出的附加状态字段。
+
+@644ec032feb4
+函数环境记录的附加字段
+
+@36b82d41222d
+这是用于本次函数调用的 *this* 值。
+
+@202c7483f271
+~lexical~、~initialized~ 或 ~uninitialized~
+
+@4ddf386f26ff
+如果值为 ~lexical~，则这是一个 |ArrowFunction| 或 |AsyncArrowFunction|，没有局部 *this* 值。
+
+@a5791e882e01
+其调用导致此环境记录被创建的函数对象。
+
+@1bbf38cc1159
+构造函数或 *undefined*
+
+@b7b20814a62c
+如果此环境记录是由 [[Construct]] 内部方法创建的，则 [[NewTarget]] 为 [[Construct]] 的 _newTarget_ 参数的值。否则其值为 *undefined*。
+
+@d1f0f03b0a2c
+函数环境记录支持 <emu-xref href="#table-abstract-methods-of-environment-records"></emu-xref> 中列出的所有声明式环境记录方法，并且除 HasThisBinding、GetThisBinding 和 HasSuperBinding 之外，对其余所有方法共用相同的规范。
+
+@70ac7f7742bd
+它设置 _envRecord_.[[ThisValue]] 并记录其已被初始化。
+
+@b1fac144ef72
+断言：_envRecord_.[[ThisBindingStatus]] 不是 ~lexical~。
+
+@2d5e403a1b2c
+如果 _envRecord_.[[ThisBindingStatus]] 是 ~initialized~，抛出 *ReferenceError* 异常。
+
+@8e05cb42e5e2
+将 _envRecord_.[[ThisValue]] 设为 _value_。
+
+@ff779250a53c
+将 _envRecord_.[[ThisBindingStatus]] 设为 ~initialized~。
+
+@4c68ccc1535b
+函数环境记录 _envRecord_
+
+@87ec39d2b61d
+如果 _envRecord_.[[ThisBindingStatus]] 是 ~lexical~，返回 *false*。
+
+@0c29519e32a3
+如果 _envRecord_.[[ThisBindingStatus]] 是 ~uninitialized~，抛出 *ReferenceError* 异常。
+
+@afd46e539e02
+返回 _envRecord_.[[ThisValue]]。
+
+@f5c77d33468b
+如果 _envRecord_.[[FunctionObject]].[[HomeObject]] 是 *undefined*，返回 *false*。
+
+@1d994697b302
+它返回在 _envRecord_ 中绑定的 `super` 属性访问所基于的对象。值为 *undefined* 表示此类访问将产生运行时错误。
+
+@0840a8225850
+令 _home_ 为 _envRecord_.[[FunctionObject]].[[HomeObject]]。
+
+@d891897c81e7
+如果 _home_ 是 *undefined*，返回 *undefined*。
+
+@6904f4a01a50
+断言：_home_ 是普通对象。
+
+@e570566c3aa7
+返回 ! _home_.[[GetPrototypeOf]]()。
+
+@a1a49d96bd6b
+全局环境记录
+
+@34d0f2141a3b
+<i>全局环境记录</i>（Global Environment Record）用于表示在同一个 Realm 中处理的所有 ECMAScript |Script| 元素所共享的最外层作用域。全局环境记录提供内置全局量（条款 <emu-xref href="#sec-global-object"></emu-xref>）、全局对象属性以及 |Script| 中出现的所有顶层声明（<emu-xref href="#sec-static-semantics-toplevellexicallyscopeddeclarations"></emu-xref>、<emu-xref href="#sec-static-semantics-toplevelvarscopeddeclarations"></emu-xref>）的绑定。
+
+@ef7396f00c5e
+全局环境记录是一个封装了对象环境记录和声明式环境记录的记录。该对象环境记录以关联 Realm Record 的全局对象作为其基对象。这个全局对象就是全局环境记录的 GetThisBinding 具体方法所返回的值。全局环境记录的 [[ObjectRecord]] 包含所有内置全局量（条款 <emu-xref href="#sec-global-object"></emu-xref>）的绑定，以及全局代码中包含的 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration|、|AsyncGeneratorDeclaration| 或 |VariableStatement| 引入的所有绑定。全局代码中所有其他 ECMAScript 声明的绑定都包含在全局环境记录的 [[DeclarativeRecord]] 中。
+
+@35dc0549aeb0
+属性可以直接创建在全局对象上。因此，全局环境记录的 [[ObjectRecord]] 中可能既包含由 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration|、|AsyncGeneratorDeclaration| 或 |VariableDeclaration| 声明显式创建的绑定，也包含作为全局对象属性隐式创建的绑定。
+
+@2bb546faabd8
+全局环境记录具有 <emu-xref href="#table-additional-fields-of-global-environment-records"></emu-xref> 中列出的附加字段。
+
+@dfa576654ed2
+全局环境记录的附加字段
+
+@940990bdd336
+对象环境记录
+
+@3077667895ad
+绑定对象是全局对象。它包含全局内置绑定，以及关联 Realm 的全局代码中的 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration|、|AsyncGeneratorDeclaration| 和 |VariableDeclaration| 绑定。
+
+@f03c1c3871f4
+在全局作用域中由 `this` 返回的值。宿主可以提供任意 ECMAScript Object 值。
+
+@b8834cda8014
+声明式环境记录
+
+@6084839b3f0f
+包含关联 Realm 全局代码中除 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration|、|AsyncGeneratorDeclaration| 和 |VariableDeclaration| 绑定之外的所有声明的绑定。
+
+@e7f3511006b9
+全局环境记录 _envRecord_
+
+@b835abad6ea9
+令 _declRecord_ 为 _envRecord_.[[DeclarativeRecord]]。
+
+@7bdee6599fc4
+如果 ! _declRecord_.HasBinding(_name_) 是 *true*，返回 *true*。
+
+@5e76f441fed2
+令 _objRecord_ 为 _envRecord_.[[ObjectRecord]]。
+
+@604a1770b3b6
+返回 ? <emu-meta effects="user-code">_objRecord_.HasBinding(_name_)</emu-meta>。
+
+@559bdf9e011f
+为名称 _name_ 创建一个新的未初始化的可变绑定。该绑定在关联的 DeclarativeRecord 中创建。DeclarativeRecord 中必须尚不存在 _name_ 的绑定。如果 _deletable_ 是 *true*，则将新绑定标记为可删除。
+
+@986d02e5794a
+如果 ! _declRecord_.HasBinding(_name_) 是 *true*，抛出 *TypeError* 异常。
+
+@7446512fd2c6
+返回 ! _declRecord_.CreateMutableBinding(_name_, _deletable_)。
+
+@2963b8cc01bf
+返回 ! _declRecord_.CreateImmutableBinding(_name_, _strict_)。
+
+@3b731f7417f1
+如果 ! _declRecord_.HasBinding(_name_) 是 *true*，则
+
+@c76cc09fced2
+返回 ! _declRecord_.InitializeBinding(_name_, _value_)。
+
+@83f56f23d06a
+断言：如果该绑定存在，它一定位于对象环境记录中。
+
+@54f082f62796
+返回 ? <emu-meta effects="user-code">_objRecord_.InitializeBinding(_name_, _value_)</emu-meta>。
+
+@599a9f6267c3
+尝试将名称为 _name_ 的标识符的当前绑定值修改为 _value_。如果该绑定是不可变绑定且 _strict_ 是 *true*，则会抛出 *TypeError*。名为 _name_ 的绑定通常已经存在，但如果它不存在或当前不可写，则错误处理由 _strict_ 决定。
+
+@7db280123c68
+返回 ? _declRecord_.SetMutableBinding(_name_, _value_, _strict_)。
+
+@c30987eac7f2
+返回 ? <emu-meta effects="user-code">_objRecord_.SetMutableBinding(_name_, _value_, _strict_)</emu-meta>。
+
+@c41081fc37cc
+返回其名称为 _name_ 的已绑定标识符的值。如果该绑定是未初始化的绑定，则会抛出 *ReferenceError* 异常。名为 _name_ 的绑定通常已经存在，但如果它不存在，则错误处理由 _strict_ 决定。
+
+@1450809adce3
+返回 ? _declRecord_.GetBindingValue(_name_, _strict_)。
+
+@b9ae9f94d0cc
+返回 ? <emu-meta effects="user-code">_objRecord_.GetBindingValue(_name_, _strict_)</emu-meta>。
+
+@a4e20188e796
+返回 ! _declRecord_.DeleteBinding(_name_)。
+
+@b38ab7563576
+令 _globalObj_ 为 _objRecord_.[[BindingObject]]。
+
+@3a9f25e79fbc
+令 _existingProperty_ 为 ? HasOwnProperty(_globalObj_, _name_)。
+
+@23182ee97e24
+如果 _existingProperty_ 是 *true*，则
+
+@984732ecbfe0
+返回 ? <emu-meta effects="user-code">_objRecord_.DeleteBinding(_name_)</emu-meta>。
+
+@c339523814e9
+全局环境记录始终提供 `this` 绑定。
+
+@80ccb381d1b1
+返回 _envRecord_.[[GlobalThisValue]]。
+
+@ad4c51202659
+全局环境记录不提供 `super` 绑定。
+
+@773ada4580f7
+判断参数标识符在 _envRecord_ 中是否具有通过词法声明（例如 |LexicalDeclaration| 或 |ClassDeclaration|）创建的绑定。
+
+@93531f9c4f05
+返回 ! _declRecord_.HasBinding(_name_)。
+
+@4ba08f1dd49e
+判断参数标识符是否是全局对象上不得被全局词法绑定遮蔽的属性的名称。
+
+@34fca7f2120a
+令 _existingProperty_ 为 ? <emu-meta effects="user-code">_globalObj_.[[GetOwnProperty]](_name_)</emu-meta>。
+
+@3f94184d4da2
+如果 _existingProperty_ 是 *undefined*，返回 *false*。
+
+@28e7669fd427
+如果 _existingProperty_.[[Configurable]] 是 *true*，返回 *false*。
+
+@b8c11f6da572
+属性可能直接创建在全局对象上，而不是通过 var 或函数声明创建的。不能创建与全局对象的不可配置属性同名的全局词法绑定。全局属性 *"undefined"* 就是此类属性的一个例子。
+
+@82dbe84256ae
+判断使用同一参数 _name_ 调用相应的 CreateGlobalVarBinding 是否会成功。允许冗余的 var 声明以及针对已存在的全局对象属性的 var 声明。
+
+@b30c94bbbfe7
+令 _hasProperty_ 为 ? HasOwnProperty(_globalObj_, _name_)。
+
+@c2e37ab3b9b8
+如果 _hasProperty_ 是 *true*，返回 *true*。
+
+@7004866f177c
+返回 ? IsExtensible(_globalObj_)。
+
+@139329a38af5
+判断使用同一参数 _name_ 调用相应的 CreateGlobalFunctionBinding 是否会成功。
+
+@869a0d97b8e4
+如果 _existingProperty_ 是 *undefined*，返回 ? IsExtensible(_globalObj_)。
+
+@abe1b5243303
+如果 _existingProperty_.[[Configurable]] 是 *true*，返回 *true*。
+
+@e5e2420cb41c
+如果 IsDataDescriptor(_existingProperty_) 是 *true* 且 _existingProperty_ 具有特性值 { [[Writable]]: *true*, [[Enumerable]]: *true* }，返回 *true*。
+
+@3de7ccd276e4
+在关联的对象环境记录中创建并初始化一个可变绑定。如果绑定已经存在，则复用该绑定并假定它已经初始化。
+
+@ef7226c1360a
+令 _extensible_ 为 ? IsExtensible(_globalObj_)。
+
+@592db64f8f72
+如果 _hasProperty_ 是 *false* 且 _extensible_ 是 *true*，则
+
+@a58b2a0ab3e9
+执行 ? <emu-meta effects="user-code">_objRecord_.CreateMutableBinding(_name_, _deletable_)</emu-meta>。
+
+@bc6564dc0251
+执行 ? <emu-meta effects="user-code">_objRecord_.InitializeBinding(_name_, *undefined*)</emu-meta>。
+
+@d4e71927d1db
+在关联的对象环境记录中创建并初始化一个可变绑定。如果绑定已经存在，则替换之。
+
+@fd1d9e160f59
+如果 _existingProperty_ 是 *undefined* 或 _existingProperty_.[[Configurable]] 是 *true*，则
+
+@da511a4c6cb1
+令 _propertyDesc_ 为 PropertyDescriptor { [[Value]]: _value_, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: _deletable_ }。
+
+@db3c317c3c6f
+令 _propertyDesc_ 为 PropertyDescriptor { [[Value]]: _value_ }。
+
+@b6ffc0df8abb
+执行 ? DefinePropertyOrThrow(_globalObj_, _name_, _propertyDesc_)。
+
+@1c73b1b3d610
+执行 ? Set(_globalObj_, _name_, _value_, *false*)。
+
+@38e2bf4ec222
+全局函数声明始终表示为全局对象的自有属性。如果可能，会将已存在的自有属性重新配置为标准特性值集合。步骤 <emu-xref href="#step-createglobalfunctionbinding-set"></emu-xref> 等价于调用 InitializeBinding 具体方法的效果，并且当 _globalObj_ 是 Proxy 时会产生相同的 Proxy 陷阱调用序列。
+
+@8c38f9edd0ea
+模块环境记录
+
+@57c9cb079e9e
+<i>模块环境记录</i>（Module Environment Record）是一种用于表示 ECMAScript |Module| 外层作用域的声明式环境记录。除常规的可变绑定和不可变绑定外，模块环境记录还提供不可变的导入绑定，这些绑定提供对存在于另一个环境记录中的目标绑定的间接访问。
+
+@e24f4d0cb47e
+模块环境记录支持 <emu-xref href="#table-abstract-methods-of-environment-records"></emu-xref> 中列出的所有声明式环境记录方法，并且除 GetBindingValue、DeleteBinding、HasThisBinding 和 GetThisBinding 之外，对其余所有方法共用相同的规范。
+
+@951c596fe8e5
+模块环境记录 _envRecord_
+
+@77a0c43cc778
+返回其名称为 _name_ 的已绑定标识符的值。但如果该绑定是间接绑定，则返回目标绑定的值。如果该绑定存在但未初始化，则抛出 *ReferenceError*。
+
+@310eccaa3724
+断言：_strict_ 是 *true*。
+
+@523a7e32d353
+如果 _name_ 的绑定是间接绑定，则
+
+@a11111ec8ca0
+令 _module_ 和 _targetName_ 为创建此 _name_ 的绑定时所提供的间接引用值。
+
+@d106d28e4ba8
+令 _targetEnv_ 为 _module_.[[Environment]]。
+
+@f94348f3c156
+如果 _targetEnv_ 是 ~empty~，抛出 *ReferenceError* 异常。
+
+@c232afb13e15
+返回 ? _targetEnv_.GetBindingValue(_targetName_, *true*)。
+
+@ef4a6e2f644e
+_strict_ 将始终为 *true*，因为 |Module| 始终是严格模式代码。
+
+@527955baafc7 keep
+
+@96822575da63
+模块环境记录的 DeleteBinding 具体方法在本规范中从未使用。
+
+@e86b99798b9a
+模块环境记录仅在严格代码中使用，并且有一条早期错误规则防止在严格代码中对解析到模块环境记录绑定的引用记录应用 delete 运算符。见 <emu-xref href="#sec-delete-operator-static-semantics-early-errors"></emu-xref>。
+
+@5de2eac7d8c6
+模块环境记录始终提供 `this` 绑定。
+
+@6d323b83b5cb
+为名称 _name_ 创建一个新的已初始化的不可变间接绑定。_envRecord_ 中必须尚不存在 _name_ 的绑定。_targetName_ 是存在于 _targetModule_ 的模块环境记录中的绑定名称。对该新绑定值的访问将间接访问目标绑定的绑定值。
+
+@23d433557d42
+断言：当 _targetModule_.[[Environment]] 被实例化时，它将具有 _targetName_ 的直接绑定。
+
+@f5eb5be2e46e
+在 _envRecord_ 中为 _name_ 创建一个不可变间接绑定，以 _targetModule_ 和 _targetName_ 作为其引用的目标绑定，并记录该绑定已初始化。
+
+@d0ed5a0cfd33
+环境记录操作
+
+@5811e687fb99
+本规范使用以下抽象操作来操作环境记录：
+
+@719ffbed215f
+如果 _envRecord_ 是 *null*，则
+
+@2079ee90269e
+返回 Reference Record { [[Base]]: ~unresolvable~, [[ReferencedName]]: _name_, [[Strict]]: _strict_, [[ThisValue]]: ~empty~ }。
+
+@87393539b93b
+令 _exists_ 为 ? <emu-meta effects="user-code">_envRecord_.HasBinding(_name_)</emu-meta>。
+
+@cd81c6325aa5
+如果 _exists_ 是 *true*，则
+
+@5d6ccb305d8a
+返回 Reference Record { [[Base]]: _envRecord_, [[ReferencedName]]: _name_, [[Strict]]: _strict_, [[ThisValue]]: ~empty~ }。
+
+@5071df485205
+令 _outer_ 为 _envRecord_.[[OuterEnv]]。
+
+@772d208821d3
+返回 ? GetIdentifierReference(_outer_, _name_, _strict_)。
+
+@a18659bbeca5
+令 _envRecord_ 为一个新的不包含任何绑定的声明式环境记录。
+
+@9187f6fd1162
+将 _envRecord_.[[OuterEnv]] 设为 _outerEnv_。
+
+@574fba88c7ad
+将 _envRecord_.[[DisposableResourceStack]] 设为新的空列表。
+
+@bd13bdf17885
+返回 _envRecord_。
+
+@7637e5ed0b79
+令 _envRecord_ 为一个新的对象环境记录。
+
+@4d9ab5d475db
+将 _envRecord_.[[BindingObject]] 设为 _obj_。
+
+@dbdacfa01788
+将 _envRecord_.[[IsWithEnvironment]] 设为 _isWithEnv_。
+
+@d8b78e10651d
+令 _envRecord_ 为一个新的不包含任何绑定的函数环境记录。
+
+@5817a322fe16
+将 _envRecord_.[[FunctionObject]] 设为 _func_。
+
+@34d09fe837c7
+如果 _func_.[[ThisMode]] 是 ~lexical~，将 _envRecord_.[[ThisBindingStatus]] 设为 ~lexical~。
+
+@d431521be504
+否则，将 _envRecord_.[[ThisBindingStatus]] 设为 ~uninitialized~。
+
+@752a72b777c4
+将 _envRecord_.[[NewTarget]] 设为 _newTarget_。
+
+@a18d8fbe0e01
+将 _envRecord_.[[OuterEnv]] 设为 _func_.[[Environment]]。
+
+@b25afddcaaa3
+令 _objRecord_ 为 NewObjectEnvironment(_obj_, *false*, *null*)。
+
+@7dfa08c3a31e
+令 _declRecord_ 为 NewDeclarativeEnvironment(*null*)。
+
+@b8b0423cdbb5
+令 _envRecord_ 为一个新的全局环境记录。
+
+@0e9511badb99
+将 _envRecord_.[[ObjectRecord]] 设为 _objRecord_。
+
+@cbf8651df592
+将 _envRecord_.[[GlobalThisValue]] 设为 _thisValue_。
+
+@b2b4c6cb9bb6
+将 _envRecord_.[[DeclarativeRecord]] 设为 _declRecord_。
+
+@d72b5e348591
+将 _envRecord_.[[OuterEnv]] 设为 *null*。
+
+@eccbc6197949
+令 _envRecord_ 为一个新的不包含任何绑定的模块环境记录。
+
+@8ed1f9288f6c
+PrivateEnvironment Record
+
+@18c35a67840b
+<i>PrivateEnvironment Record</i> 是一种规范机制，用于基于 ECMAScript 代码中 |ClassDeclaration| 和 |ClassExpression| 的词法嵌套结构追踪私有名。它们与环境记录类似，但彼此不同。每个 PrivateEnvironment Record 都关联于一个 |ClassDeclaration| 或 |ClassExpression|。每当对这样的类求值时，都会创建一个新的 PrivateEnvironment Record 来记录该类声明的私有名。
+
+@526bd8f9984b
+每个 PrivateEnvironment Record 都具有 <emu-xref href="#table-privateenvironment-records"></emu-xref> 中定义的字段。
+
+@0263fa583390
+PrivateEnvironment Record 字段
+
+@9e3aee9caffa
+值类型
+
+@5c5e054ac8d5
+PrivateEnvironment Record 或 *null*
+
+@9a61c9fa27c6
+最近外层包含类的 PrivateEnvironment Record。如果与此 PrivateEnvironment Record 关联的类不包含在任何其他类中，则为 *null*。
+
+@3be15acb112b
+私有名列表
+
+@16b45187f878
+此声明类所声明的私有名。
+
+@5cdba455124c
+PrivateEnvironment Record 操作
+
+@3cd97bfe0704
+本规范使用以下抽象操作来操作 PrivateEnvironment Record：
+
+@326053e6d0d5
+令 _names_ 为一个新的空列表。
+
+@ebaded8cc2ac
+返回 PrivateEnvironment Record { [[OuterPrivateEnvironment]]: _outerPrivateEnv_, [[Names]]: _names_ }。
+
+@a75fd34d2386
+令 _names_ 为 _privateEnv_.[[Names]]。
+
+@fbfbd16a39ac
+对于 _names_ 中的每个私有名 _privateName_，执行
+
+@be549a90dee3
+如果 _privateName_.[[Description]] 是 _identifier_，则
+
+@e834a259663c
+返回 _privateName_。
+
+@03cb78420a98
+令 _outerPrivateEnv_ 为 _privateEnv_.[[OuterPrivateEnvironment]]。
+
+@b82b6bbb6e22
+断言：_outerPrivateEnv_ 不是 *null*。
+
+@f58bb6caa201
+返回 ResolvePrivateIdentifier(_outerPrivateEnv_, _identifier_)。
+
+@089ff5ba8bcc
+Realm
+
+@b4dbf2bf2c22
+在求值之前，所有 ECMAScript 代码都必须与一个 <i>Realm</i> 相关联。概念上，一个 Realm 由一组内建对象、一个 ECMAScript 全局环境、加载在该全局环境作用域内的所有 ECMAScript 代码以及其他相关状态和资源组成。
+
+@8431921f7250
+Realm 在本规范中表示为具有 <emu-xref href="#table-realm-record-fields"></emu-xref> 所规定字段的 <i>Realm Record</i>：
+
+@6261e02574fd
+Realm Record 字段
+
+@5b67e0caa3ad
+代理标识符
+
+@8bcf32744f56
+拥有此 Realm 的代理
+
+@7ff795ceb74e
+一个记录，其字段名为内建键且值为对象
+
+@549e87b8a7f0
+与此 Realm 关联的代码所使用的内建值
+
+@d0aac51838d5
+此 Realm 的全局对象
+
+@a0c6200dbb4f
+全局环境记录
+
+@aef3a78bac78
+此 Realm 的全局环境
+
+@05c4d1799051
+包含 [[Site]]（|TemplateLiteral| 解析节点）和 [[Array]]（Array）字段的记录列表
+
+@358d6153f02a
+模板对象使用各自 Realm Record 的 [[TemplateMap]] 分别进行规范化。每个 [[Site]] 值都是一个属于 |TemplateLiteral| 的解析节点。关联的 [[Array]] 值是传递给标签函数的相应模板对象。
+
+@aae36abb681d
+一旦解析节点变得不可达，对应的 [[Array]] 也随之不可达；如果实现将该对从 [[TemplateMap]] 列表中移除，这在外部是不可观测的。
+
+@4f3b42fbdcf9
+LoadedModuleRequest Record 列表
+
+@f5fa3483cb61
+从此 Realm 导入的说明符字符串到已解析 Module Record 的映射。该列表中不包含使 ModuleRequestsEqual(_r1_, _r2_) 为 *true* 的两个不同记录 _r1_ 和 _r2_。
+
+@566288992693
+如 HostLoadImportedModule（<emu-xref href="#note-HostLoadImportedModule-referrer-Realm-Record"></emu-xref>）所述，Realm Record 中的 [[LoadedModules]] 仅在没有活动脚本或模块的上下文中运行 `import()` 表达式时使用。
+
+@400cd4d8166c
+任意值（默认值为 *undefined*）
+
+@ebe3cf725e90
+为需要将额外信息关联到 Realm Record 的宿主保留的字段。
+
+@eb53a07ffa8c
+令 _realm_ 为一个新的 Realm Record。
+
+@142142a1fa86
+执行 CreateIntrinsics(_realm_)。
+
+@7e04b6d9237e
+将 _realm_.[[AgentSignifier]] 设为 AgentSignifier()。
+
+@47f7bb774f81
+将 _realm_.[[TemplateMap]] 设为新的空列表。
+
+@0324bcb96c4d
+将 _realm_.[[LoadedModules]] 设为新的空列表。
+
+@ae000224d5f2
+令 _newContext_ 为一个新的执行上下文。
+
+@b7ebd01d17c9
+将 _newContext_ 的 Function 设为 *null*。
+
+@75b2295a3fe8
+将 _newContext_ 的 Realm 设为 _realm_。
+
+@33c48d4da3fb
+将 _newContext_ 的 ScriptOrModule 设为 *null*。
+
+@b1be6776c635
+将 _newContext_ 压入执行上下文栈；_newContext_ 现在成为正在运行的执行上下文。
+
+@341602161878
+如果宿主需要使用特定对象来充当 _realm_ 的全局对象，则
+
+@d2805c03de96
+令 _global_ 为以宿主定义的方式创建的这样一个对象。
+
+@0f542f533066
+令 _global_ 为 OrdinaryObjectCreate(_realm_.[[Intrinsics]].[[%Object.prototype%]])。
+
+@93ddebfa0e7e
+如果宿主需要 _realm_ 全局作用域中的 `this` 绑定返回一个不同于全局对象的对象，则
+
+@c7ff626ab769
+令 _thisValue_ 为以宿主定义的方式创建的这样一个对象。
+
+@457906538e89
+令 _thisValue_ 为 _global_。
+
+@082cbebd4aa5
+将 _realm_.[[GlobalObject]] 设为 _global_。
+
+@ae1b4168e60c
+将 _realm_.[[GlobalEnv]] 设为 NewGlobalEnvironment(_global_, _thisValue_)。
+
+@895f5241ad9f
+执行 ? SetDefaultGlobalBindings(_realm_)。
+
+@dbaf848c7112
+在 _global_ 上创建任何宿主定义的全局对象属性。
+
+@f6ede7f9a1fa
+将 _realmRecord_.[[Intrinsics]] 设为新的记录。
+
+@e22361a5e805
+使用 <emu-xref href="#table-well-known-intrinsic-objects"></emu-xref> 中列出的值设置 _realmRecord_.[[Intrinsics]] 的各个字段。字段名为该表“内建名称”列中列出的名称。每个字段的值都是一个全新的对象值，并按照条款 <emu-xref href="#sec-global-object"></emu-xref> 至 <emu-xref href="#sec-reflection"></emu-xref> 中各对象的规范，完整且递归地填充属性值。所有对象属性值都是新创建的对象值。所有作为内置函数对象的值都通过执行 CreateBuiltinFunction(_steps_, _length_, _name_, _slots_, _realmRecord_, _proto_, _async_) 来创建，其中 _steps_ 是本规范为该函数提供的定义，_name_ 是函数 *"name"* 属性的初始值，_length_ 是函数 *"length"* 属性的初始值，_slots_ 是该函数所规定的内部槽名称列表（如有），_proto_ 是函数 [[Prototype]] 内部槽的规定值，且如果该函数被描述为“async”则 _async_ 为 *true*，否则为 *false*。各内建对象及其属性的创建顺序必须避免依赖于尚未创建的对象。
+
+@720420b35830
+执行 AddRestrictedFunctionProperties(_realmRecord_.[[Intrinsics]].[[%Function.prototype%]], _realmRecord_)。
+
+@9ea6c98c812a
+令 _global_ 为 _realmRecord_.[[GlobalObject]]。
+
+@1b601fdfdd5c
+对于条款 <emu-xref href="#sec-global-object"></emu-xref> 中规定的全局对象的每个属性，执行
+
+@05e01de255fb
+令 _name_ 为该属性名的 String 值。
+
+@ddd9d62c7d50
+令 _propertyDesc_ 为该属性完整填充的数据属性描述符，包含为该属性规定的特性。对于 <emu-xref href="#sec-function-properties-of-the-global-object"></emu-xref>、<emu-xref href="#sec-constructor-properties-of-the-global-object"></emu-xref> 或 <emu-xref href="#sec-other-properties-of-the-global-object"></emu-xref> 中列出的属性，其 [[Value]] 特性的值为 _realmRecord_ 中对应的内建对象。
+
+@2d951a94477f
+执行 ? DefinePropertyOrThrow(_global_, _name_, _propertyDesc_)。
+
+@256dd33b8f2d
+执行上下文
+
+@97be4926d955
+<i>执行上下文</i>（execution context）是用于追踪 ECMAScript 实现对代码进行运行时求值的规范机制。在任意时刻，每个代理最多只有一个实际正在执行代码的执行上下文。这被称为该代理的<i>正在运行的执行上下文</i>（running execution context）。本规范中所有对正在运行的执行上下文的引用均指代所在代理的正在运行的执行上下文。
+
+@e584783c06b6
+<i>执行上下文栈</i>（execution context stack）用于追踪执行上下文。正在运行的执行上下文始终是该栈的栈顶元素。每当控制权从与当前正在运行的执行上下文关联的可执行代码转移到不与该执行上下文关联的可执行代码时，都会创建一个新的执行上下文。新创建的执行上下文会被压入栈中并成为正在运行的执行上下文。
+
+@3e18ae044768
+执行上下文包含追踪其关联代码执行进度所需的任何实现特定状态。每个执行上下文至少具有 <emu-xref href="#table-state-components-for-all-execution-contexts"></emu-xref> 中列出的状态组件。
+
+@16bceba58eb6
+所有执行上下文的状态组件
+
+@c92c529e0731
+组件
+
+@200709e4cae9
+代码求值状态
+
+@6f6be6c93220
+执行、挂起和恢复与此执行上下文关联的代码的求值所需的任何状态。
+
+@f1e410ad1472 keep
+
+@99a402f8eef9
+如果此执行上下文正在求值某个函数对象的代码，则该组件的值为该函数对象。如果该上下文正在求值 |Script| 或 |Module| 的代码，则其值为 *null*。
+
+@6127f714a4bf keep
+
+@80107ca027b4
+关联代码从中访问 ECMAScript 资源的 Realm Record。
+
+@e8b67489870d keep
+
+@8026b81a48da
+关联代码源自的 Module Record 或 Script Record。如果没有源脚本或模块（例如在 InitializeHostDefinedRealm 中创建的初始执行上下文），则其值为 *null*。
+
+@232be1b85a23
+正在运行的执行上下文对代码的求值可能会在本规范定义的多个点上被挂起。一旦正在运行的执行上下文被挂起，另一个不同的执行上下文就可以成为正在运行的执行上下文并开始求值其代码。在稍后的某个时刻，被挂起的执行上下文可以再次成为正在运行的执行上下文，并从之前被挂起的位置继续求值其代码。执行上下文之间正在运行状态的转换通常以类栈的后进先出方式进行。然而，某些 ECMAScript 功能需要正在运行的执行上下文进行非 LIFO 转换。
+
+@ffea30c71b17
+正在运行的执行上下文的 Realm 组件的值也称为<i>当前 Realm Record</i>（the current Realm Record）。正在运行的执行上下文的 Function 组件的值也称为<i>活动函数对象</i>（active function object）。
+
+@3a2197da653e
+<i>ECMAScript 代码执行上下文</i>（ECMAScript code execution context）具有 <emu-xref href="#table-additional-state-components-for-ecmascript-code-execution-contexts"></emu-xref> 中列出的附加状态组件。
+
+@2ff79e5d2163
+ECMAScript 代码执行上下文的附加状态组件
+
+@fbfb486e6274 keep
+
+@b26e4dcf13fd
+标识用于解析此执行上下文内代码所做的标识符引用的环境记录。
+
+@49d66dfbfda9 keep
+
+@bf86910f32c0
+标识保存此执行上下文内由 |VariableStatement| 创建的绑定的环境记录。
+
+@fa70a23268d3 keep
+
+@1d188a6fc4cd
+标识保存最近包含类中由 |ClassElement| 创建的私有名的 PrivateEnvironment Record。如果没有包含类，则为 *null*。
+
+@91b5386785ea
+执行上下文的 LexicalEnvironment 和 VariableEnvironment 组件始终是环境记录。
+
+@85e33f4aab9d
+表示生成器求值的执行上下文具有 <emu-xref href="#table-additional-state-components-for-generator-execution-contexts"></emu-xref> 中列出的附加状态组件。
+
+@de81526cfea8
+生成器执行上下文的附加状态组件
+
+@1d20de03126b keep
+
+@7371491ac202
+此执行上下文正在求值的生成器。
+
+@d3f1e5d4c923
+在大多数情况下，本规范中的算法只直接操作正在运行的执行上下文（执行上下文栈的栈顶）。因此，当不加限定地使用术语“LexicalEnvironment”和“VariableEnvironment”时，指代的是正在运行的执行上下文的对应组件。
+
+@1e14f0d98ad0
+执行上下文纯粹是规范机制，不必对应于 ECMAScript 实现中的任何特定实体。ECMAScript 代码不可能直接访问或观测执行上下文。
+
+@a8a7177e562b
+用于根据正在运行的执行上下文确定正在运行的脚本或模块。
+
+@75b470fc5d01
+如果执行上下文栈为空，返回 *null*。
+
+@5e7635bd0d10
+令 _executionContext_ 为执行上下文栈中 ScriptOrModule 组件不为 *null* 的最顶层执行上下文。
+
+@4eff6bc28e9a
+如果不存在这样的执行上下文，返回 *null*。
+
+@c7d4f2a65799
+返回 _executionContext_ 的 ScriptOrModule。
+
+@e6f0b811c4d1
+用于确定 _name_ 的绑定。_envRecord_ 可用于显式提供要搜索该绑定的环境记录。
+
+@980b0069eff6
+如果 _envRecord_ 未传入或 _envRecord_ 是 *undefined*，则
+
+@7d8f59b0372a
+将 _envRecord_ 设为正在运行的执行上下文的 LexicalEnvironment。
+
+@0571dee035c8
+断言：_envRecord_ 是环境记录。
+
+@4e6e1571a717
+令 _strict_ 为 IsStrict(当前正在求值的语法产生式)。
+
+@560bc1b195db
+返回 ? GetIdentifierReference(_envRecord_, _name_, _strict_)。
+
+@f00f96eafc89
+ResolveBinding 的结果始终是一个 [[ReferencedName]] 字段为 _name_ 的引用记录。
+
+@81ff065d36d9
+查找当前提供关键字 `this` 绑定的环境记录。
+
+@3a7d6c9b58a3
+令 _envRecord_ 为正在运行的执行上下文的 LexicalEnvironment。
+
+@1e6f714849e4
+令 _exists_ 为 _envRecord_.HasThisBinding()。
+
+@6dd8eeb94cf6
+如果 _exists_ 是 *true*，返回 _envRecord_。
+
+@c1deae30c31a
+断言：_outer_ 不是 *null*。
+
+@bd1b7f6222a0
+将 _envRecord_ 设为 _outer_。
+
+@663aa1bb569b
+步骤 <emu-xref href="#step-getthisenvironment-loop"></emu-xref> 中的循环总会终止，因为环境链表总是以具有 `this` 绑定的全局环境结束。
+
+@d64409cbaff5
+使用正在运行的执行上下文的 LexicalEnvironment 确定关键字 `this` 的绑定。
+
+@ea2cf8c476e2
+令 _envRecord_ 为 GetThisEnvironment()。
+
+@c1e0bd76067b
+返回 ? _envRecord_.GetThisBinding()。
+
+@3bd702eeb24d
+使用正在运行的执行上下文的 LexicalEnvironment 确定 NewTarget 值。
+
+@d0587a8f8561
+断言：_envRecord_ 具有 [[NewTarget]] 字段。
+
+@70dac48ac3af
+返回 _envRecord_.[[NewTarget]]。
+
+@70ff053a7b59
+返回当前正在运行的执行上下文所使用的全局对象。
+
+@fefce694b3bd
+令 _currentRealm_ 为当前 Realm Record。
+
+@0567bc40f379
+返回 _currentRealm_.[[GlobalObject]]。
+
+@79e916464728
+恢复 _context_（向其传递 _completionRecord_ 作为恢复值），并等待结果。
+
+@b608ea0cc5c5
+令 _callerContext_ 为正在运行的执行上下文。
+
+@c0aeff18e881
+挂起 _callerContext_。
+
+@069a1f17db40
+将 _context_ 压入执行上下文栈；_context_ 现在成为正在运行的执行上下文。
+
+@0a98f3df4e42
+<emu-meta effects="user-code">恢复 _context_ 被挂起的求值</emu-meta>，将 _completionRecord_ 作为挂起该求值的操作的结果传入。令 _result_ 为所恢复计算传回的完成记录。
+
+@78f188da8554
+断言：到达此步骤时，_context_ 已经从执行上下文栈中移除，且 _callerContext_ 再次成为正在运行的执行上下文。
+
+@9da20eaf689d
+返回 Completion(_result_)。
+
+@19ce32db7f66
+恢复调用方上下文（向其传递 _value_ 作为恢复值），并等待结果（如有）。
+
+@9020002c15f3
+令 _genContext_ 为正在运行的执行上下文。
+
+@1bbddbd14053
+将 _genContext_ 从执行上下文栈中移除，并将位于执行上下文栈栈顶的执行上下文恢复为正在运行的执行上下文。
+
+@26e22cc67114
+恢复 _callerContext_，传入 NormalCompletion(_value_)。
+
+@145653f91668
+注：上述步骤将控制权转移至 _callerContext_ 并暂停。使其解除暂停并令控制权继续执行本算法后续步骤的唯一方式是再次恢复 _genContext_，而这可能永远不会发生。
+
+@a3707626f12c
+断言：_genContext_ 是正在运行的执行上下文。
+
+@7bb9e2710c11
+令 _result_ 为刚刚用来恢复 _genContext_ 的完成记录。
+
+@ea14f90aa132
+作业与用于将作业入队的宿主操作
+
+@32912b2f3a5c
+<i>作业</i>（Job）是一个无参数的抽象闭包，用于在当前没有其他 ECMAScript 计算正在进行时发起一项 ECMAScript 计算。
+
+@5abd6fcfa465
+作业由 ECMAScript 宿主环境在特定代理中调度执行。本规范描述了宿主挂钩 HostEnqueueGenericJob、HostEnqueueFinalizationRegistryCleanupJob、HostEnqueuePromiseJob 和 HostEnqueueTimeoutJob 来调度作业。本规范中的这些宿主挂钩是按施加于作业调度上的附加约束来组织的。宿主可以定义用于调度作业的附加抽象操作。此类操作接受一个作业抽象闭包和一个 Realm（一个 Realm Record 或 *null*）作为参数。如果提供了 Realm Record，这些操作会调度该作业在将来的某个时刻，在拥有该 Realm 的代理中于所提供的 Realm 内执行。如果为 Realm 提供的是 *null*，则该作业不求值 ECMAScript 代码。它们的实现必须符合以下要求：
+
+@91e7674756f9
+在将来的某个时刻，当被调度作业所属代理中没有正在运行的上下文且该代理的执行上下文栈为空时，实现必须：
+
+@4710e3d5588d
+执行任何宿主定义的准备步骤。
+
+@ea4dc78767a2
+调用该作业抽象闭包。
+
+@bedddc2db25f
+执行任何宿主定义的清理步骤，清理之后执行上下文栈必须为空。
+
+@b6805d89ea97
+在同一代理中的任意时刻，最多只能有一个作业处于活跃求值状态。
+
+@72f6b43502f9
+一旦一个作业开始求值，在同一代理中开始求值任何其他作业之前，它必须运行至完成。
+
+@61b243c89e3d
+该抽象闭包必须返回正常完成，并自行实现错误处理。
+
+@75abb2a8fbc8
+不要求宿主环境在调度方面同等对待所有作业。例如，Web 浏览器和 Node.js 将处理 Promise 的作业视为比其他工作更高的优先级；未来的功能可能会添加不按如此高优先级处理的作业。
+
+@46b95814e9f6
+在任意特定时刻，如果以下所有条件都为真，则 _scriptOrModule_（一个 Script Record、Module Record 或 *null*）为<i>活动脚本或模块</i>（active script or module）：
+
+@572e48bfd3e4
+GetActiveScriptOrModule() 是 _scriptOrModule_。
+
+@414cfc05a15c
+如果 _scriptOrModule_ 是 Script Record 或 Module Record，令 _executionContext_ 为执行上下文栈中 ScriptOrModule 组件为 _scriptOrModule_ 的最顶层执行上下文。_executionContext_ 的 Realm 组件是 _scriptOrModule_.[[Realm]]。
+
+@7526e4083d62
+在任意特定时刻，如果以下所有条件都为真，则一次执行已<i>准备好求值 ECMAScript 代码</i>（prepared to evaluate ECMAScript code）：
+
+@6ba2614ae3eb
+执行上下文栈非空。
+
+@9f6c4e623a69
+执行上下文栈最顶层执行上下文的 Realm 组件是一个 Realm Record。
+
+@e6a8f0c39ff1
+宿主环境可以通过将执行上下文压入执行上下文栈来使一次执行准备好求值代码。具体步骤是实现定义的。
+
+@3675ba6ca763
+Realm 的具体选择由宿主环境决定。这个初始执行上下文和 Realm 仅在任何回调函数被调用之前使用。当与作业相关的回调函数（例如 Promise 处理程序）被调用时，该调用会压入它自己的执行上下文和 Realm。
+
+@897eb3569ad8
+特定种类的作业具有额外的一致性要求。
+
+@732c5e306242
+JobCallback Record
+
+@3474f11c66cc
+<i>JobCallback Record</i> 是一种用于存储函数对象和宿主定义值的记录。通过宿主入队的作业调用的函数对象可能具有额外的宿主定义上下文。为了传播该状态，作业抽象闭包不应直接捕获并调用函数对象，而应使用 HostMakeJobCallback 和 HostCallJobCallback。
+
+@b411dac6ab05
+例如，WHATWG HTML 规范（<a href="https://html.spec.whatwg.org/">https://html.spec.whatwg.org/</a>）使用该宿主定义值来为 Promise 回调传播现行设置对象（incumbent settings object）。
+
+@fc02454e2f05
+JobCallback Record 具有 <emu-xref href="#table-jobcallback-records"></emu-xref> 中列出的字段。
+
+@dfddaa7b6aa6
+JobCallback Record 字段
+
+@7ef627aa84de
+函数对象
+
+@c3113c8f3665
+调用作业时要调用的函数。
+
+@c4aaf37b2d63
+任意值（默认值为 ~empty~）
+
+@b9910e871732
+保留供宿主使用的字段。
+
+@0a1c898edbba
+HostMakeJobCallback 的实现必须符合以下要求：
+
+@1c7a66768b14
+它必须返回一个 [[Callback]] 字段为 _callback_ 的 JobCallback Record。
+
+@47b7614b1bb0
+HostMakeJobCallback 的默认实现在被调用时执行以下步骤：
+
+@a9f4436538d0
+返回 JobCallback Record { [[Callback]]: _callback_, [[HostDefined]]: ~empty~ }。
+
+@f0ac96b2f32b
+非 Web 浏览器的 ECMAScript 宿主必须使用 HostMakeJobCallback 的默认实现。
+
+@892b5248b01f
+此操作在回调被传递给负责最终调度并运行它的函数时调用。例如，`promise.then(thenAction)` 在调用 `Promise.prototype.then` 时对 `thenAction` 调用 MakeJobCallback，而不是在调度反应作业时调用。
+
+@031556f15a73
+HostCallJobCallback 的实现必须符合以下要求：
+
+@2167e248ffb1
+它必须执行并返回 Call(_jobCallback_.[[Callback]], _thisValue_, _argList_) 的结果。
+
+@63b714e2ff0d
+这项要求意味着宿主不能改变本规范中定义的函数对象的 [[Call]] 行为。
+
+@2b6b600a3f4e
+HostCallJobCallback 的默认实现在被调用时执行以下步骤：
+
+@7f3e090a3075
+断言：IsCallable(_jobCallback_.[[Callback]]) 是 *true*。
+
+@ec4538ff9dab
+返回 ? Call(_jobCallback_.[[Callback]], _thisValue_, _argList_)。
+
+@032b1e838e0f
+非 Web 浏览器的 ECMAScript 宿主必须使用 HostCallJobCallback 的默认实现。
+
+@ba78010a75f0
+它将 _job_ 调度到由 _realm_.[[AgentSignifier]] 所标识代理中的 Realm _realm_ 内，以便在将来的某个时刻执行。与此算法一起使用的抽象闭包意在无附加约束（例如优先级和顺序）的情况下进行调度。
+
+@779feaac6adc
+HostEnqueueGenericJob 的实现必须符合 <emu-xref href="#sec-jobs"></emu-xref> 中的要求。
+
+@e4fc7c20f2ed
+它将 _job_ 调度为在将来的某个时刻执行。与此算法一起使用的抽象闭包意在与 Promise 的处理相关，或以其他方式按与 Promise 处理操作同等的优先级进行调度。
+
+@16510ec3f382
+HostEnqueuePromiseJob 的实现必须符合 <emu-xref href="#sec-jobs"></emu-xref> 中的要求以及以下要求：
+
+@1611d8502714
+如果 _realm_ 不是 *null*，则每次调用 _job_ 时，实现都必须执行实现定义的步骤，使得在调用 _job_ 时执行已准备好求值 ECMAScript 代码。
+
+@d71e1eabf5c4
+令 _scriptOrModule_ 为调用 HostEnqueuePromiseJob 时的 GetActiveScriptOrModule()。如果 _realm_ 不是 *null*，则每次调用 _job_ 时，实现都必须执行实现定义的步骤，使得在调用 _job_ 时 _scriptOrModule_ 是活动脚本或模块。
+
+@4ffb233f954d
+作业必须按照调度它们的 HostEnqueuePromiseJob 调用的相同顺序运行。
+
+@a1a1eb5d17ef
+由 NewPromiseResolveThenableJob 返回的作业的 _realm_ 通常是对 _then_ 函数对象调用 GetFunctionRealm 的结果。由 NewPromiseReactionJob 返回的作业的 _realm_ 在处理程序不是 *undefined* 时通常是对处理程序调用 GetFunctionRealm 的结果。如果处理程序是 *undefined*，则 _realm_ 为 *null*。对于这两种作业，当 GetFunctionRealm 异常完成时（即在已撤销的 Proxy 上调用时），_realm_ 为调用 GetFunctionRealm 时的当前 Realm Record。当 _realm_ 为 *null* 时，不会求值任何用户 ECMAScript 代码，也不会创建任何新的 ECMAScript 对象（例如 Error 对象）。例如，WHATWG HTML 规范（<a href="https://html.spec.whatwg.org/">https://html.spec.whatwg.org/</a>）使用 _realm_ 来检查运行脚本的能力以及用于 <a href="https://html.spec.whatwg.org/#entry">entry</a> 概念。
+
+@9b892e6fa3db
+它将 _timeoutJob_ 调度到由 _realm_.[[AgentSignifier]] 所标识代理中的 Realm _realm_ 内，在至少经过 _milliseconds_ 毫秒后执行。
+
+@ec82dd44e36f
+HostEnqueueTimeoutJob 的实现必须符合 <emu-xref href="#sec-jobs"></emu-xref> 中的要求。
+
+@64acf7e2a759
+代理
+
+@298e96edad31
+<i>代理</i>（agent）由一组 ECMAScript 执行上下文、一个执行上下文栈、一个正在运行的执行上下文、一个 <i>Agent Record</i> 以及一条<i>执行线程</i>（executing thread）组成。除执行线程外，代理的各组成部分专属于该代理。
+
+@e472ce68a11c
+代理的执行线程独立于其他代理在该代理的执行上下文上执行算法步骤，但前提是如果共享同一线程的所有代理的 Agent Record 的 [[CanBlock]] 字段均不为 *true*，则一条执行线程可以作为多个代理的执行线程使用。
+
+@00c7baf92061
+例如，某些 Web 浏览器在浏览器窗口的多个不相关标签页之间共享单条执行线程。
+
+@1e54eb4c1590
+当某个代理的执行线程正在执行算法步骤时，该代理就是这些步骤的<i>所在代理</i>（surrounding agent）。这些步骤通过所在代理访问保存于该代理中的规范级执行对象：正在运行的执行上下文、执行上下文栈以及 Agent Record 的各个字段。
+
+@5fcfa2a6b1ee
+<i>代理标识符</i>（agent signifier）是用于标识一个代理的全局唯一不透明值。
+
+@423131b0b116
+Agent Record 字段
+
+@3a002052f9b4
+当 GetValueFromBuffer 和 SetValueInBuffer 算法需要 <em>isLittleEndian</em> 参数时所计算的默认值。该选择是实现定义的，且应当采用对实现最有效的选项。
+
+@2a96bfc68ba6
+决定该代理是否可以阻塞。
+
+@9394689dc482
+在其代理集群内唯一标识该代理。
+
+@7348a6cae6e0
+如果对单字节值的原子操作是无锁的，则为 *true*，否则为 *false*。
+
+@8dc66c4c7d1a
+如果对双字节值的原子操作是无锁的，则为 *true*，否则为 *false*。
+
+@b5a743b9ee93
+如果对八字节值的原子操作是无锁的，则为 *true*，否则为 *false*。
+
+@bea5cb24d29e
+候选执行记录
+
+@adc36927091c
+见内存模型。
+
+@0752563afe8c
+Object 或 Symbol 列表
+
+@58c58a8af8b4
+初始为一个新的空列表，表示在当前作业结束前要保持存活的对象和/或符号列表
+
+@3c3d09b722f1
+整数
+
+@6246448df176
+初始为 0，用于为异步模块或具有异步依赖的模块的 [[AsyncEvaluationOrder]] 字段分配唯一递增的值。
+
+@96a0c63f355c
+GlobalSymbolRegistry Record 列表
+
+@7a97f033b140
+初始为一个新的空列表，表示由 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 产生的 Symbol 值列表。
+
+@9fd5e3774e51
+[[LittleEndian]]、[[Signifier]]、[[IsLockFree1]]、[[IsLockFree2]] 和 [[IsLockFree8]] 的值不可更改。
+
+@10e99675cb96
+[[GlobalSymbolRegistry]] 列表仅允许追加，且永不重新赋值。
+
+@f1dba5e37d4c
+[[IsLockFree1]]、[[IsLockFree2]] 和 [[IsLockFree8]] 的值不一定由硬件决定，也可能反映随时间以及不同 ECMAScript 实现而变化的实现选择。
+
+@fcec4f0c2f71
+不存在 [[IsLockFree4]] 字段：4 字节原子操作始终是无锁的。
+
+@c8e6c4c8e976
+在实践中，如果某原子操作是用任何类型的锁实现的，则该操作不是无锁的。无锁并不意味着无等待：完成一次无锁原子操作所需的机器步骤数没有上界。
+
+@7613c7de222a
+大小为 <em>n</em> 的原子访问是无锁的，并不意味着大小为 <em>n</em> 的非原子访问具有任何（可感知的）原子性；具体而言，非原子访问仍可能作为若干次独立内存访问的序列执行。详情见 ReadSharedMemory 和 WriteSharedMemory。
+
+@5b198cadcec1
+代理是一种规范机制，不必对应于 ECMAScript 实现中的任何特定实体。
+
+@6f6d05401e15
+返回 _agentRecord_.[[Signifier]]。
+
+@bcf6ccadcfe3
+返回 _agentRecord_.[[CanBlock]]。
+
+@b4aaf13e994e
+在某些环境中，允许给定代理挂起可能并不合理。例如，在 Web 浏览器环境中，禁止文档的主事件处理线程挂起，同时仍允许 worker 的事件处理线程挂起，这可能是合理的。
+
+@0e312eb7fb36
+令 _count_ 为 _agentRecord_.[[ModuleAsyncEvaluationCount]]。
+
+@91c058960616
+将 _agentRecord_.[[ModuleAsyncEvaluationCount]] 设为 _count_ + 1。
+
+@c0c24c5a0c1d
+返回 _count_。
+
+@7f1ab0096b9b
+此值仅用于追踪待处理模块之间的相对求值顺序。只要不存在待处理模块，实现就可以不可观测地将 [[ModuleAsyncEvaluationCount]] 重置为 0。
+
+@e33ab1368d99
+代理集群
+
+@12413819a6f0
+<i>代理集群</i>（agent cluster）是能够通过操作共享内存进行通信的代理的极大集合。
+
+@deb7bc3a17bf
+不同代理中的程序可以通过未指定的方式共享内存。至少，SharedArrayBuffer 的底层内存可以在集群中的代理之间共享。
+
+@02b46f04934e
+可能存在能够通过消息传递通信但不能共享内存的代理；它们绝不会处于同一个代理集群中。
+
+@360cd5eb2808
+每个代理恰好属于一个代理集群。
+
+@12451c807395
+集群中的代理不必在某个特定时刻全部存活。如果代理 <b>A</b> 创建了另一个代理 <b>B</b>，之后 <b>A</b> 终止而 <b>B</b> 创建了代理 <b>C</b>，只要 <b>A</b> 可以与 <b>B</b> 共享部分内存且 <b>B</b> 可以与 <b>C</b> 共享部分内存，这三个代理就处于同一个集群中。
+
+@c6aff63c9f66
+集群中的所有代理在其各自 Agent Record 中的 [[LittleEndian]] 字段必须具有相同的值。
+
+@7e175bb8a855
+如果同一个代理集群中的不同代理具有不同的 [[LittleEndian]] 值，就很难将共享内存用于多字节数据。
+
+@1b6f43d8a3ed
+集群中的所有代理在其各自 Agent Record 中的 [[IsLockFree1]] 字段必须具有相同的值；[[IsLockFree2]] 和 [[IsLockFree8]] 字段亦然。
+
+@229ba63ac61f
+集群中的所有代理在其各自 Agent Record 中的 [[Signifier]] 字段必须具有不同的值。
+
+@ac6a49f4d0f5
+嵌入方可以在代理不知情或不配合的情况下停用（停止向前推进）或激活（恢复向前推进）某个代理。如果嵌入方这样做，则不得在无限期停用集群中部分代理的同时让集群中的其他代理保持激活状态。
+
+@e053818ec822
+上述限制的目的是避免某个代理因另一个代理被停用而陷入死锁或饥饿。例如，如果生命周期独立于任何窗口中文档的 HTML shared worker 被允许与此类独立文档的 dedicated worker 共享内存，且当该 dedicated worker 持有锁时该文档及其 dedicated worker 被停用（例如该文档被推入其窗口的历史记录），而随后 shared worker 试图获取该锁，那么 shared worker 将一直阻塞直到该 dedicated worker 再次被激活（如果还能被激活的话）。与此同时，其他窗口中试图访问该 shared worker 的其他 worker 也会饥饿。
+
+@667b8d10036f
+这一限制的含义是：无法在嵌入方中不属于同一个挂起/唤醒集合体的代理之间共享内存。
+
+@73321fe9db79
+嵌入方可以在集群中其他代理事先不知情或不配合的情况下终止某个代理。如果某个代理并非由其自身或集群中其他代理的程序化操作终止，而是由集群外部的力量终止，则嵌入方必须选择以下两种策略之一：要么终止集群中的所有代理，要么提供可靠的 API 使集群中的代理能够协调，从而至少有一个剩余集群成员能够检测到该终止事件，且终止数据中包含足以识别被终止代理的信息。
+
+@350e3faa9d5f
+此类终止的例子包括：操作系统或用户终止运行在独立进程中的代理；当按代理统计的资源计量表明某个代理失控时，嵌入方自身终止与其他代理在同一进程内运行的代理。
+
+@b7bdcadfcd87
+以下每种规范值，以及从它们传递可达的值，都恰好属于一个代理集群。
+
+@cea3fa1ec54c
+候选执行记录
+
+@4e8b0a3a5d23
+共享数据块
+
+@34ea2ab79304
+WaiterList Record
+
+@fa0f39b8b7b5
+在集群中的任何代理对任何 ECMAScript 代码进行任何求值之前，集群中所有代理的 Agent Record 的 [[CandidateExecution]] 字段都被设为初始候选执行。初始候选执行是一个空候选执行，其 [[EventsRecords]] 字段是一个列表，针对每个代理包含一个 Agent Events Record，该记录的 [[AgentSignifier]] 字段为对应代理的代理标识符，且其 [[EventList]] 和 [[AgentSynchronizesWith]] 字段为空列表。
+
+@ea7f1a8f0a5d
+代理集群中的所有代理在其 Agent Record 的 [[CandidateExecution]] 字段中共享同一个候选执行。候选执行是供内存模型使用的规范机制。
+
+@3b9e5f23e238
+代理集群是一种规范机制，不必对应于 ECMAScript 实现中的任何特定实体。
+
+@db6095b7ca20
+向前推进
+
+@a7e67330c3a6
+代理<em>向前推进</em>（make forward progress）是指它按照本规范执行一个求值步骤。
+
+@30fdfb99c413
+当代理正在运行的执行上下文同步且无限期地等待外部事件时，该代理变为<em>阻塞</em>（blocked）。只有其 Agent Record 的 [[CanBlock]] 字段为 *true* 的代理才可能在此意义下变为阻塞。<em>未阻塞</em>（unblocked）代理是指未处于阻塞状态的代理。
+
+@b57ddad51231
+实现必须确保：
+
+@0b1ed07a9c85
+每个拥有专用执行线程的未阻塞代理最终都会向前推进
+
+@8f38116b6ba3
+在一组共享同一执行线程的代理中，总会有一个代理最终向前推进
+
+@9a5f35796a84
+除非通过显式提供阻塞功能的 API，否则一个代理不会导致另一个代理变为阻塞。
+
+@68ab41dc775b
+这与内存模型中的活性保证一起，确保了所有 ~seq-cst~ 写入最终都会对所有代理可见。
+
+@a25d88f51b0e
+WeakRef 与 FinalizationRegistry 目标的处理模型
+
+@24d50592b70a
+目标
+
+@aeb0567f87c9
+本规范不对任何对象或符号会被垃圾回收做出任何保证。不再存活的对象或符号可能在很长时间后才被释放，或者根本永不释放。出于这个原因，本规范在描述由垃圾回收触发的行为时使用“可以”一词。
+
+@761cf67a13cf
+WeakRef 和 FinalizationRegistry 的语义基于发生在特定时间点的两个操作：
+
+@041a46f0c7d3
+当调用 `WeakRef.prototype.deref` 时，其引用目标（只要返回的不是 *undefined*）会被保持存活，从而后续的同步访问也返回相同的值。当同步工作完成时，使用 ClearKeptObjects 抽象操作重置此列表。
+
+@6479157ff2f1
+当在 FinalizationRegistry 中注册的对象或符号变得不可达时，可能会在同步 ECMAScript 执行完成后最终调用该 FinalizationRegistry 的清理回调。FinalizationRegistry 的清理由 CleanupFinalizationRegistry 抽象操作执行。
+
+@71ac094c1072
+这两个操作（ClearKeptObjects 或 CleanupFinalizationRegistry）都不得中断同步 ECMAScript 执行。由于宿主可能组装更长的同步 ECMAScript 执行序列，本规范将 ClearKeptObjects 和 CleanupFinalizationRegistry 的调度推迟给宿主环境决定。
+
+@9f88f8aab918
+一些 ECMAScript 实现包含在后台（包括 ECMAScript 空闲时）运行的垃圾回收器实现。允许宿主环境调度 CleanupFinalizationRegistry 使其能够恢复 ECMAScript 执行以运行终结器工作，从而释放所持有的值并降低总体内存占用。
+
+@a1689480f2be
+存活性
+
+@0b7a16c95532
+对于某一组对象和/或符号 _objSet_，相对于 _objSet_ 的<i>假设性忽略 WeakRef 的</i>（hypothetical WeakRef-oblivious）执行是指：对于引用目标为 _objSet_ 中元素的任何 WeakRef，抽象操作 WeakRefDeref 始终返回 *undefined* 的执行。
+
+@e1c8195c7073
+忽略 WeakRef 的特性与存活性一起刻画了两个概念。其一，WeakRef 本身不会保持其引用目标存活。其二，存活性中的环并不意味着某个值是存活的。具体来说，如果判定 _v_ 的存活性依赖于判定某个 WeakRef 引用目标 _r_ 的存活性，则判定 _r_ 的存活性时不能假设 _v_ 是存活的，否则将构成循环论证。
+
+@b107ebb5889c
+忽略 WeakRef 的特性是定义在对象或符号的集合而不是单个值上的，以便处理循环引用。如果将其定义在单个值上，则环中的某个 WeakRef 引用目标即使仅通过环中其他 WeakRef 引用目标才被观测到其同一性，也会被视为存活。
+
+@8ff6fec95651
+通俗地说，如果包含某个单个对象或符号的每个集合都是存活的，我们就说该对象或符号是存活的。
+
+@24b51630780b
+在求值过程中的任意时刻，如果满足以下任一条件，则对象和/或符号的集合 _objSet_ 被视为<i>存活的</i>（live）：
+
+@1024a50ae215
+_objSet_ 中的任意元素包含在任意代理的 [[KeptAlive]] 列表中。
+
+@11d27c0b61b3
+存在一个相对于 _objSet_ 的有效未来假设性忽略 WeakRef 的执行，该执行会观测到 _objSet_ 中任意值的同一性。
+
+@e52a81615699
+上述第二条条件旨在刻画这样一种直觉：如果一个值的同一性可以通过非 WeakRef 手段观测到，那么它就是存活的。值的同一性可以通过观测严格相等比较，或观测该值被用作 Map 的键来观测到。
+
+@753c28f09549
+对象或符号出现在字段、内部槽或属性中，并不意味着该值是存活的。例如，如果所讨论的值永远不会传回给程序，则它无法被观测到。
+
+@5c51c87e7484
+WeakMap 中的键、WeakSet 中的成员，以及 FinalizationRegistry Cell 记录的 [[WeakRefTarget]] 和 [[UnregisterToken]] 字段均属此类情况。
+
+@78aa4b36b73e
+上述定义意味着，如果 WeakMap 中的某个键不再存活，则其对应的值也不一定存活。
+
+@decaaaf95264
+存活性是保证引擎不得清空哪些 WeakRef 的下界。此处定义的存活性是不可判定的。在实践中，引擎使用诸如可达性之类的保守近似。预期实现在此具有相当大的自由度。
+
+@6d525b71568c
+执行
+
+@9f450f3b86f0
+在任意时刻，如果对象和/或符号的集合 _objSet_ 不是存活的，ECMAScript 实现可以原子地执行以下步骤：
+
+@105f1b570d59
+对于 _objSet_ 中的每个元素 _value_，执行
+
+@8b387e474f7e
+对于每个满足 _ref_.[[WeakRefTarget]] 是 _value_ 的 WeakRef _ref_，执行
+
+@b5b5dd06d600
+将 _ref_.[[WeakRefTarget]] 设为 ~empty~。
+
+@318975254bd0
+对于每个满足 _finalizationRegistry_.[[Cells]] 包含使得 _cell_.[[WeakRefTarget]] 是 _value_ 的记录 _cell_ 的 FinalizationRegistry _finalizationRegistry_，执行
+
+@ec96e461d834
+将 _cell_.[[WeakRefTarget]] 设为 ~empty~。
+
+@0f925630d8e3
+令 _enqueueCleanup_ 为实现定义的 *true* 或 *false* 选择。
+
+@e60fdf0e432f
+如果 _enqueueCleanup_ 是 *true*，执行 HostEnqueueFinalizationRegistryCleanupJob(_finalizationRegistry_)。
+
+@5a6b10b0b41c
+对于每个满足 _map_.[[WeakMapData]] 包含使得 _entry_.[[Key]] 是 _value_ 的记录 _entry_ 的 WeakMap _map_，执行
+
+@be2b806b2e05
+将 _entry_.[[Key]] 设为 ~empty~。
+
+@1b8920b4cbba
+将 _entry_.[[Value]] 设为 ~empty~。
+
+@1da919f2e0d9
+对于每个满足 _set_.[[WeakSetData]] 包含 _value_ 的 WeakSet _set_，执行
+
+@b5b3aa96a8ef
+将 _set_.[[WeakSetData]] 中值为 _value_ 的元素替换为值为 ~empty~ 的元素。
+
+@49ce818d249c
+与存活性的定义一起，本条款规定了实现可以对 WeakRef 应用的优化。
+
+@66faaedf4f10
+可以在不观测对象同一性的情况下访问对象。允许对未观测到同一性的非逃逸对象的属性执行死变量消除和标量替换等优化。因此，这些优化允许以可观测的方式清空指向此类对象的 WeakRef。
+
+@3d4b96de1928
+另一方面，如果一个对象的同一性是可观测的，且该对象位于某个 WeakRef 的 [[WeakRefTarget]] 内部槽中，则禁止诸如重物化（rematerialization）之类会以可观测方式清空该 WeakRef 的优化。
+
+@7809be45d39b
+由于调用 HostEnqueueFinalizationRegistryCleanupJob 是可选的，FinalizationRegistry 中已注册的对象并不一定会保持该 FinalizationRegistry 存活。实现可以出于任何原因省略 FinalizationRegistry 回调，例如 FinalizationRegistry 本身不再存活，或者应用程序正在关闭。
+
+@aae26f130d09
+实现没有义务为非存活对象或符号的极大集合清空 WeakRef。
+
+@98ab6cb010fe
+如果实现选择了一个非存活集合 _objSet_ 来清空其中的 WeakRef，本定义要求它同时清空 _objSet_ 中所有值的 WeakRef。换言之，如果实现清空了指向值 _v_ 的 WeakRef，却没有清空其他若不清空就可能导致观测到 _v_ 的值的执行发生的 WeakRef，则该实现不符合规范。
+
+@902a692d9695
+宿主挂钩
+
+@5a1b060763a8
+令 _cleanupJob_ 为一个新的无参数作业抽象闭包，它捕获 _finalizationRegistry_ 并在被调用时执行以下步骤：
+
+@32f1b576bab5
+令 _cleanupResult_ 为 Completion(CleanupFinalizationRegistry(_finalizationRegistry_))。
+
+@f2e9ac472666
+如果 _cleanupResult_ 是突然完成，执行任何宿主定义的错误报告步骤。
+
+@753c9919e70f
+HostEnqueueFinalizationRegistryCleanupJob 的实现在可能的情况下调度 _cleanupJob_ 在将来的某个时刻执行。它还必须符合 <emu-xref href="#sec-jobs"></emu-xref> 中的要求。
+
+@e1a3ac5ec2c8
+期望 ECMAScript 实现在一段同步的 ECMAScript 执行序列完成时调用 ClearKeptObjects。
+
+@62e878c27d05
+令 _agentRecord_ 为所在代理的 Agent Record。
+
+@52f4d5d347ac
+将 _agentRecord_.[[KeptAlive]] 设为新的空列表。
+
+@10abb95c06ca
+将 _value_ 追加到 _agentRecord_.[[KeptAlive]]。
+
+@69b571a139a2
+当以目标对象或符号调用抽象操作 AddToKeptObjects 时，它会将该目标添加到一个列表中，在调用 ClearKeptObjects 之前该列表会强引用该目标。
+
+@72de40ebdcaa
+断言：_finalizationRegistry_ 具有 [[Cells]] 和 [[CleanupCallback]] 内部槽。
+
+@2dd5f2ddd6fe
+令 _callback_ 为 _finalizationRegistry_.[[CleanupCallback]]。
+
+@2d03bcbbd2c5
+当 _finalizationRegistry_.[[Cells]] 包含使得 _cell_.[[WeakRefTarget]] 是 ~empty~ 的记录 _cell_ 时，实现可以执行以下步骤：
+
+@f297069dfbb4
+任意选择这样一个 _cell_。
+
+@b7a0c91417a2
+从 _finalizationRegistry_.[[Cells]] 中移除 _cell_。
+
+@9cfb5ee0afe9
+执行 ? HostCallJobCallback(_callback_, *undefined*, « _cell_.[[HeldValue]] »)。
+
+@f4fea1516e64
+当且仅当 _arg_ 适合用作弱引用时返回 *true*。只有适合用作弱引用的值才能成为 WeakMap 的键、WeakSet 的元素、WeakRef 的目标或 FinalizationRegistry 的目标之一。
+
+@89eefefe2c07
+如果 _arg_ 是 Object，返回 *true*。
+
+@4c729a3dcf49
+如果 _arg_ 是 Symbol 且 KeyForSymbol(_arg_) 是 *undefined*，返回 *true*。
+
+@c9089d97b474
+没有<emu-xref href="#sec-identity">语言同一性</emu-xref>的语言值可以在无需事先引用的情况下被具现出来，因此不适合用作弱引用。由 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 产生的 Symbol 值与其他 Symbol 值不同，它不具有语言同一性，也不适合用作弱引用。<emu-xref href="#sec-well-known-symbols">知名符号</emu-xref>很可能永远不会被回收，但由于其数量有限、可由各种实现方案管理，因此仍被视为适合用作弱引用。不过，在存活的 WeakMap 中与知名符号关联的任何值都不大可能被回收，在实现中可能会“泄漏”内存资源。
