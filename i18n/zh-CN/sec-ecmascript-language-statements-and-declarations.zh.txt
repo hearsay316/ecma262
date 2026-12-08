@@ -1,0 +1,1296 @@
+# ECMA-262 简体中文译文 – 第 14 条 ECMAScript 语言：语句与声明（sec-ecmascript-language-statements-and-declarations）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 53 个已复用单元已在第 6–13 章翻译，此处不重复。
+
+@b39a4b71fde8
+ECMAScript 语言：语句与声明
+
+@dc82a60a5098
+语句语义
+
+@364f618096a1
+返回 ? 对 |FunctionDeclaration| 的 Evaluation。
+
+@3cb3a3f7027e
+令 _newLabelSet_ 为一个新的空列表。
+
+@947d39576583
+返回 ? 带参数 _newLabelSet_ 对此 |BreakableStatement| 的 LabelledEvaluation。
+
+@82dd2cdf36f9
+块
+
+@d50a3cff3e47
+如果对 |StatementList| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）<span normative-optional>，除非宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics" title></emu-xref>，且以下两个条件均成立：</span>
+
+@3aab884df21a
+IsStrict(此产生式) 是 *false*。
+
+@08ebd203a1ce
+重复条目仅由 FunctionDeclaration 绑定。
+
+@d2fbd81d6745
+如果对 |StatementList| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |StatementList| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@95f8e6d6889a
+令 _oldEnv_ 为正在运行的执行上下文的 LexicalEnvironment。
+
+@a2d472040cce
+令 _blockEnv_ 为 NewDeclarativeEnvironment(_oldEnv_)。
+
+@2c9612ea2650
+执行 BlockDeclarationInstantiation(|StatementList|, _blockEnv_)。
+
+@62a0b5edc123
+将正在运行的执行上下文的 LexicalEnvironment 设为 _blockEnv_。
+
+@e96079531e09
+令 _blockValue_ 为 Completion(对 |StatementList| 的 Evaluation)。
+
+@10cc419f1876
+将 _blockValue_ 设为 Completion(DisposeResources(_blockEnv_.[[DisposableResourceStack]], _blockValue_))。
+
+@be6a0d2fa5c9
+将正在运行的执行上下文的 LexicalEnvironment 设为 _oldEnv_。
+
+@14f29b211b79
+返回 ? _blockValue_。
+
+@a01c160fb8b1
+无论控制权以何种方式离开 |Block|，LexicalEnvironment 始终会恢复到其先前状态。
+
+@7c4349a2f83c
+令 _sl_ 为 ? 对 |StatementList| 的 Evaluation。
+
+@13916b164db2
+令 _s_ 为 Completion(对 |StatementListItem| 的 Evaluation)。
+
+@e0a30c243f37
+返回 ? UpdateEmpty(_s_, _sl_)。
+
+@86bdab8b3147
+|StatementList| 的值是 |StatementList| 中最后一个产生值的项的值。例如，以下对 `eval` 函数的调用都返回值 1：
+
+@70a237178d76
+_code_ 是对应于块主体的解析节点。_envRecord_ 是要在其中创建绑定的环境记录。
+
+@cdf016d152b5
+当对 |Block| 或 |CaseBlock| 求值时，会创建一个新的声明式环境记录，并在该环境记录中为块内声明的每个块作用域变量、常量、函数或类实例化绑定。
+
+@8f8ac37e5827
+令 _decls_ 为对 _code_ 的 LexicallyScopedDeclarations。
+
+@fe38ca693573
+对于 _decls_ 中的每个元素 _decl_，执行
+
+@4132f17d57ff
+对于对 _decl_ 的 BoundNames 中的每个元素 _name_，执行
+
+@8cde006e1471
+如果对 _decl_ 的 IsConstantDeclaration 是 *true*，则
+
+@fc5575b4f902
+执行 ! _envRecord_.CreateImmutableBinding(_name_, *true*)。
+
+@6fd70ff62299
+如果 ! _envRecord_.HasBinding(_name_) 是 *false*，则
+
+@31e6e01709fe
+如果 _decl_ 是 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration| 或 |AsyncGeneratorDeclaration| 之一，则
+
+@1d3aec2f8cc6
+令 _funcName_ 为对 _decl_ 的 BoundNames 的唯一元素。
+
+@4a796bfb4bb4
+令 _funcObj_ 为带参数 _envRecord_ 和 _privateEnv_ 对 _decl_ 的 InstantiateFunctionDeclaration。
+
+@954fe6d045d0
+如果 _envRecord_ 中 _funcName_ 的绑定是未初始化绑定，则
+
+@19c90b24036c
+执行 ! _envRecord_.InitializeBinding(_funcName_, _funcObj_)。
+
+@58e9874194c1
+断言：_decl_ 是 |FunctionDeclaration|。
+
+@6ea3ae7c373a
+执行 ! _envRecord_.SetMutableBinding(_funcName_, _funcObj_, *false*)。
+
+@6970faf0440f
+声明与变量语句
+
+@5d00e3500050
+Let、Const、Using 与 Await Using 声明
+
+@64a3cf5a122f
+`let`、`const`、`using` 和 `await using` 声明定义作用域为正在运行的执行上下文的 LexicalEnvironment 的变量。这些变量在包含它们的环境记录实例化时创建，但在对变量的 |LexicalBinding| 求值之前不得以任何方式访问。由带有 |Initializer| 的 |LexicalBinding| 定义的变量是在对 |LexicalBinding| 求值时（而非创建变量时）被赋予其 |Initializer| 的 |AssignmentExpression| 的值。如果 `let` 声明中的 |LexicalBinding| 没有 |Initializer|，则在对 |LexicalBinding| 求值时将该变量赋值为 *undefined*。
+
+@e6b839d23f9b
+处理产生式<br> <emu-grammar>AwaitUsingDeclaration : CoverAwaitExpressionAndAwaitUsingDeclarationHead BindingList `;`</emu-grammar><br> 的实例时，使用以下文法细化对 |CoverAwaitExpressionAndAwaitUsingDeclarationHead| 的解释：
+
+@5c0e5b27f9ae
+如果对 |BindingList| 的 BoundNames 包含 *"let"*，则是语法错误（Syntax Error）。
+
+@aae04b09234c
+如果对 |BindingList| 的 BoundNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@ef40cf099181
+|CoverAwaitExpressionAndAwaitUsingDeclarationHead| 必须覆盖一个 |AwaitUsingDeclarationHead|。
+
+@8576809eca04
+如果 |Initializer| 不存在且包含此 |LexicalBinding| 的 |LexicalDeclaration| 的 IsConstantDeclaration 是 *true*，则是语法错误（Syntax Error）。
+
+@cdbe32bea5ba
+执行 ? 带参数 ~normal~ 对 |BindingList| 的 BindingEvaluation。
+
+@4facd3c3b41d
+执行 ? 带参数 ~sync-dispose~ 对 |BindingList| 的 BindingEvaluation。
+
+@0271c58ece91
+执行 ? 带参数 ~async-dispose~ 对 |BindingList| 的 BindingEvaluation。
+
+@6432c61042f2
+执行 ? 带参数 _kind_ 对派生 |BindingList| 的 BindingEvaluation。
+
+@3ac5bcbac7ca
+返回 ? 带参数 _kind_ 对 |LexicalBinding| 的 BindingEvaluation。
+
+@1afb6520da4e
+断言：_kind_ 是 ~normal~。
+
+@e4ef8eea70e6
+令 _lhs_ 为 ! ResolveBinding(对 |BindingIdentifier| 的 StringValue)。
+
+@e1275ee40038
+执行 ! InitializeReferencedBinding(_lhs_, *undefined*)。
+
+@464c7802f777
+一条静态语义规则确保这种形式的 |LexicalBinding| 绝不会出现在 `const`、`using` 或 `await using` 声明中。
+
+@5c7e31a90a26
+令 _lhs_ 为 ! ResolveBinding(_name_)。
+
+@ab0aaa049611
+令 _value_ 为 ? 带参数 _name_ 对 |Initializer| 的 NamedEvaluation。
+
+@e9235e759440
+令 _rhs_ 为 ? 对 |Initializer| 的 Evaluation。
+
+@3e8018636a5f
+如果 _kind_ 不是 ~normal~，则
+
+@1749a6b0f2da
+断言：IsUnresolvableReference(_lhs_) 是 *false*。
+
+@a100c6d64094
+令 _base_ 为 _lhs_.[[Base]]。
+
+@7b64c41de986
+断言：_base_ 是声明式环境记录。
+
+@17aac5827f32
+执行 ? AddDisposableResource(_base_.[[DisposableResourceStack]], _value_, _kind_)。
+
+@87ddd6701ec7
+执行 ? InitializeReferencedBinding(_lhs_, _value_)。
+
+@74e4d26510c6
+变量语句
+
+@1419f8e9c4bb
+`var` 语句声明作用域为正在运行的执行上下文的 VariableEnvironment 的变量。Var 变量在包含它们的环境记录实例化时创建，并在创建时初始化为 *undefined*。在任意 VariableEnvironment 的作用域内，同一个 |BindingIdentifier| 可以出现在多个 |VariableDeclaration| 中，但这些声明共同只定义一个变量。由带有 |Initializer| 的 |VariableDeclaration| 定义的变量是在执行 |VariableDeclaration| 时（而非创建变量时）被赋予其 |Initializer| 的 |AssignmentExpression| 的值。
+
+@bfe1fb0d5dfb
+执行 ? 对 |VariableDeclarationList| 的 Evaluation。
+
+@664bf4bbe131
+返回 ? 对 |VariableDeclaration| 的 Evaluation。
+
+@f64aa4c5af80
+执行 ? PutValue(_lhs_, _value_)。
+
+@47cd62d96be4
+如果 |VariableDeclaration| 嵌套在 with 语句内，且该 |VariableDeclaration| 中的 |BindingIdentifier| 与该 with 语句的对象环境记录的绑定对象上的某个属性名相同，则步骤 <emu-xref href="#step-vardecllist-evaluation-putvalue"></emu-xref> 会将 _value_ 赋给该属性，而不是赋给 |Identifier| 的 VariableEnvironment 绑定。
+
+@b157e0e782eb
+令 _rightValue_ 为 ? GetValue(_rhs_)。
+
+@a121af4605a7
+返回 ? 带参数 _rightValue_ 和 *undefined* 对 |BindingPattern| 的 BindingInitialization。
+
+@a7f3dec3fef2
+解构绑定模式
+
+@87a9cba24bc4
+收集所有已绑定属性名的列表。
+
+@f3791958e1e7
+令 _boundNames_ 为 ? 带参数 _value_ 和 _envRecord_ 对 |BindingPropertyList| 的 PropertyBindingInitialization。
+
+@714073f727c3
+令 _nextNames_ 为 ? 带参数 _value_ 和 _envRecord_ 对 |BindingProperty| 的 PropertyBindingInitialization。
+
+@02314e1c796c
+返回 _boundNames_ 与 _nextNames_ 的列表拼接。
+
+@e7fba26080bd
+令 _name_ 为对 |SingleNameBinding| 的 BoundNames 的唯一元素。
+
+@60731c5928a6
+执行 ? 带参数 _value_、_envRecord_ 和 _name_ 对 |SingleNameBinding| 的 KeyedBindingInitialization。
+
+@ece1b7ccafbb
+执行 ? 带参数 _value_、_envRecord_ 和 _propertyKey_ 对 |BindingElement| 的 KeyedBindingInitialization。
+
+@ba9302645f81
+返回 « _propertyKey_ »。
+
+@b39060af7cea
+如果 _envRecord_ 是 *undefined*，返回 ? PutValue(_lhs_, _restObj_)。
+
+@e68d51f10913
+返回 ? InitializeReferencedBinding(_lhs_, _restObj_)。
+
+@06884436b560
+空语句
+
+@d9c4f2202566
+表达式语句
+
+@3692dad6a7d9
+|ExpressionStatement| 不能以 U+007B (LEFT CURLY BRACKET) 开头，因为这可能导致与 |Block| 产生歧义。|ExpressionStatement| 不能以 `function` 或 `class` 关键字开头，因为这会导致与 |FunctionDeclaration|、|GeneratorDeclaration| 或 |ClassDeclaration| 产生歧义。|ExpressionStatement| 不能以 `async function` 开头，因为这会导致与 |AsyncFunctionDeclaration| 或 |AsyncGeneratorDeclaration| 产生歧义。|ExpressionStatement| 不能以双记号序列 `let [` 开头，因为这会导致与首个 |LexicalBinding| 为 |ArrayBindingPattern| 的 `let` |LexicalDeclaration| 产生歧义。
+
+@7a4f4f37baa8
+令 _exprRef_ 为 ? 对 |Expression| 的 Evaluation。
+
+@4baf3f4eba5b
+返回 ? GetValue(_exprRef_)。
+
+@230919f66928
+`if` 语句
+
+@58b4e7cea715
+向前看限制 [lookahead ≠ `else`] 以常规方式解决了经典的“悬空 else”问题。即当关联的 `if` 存在歧义时，`else` 与候选 `if` 中最近（最内层）的那个关联。
+
+@f9f79b9db7f2
+如果 IsLabelledFunction(第一个 |Statement|) 是 *true*，则是语法错误（Syntax Error）。
+
+@ebed39f134e2
+如果 IsLabelledFunction(第二个 |Statement|) 是 *true*，则是语法错误（Syntax Error）。
+
+@954aed009b0d
+如果 IsLabelledFunction(|Statement|) 是 *true*，则是语法错误（Syntax Error）。
+
+@cb1bbc58ec5a
+只有在实现了 <emu-xref href="#sec-labelled-function-declarations"></emu-xref> 中规定的扩展时，才需要应用此规则。
+
+@22e6bd80a85e
+令 _exprValue_ 为 ToBoolean(? GetValue(_exprRef_))。
+
+@e11db5425d79
+如果 _exprValue_ 是 *true*，则
+
+@8c47b53beb62
+令 _stmtCompletion_ 为 Completion(对第一个 |Statement| 的 Evaluation)。
+
+@c8bca316b5dc
+令 _stmtCompletion_ 为 Completion(对第二个 |Statement| 的 Evaluation)。
+
+@bfa2a7f30fa5
+返回 ? UpdateEmpty(_stmtCompletion_, *undefined*)。
+
+@8245cafd0001
+如果 _exprValue_ 是 *false*，返回 *undefined*。
+
+@b2d99055d155
+令 _stmtCompletion_ 为 Completion(对 |Statement| 的 Evaluation)。
+
+@3fc15e5448bc
+迭代语句
+
+@fe03c3515833
+语义
+
+@5f828f3e9d84
+如果 _completion_ 是正常完成，返回 *true*。
+
+@172428340aa7
+如果 _completion_ 不是 continue 完成，返回 *false*。
+
+@760e66bdffb6
+如果 _completion_.[[Target]] 是 ~empty~，返回 *true*。
+
+@e0d52eed6b0b
+如果 _labelSet_ 包含 _completion_.[[Target]]，返回 *true*。
+
+@014c4b4c0aba
+在 |IterationStatement| 的 |Statement| 部分中，可以使用 |ContinueStatement| 开始新的一次迭代。
+
+@e231a82b25f8
+返回 ? 带参数 _labelSet_ 对 |DoWhileStatement| 的 DoWhileLoopEvaluation。
+
+@71c79a36f9d0
+返回 ? 带参数 _labelSet_ 对 |WhileStatement| 的 WhileLoopEvaluation。
+
+@4168e26305f3
+返回 ? 带参数 _labelSet_ 对 |ForStatement| 的 ForLoopEvaluation。
+
+@818ce0cc4e64
+返回 ? 带参数 _labelSet_ 对 |ForInOfStatement| 的 ForInOfLoopEvaluation。
+
+@1c4a4cd21ac9
+`do`-`while` 语句
+
+@e69e0bd5e032
+令 _iterationResult_ 为 *undefined*。
+
+@7e8f5dd1992b
+令 _stmtResult_ 为 Completion(对 |Statement| 的 Evaluation)。
+
+@091aef4a8eeb
+如果 LoopContinues(_stmtResult_, _labelSet_) 是 *false*，返回 ? UpdateEmpty(_stmtResult_, _iterationResult_)。
+
+@adbff0267cc0
+如果 _stmtResult_.[[Value]] 不是 ~empty~，将 _iterationResult_ 设为 _stmtResult_.[[Value]]。
+
+@7e7528bb13c9
+令 _exprValue_ 为 ? GetValue(_exprRef_)。
+
+@b7e4767cdf1d
+如果 ToBoolean(_exprValue_) 是 *false*，返回 _iterationResult_。
+
+@8151472076ef
+`while` 语句
+
+@b79cacee3df8
+`for` 语句
+
+@c5d37e9815b6
+如果对 |LexicalDeclaration| 的 BoundNames 中的任何元素也出现在对 |Statement| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@354504d47bd5
+如果第一个 |Expression| 存在，则
+
+@ca5d7ae5f564
+令 _exprRef_ 为 ? 对第一个 |Expression| 的 Evaluation。
+
+@fd7761b77e48
+执行 ? GetValue(_exprRef_)。
+
+@827d16f77418
+如果第二个 |Expression| 存在，令 _test_ 为第二个 |Expression|；否则令 _test_ 为 ~empty~。
+
+@69d2341f0e9f
+如果第三个 |Expression| 存在，令 _increment_ 为第三个 |Expression|；否则令 _increment_ 为 ~empty~。
+
+@bca00bfaaf70
+返回 ? ForBodyEvaluation(_test_, _increment_, |Statement|, « », _labelSet_)。
+
+@73fff0a6650a
+如果第一个 |Expression| 存在，令 _test_ 为第一个 |Expression|；否则令 _test_ 为 ~empty~。
+
+@07a4f1d1673e
+如果第二个 |Expression| 存在，令 _increment_ 为第二个 |Expression|；否则令 _increment_ 为 ~empty~。
+
+@ea503123edd1
+令 _loopEnv_ 为 NewDeclarativeEnvironment(_oldEnv_)。
+
+@8500cea32ff7
+令 _isConst_ 为对 |LexicalDeclaration| 的 IsConstantDeclaration。
+
+@a55de0359ae2
+令 _boundNames_ 为对 |LexicalDeclaration| 的 BoundNames。
+
+@d715c2f6a1d4
+对于 _boundNames_ 中的每个元素 _name_，执行
+
+@73bb57e7e62b
+如果 _isConst_ 是 *true*，则
+
+@c311b86b0336
+执行 ! _loopEnv_.CreateImmutableBinding(_name_, *true*)。
+
+@10637e3b314c
+执行 ! _loopEnv_.CreateMutableBinding(_name_, *false*)。
+
+@e44c9005190c
+将正在运行的执行上下文的 LexicalEnvironment 设为 _loopEnv_。
+
+@c9eb15fde883
+令 _forDecl_ 为 Completion(对 |LexicalDeclaration| 的 Evaluation)。
+
+@3d2ecfba21e1
+如果 _forDecl_ 是突然完成，则
+
+@03022fff49fe
+将 _forDecl_ 设为 Completion(DisposeResources(_loopEnv_.[[DisposableResourceStack]], _forDecl_))。
+
+@69a11e5215f0
+断言：_forDecl_ 是突然完成。
+
+@be8da9133970
+返回 ? _forDecl_。
+
+@643487156b91
+如果 _isConst_ 是 *false*，令 _perIterationLets_ 为 _boundNames_；否则令 _perIterationLets_ 为一个新的空列表。
+
+@99b426f67fbd
+令 _bodyResult_ 为 Completion(ForBodyEvaluation(_test_, _increment_, |Statement|, _perIterationLets_, _labelSet_))。
+
+@fd4098469792
+将 _bodyResult_ 设为 Completion(DisposeResources(_loopEnv_.[[DisposableResourceStack]], _bodyResult_))。
+
+@fa52a9cd4cc4
+断言：如果 _bodyResult_ 是正常完成，则 _bodyResult_.[[Value]] 不是 ~empty~。
+
+@02856f19640f
+返回 ? _bodyResult_。
+
+@32fa9f72319d
+执行 ? CreatePerIterationEnvironment(_perIterationBindings_)。
+
+@215d4dafe710
+如果 _test_ 不是 ~empty~，则
+
+@aa1efae66c90
+令 _testRef_ 为 ? 对 _test_ 的 Evaluation。
+
+@7d0a9ae36e73
+令 _testValue_ 为 ? GetValue(_testRef_)。
+
+@12c6278e7996
+如果 ToBoolean(_testValue_) 是 *false*，返回 _iterationResult_。
+
+@2e253863fcbc
+令 _result_ 为 Completion(对 _stmt_ 的 Evaluation)。
+
+@e81a58dbf4f0
+如果 LoopContinues(_result_, _labelSet_) 是 *false*，返回 ? UpdateEmpty(_result_, _iterationResult_)。
+
+@74f661e31310
+如果 _result_.[[Value]] 不是 ~empty~，将 _iterationResult_ 设为 _result_.[[Value]]。
+
+@b4abadef707b
+如果 _increment_ 不是 ~empty~，则
+
+@f79bc7e271db
+令 _incrementRef_ 为 ? 对 _increment_ 的 Evaluation。
+
+@03993641f6c3
+执行 ? GetValue(_incrementRef_)。
+
+@85552b9ad42c
+如果 _perIterationBindings_ 有任何元素，则
+
+@38769907b237
+令 _lastIterationEnv_ 为正在运行的执行上下文的 LexicalEnvironment。
+
+@593f9d0be9da
+令 _outer_ 为 _lastIterationEnv_.[[OuterEnv]]。
+
+@2b6cbefa857a
+令 _thisIterationEnv_ 为 NewDeclarativeEnvironment(_outer_)。
+
+@41ee4841dc54
+对于 _perIterationBindings_ 中的每个元素 _name_，执行
+
+@fd3901536d18
+执行 ! _thisIterationEnv_.CreateMutableBinding(_name_, *false*)。
+
+@9b45fc55dc23
+令 _lastValue_ 为 ? _lastIterationEnv_.GetBindingValue(_name_, *true*)。
+
+@b4a5700aee20
+执行 ! _thisIterationEnv_.InitializeBinding(_name_, _lastValue_)。
+
+@ad86ace99b09
+将正在运行的执行上下文的 LexicalEnvironment 设为 _thisIterationEnv_。
+
+@c2606108b0fb
+`for`-`in`、`for`-`of` 与 `for`-`await`-`of` 语句
+
+@6933525788c4
+如果对 |ForDeclaration| 的 BoundNames 包含 *"let"*，则是语法错误（Syntax Error）。
+
+@ba401868c5b3
+如果对 |ForDeclaration| 的 BoundNames 中的任何元素也出现在对 |Statement| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@88b982a65d2c
+如果对 |ForDeclaration| 的 BoundNames 包含任何重复条目，则是语法错误（Syntax Error）。
+
+@18ae97e39f8d
+如果 |PrimaryExpression| 是 |ObjectLiteral| 或 |ArrayLiteral|，返回 *true*。
+
+@6838d0a6ab3e
+返回对 |ForBinding| 的 IsDestructuring。
+
+@795b9b6a4e19
+返回 ? 带参数 _value_ 和 _envRecord_ 对 |ForBinding| 的 BindingInitialization。
+
+@6ba885062b7d
+抛出 *SyntaxError* 异常。
+
+@14db6166be4c
+对于对 |ForBinding| 的 BoundNames 中的每个元素 _name_，执行
+
+@ee54a4191b65
+如果对 |LetOrConst| 的 IsConstantDeclaration 是 *true*，则
+
+@d9fc627f3169
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(« », |Expression|, ~enumerate~)。
+
+@7ebaaeb4005f
+返回 ? ForIn/OfBodyEvaluation(|LeftHandSideExpression|, |Statement|, _keyResult_, ~enumerate~, ~assignment~, _labelSet_)。
+
+@15b957edb5b8
+返回 ? ForIn/OfBodyEvaluation(|ForBinding|, |Statement|, _keyResult_, ~enumerate~, ~var-binding~, _labelSet_)。
+
+@4f660403c6a3
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(对 |ForDeclaration| 的 BoundNames, |Expression|, ~enumerate~)。
+
+@58115288a444
+返回 ? ForIn/OfBodyEvaluation(|ForDeclaration|, |Statement|, _keyResult_, ~enumerate~, ~lexical-binding~, _labelSet_)。
+
+@ffbca88810f0
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(« », |AssignmentExpression|, ~iterate~)。
+
+@eef0f04cc919
+返回 ? ForIn/OfBodyEvaluation(|LeftHandSideExpression|, |Statement|, _keyResult_, ~iterate~, ~assignment~, _labelSet_)。
+
+@2aef7727165b
+返回 ? ForIn/OfBodyEvaluation(|ForBinding|, |Statement|, _keyResult_, ~iterate~, ~var-binding~, _labelSet_)。
+
+@7f91aa353b50
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(对 |ForDeclaration| 的 BoundNames, |AssignmentExpression|, ~iterate~)。
+
+@336de1e93e27
+返回 ? ForIn/OfBodyEvaluation(|ForDeclaration|, |Statement|, _keyResult_, ~iterate~, ~lexical-binding~, _labelSet_)。
+
+@5b9f05c5d82b
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(« », |AssignmentExpression|, ~async-iterate~)。
+
+@7cec74220259
+返回 ? ForIn/OfBodyEvaluation(|LeftHandSideExpression|, |Statement|, _keyResult_, ~iterate~, ~assignment~, _labelSet_, ~async~)。
+
+@1ec1093e52a6
+返回 ? ForIn/OfBodyEvaluation(|ForBinding|, |Statement|, _keyResult_, ~iterate~, ~var-binding~, _labelSet_, ~async~)。
+
+@5ab9294a422d
+令 _keyResult_ 为 ? ForIn/OfHeadEvaluation(对 |ForDeclaration| 的 BoundNames, |AssignmentExpression|, ~async-iterate~)。
+
+@0efd88643be3
+返回 ? ForIn/OfBodyEvaluation(|ForDeclaration|, |Statement|, _keyResult_, ~iterate~, ~lexical-binding~, _labelSet_, ~async~)。
+
+@2a617a48f30e
+如果 _uninitializedBoundNames_ 非空，则
+
+@2ee886ba899f
+断言：_uninitializedBoundNames_ 不包含重复条目。
+
+@0e7cc5ca7a39
+令 _newEnv_ 为 NewDeclarativeEnvironment(_oldEnv_)。
+
+@16db022e54af
+对于 _uninitializedBoundNames_ 中的每个 String _name_，执行
+
+@c453831ce2c9
+执行 ! _newEnv_.CreateMutableBinding(_name_, *false*)。
+
+@2d99a15b3eaa
+将正在运行的执行上下文的 LexicalEnvironment 设为 _newEnv_。
+
+@ae07f52b9718
+令 _exprRef_ 为 Completion(对 _expr_ 的 Evaluation)。
+
+@3a79834b8975
+令 _exprValue_ 为 ? GetValue(? _exprRef_)。
+
+@f34b3fd2f582
+如果 _iterationKind_ 是 ~enumerate~，则
+
+@f1bae329087f
+如果 _exprValue_ 是 *undefined* 或 *null*，则
+
+@50374c95f3c0
+返回 Completion Record { [[Type]]: ~break~, [[Value]]: ~empty~, [[Target]]: ~empty~ }。
+
+@821fe8d7864a
+令 _obj_ 为 ! ToObject(_exprValue_)。
+
+@9e875e3bf0fc
+令 _iterator_ 为 EnumerateObjectProperties(_obj_)。
+
+@f9b4185a00bb
+令 _nextMethod_ 为 ! GetV(_iterator_, *"next"*)。
+
+@5b541415d4e2
+返回 Iterator Record { [[Iterator]]: _iterator_, [[NextMethod]]: _nextMethod_, [[Done]]: *false* }。
+
+@e53aeebffff5
+断言：_iterationKind_ 是 ~iterate~ 或 ~async-iterate~。
+
+@9fdb2bdbdce7
+如果 _iterationKind_ 是 ~async-iterate~，令 _iteratorKind_ 为 ~async~。
+
+@c86a39ade06a
+否则，令 _iteratorKind_ 为 ~sync~。
+
+@5cb2839fa68e
+返回 ? GetIterator(_exprValue_, _iteratorKind_)。
+
+@0f0d9ad0be75
+如果未传入 _iteratorKind_，将 _iteratorKind_ 设为 ~sync~。
+
+@2608bfe431d7
+如果 _lhsKind_ 是 ~lexical-binding~，则
+
+@8b0c4978f1da
+断言：_lhs_ 是 |ForDeclaration|。
+
+@967b57989eae
+如果对 _lhs_ 的 IsAwaitUsingDeclaration 是 *true*，则
+
+@9e8ada486eca
+令 _declKind_ 为 ~async-dispose~。
+
+@e075abfbeb2f
+否则，如果对 _lhs_ 的 IsUsingDeclaration 是 *true*，则
+
+@a7effd13461d
+令 _declKind_ 为 ~sync-dispose~。
+
+@639077007dba
+令 _declKind_ 为 ~normal~。
+
+@bbf427957a4e
+令 _destructuring_ 为对 _lhs_ 的 IsDestructuring。
+
+@7f1d37fe5e6c
+如果 _destructuring_ 是 *true* 且 _lhsKind_ 是 ~assignment~，则
+
+@5dc9ae8deeb0
+断言：_lhs_ 是 |LeftHandSideExpression|。
+
+@95d4f4fa1a52
+令 _assignmentPattern_ 为被 _lhs_ 覆盖的 |AssignmentPattern|。
+
+@b005681d6554
+令 _nextResult_ 为 ? Call(_iteratorRecord_.[[NextMethod]], _iteratorRecord_.[[Iterator]])。
+
+@35d55b32e950
+如果 _iteratorKind_ 是 ~async~，将 _nextResult_ 设为 ? Await(_nextResult_)。
+
+@265e1cf64022
+如果 _nextResult_ 不是 Object，抛出 *TypeError* 异常。
+
+@5a23d6213824
+令 _done_ 为 ? IteratorComplete(_nextResult_)。
+
+@8eb14c8a811a
+如果 _done_ 是 *true*，返回 _iterationResult_。
+
+@67c3dcf47a78
+令 _nextValue_ 为 ? IteratorValue(_nextResult_)。
+
+@52fb1cfeaf59
+如果 _lhsKind_ 是 ~assignment~ 或 ~var-binding~，则
+
+@6f68f376ce3b
+如果 _destructuring_ 是 *true*，则
+
+@90c40e66f3e4
+如果 _lhsKind_ 是 ~assignment~，则
+
+@56727654f880
+令 _status_ 为 Completion(带参数 _nextValue_ 对 _assignmentPattern_ 的 DestructuringAssignmentEvaluation)。
+
+@c3be8a3867ae
+断言：_lhsKind_ 是 ~var-binding~。
+
+@57c6361371f0
+断言：_lhs_ 是 |ForBinding|。
+
+@d9dba00744cd
+令 _status_ 为 Completion(带参数 _nextValue_ 和 *undefined* 对 _lhs_ 的 BindingInitialization)。
+
+@f14ddb83108f
+令 _lhsRef_ 为 Completion(对 _lhs_ 的 Evaluation)。（它可能会被重复求值。）
+
+@6544d935d2dc
+如果 _lhsKind_ 是 ~assignment~ 且对 _lhs_ 的 AssignmentTargetType 是 ~web-compat~，抛出 *ReferenceError* 异常。
+
+@69675ca76345
+如果 _lhsRef_ 是突然完成，则
+
+@f49414704db9
+令 _status_ 为 _lhsRef_。
+
+@8533ae7b81cc
+令 _status_ 为 Completion(PutValue(_lhsRef_.[[Value]], _nextValue_))。
+
+@0df97b5ee68b
+令 _iterationEnv_ 为 *undefined*。
+
+@b2c355ed85cb
+断言：_lhsKind_ 是 ~lexical-binding~。
+
+@9c074e2e001f
+令 _iterationEnv_ 为 NewDeclarativeEnvironment(_oldEnv_)。
+
+@cc9de3f524b1
+带参数 _iterationEnv_ 对 _lhs_ 执行 ForDeclarationBindingInstantiation。
+
+@77f0c43be270
+将正在运行的执行上下文的 LexicalEnvironment 设为 _iterationEnv_。
+
+@b7a23aa1ac7b
+令 _status_ 为 Completion(带参数 _nextValue_ 和 _iterationEnv_ 对 _lhs_ 的 ForDeclarationBindingInitialization)。
+
+@b5cb20292023
+断言：_lhs_ 绑定单个名称。
+
+@8187c9228681
+令 _lhsName_ 为对 _lhs_ 的 BoundNames 的唯一元素。
+
+@757d44bb2147
+令 _lhsRef_ 为 ! ResolveBinding(_lhsName_)。
+
+@f6cc7c03505e
+如果 _declKind_ 不是 ~normal~，则
+
+@16169dfa353a
+断言：IsUnresolvableReference(_lhsRef_) 是 *false*。
+
+@e53bfc385740
+令 _base_ 为 _lhsRef_.[[Base]]。
+
+@610ddaead82d
+令 _status_ 为 Completion(AddDisposableResource(_base_.[[DisposableResourceStack]], _nextValue_, _declKind_))。
+
+@45547e832769
+令 _status_ 为 NormalCompletion(~unused~)。
+
+@311ad8763956
+如果 _status_ 是正常完成，则
+
+@28e2af2adbc6
+将 _status_ 设为 Completion(InitializeReferencedBinding(_lhsRef_, _nextValue_))。
+
+@91be8c70c336
+如果 _iterationEnv_ 不是 *undefined*，则
+
+@1c25477fb24c
+将 _status_ 设为 Completion(DisposeResources(_iterationEnv_.[[DisposableResourceStack]], _status_))。
+
+@f7e24bf8c69f
+断言：_status_ 是突然完成。
+
+@c83a76a23773
+如果 _iterationKind_ 是 ~enumerate~，返回 ? _status_。
+
+@d8e917aacde7
+断言：_iterationKind_ 是 ~iterate~。
+
+@77cf6261c672
+如果 _iteratorKind_ 是 ~async~，返回 ? AsyncIteratorClose(_iteratorRecord_, _status_)。
+
+@a6c601e8c878
+返回 ? IteratorClose(_iteratorRecord_, _status_)。
+
+@bfbe6b31de6a
+将 _result_ 设为 Completion(DisposeResources(_iterationEnv_.[[DisposableResourceStack]], _result_))。
+
+@f59067de7fb4
+如果 LoopContinues(_result_, _labelSet_) 是 *false*，则
+
+@6577eb390fa5
+将 _status_ 设为 Completion(UpdateEmpty(_result_, _iterationResult_))。
+
+@5f008253041e
+返回 ? ResolveBinding(_name_)。
+
+@67163cf49370
+返回一个迭代器对象，其 `next` 方法迭代 _obj_ 的所有可枚举属性的 String 值键。该迭代器对象绝不可被 ECMAScript 代码直接访问。枚举属性的机制和顺序未作规定，但必须符合下文规定的规则。
+
+@64054fb76461
+该迭代器的 `throw` 和 `return` 方法为 *null* 且永远不会被调用。该迭代器的 `next` 方法处理对象属性以确定该属性键是否应当作为迭代器值返回。返回的属性键不包含作为 Symbol 的键。目标对象的属性可能在枚举期间被删除。在迭代器的 `next` 方法处理之前就被删除的属性会被忽略。如果在枚举期间向目标对象添加了新属性，不保证新添加的属性会在当前枚举中被处理。在任何一次枚举中，一个属性名最多只会被迭代器的 `next` 方法返回一次。
+
+@38acd438027b
+枚举目标对象的属性包括递归地枚举其原型的属性、原型的原型的属性，依此类推；但是如果原型上的属性与已被迭代器的 `next` 方法处理过的属性同名，则不处理该原型属性。在判断原型对象的属性是否已被处理过时，不考虑 [[Enumerable]] 特性的值。原型对象的可枚举属性名必须通过传入原型对象作为参数调用 EnumerateObjectProperties 来获取。EnumerateObjectProperties 必须通过调用目标对象的 [[OwnPropertyKeys]] 内部方法来获取其自有属性键。目标对象的属性特性必须通过调用其 [[GetOwnProperty]] 内部方法来获取。
+
+@c794b9b67c33
+此外，如果 _obj_ 及其原型链中的任何对象都不是 Proxy 奇异对象、TypedArray、模块命名空间奇异对象或实现提供的奇异对象，则该迭代器的行为必须与 CreateForInIterator(_obj_) 所给出的迭代器一致，直到发生以下任一情况：
+
+@a7ceaba1a971
+_obj_ 或其原型链中某个对象的 [[Prototype]] 内部槽的值发生变化，
+
+@43c6a2ad273e
+从 _obj_ 或其原型链中的某个对象移除了属性，
+
+@916892ee997d
+向 _obj_ 原型链中的某个对象添加了属性，或
+
+@c0dfa2ab9bb6
+_obj_ 或其原型链中某个对象的属性的 [[Enumerable]] 特性的值发生变化。
+
+@717db492bd7a
+不要求 ECMAScript 实现直接实现 <emu-xref href="#sec-%foriniteratorprototype%.next"></emu-xref> 中的算法。它们可以选择任何实现，只要在未违反前一段所述约束的情况下其行为不偏离该算法即可。
+
+@bbd66c25c98c
+下面是一个符合这些规则的 ECMAScript 生成器函数的资料性定义：
+
+@599834a7ccd8
+之所以选取上述不要求实现与 CreateForInIterator 匹配的奇异对象列表，是因为各实现在历史上对这些情形的行为存在分歧，而在所有其他情形下一致。
+
+@75add69b086d
+For-In 迭代器对象
+
+@a05f2e36720e
+<i>For-In 迭代器</i>（For-In Iterator）是表示对某个特定对象进行特定迭代的对象。For-In 迭代器对象绝不可被 ECMAScript 代码直接访问；它们仅用于阐明 EnumerateObjectProperties 的行为。
+
+@dd3623693020
+用于创建一个 For-In 迭代器对象，该对象按特定顺序迭代 _obj_ 的自有和继承的可枚举字符串属性。
+
+@ac588b390586
+令 _iterator_ 为 OrdinaryObjectCreate(%ForInIteratorPrototype%, « [[Object]], [[ObjectWasVisited]], [[VisitedKeys]], [[RemainingKeys]] »)。
+
+@7e42fa3e0e9c
+将 _iterator_.[[Object]] 设为 _obj_。
+
+@5db559392e1c
+将 _iterator_.[[ObjectWasVisited]] 设为 *false*。
+
+@58b4a44f9a48
+将 _iterator_.[[VisitedKeys]] 设为新的空列表。
+
+@ff01a6d5295a
+将 _iterator_.[[RemainingKeys]] 设为新的空列表。
+
+@d4893e9d293f
+返回 _iterator_。
+
+@beabef432e68
+%ForInIteratorPrototype% 对象
+
+@80c51ab5b8d2
+<i>%ForInIteratorPrototype%</i> 对象：
+
+@9737638033ea
+具有由所有 For-In 迭代器对象继承的属性。
+
+@9e9bd2a94b16
+是一个普通对象。
+
+@ce045d6086ce
+具有一个值为 %Iterator.prototype% 的 [[Prototype]] 内部槽。
+
+@b64e15505712
+绝不可被 ECMAScript 代码直接访问。
+
+@e0a9c7cf3b11
+具有以下属性：
+
+@c412a2ca7ba6
+令 _iterator_ 为 *this* 值。
+
+@5d5a67073d46
+断言：_iterator_ 是 Object。
+
+@292d6abf42e2
+断言：_iterator_ 具有 For-In 迭代器实例的所有内部槽（<emu-xref href="#sec-properties-of-for-in-iterator-instances"></emu-xref>）。
+
+@f21f01cdc272
+令 _obj_ 为 _iterator_.[[Object]]。
+
+@945f063b02ab
+如果 _iterator_.[[ObjectWasVisited]] 是 *false*，则
+
+@9649520f88fb
+令 _keys_ 为 ? <emu-meta effects="user-code">_obj_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@924797d855d5
+将 _key_ 追加到 _iterator_.[[RemainingKeys]]。
+
+@9dab82fc0e1a
+将 _iterator_.[[ObjectWasVisited]] 设为 *true*。
+
+@55e7a85954a2
+重复，当 _iterator_.[[RemainingKeys]] 非空时，
+
+@e6ccff5fa91c
+令 _key_ 为 _iterator_.[[RemainingKeys]] 的第一个元素。
+
+@82079beed422
+从 _iterator_.[[RemainingKeys]] 中移除第一个元素。
+
+@acb3e0a6b1f8
+如果 _iterator_.[[VisitedKeys]] 不包含 _key_，则
+
+@14a55a9c42df
+如果 _propertyDesc_ 不是 *undefined*，则
+
+@4937a3d7c5e5
+将 _key_ 追加到 _iterator_.[[VisitedKeys]]。
+
+@112db4756dc7
+如果 _propertyDesc_.[[Enumerable]] 是 *true*，返回 CreateIteratorResultObject(_key_, *false*)。
+
+@512017d21fe5
+将 _obj_ 设为 ? <emu-meta effects="user-code">_obj_.[[GetPrototypeOf]]()</emu-meta>。
+
+@cd0bf5f2e404
+如果 _obj_ 是 *null*，返回 CreateIteratorResultObject(*undefined*, *true*)。
+
+@1aaf8e534841
+For-In 迭代器实例的属性
+
+@fd21f256b196
+For-In 迭代器实例是从 %ForInIteratorPrototype% 内建对象继承属性的普通对象。For-In 迭代器实例在初始创建时具有 <emu-xref href="#table-for-in-iterator-instance-slots"></emu-xref> 中列出的内部槽。
+
+@13c158ab3e3c
+For-In 迭代器实例的内部槽
+
+@dad5631c4fa4
+正在迭代其属性的 Object 值。
+
+@26817ec523cb
+如果该迭代器已在 [[Object]] 上调用过 [[OwnPropertyKeys]] 则为 *true*，否则为 *false*。
+
+@608ec01fa942
+此迭代器迄今为止已产出的值。
+
+@202e6b6bbe36
+在迭代其原型（若其原型不为 *null*）的属性之前，当前对象尚待产出的值。
+
+@e08f9ee687da
+`continue` 语句
+
+@434ce3bea30b
+如果此 |ContinueStatement| 未直接或间接嵌套在（且不跨越函数或 `static` 初始化块边界）某个 |IterationStatement| 内部，则是语法错误（Syntax Error）。
+
+@b7027bf39f92
+返回 Completion Record { [[Type]]: ~continue~, [[Value]]: ~empty~, [[Target]]: ~empty~ }。
+
+@0402300ccc68
+返回 Completion Record { [[Type]]: ~continue~, [[Value]]: ~empty~, [[Target]]: _label_ }。
+
+@5ba970fa2671
+`break` 语句
+
+@61b5781bd1ef
+如果此 |BreakStatement| 未直接或间接嵌套在（且不跨越函数或 `static` 初始化块边界）某个 |IterationStatement| 或 |SwitchStatement| 内部，则是语法错误（Syntax Error）。
+
+@664b963b7ea2
+返回 Completion Record { [[Type]]: ~break~, [[Value]]: ~empty~, [[Target]]: _label_ }。
+
+@fc370a77bb1a
+`return` 语句
+
+@9a57a66250b8
+`return` 语句使函数停止执行，并在大多数情况下向调用方返回一个值。如果省略了 |Expression|，返回值为 *undefined*。否则，返回值为 |Expression| 的值。根据周围上下文，`return` 语句可能实际上不会向调用方返回值。例如，在 `try` 块中，`return` 语句的完成记录可能会在求值 `finally` 块期间被另一个完成记录替换。
+
+@480de7421e08
+返回 ReturnCompletion(*undefined*)。
+
+@45c2ccacfedb
+如果 GetGeneratorKind() 是 ~async~，将 _exprValue_ 设为 ? Await(_exprValue_)。
+
+@19ede5dd22b3
+返回 ReturnCompletion(_exprValue_)。
+
+@8d5831af4391
+`with` 语句
+
+@71a59a27e764
+不鼓励在新的 ECMAScript 代码中使用遗留的 `with` 语句。请考虑在严格模式代码和非严格代码中都允许的替代方案，例如<emu-xref href="#sec-destructuring-assignment">解构赋值</emu-xref>。
+
+@2829613e1346
+`with` 语句将某个计算所得对象的对象环境记录添加到正在运行的执行上下文的词法环境中，随后使用该增强的词法环境执行一条语句，最后恢复原有的词法环境。
+
+@2381733d7bff
+只有在实现了 <emu-xref href="#sec-labelled-function-declarations"></emu-xref> 中规定的扩展时，才需要应用第二条规则。
+
+@9e7ff290eafb
+令 _value_ 为 ? 对 |Expression| 的 Evaluation。
+
+@ae71f9534fb4
+令 _obj_ 为 ? ToObject(? GetValue(_value_))。
+
+@d56b3465335c
+令 _newEnv_ 为 NewObjectEnvironment(_obj_, *true*, _oldEnv_)。
+
+@e26dc4d230dc
+无论控制权以何种方式离开嵌入的 |Statement|（无论是正常离开，还是通过某种形式的突然完成或异常离开），LexicalEnvironment 始终会恢复到其先前状态。
+
+@87238caa6b76
+`switch` 语句
+
+@54fb519496e3
+如果对 |CaseBlock| 的 LexicallyDeclaredNames 包含任何重复条目，则是语法错误（Syntax Error）<span normative-optional>，除非宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics" title></emu-xref>，且以下两个条件均成立：</span>
+
+@ea151b9e0dfb
+如果对 |CaseBlock| 的 LexicallyDeclaredNames 中的任何元素也出现在对 |CaseBlock| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@153adc7507c6
+如果对 |StatementList| 的 ContainsUsing 是 *true*，则是语法错误（Syntax Error）。
+
+@3840d0a9a221
+令 _resultValue_ 为 *undefined*。
+
+@f26b789e9797
+令 _caseClauses_ 为 |CaseClauses| 中按源文本顺序排列的 |CaseClause| 项列表。
+
+@4f80751dbafa
+令 _found_ 为 *false*。
+
+@91af815dbb4f
+对于 _caseClauses_ 中的每个 |CaseClause| _clause_，执行
+
+@b327725790aa
+如果 _found_ 是 *false*，则
+
+@305415c48706
+将 _found_ 设为 ? CaseClauseIsSelected(_clause_, _input_)。
+
+@c4621c050566
+如果 _found_ 是 *true*，则
+
+@d8a0f35ef96c
+令 _completion_ 为 Completion(对 _clause_ 的 Evaluation)。
+
+@fa3845f03a3e
+如果 _completion_.[[Value]] 不是 ~empty~，将 _resultValue_ 设为 _completion_.[[Value]]。
+
+@07b69636c6d1
+如果 _completion_ 是突然完成，返回 ? UpdateEmpty(_completion_, _resultValue_)。
+
+@4000880d77a6
+返回 _resultValue_。
+
+@12d72d43156a
+令 _caseClauses_ 为第一个 |CaseClauses| 中按源文本顺序排列的 |CaseClause| 项列表。
+
+@4c7b156e5308
+令 _caseClauses_ 为一个新的空列表。
+
+@d34358eee769
+令 _foundInB_ 为 *false*。
+
+@49af0fdf8f5c
+如果第二个 |CaseClauses| 存在，则
+
+@651a48b38cbe
+令 _secondCaseClauses_ 为第二个 |CaseClauses| 中按源文本顺序排列的 |CaseClause| 项列表。
+
+@11093e142f22
+令 _secondCaseClauses_ 为一个新的空列表。
+
+@17a0a10ed315
+对于 _secondCaseClauses_ 中的每个 |CaseClause| _clause_，执行
+
+@be69c3ab33fd
+如果 _foundInB_ 是 *false*，则
+
+@19141eecdb13
+将 _foundInB_ 设为 ? CaseClauseIsSelected(_clause_, _input_)。
+
+@56d4d3bde39c
+如果 _foundInB_ 是 *true*，则
+
+@679d39b5fedd
+令 _completion_ 为 Completion(对 |CaseClause| _clause_ 的 Evaluation)。
+
+@4fab656753b1
+如果 _foundInB_ 是 *true*，返回 _resultValue_。
+
+@74d88bde6cf7
+令 _defaultR_ 为 Completion(对 |DefaultClause| 的 Evaluation)。
+
+@7ccf15196264
+如果 _defaultR_.[[Value]] 不是 ~empty~，将 _resultValue_ 设为 _defaultR_.[[Value]]。
+
+@f77e8e1b15a9
+如果 _defaultR_ 是突然完成，返回 ? UpdateEmpty(_defaultR_, _resultValue_)。
+
+@bfddb6a13a15
+注：下面是对第二个 |CaseClauses| 的另一次完整迭代。
+
+@8ce982301f0c
+判断 _caseClauseNode_ 是否匹配 _input_。
+
+@52080542dd6f
+断言：_caseClauseNode_ 是产生式 <emu-grammar>CaseClause : `case` Expression `:` StatementList?</emu-grammar> 的一个实例。
+
+@18afe4524f22
+令 _exprRef_ 为 ? 对 _caseClauseNode_ 的 |Expression| 的 Evaluation。
+
+@b07a533d228f
+令 _clauseSelector_ 为 ? GetValue(_exprRef_)。
+
+@b6a9509d302f
+返回 IsStrictlyEqual(_input_, _clauseSelector_)。
+
+@71af7be5323f
+此操作不执行 _caseClauseNode_ 的 |StatementList|（如有）。|CaseBlock| 算法使用其返回值来确定要从哪个 |StatementList| 开始执行。
+
+@8c8838294ecc
+令 _switchValue_ 为 ? GetValue(_exprRef_)。
+
+@4fa767b9ff7f
+执行 BlockDeclarationInstantiation(|CaseBlock|, _blockEnv_)。
+
+@a8a9c333afda
+令 _blockResult_ 为 Completion(带参数 _switchValue_ 对 |CaseBlock| 的 CaseBlockEvaluation)。
+
+@f27dcf08d02d
+断言：_blockEnv_.[[DisposableResourceStack]] 是空列表。
+
+@29da006a0bee
+返回 _blockResult_。
+
+@dc981f3fd98d
+无论控制权以何种方式离开 |SwitchStatement|，LexicalEnvironment 始终会恢复到其先前状态。
+
+@78262e38e389
+返回 ? 对 |StatementList| 的 Evaluation。
+
+@2494077c6476
+带标签语句
+
+@6307e149bcf7
+|Statement| 可以带有标签前缀。带标签语句仅与带标签的 `break` 和 `continue` 语句配合使用。ECMAScript 没有 `goto` 语句。|Statement| 可以是 |LabelledStatement| 的一部分，而后者本身又可以是另一个 |LabelledStatement| 的一部分，依此类推。在描述单个语句的语义时，以这种方式引入的标签统称为“当前标签集”。
+
+@f2795671b012
+如果任何源文本匹配此产生式，则是语法错误（Syntax Error）<span normative-optional>，除非该源文本是非严格代码且宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-labelled-function-declarations" title></emu-xref></span>。
+
+@797d9c4039bb
+如果 _stmt_ 不是 |LabelledStatement|，返回 *false*。
+
+@ca2754ba6d46
+令 _item_ 为 _stmt_ 的 |LabelledItem|。
+
+@5824667511de
+如果 _item_ 是 <emu-grammar>LabelledItem : FunctionDeclaration</emu-grammar>，返回 *true*。
+
+@57edf4114145
+令 _subStmt_ 为 _item_ 的 |Statement|。
+
+@0b2007e9b81b
+返回 IsLabelledFunction(_subStmt_)。
+
+@dc77fb4875c2
+返回 ? 带参数 « » 对此 |LabelledStatement| 的 LabelledEvaluation。
+
+@331792601919
+令 _stmtResult_ 为 Completion(带参数 _labelSet_ 对 |IterationStatement| 的 LoopEvaluation)。
+
+@b97e92339db8
+如果 _stmtResult_ 是 break 完成且 _stmtResult_.[[Target]] 是 ~empty~，则
+
+@29694b67fd73
+如果 _stmtResult_.[[Value]] 不是 ~empty~，返回 _stmtResult_.[[Value]]。
+
+@45ac8b453465
+返回 ? _stmtResult_。
+
+@73f5a34d98b6
+令 _stmtResult_ 为 Completion(对 |SwitchStatement| 的 Evaluation)。
+
+@baa0aefd622d
+|BreakableStatement| 是可以通过不带标签的 |BreakStatement| 退出的语句。
+
+@a46423b96d27
+令 _stmtResult_ 为 Completion(带参数 _newLabelSet_ 对 |LabelledItem| 的 LabelledEvaluation)。
+
+@a055c32ad04d
+如果 _stmtResult_ 是 break 完成且 _stmtResult_.[[Target]] 是 _label_，返回 _stmtResult_.[[Value]]。
+
+@1fee7f8a25d1
+返回 ? 对 |Statement| 的 Evaluation。
+
+@b20b468a8f30
+|Statement| 中仅有的两个对 LabelledEvaluation 具有特殊语义的产生式是 |BreakableStatement| 和 |LabelledStatement|。
+
+@f6ec38e100f2
+`throw` 语句
+
+@f81ca8c186ac
+抛出 _exprValue_。
+
+@de55ce58b005
+`try` 语句
+
+@c1e9e6e87e43
+`try` 语句包围一段可能发生异常情况（例如运行时错误或 `throw` 语句）的代码块。`catch` 子句提供异常处理代码。当 catch 子句捕获到异常时，其 |CatchParameter| 会绑定到该异常。
+
+@2b0755318017
+如果对 |CatchParameter| 的 BoundNames 包含任何重复元素，则是语法错误（Syntax Error）。
+
+@436cecec9d8d
+如果对 |CatchParameter| 的 BoundNames 中的任何元素也出现在对 |Block| 的 LexicallyDeclaredNames 中，则是语法错误（Syntax Error）。
+
+@d701560f2a8e
+如果对 |CatchParameter| 的 BoundNames 中的任何元素也出现在对 |Block| 的 VarDeclaredNames 中，则是语法错误（Syntax Error）<span normative-optional>，除非 |CatchParameter| 是 <emu-grammar>CatchParameter : BindingIdentifier</emu-grammar> 且宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-variablestatements-in-catch-blocks" title></emu-xref></span>。
+
+@2163a66061e1
+令 _catchEnv_ 为 NewDeclarativeEnvironment(_oldEnv_)。
+
+@1c3119bd8ba5
+对于对 |CatchParameter| 的 BoundNames 中的每个元素 _argName_，执行
+
+@c909e6a50bb0
+执行 ! _catchEnv_.CreateMutableBinding(_argName_, *false*)。
+
+@75c5fb725e22
+将正在运行的执行上下文的 LexicalEnvironment 设为 _catchEnv_。
+
+@2e61f96be3d4
+令 _status_ 为 Completion(带参数 _thrownValue_ 和 _catchEnv_ 对 |CatchParameter| 的 BindingInitialization)。
+
+@18b9f6ed9ab3
+令 _blockCompletion_ 为 Completion(对 |Block| 的 Evaluation)。
+
+@2402f0a576e1
+返回 ? _blockCompletion_。
+
+@ee9199e6557e
+返回 ? 对 |Block| 的 Evaluation。
+
+@a459fc299a47
+令 _blockResult_ 为 Completion(对 |Block| 的 Evaluation)。
+
+@3fb8539d651b
+如果 _blockResult_ 是抛出完成，令 _catchResult_ 为 Completion(带参数 _blockResult_.[[Value]] 对 |Catch| 的 CatchClauseEvaluation)。
+
+@15bf76abbb11
+否则，令 _catchResult_ 为 _blockResult_。
+
+@3254954563f4
+返回 ? UpdateEmpty(_catchResult_, *undefined*)。
+
+@6a7520d1266b
+令 _finallyResult_ 为 Completion(对 |Finally| 的 Evaluation)。
+
+@04286a056364
+如果 _finallyResult_ 是正常完成，将 _finallyResult_ 设为 _blockResult_。
+
+@6ab1e4678328
+返回 ? UpdateEmpty(_finallyResult_, *undefined*)。
+
+@e04456b01c1b
+如果 _finallyResult_ 是正常完成，将 _finallyResult_ 设为 _catchResult_。
+
+@8dfd0287d10a
+`debugger` 语句
+
+@6e7e764e44a4
+求值 |DebuggerStatement| 可以允许实现在调试器下运行时触发断点。如果调试器不存在或未激活，此语句没有可观测的效果。
+
+@45fb0721b701
+如果存在且启用了实现定义的调试设施，则
+
+@dc3058bd0359
+执行实现定义的调试动作。
+
+@f641b72332a1
+返回一个新的实现定义的完成记录。
