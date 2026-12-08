@@ -1,0 +1,44 @@
+# ECMA-262 简体中文译文 – 第 2 条 符合性（sec-conformance）
+# 格式见 sec-scope.zh.txt。
+
+@24dbea7a3dbb
+符合性
+
+@6c180c970e96
+ECMAScript 的符合规范的实现必须提供并支持本规范描述的所有类型、值、对象、属性、函数，以及程序语法和语义。
+
+@624740285827
+ECMAScript 的符合规范的实现必须按照 Unicode 标准和 ISO/IEC 10646 的最新版本解释源文本输入。
+
+@2b916a165dbd
+如果 ECMAScript 的符合规范的实现提供了应用程序编程接口（API），用于支持需要适应不同人类语言和国家所使用的语言和文化惯例的程序，则必须实现与本规范兼容的最新版 ECMA-402 所定义的接口。
+
+@2dcbcf27be0f
+ECMAScript 的符合规范的实现可以提供本规范未描述的其他类型、值、对象、属性和函数。特别是，对于本规范已描述的对象，符合规范的实现可以提供本规范未描述的属性以及这些属性的值。
+
+@4f29b410d8fd
+ECMAScript 的符合规范的实现可以支持本规范未描述的程序语法和正则表达式语法。特别是，符合规范的实现可以支持使用了本规范子条款 <emu-xref href="#sec-keywords-and-reserved-words"></emu-xref> 中注明的任何“未来保留字”（future reserved words）的程序语法。
+
+@44a59a3f664f
+ECMAScript 的符合规范的实现不得实现子条款 <emu-xref href="#sec-forbidden-extensions"></emu-xref> 中列为“禁止扩展”（Forbidden Extension）的任何扩展。
+
+@a406fad533c9
+ECMAScript 的符合规范的实现不得重新定义任何非实现定义的、非实现近似的、也非宿主定义的设施。
+
+@5fc67b74c885
+除非另有说明，ECMAScript 的符合规范的实现可以选择实现或不实现<i>规范性可选</i>（Normative Optional）子条款。Web 浏览器通常必须实现所有规范性可选子条款。（见附录 <emu-xref href="#sec-additional-ecmascript-features-for-web-browsers"></emu-xref>。）如果实现了任何规范性可选行为，则必须实现所在的规范性可选条款中的全部行为。本规范用彩色框中的“规范性可选”字样来标记规范性可选条款，如下所示。
+
+@ba350377eb53
+规范性可选条款标题示例
+
+@ed54366c71f1
+示例条款内容。
+
+@a8e27b5c03a8
+除非同时被标记为规范性可选，否则 ECMAScript 的符合规范的实现必须实现<i>遗留</i>（Legacy）子条款。遗留子条款中规定的所有语言功能和行为都具有一个或多个不良特征。然而，现有应用对它们的持续使用使得本规范无法将其移除。这些功能不被视为 ECMAScript 核心语言的一部分。程序员在编写新的 ECMAScript 代码时，不应使用这些功能和行为，也不应假定它们存在。
+
+@6442baf4f714
+遗留条款标题示例
+
+@45343405eeb5
+遗留的规范性可选条款标题示例

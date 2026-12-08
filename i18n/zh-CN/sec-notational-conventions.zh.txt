@@ -1,0 +1,640 @@
+# ECMA-262 简体中文译文 – 第 5 条 记法约定（sec-notational-conventions）
+# 格式见 sec-scope.zh.txt。
+# 本章确定了算法步骤的译法：Let→令…为…；If…, then→如果…，则；Else→否则；Return→返回；Set→将…设为…；
+# Perform→执行；Assert:→断言：；NOTE:→注：；For each→对于…中的每个…；Repeat→重复；“Op of X”→“对 X 的 Op”。
+# 文法记号（|X|、“<b>::</b>”、“<sub>opt</sub>”、“[empty]”等）保持原文。
+
+@30bc327b4a3f
+记法约定
+
+@920eb70f49e3
+语法文法和词法文法
+
+@4c2fb9611345
+上下文无关文法
+
+@e19fd6e46f37
+<em>上下文无关文法</em>（context-free grammar）由若干<em>产生式</em>（production）组成。每个产生式的<em>左部</em>（left-hand side）是一个称为<em>非终结符</em>（nonterminal）的抽象符号，其<em>右部</em>（right-hand side）是零个或多个非终结符和<em>终结符</em>（terminal）符号组成的序列。对于每个文法，终结符都取自一个指定的字母表。
+
+@886ceac4c671
+<i>链式产生式</i>（chain production）是指右部恰好有一个非终结符以及零个或多个终结符的产生式。
+
+@ac906679a423
+从由单个特殊的非终结符（称为<i>目标符</i>（goal symbol））组成的句子出发，一个给定的上下文无关文法规定了一种<em>语言</em>，即可能的终结符序列的集合（可能是无限的），这些序列可以通过反复把序列中的某个非终结符替换为以该非终结符为左部的某个产生式的右部而得到。
+
+@7294d3371016
+解析
+
+@8451d5f25d0f
+终结符的输入流可以用某个目标符进行<em>解析</em>（parse），条件是该输入流与该目标符匹配且没有剩余的终结符。解析成功时，会构造一棵<i>解析树</i>（parse tree），这是一种有根的树结构，其中每个节点都是一个<i>解析节点</i>（Parse Node）。每个解析节点是所在文法中某个符号的一个<em>实例</em>；它表示输入中可以由该符号推导出来的一段内容。解析树的根节点表示整个输入，它是该次解析的目标符的实例。当解析节点是非终结符的实例时，它也是以该非终结符为左部的某个产生式的实例。此外，它有零个或多个<em>子节点</em>，产生式右部的每个符号对应一个子节点：每个子节点都是一个解析节点，是对应符号的实例。
+
+@ad94cc27d29e
+每次解析都会实例化新的解析节点，即使输入完全相同，解析节点也不会在不同的解析之间复用。两个解析节点<i>是同一个解析节点</i>，当且仅当它们表示输入中的同一段内容、是同一文法符号的实例，并且产生于同一次解析器调用。
+
+@d714deeca845
+对同一个 String 多次解析会得到不同的解析节点。例如，考虑：
+
+@11535522c006
+每次调用 `eval` 都会把 `str` 的值转换为 ECMAScript 源文本，并执行一次独立的解析，创建它自己单独的解析节点树。即使每次解析所处理的源文本都派生自同一个 String 值，这些树仍然是不同的。
+
+@d5910830cf27
+解析节点是规范中的人为产物，并不要求实现使用类似的数据结构。
+
+@0d99dfb1954e
+词法文法和正则表达式文法
+
+@a2fa7a48ef77
+ECMAScript 的<em>词法文法</em>在条款 <emu-xref href="#sec-ecmascript-language-lexical-grammar"></emu-xref> 中给出。该文法以符合 <emu-xref href="#sec-source-text"></emu-xref> 中定义的 |SourceCharacter| 规则的 Unicode 码点作为其终结符。它定义了一组产生式，从目标符 |InputElementDiv|、|InputElementTemplateTail|、|InputElementRegExp|、|InputElementRegExpOrTemplateTail| 或 |InputElementHashbangOrRegExp| 出发，描述如何把这样的码点序列翻译为输入元素序列。
+
+@7411c2053a09
+除空白和注释之外的输入元素构成 ECMAScript 语法文法的终结符，称为 ECMAScript <em>记号</em>（token）。这些记号是 ECMAScript 语言的保留字、标识符、字面量和标点符号。此外，行终止符虽然不被视为记号，但也会成为输入元素流的一部分，并引导自动分号插入的过程（<emu-xref href="#sec-automatic-semicolon-insertion"></emu-xref>）。简单空白和单行注释会被丢弃，不会出现在语法文法的输入元素流中。|MultiLineComment|（即 `/*`…`*/` 形式的注释，无论它是否跨越多行）如果不含行终止符，也同样会被直接丢弃；但如果 |MultiLineComment| 含有一个或多个行终止符，那么它会被替换为单个行终止符，后者成为语法文法的输入元素流的一部分。
+
+@4811fc9a8d2e
+ECMAScript 的<em>正则表达式文法</em>（RegExp grammar）在 <emu-xref href="#sec-patterns"></emu-xref> 中给出。该文法同样以 |SourceCharacter| 所定义的码点作为其终结符。它定义了一组产生式，从目标符 |Pattern| 出发，描述如何把码点序列翻译为正则表达式模式。
+
+@38b99cb282d3
+词法文法和正则表达式文法的产生式的区别在于，被定义的非终结符后面有两个冒号“<b>::</b>”。词法文法和正则表达式文法共享一些产生式。
+
+@5e05837c94db
+运行时文法
+
+@37825da73c39
+专门用于运行时语义而不是用于解析源文本的文法称为<i>运行时文法</i>（runtime grammar）。除非另有规定，每个运行时文法都以 |SourceCharacter| 所定义的码点作为其终结符。运行时文法出现在 <emu-xref href="#sec-tonumber-applied-to-the-string-type"></emu-xref>（用于从目标符 |StringNumericLiteral| 或 |StrDecimalLiteral| 出发把 String 翻译为 Number）、<emu-xref href="#sec-stringintegerliteral-grammar"></emu-xref>（用于从目标符 |StringIntegerLiteral| 出发把 String 翻译为 BigInt）和 <emu-xref href="#sec-time-zone-offset-strings"></emu-xref>（用于从目标符 |UTCOffset| 出发在时间值与时区偏移之间相互映射）中。
+
+@5169cc84b1d8
+运行时文法的产生式的区别在于，被定义的非终结符后面有三个冒号“<b>:::</b>”。
+
+@7176e655c445
+语法文法
+
+@dc6274afcaa2
+ECMAScript 的<em>语法文法</em>在条款 <emu-xref href="#sec-ecmascript-language-expressions"></emu-xref> 至条款 <emu-xref href="#sec-ecmascript-language-scripts-and-modules"></emu-xref> 中给出。该文法以词法文法所定义的 ECMAScript 记号作为其终结符（<emu-xref href="#sec-lexical-and-regexp-grammars"></emu-xref>）。它定义了一组产生式，从两个可供选择的目标符 |Script| 和 |Module| 出发，描述记号序列如何构成语法上正确的、独立的 ECMAScript 程序组成部分。
+
+@d37b47b39252
+当要把一个码点流解析为 ECMAScript 的 |Script| 或 |Module| 时，首先通过反复应用词法文法把它转换为输入元素流；然后对输入元素流应用一次语法文法进行解析。如果输入元素流中的记号不能被解析为目标非终结符（|Script| 或 |Module|）的单个实例且没有剩余的记号，则该输入流存在语法错误。
+
+@f59d85bb4425
+语法文法的产生式的区别在于，被定义的非终结符后面只有一个冒号“<b>:</b>”。
+
+@d2993bf9c27a
+条款 <emu-xref href="#sec-ecmascript-language-expressions"></emu-xref> 至条款 <emu-xref href="#sec-ecmascript-language-scripts-and-modules"></emu-xref> 中给出的语法文法，并没有完整说明哪些记号序列会被当作正确的 ECMAScript |Script| 或 |Module| 而被接受。某些额外的记号序列也会被接受，即那些只要在序列的某些位置（例如行终止符字符之前）添加分号就能由该文法描述的记号序列。此外，某些由该文法描述的记号序列，如果在某些“别扭的”位置出现行终止符字符，则不被认为是可接受的。
+
+@603c20c646bc
+在某些情况下，为了避免歧义，语法文法使用了泛化的产生式，它们允许一些并不能构成有效 ECMAScript |Script| 或 |Module| 的记号序列。例如，对象字面量和对象解构模式的文法就使用了这种技术。在这种情况下，会提供一个限制更严格的<em>补充文法</em>（supplemental grammar），进一步限制可接受的记号序列。通常，随后会有早期错误规则规定，在某些上下文中，“_p_ <i>必须覆盖</i>（must cover）某个 _n_”，其中 _p_ 是一个解析节点（泛化产生式的实例），_n_ 是补充文法中的一个非终结符。这意味着：
+
+@a726b3d0bd39
+不对 _p_ 或其任何后代应用早期错误规则。
+
+@a6aef30c6e16
+把最初与 _p_ 匹配的记号序列以 _n_ 为目标符再解析一次。如果 _n_ 带有文法参数，则把这些参数设为最初解析 _p_ 时使用的相同值。
+
+@f8c893f93af4
+如果该记号序列可以被解析为 _n_ 的单个实例，且没有剩余的记号，则：
+
+@42ce395bbf3b
+我们把 _n_ 的这个实例（一个解析节点，对于给定的 _p_ 是唯一的）称为“被 _p_ <i>覆盖</i>（covered）的 _n_”。
+
+@049615cafb33
+对被 _p_ 覆盖的 _n_ 及其后代应用早期错误规则，并按后续出现的“必须覆盖”情形进行修改。
+
+@ebe4b4fe01b5
+否则（如果解析失败），这是一个早期语法错误。
+
+@18ad621e0017
+文法记号
+
+@7411e57b06db
+终结符
+
+@0c05cc2e165c
+在 ECMAScript 文法中，某些终结符以 `fixed-width` 字体显示。它们必须完全按书写的形式出现在源文本中。所有以这种方式规定的终结符码点，都应理解为来自基本拉丁文（Basic Latin）区块的相应 Unicode 码点，而不是其他 Unicode 区段中任何外观相似的码点。终结符中的码点不能用 `\\` |UnicodeEscapeSequence| 表示。
+
+@ae19c9fb6687
+在以单个 Unicode 码点作为终结符的文法中（例如词法文法、正则表达式文法和数值字符串文法），产生式中连续出现的多个等宽码点，只是同样的码点序列的一种简单简写形式，即把它们写成独立的终结符。
+
+@f455e12f5a1b
+例如，词法文法产生式：
+
+@5e794fab1729
+是下面形式的简写：
+
+@ca83abdb139f
+与此相反，在语法文法中，连续出现的等宽码点是单个终结符。
+
+@9d40bee7c744
+例如，在语法文法产生式：
+
+@4c8a9f7a3a97
+中，右部是三个终结符（`new`、`.` 和 `target`）组成的序列。由于它是应用于不含 |WhiteSpace| 的输入元素流，所以它匹配像 <code>new .target</code> 这样的输入源文本，但不匹配 <code>new .tar get</code>（因为 `tar` 和 `get` 是从该源文本得到的流中两个独立的记号）。
+
+@34fdc5af2b72
+终结符还有另外两种形式：
+
+@e8445bc911bd
+在以单个 Unicode 码点作为终结符的文法中，那些没有惯常的印刷形式的终结符，改为以“&lt;ABBREV>”的形式显示，其中“ABBREV”是该码点或码点集合的助记符。这些形式在 <emu-xref href="#sec-unicode-format-control-characters" title></emu-xref>、<emu-xref href="#sec-white-space" title></emu-xref> 和 <emu-xref href="#sec-line-terminators" title></emu-xref> 中定义。
+
+@962b77b61b92
+在语法文法中，某些终结符（例如 |IdentifierName| 和 |RegularExpressionLiteral|）以斜体显示，因为它们指向词法文法中同名的非终结符。
+
+@d755cc073c10
+非终结符与产生式
+
+@a316ade5efdf
+非终结符以<i>斜体</i>显示。非终结符的定义（也称为“产生式”）以被定义的非终结符的名称开头，后面跟一个或多个冒号。（冒号的个数表示该产生式属于哪个文法。）随后在后续各行中给出该非终结符的一个或多个备选右部。例如，语法定义：
+
+@34da5905d5ba
+表明非终结符 |WhileStatement| 表示记号 `while`，后跟左圆括号记号，再后跟一个 |Expression|，再后跟右圆括号记号，最后跟一个 |Statement|。其中出现的 |Expression| 和 |Statement| 本身是非终结符。再举一例，语法定义：
+
+@32b286c4f848
+表明 |ArgumentList| 可以表示单个 |AssignmentExpression|，或者一个 |ArgumentList| 后跟一个逗号再后跟一个 |AssignmentExpression|。|ArgumentList| 的这个定义是递归的，也就是说，它是用其自身来定义的。其结果是，|ArgumentList| 可以包含任意正数个参数，参数之间用逗号分隔，其中每个参数表达式都是一个 |AssignmentExpression|。非终结符的这种递归定义很常见。
+
+@cf090946d7a6
+可选符号
+
+@6ca435f38510
+可以出现在终结符或非终结符之后的带下标的后缀“<sub>opt</sub>”表示可选符号。包含该可选符号的备选项实际上规定了两个右部，一个省略可选元素，一个包含可选元素。这意味着：
+
+@dbad086de635
+是下面形式的便捷简写：
+
+@46fd59de2909
+并且：
+
+@c50c5947347f
+而它又是下面形式的简写：
+
+@82ffb448e7e4
+因此，在这个例子中，非终结符 |ForStatement| 实际上有四个备选右部。
+
+@8af299c7edeb
+文法参数
+
+@01e340f82459
+产生式可以用形如“<sub>[parameters]</sub>”的带下标的标注进行参数化，该标注可以作为该产生式所定义的非终结符的后缀出现。“<sub>parameters</sub>”可以是单个名称，也可以是用逗号分隔的名称列表。带参数的产生式是一组产生式的简写，这组产生式定义了各参数名称的所有组合，每个组合以前面加下划线的形式追加到带参数的非终结符之后。这意味着：
+
+@4e72da252105
+是下面形式的简写：
+
+@f9ae30800e1f
+多个参数会产生组合数量的产生式，其中并非所有产生式都必然会在完整文法中被引用。
+
+@70fde65db8bf
+对产生式右部非终结符的引用也可以带参数。例如：
+
+@169fdba9118b
+等价于说：
+
+@a5230bf3ac1f
+以及：
+
+@18ab6ac7001b
+等价于：
+
+@dcbf1781198d
+非终结符引用可以同时带有参数列表和“<sub>opt</sub>”后缀。例如：
+
+@a61452686bae
+在右部的非终结符引用中，在参数名称前加上“<sub>?</sub>”前缀，会使该参数的值取决于对当前产生式左部符号的引用中是否出现了该参数名称。例如：
+
+@c5de4ab998d2
+如果右部的某个备选项带有前缀“[+parameter]”，则只有当所命名的参数在引用该产生式的非终结符时被使用，该备选项才可用。如果右部的某个备选项带有前缀“[\~parameter]”，则只有当所命名的参数在引用该产生式的非终结符时<em>没有</em>被使用，该备选项才可用。这意味着：
+
+@59de5a5bf683
+one of（其中之一）
+
+@3aaee895a641
+当“<b>one of</b>”这几个词出现在文法定义中的冒号之后时，它们表示下一行或下几行中的每个终结符都是一个备选定义。例如，ECMAScript 的词法文法包含产生式：
+
+@73ad8da0eeec
+它只不过是下面形式的便捷简写：
+
+@37b9c04c7041
+[empty]（空）
+
+@bbcb4b90b76f
+如果短语“[empty]”作为产生式的右部出现，它表示该产生式的右部不含任何终结符或非终结符。
+
+@077cfe878a86
+向前看限制
+
+@cc5b6bb0a1e3
+如果短语“[lookahead = _seq_]”出现在产生式的右部，它表示只有当记号序列 _seq_ 是紧随其后的输入记号序列的前缀时，才可以使用该产生式。类似地，“[lookahead ∈ _set_]”（其中 _set_ 是记号序列的一个有限非空集合）表示只有当 _set_ 的某个元素是紧随其后的记号序列的前缀时，才可以使用该产生式。为方便起见，该集合也可以写成一个非终结符，此时它表示该非终结符能够展开成的所有记号序列的集合。如果该非终结符能够展开成无穷多个不同的记号序列，则视为编辑错误。
+
+@c9345a1882fa
+这些条件可以取反。“[lookahead ≠ _seq_]”表示只有当 _seq_ <em>不是</em>紧随其后的输入记号序列的前缀时，才可以使用所在的产生式；“[lookahead ∉ _set_]”表示只有当 _set_ 的<em>没有</em>任何元素是紧随其后的记号序列的前缀时，才可以使用该产生式。
+
+@2615814307c9
+作为例子，给定定义：
+
+@47891d695dcb
+则定义：
+
+@0beb3abdf4c3
+或者匹配字母 `n` 后跟一个或多个十进制数字且其中第一个数字为偶数，或者匹配一个后面不紧跟另一个十进制数字的十进制数字。
+
+@956a6a1bcbee
+注意，当这些短语用于语法文法中时，可能无法无歧义地确定紧随其后的记号序列，因为确定后面的记号需要知道在后面的位置上要使用哪个词法目标符。因此，当这些短语用于语法文法中时，如果词法目标符的不同选择可能会改变 _seq_ 是否为所得记号序列的前缀，那么让某个记号序列 _seq_ 出现在向前看限制中（包括作为某个序列集合的一部分出现），就视为编辑错误。
+
+@72a285b9cc90
+[no |LineTerminator| here]（此处不能有行终止符）
+
+@5f158b4f45c0
+如果短语“[no |LineTerminator| here]”出现在语法文法某个产生式的右部，它表示该产生式是<em>受限产生式</em>：如果在输入流中的指定位置出现了 |LineTerminator|，则不可以使用该产生式。例如，产生式：
+
+@0731c194e5d1
+表明如果在脚本中的 `throw` 记号与 |Expression| 之间出现了 |LineTerminator|，则不可以使用该产生式。
+
+@ec3fd52b356f
+除非受限产生式禁止出现 |LineTerminator|，否则在输入元素流中的任意两个相邻记号之间可以出现任意多个 |LineTerminator|，而不会影响脚本在语法上的可接受性。
+
+@9d7f5ee2a897
+but not（但不包括）
+
+@57c86e4241cb
+产生式的右部可以通过使用短语“<b>but not</b>”并随后指明要排除的展开式，来规定某些展开式是不允许的。例如，产生式：
+
+@1f55ca0f5637
+意味着非终结符 |Identifier| 可以被任何能够替换 |IdentifierName| 的码点序列替换，前提是同一码点序列不能替换 |ReservedWord|。
+
+@844f0246207b
+描述性短语
+
+@e0136d872aa2
+最后，在不宜列出所有备选项的情况下，少数非终结符用无衬线字体的描述性短语来描述：
+
+@5a70498aee85
+算法约定
+
+@a21f7ebeb416
+本规范经常使用编号列表来规定算法中的步骤。这些算法用来精确规定 ECMAScript 语言结构所要求的语义。这些算法并不意在暗示使用任何特定的实现技术。在实践中，可能有更高效的算法可以用来实现某项功能。
+
+@950e8edc53e8
+算法可以用一个有序的、用逗号分隔的别名序列进行显式参数化，这些别名可以在算法步骤中用来引用对应位置上传入的参数。可选参数用方括号括起来表示（[ , _name_ ]），在算法步骤中与必选参数没有什么不同。剩余参数可以出现在参数列表的末尾，用前导省略号表示（, ..._name_）。剩余参数把必选参数和可选参数之后提供的所有参数捕获到一个列表中。如果没有这样的额外参数，则该列表为空。
+
+@f6eff94c4f3d
+算法步骤可以细分为顺序的子步骤。子步骤有缩进，并且自身还可以进一步划分为有缩进的子步骤。采用大纲式编号惯例来标识子步骤：第一层子步骤用小写字母标记，第二层子步骤用小写罗马数字标记。如果需要多于三层，则从第四层起使用数字标记并重复这些规则。例如：
+
+@7de365da2fc7
+顶层步骤
+
+@61d8304cf443
+子步骤。
+
+@8bae94d8d963
+子子步骤。
+
+@91abb55a0230
+子子子步骤
+
+@4580f9fd9201
+子子子子步骤
+
+@39df046ef433
+子子子子子步骤
+
+@b6f594b3aff7
+步骤或子步骤可以写成对其子步骤进行约束的“if”（如果）条件。在这种情况下，只有当该条件为真时才应用这些子步骤。如果步骤或子步骤以“else”（否则）一词开头，则它是同一层上前一个“if”条件步骤的否定条件。
+
+@0b5c2d55872b
+步骤可以以“For each”（对于每个）或“Repeat”（重复）开头，以规定其子步骤的迭代应用。
+
+@f4fdfc14bdc0
+以“<i>Assert</i>（断言）：”开头的步骤断言其算法的某个不变条件。这类断言用来把原本隐含的算法不变式显式地写出来。类似地，以“<i>NOTE</i>（注）：”开头的步骤为附近的步骤提供相关的上下文。断言步骤和注步骤严格来说是资料性的；它们不增加任何额外的语义要求，因此实现不必对其进行检查。
+
+@bfbf6b0bd3f4
+算法步骤可以使用“Let _x_ be _someValue_”的形式为任何值声明具名别名。这些别名具有类似引用的性质：_x_ 和 _someValue_ 指的是同一份底层数据，对二者中任何一个的修改对二者都可见。希望避免这种类似引用的行为的算法步骤，应当显式地创建右部的一份副本：“Let _x_ be a copy of _someValue_”会创建 _someValue_ 的一份浅拷贝。
+
+@7861a2e82064
+别名一经声明，就可以在任何后续步骤中被引用，并且不得在该别名声明之前的步骤中被引用。别名可以用“Set _x_ to _someOtherValue_”的形式进行修改。
+
+@ab6f7d38b8be
+求值顺序
+
+@fd1012e437b5
+当算法步骤中出现复杂的表达式时，应理解为按照从左到右、由内到外的顺序求值。例如，步骤
+
+@cb6de83f0ab3
+返回 A(B(), C.[[D]]) + E(F())。
+
+@1ec285792f84
+等价于
+
+@a3150719cf29
+令 _tmp1_ 为 B()。
+
+@f6cf8e8a84a3
+令 _tmp2_ 为 C.[[D]]。
+
+@0d75c0fa841a
+令 _tmp3_ 为 A(_tmp1_, _tmp2_)。
+
+@374a660fd236
+令 _tmp4_ 为 F()。
+
+@de9246cfd505
+令 _tmp5_ 为 E(_tmp4_)。
+
+@7177e062feca
+令 _tmp6_ 为 _tmp3_ + _tmp5_。
+
+@6819ab05593c
+返回 _tmp6_。
+
+@8dc82906d0de
+其中各个 _tmpN_ 别名都是临时的，只在这些步骤中可见。
+
+@897b25de9d66
+抽象操作
+
+@e56c30cb1b7b
+为了便于在本规范的多个部分中使用，某些被称为<i>抽象操作</i>的算法被命名，并写成带参数的函数形式，以便可以在其他算法中通过名称来引用。抽象操作通常使用函数应用风格来引用，例如 OperationName(_arg1_, _arg2_)。某些抽象操作被当作类式规范抽象的多态分发方法来处理。这类方法式的抽象操作通常使用方法应用风格来引用，例如 _someValue_.OperationName(_arg1_, _arg2_)。
+
+@e7ee01eceb2a
+语法导向操作
+
+@c92d607cfa66
+<i>语法导向操作</i>（syntax-directed operation）是一种有名称的操作，其定义由若干算法组成，每个算法都关联到某个 ECMAScript 文法中的一个或多个产生式。具有多个备选定义的产生式，通常每个备选项都有各自不同的算法。当算法与某个文法产生式相关联时，它可以引用该产生式备选项中的终结符和非终结符，就像它们是算法的参数一样。以这种方式使用时，非终结符指的是解析源文本时所匹配到的实际的备选定义。文法产生式或由它派生的解析节点<i>所匹配的源文本</i>（source text matched by），是指源文本中从参与匹配的第一个终结符的开头开始、到参与匹配的最后一个终结符的结尾结束的那一部分。
+
+@a6b2df23a265
+当算法与某个产生式备选项相关联时，通常在展示该备选项时不带任何“[ ]”文法标注。这类标注只应影响该备选项的语法识别，对该备选项相关联的语义没有影响。
+
+@2b96878ffeba
+语法导向操作在调用时带一个解析节点，并可选地带其他参数，所用的约定见下面算法中的步骤 <emu-xref href="#step-sdo-invocation-example-1"></emu-xref>、<emu-xref href="#step-sdo-invocation-example-2"></emu-xref> 和 <emu-xref href="#step-sdo-invocation-example-3"></emu-xref>：
+
+@1dc06f1fb3c5
+令 _status_ 为对 |SomeNonTerminal| 的 SyntaxDirectedOperation。
+
+@5cfa856942b5
+令 _someParseNode_ 为对某段源文本的解析。
+
+@8b74a60ed3c9
+对 _someParseNode_ 执行 SyntaxDirectedOperation。
+
+@652a007b32b1
+带参数 *"value"* 对 _someParseNode_ 执行 SyntaxDirectedOperation。
+
+@d9331343ba55
+除非另有明确规定，对于可能应用于某个链式产生式左部非终结符的每个操作，所有链式产生式都有一个隐式定义。该隐式定义只是把同一操作带上相同的参数（如果有的话）重新应用于该链式产生式唯一的右部非终结符，然后返回结果。例如，假设某个算法有一个形如“返回对 |Block| 的 Evaluation”的步骤，并且存在产生式：
+
+@9c1b0febbb4f
+但 Evaluation 操作没有把任何算法与该产生式相关联。在这种情况下，Evaluation 操作隐含地包含一个如下形式的关联：
+
+@8de4291c9f4b
+<b>Runtime Semantics: Evaluation</b>（运行时语义：求值）
+
+@c4b09cd61bd3
+返回对 |StatementList| 的 Evaluation。
+
+@53b93e78d2ae
+运行时语义
+
+@1e68114e34c1
+规定必须在运行时被调用的语义的算法称为<i>运行时语义</i>（runtime semantics）。运行时语义由抽象操作或语法导向操作来定义。
+
+@86b458838c90
+它用来强调正在返回的是一个完成记录。
+
+@b4f55d875c3a
+断言：_completionRecord_ 是一个完成记录。
+
+@12c6f558bf6d
+返回 _completionRecord_。
+
+@5319f3b89676
+抛出
+
+@29cbd8358f7a
+在算法步骤中，“throw”（抛出）一词是返回调用 ThrowCompletion 的结果的简写。例如，
+
+@5da496cc4933
+如果 _result_.[[Error]] 不是 ~none~，抛出 _result_.[[Error]]。
+
+@414be5ccadc3
+如果 _result_.[[Error]] 不是 ~none~，返回 ThrowCompletion(_result_.[[Error]])。
+
+@cdbf381893ef
+说明要抛出某种特定类型的异常的算法步骤，会构造一个该类型的异常并将其抛出。例如，
+
+@4906bfd69192
+抛出 *TypeError* 异常。
+
+@8d825eb28a4f
+返回 ThrowCompletion(一个新创建的 *TypeError* 对象)。
+
+@27cbf227f958
+解包完成记录的简写
+
+@ffa375bf07ee
+前缀“?”和“!”用作解包完成记录的简写。“?”用于把突然完成传播给调用者，或者在否则的情况下解包正常完成。“!”用于断言某个完成记录是正常完成并将其解包。形式上，步骤
+
+@186f8d46d115
+令 _result_ 为 ? _record_。
+
+@ca6e57bb1d7d
+断言：_record_ 是一个完成记录。
+
+@6232450e7d25
+如果 _record_ 是突然完成，返回 _record_。
+
+@56568a456e43
+令 _result_ 为 _record_.[[Value]]。
+
+@658b781cb50d
+同样，步骤
+
+@bc83eb6bd4e8
+令 _result_ 为 ! _record_。
+
+@6d8f42f14c42
+断言：_record_ 是正常完成。
+
+@eebe035d89ba
+当“?”或“!”用于任何其他上下文时，先应用 <emu-xref href="#sec-evaluation-order" title></emu-xref> 中给出的改写，直到可以应用本规则，然后再应用本规则。例如，步骤
+
+@ef69df817eed
+执行 AO(? Other())。
+
+@81dafdd76078
+可以改写为
+
+@3dd6f32ea22a
+令 _tmp1_ 为 Other()。
+
+@9144833fec92
+令 _tmp2_ 为 ? _tmp1_。
+
+@70793458f883
+执行 AO(_tmp2_)。
+
+@ad97281170f3
+而它又展开为
+
+@ab97ed2a7265
+断言：_tmp1_ 是一个完成记录。
+
+@4a8e812a180f
+如果 _tmp1_ 是突然完成，返回 _tmp1_。
+
+@42e5de3e6159
+令 _tmp2_ 为 _tmp1_.[[Value]]。
+
+@9d7676b6ff08
+隐式正常完成
+
+@e61fb4f527c9
+在被声明为返回完成记录的抽象操作内的算法中，以及在所有内置函数中，返回的值会先传给 NormalCompletion，并使用其结果来代替。本规则不适用于 Completion 算法内部，也不适用于所返回的值在该步骤中被清楚地标记为完成记录的情况；这些情况是：
+
+@fde75a7ba420
+直接返回应用 Completion、NormalCompletion、ThrowCompletion 或 ReturnCompletion 的结果时
+
+@a2439a9ce24f
+直接返回构造的完成记录时
+
+@33a17b7c4c8f
+如果通过任何其他方式从这类抽象操作中返回完成记录，则视为编辑错误。例如，在这些抽象操作中，
+
+@1d0a8bb4f386
+返回 *true*。
+
+@d8f1acff6760
+与下列任一形式含义相同
+
+@71a00578027c
+返回 NormalCompletion(*true*)。
+
+@1758356db217
+或
+
+@3dcca074b27a
+令 _completion_ 为 NormalCompletion(*true*)。
+
+@0911cbf73209
+返回 Completion(_completion_)。
+
+@9666286ce6b9
+返回 Completion Record { [[Type]]: ~normal~, [[Value]]: *true*, [[Target]]: ~empty~ }。
+
+@f1c195654830
+注意，通过<emu-xref href="#sec-shorthands-for-unwrapping-completion-records">“?”简写的展开</emu-xref>，下面的例子是允许的，因为在展开后的步骤中，在突然的情况下直接返回应用 Completion 的结果，而隐式的 NormalCompletion 应用在正常情况下发生在解包之后。
+
+@96813973f609
+返回 ? _completion_。
+
+@9e5dbc016695
+下面的例子将是编辑错误，因为返回了一个完成记录，而在该步骤中没有被标注。
+
+@209cc5d37ddd
+返回 _completion_。
+
+@70d44330ee3b
+静态语义
+
+@f9cbaecb9129
+上下文无关文法不够强大，无法表达用来判定一个输入元素流是否构成可求值的有效 ECMAScript |Script| 或 |Module| 的所有规则。在某些情况下，需要一些额外的规则，这些规则可以用 ECMAScript 算法约定或文字叙述性的要求来表达。这类规则总是与文法的某个产生式相关联，称为该产生式的<i>静态语义</i>（static semantics）。
+
+@82896ad00a0a
+静态语义规则有名称，通常用算法定义。有名称的静态语义规则与文法产生式相关联，具有多个备选定义的产生式通常每个备选项都为每个适用的有名称静态语义规则提供一个不同的算法。
+
+@792555d30f4e
+静态语义规则中有一种特殊的规则，称为<i>早期错误规则</i>（Early Error Rule）。早期错误规则定义了与特定文法产生式相关联的早期错误条件（见条款 <emu-xref href="#sec-error-handling-and-language-extensions"></emu-xref>）。本规范的算法大多不会显式地调用对早期错误规则的求值。符合规范的实现必须在对 |Script| 或 |Module| 进行第一次求值之前，验证用于解析该 |Script| 或 |Module| 的各产生式的所有早期错误规则。如果违反了任何早期错误规则，则该 |Script| 或 |Module| 无效，不能被求值。
+
+@e6cac8aac40a
+数学运算
+
+@aad07b2719b4
+本规范引用下列几类数值：
+
+@6275977e3e2f
+<i>数学值</i>（Mathematical values）：任意的实数，用作默认的数值类型。
+
+@cce7580e6804
+<i>扩展数学值</i>（Extended mathematical values）：数学值加上 +∞ 和 -∞。
+
+@af8c7aff4c1a
+<em>Number</em>：IEEE 754-2019 binary64（双精度浮点）值。
+
+@f8e1151724b0
+<em>BigInt</em>：以一一对应关系表示任意整数的 ECMAScript 语言值。
+
+@41d2d9cf669d
+在本规范的语言中，数值用下标后缀来区分不同的数值种类。下标 <sub>𝔽</sub> 指 Number，下标 <sub>ℤ</sub> 指 BigInt。不带下标后缀的数值指数学值。本规范中的大多数数值用 10 进制表示；它也使用 0x 后接数字 0-9 或 A-F 的数值形式来表示 16 进制的值。
+
+@c7236ba72214
+一般来说，当本规范提到某个数值时，例如在“_y_ 的长度”或“由四个十六进制数字 … 表示的整数”这样的短语中，如果没有显式指明数值种类，则该短语指的是数学值。指 Number 值或 BigInt 值的短语会显式地加以标注，例如“… 中码点数量的 Number 值”或“… 的 BigInt 值”。
+
+@6a21e639b1ca
+当本规范使用<i>整数</i>（integer）一词时，它指的是属于整数集合的数学值，除非另有说明。当本规范使用<i>整数值的 Number</i>（integral Number）一词时，它指的是数学值属于整数集合的有限 Number 值。
+
+@7882e356a3b1
++、×、= 和 ≥ 等数值运算符指的是由操作数的类型所确定的相应运算。当应用于数学值时，这些运算符指的是通常的数学运算。当应用于扩展数学值时，这些运算符指的是扩展实数上的通常数学运算；不定式没有定义，在本规范中使用不定式应视为编辑错误。当应用于 Number 时，这些运算符指的是 IEEE 754-2019 中的相关运算。当应用于 BigInt 时，这些运算符指的是应用于该 BigInt 的数学值的通常数学运算。应用于混合类型操作数（例如一个 Number 和一个数学值）的数值运算符没有定义，在本规范中应视为编辑错误。
+
+@848923c74241
+在本文档中，数学值与 Number 或 BigInt 之间的转换总是显式的。从数学值或扩展数学值 _x_ 到 Number 的转换记作“_x_ 的 Number 值”或 <emu-eqn>𝔽(_x_)</emu-eqn>，定义见 <emu-xref href="#sec-ecmascript-language-types-number-type"></emu-xref>。从整数 _x_ 到 BigInt 的转换记作“_x_ 的 <i>BigInt 值</i>（BigInt value for）”或 <emu-eqn>ℤ(_x_)</emu-eqn>。从 Number 或 BigInt _x_ 到数学值的转换记作“_x_ 的<i>数学值</i>（mathematical value of）”或 <emu-eqn>ℝ(_x_)</emu-eqn>。*+0*<sub>𝔽</sub> 和 *-0*<sub>𝔽</sub> 的数学值都是数学值 0。非有限值的数学值没有定义。对于有限值，_x_ 的<i>扩展数学值</i>（extended mathematical value of）就是 _x_ 的数学值；对于 *+∞*<sub>𝔽</sub> 和 *-∞*<sub>𝔽</sub> 分别是 +∞ 和 -∞；对于 *NaN* 没有定义。
+
+@d42c4e35c19c
+数学函数 <emu-eqn>abs(_x_)</emu-eqn> 产生 _x_ 的绝对值：如果 _x_ &lt; 0，则为 <emu-eqn>-_x_</emu-eqn>，否则为 _x_ 本身。
+
+@83bf65139b9d
+数学函数 <emu-eqn>ln(_x_)</emu-eqn> 产生 _x_ 的自然对数。数学函数 <emu-eqn>log10(_x_)</emu-eqn> 产生 _x_ 以 10 为底的对数。数学函数 <emu-eqn>log2(_x_)</emu-eqn> 产生 _x_ 以 2 为底的对数。
+
+@1a0867b67c86
+数学函数 <emu-eqn>min(_x1_, _x2_, … , _xN_)</emu-eqn> 产生 <emu-eqn>_x1_</emu-eqn> 至 <emu-eqn>_xN_</emu-eqn> 中数学上最小的值。数学函数 <emu-eqn>max(_x1_, _x2_, ..., _xN_)</emu-eqn> 产生 <emu-eqn>_x1_</emu-eqn> 至 <emu-eqn>_xN_</emu-eqn> 中数学上最大的值。这些数学函数的定义域和值域都是扩展数学值。
+
+@7be48ae8a221
+记号“<emu-eqn>_x_ modulo _y_</emu-eqn>”（_y_ 必须有限且非零）计算一个与 _y_ 同号（或为零）的值 _k_，使得对某个整数 _q_ 满足 <emu-eqn>abs(_k_) &lt; abs(_y_) and _x_ - _k_ = _q_ × _y_</emu-eqn>。
+
+@e423bafb266e
+短语“把 _x_ <i>钳制</i>（clamping）在 _lower_ 和 _upper_ 之间”（其中 _x_ 是扩展数学值，_lower_ 和 _upper_ 是满足 _lower_ ≤ _upper_ 的数学值）在 _x_ &lt; _lower_ 时产生 _lower_，在 _x_ > _upper_ 时产生 _upper_，否则产生 _x_。
+
+@e87c21baf1fc
+数学函数 <emu-eqn>floor(_x_)</emu-eqn> 产生不大于 _x_ 的最大整数（最接近 +∞）。
+
+@628ae1cc1d05 keep
+
+@e2fc42ba018a
+数学函数 <emu-eqn>truncate(_x_)</emu-eqn> 通过向零舍入去掉 _x_ 的小数部分：如果 _x_ &lt; 0，产生 <emu-eqn>-floor(-_x_)</emu-eqn>，否则产生 <emu-eqn>floor(_x_)</emu-eqn>。
+
+@8d483eafcaf4
+数学函数 min、max、abs、floor 和 truncate 没有为 Number 和 BigInt 定义，在本规范中，任何把这些方法用于非数学值参数的用法都应视为编辑错误。
+
+@c6b671c64bff
+从下界 _a_ 到上界 _b_ 的<i>区间</i>（interval）是一个可能无限、可能为空的、由同一数值类型的数值组成的集合。每个界都被描述为包含的或不包含的，但不会二者皆是。区间有以下四种：
+
+@6ae171e1a7a6
+从 _a_（包含）到 _b_（包含）的区间，也称为从 _a_ 到 _b_ 的<i>闭区间</i>（inclusive interval），包括满足 _a_ ≤ _x_ ≤ _b_ 的同一数值类型的所有值 _x_，不包括其他值。
+
+@d877594c8712
+从 _a_（包含）到 _b_（不包含）的区间包括满足 _a_ ≤ _x_ &lt; _b_ 的同一数值类型的所有值 _x_，不包括其他值。
+
+@3a38d85a6d8b
+从 _a_（不包含）到 _b_（包含）的区间包括满足 _a_ &lt; _x_ ≤ _b_ 的同一数值类型的所有值 _x_，不包括其他值。
+
+@f8e5d821e921
+从 _a_（不包含）到 _b_（不包含）的区间包括满足 _a_ &lt; _x_ &lt; _b_ 的同一数值类型的所有值 _x_，不包括其他值。
+
+@3f5e8c065f89
+例如，从 1（包含）到 2（不包含）的区间由 1 和 2 之间的所有数学值组成，包括 1 但不包括 2。为了定义区间，规定 *-0*<sub>𝔽</sub> &lt; *+0*<sub>𝔽</sub>，因此，例如下界为 *+0*<sub>𝔽</sub> 的闭区间包括 *+0*<sub>𝔽</sub> 但不包括 *-0*<sub>𝔽</sub>。*NaN* 永远不包含在区间内。
+
+@231af27df181
+值的记法
+
+@2c003d329368
+本规范中，ECMAScript 语言值以粗体显示（*bold*）。示例包括 *null*、*true* 或 *"hello"*。它们与 ECMAScript 源文本（例如 `Function.prototype.apply` 或 `let n = 42;`）相区别。
+
+@7e5a975b6add
+同一性
+
+@267b28958ae1
+在本规范中，规范值和 ECMAScript 语言值都会进行比较以判断是否相等。在进行相等比较时，值分为两类。<i>没有同一性的值</i>（values without identity）与其他没有同一性的值相等，当且仅当它们的全部固有特征都相同——例如整数的大小或序列的长度这样的特征。没有同一性的值无需先前的引用，只需完整描述其特征就可以出现。与此相反，每个<i>有同一性的值</i>（value with identity）都是唯一的，因此只与它自身相等。有同一性的值类似于没有同一性的值，但多了一个额外的、不可猜测、不可改变、全局唯一的特征，称为<em>同一性</em>（identity）。对已有的有同一性的值的引用不能仅仅通过描述来产生，因为同一性本身是无法描述的；相反，对这些值的引用必须从一个地方显式地传递到另一个地方。有些有同一性的值是可变的，因此它们的特征（除同一性之外）可以就地改变，使该值的所有持有者都观察到新的特征。没有同一性的值永远不会与有同一性的值相等。
+
+@6538fe01019e
+从本规范的角度看，“is”（是）一词用于比较两个值是否相等，如“If _bool_ is *true*, then ...”；“contains”（包含）一词用于使用相等比较在列表中查找某个值，如“If _list_ contains a Record _r_ such that _r_.[[Foo]] is *true*, then ...”。值的<em>规范同一性</em>（specification identity）决定了这些比较的结果，在本规范中是公理性的。
+
+@556d73d20823
+从 ECMAScript 语言的角度看，语言值的相等比较使用 SameValue 抽象操作以及它传递调用的抽象操作。这些比较抽象操作的算法决定了 ECMAScript 语言值的<em>语言同一性</em>（language identity）。
+
+@58db22c8bf75
+对于规范值，没有规范同一性的值的例子包括但不限于：数学值和扩展数学值；ECMAScript 源文本、代理对、指令序言（Directive Prologue）等；UTF-16 码元；Unicode 码点；枚举；抽象操作，包括语法导向操作、宿主挂钩等；以及有序对。具有规范同一性的规范值的例子包括但不限于：各种记录（Record），包括属性描述符（Property Descriptor）、PrivateElement 等；解析节点；列表（List）；<emu-xref href="#sec-set-and-relation-specification-type">集合（Set）</emu-xref>和关系（Relation）；抽象闭包（Abstract Closure）；数据块（Data Block）；私有名（Private Name）；执行上下文和执行上下文栈；代理标识符（agent signifier）；以及 WaiterList 记录。
+
+@a8ff438d915e
+对于除由 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 产生的 Symbol 值之外的所有 ECMAScript 语言值，规范同一性与语言同一性是一致的。既没有规范同一性也没有语言同一性的 ECMAScript 语言值是 <emu-xref href="#sec-ecmascript-language-types-undefined-type">*undefined*</emu-xref>、<emu-xref href="#sec-ecmascript-language-types-null-type">*null*</emu-xref>、<emu-xref href="#sec-ecmascript-language-types-boolean-type">Boolean</emu-xref>、<emu-xref href="#sec-ecmascript-language-types-string-type">String</emu-xref>、<emu-xref href="#sec-ecmascript-language-types-number-type">Number</emu-xref> 和 <emu-xref href="#sec-ecmascript-language-types-bigint-type">BigInt</emu-xref>。既有规范同一性又有语言同一性的 ECMAScript 语言值是并非由 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 产生的 <emu-xref href="#sec-ecmascript-language-types-symbol-type">Symbol</emu-xref> 以及 <emu-xref href="#sec-object-type">对象</emu-xref>（Object）。由 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 产生的 Symbol 值具有规范同一性，但没有语言同一性。

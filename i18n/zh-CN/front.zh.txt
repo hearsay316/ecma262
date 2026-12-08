@@ -1,0 +1,62 @@
+# ECMA-262 简体中文译文 – 前置说明（front，正文之前的“关于本规范”区块）
+# 格式见 sec-scope.zh.txt。人名、邮箱、链接地址保持原文。
+
+@59ff3375fcb0
+Ecma International 标志
+
+@f0848dddda83
+关于本规范
+
+@aa0c28139fad
+位于 <a href="https://tc39.es/ecma262/">https://tc39.es/ecma262/</a> 的文档是最准确、最新的 ECMAScript 规范。它包含最近一个年度快照的内容，再加上所有 <a href="https://github.com/tc39/proposals/blob/HEAD/finished-proposals.md">已完成的提案</a>——即在 <a href="https://tc39.es/process-document/">提案流程</a>中达到 Stage&nbsp;4 的提案，这些提案已被多个实现所实现，并将被纳入下一个年度快照。历史快照见 <a href="https://ecma-international.org/publications-and-standards/standards/ecma-262/">https://ecma-international.org/publications-and-standards/standards/ecma-262/</a>。
+
+@9d10125d1303
+本文档提供 <a href>单页版</a>和 <a href="multipage/">多页版</a>。
+
+@112b711a8eab
+参与本规范的编写
+
+@9a6837d81d3f
+本规范在 GitHub 上借助 ECMAScript 社区的力量开发。可以通过以下几种方式参与本规范的开发：
+
+@6d7d69473379
+GitHub 仓库：<a href="https://github.com/tc39/ecma262">https://github.com/tc39/ecma262</a>
+
+@c915fca6c1a7
+问题（Issue）：<a href="https://github.com/tc39/ecma262/issues">所有 Issue</a>、<a href="https://github.com/tc39/ecma262/issues/new">提交新 Issue</a>
+
+@bcb82e429ba8
+拉取请求（Pull Request）：<a href="https://github.com/tc39/ecma262/pulls">所有 Pull Request</a>、<a href="https://github.com/tc39/ecma262/pulls/new">创建新 Pull Request</a>
+
+@16ddecf60447
+测试套件：<a href="https://github.com/tc39/test262">Test262</a>
+
+@c22ac43a72b8
+编辑：
+
+@4d92c1cbeedf keep
+
+@e41742475486 keep
+
+@132c5fed8629 keep
+
+@f3b73f596275 keep
+
+@a1153e8c29bf keep
+
+@2745f00d17b1 keep
+
+@48797e264e29
+社区：
+
+@7ed5c11b09db
+Discourse 论坛：<a href="https://es.discourse.group">https://es.discourse.group/</a>
+
+@3ebfb78f8a30
+聊天：<a href="https://github.com/tc39/how-we-work/blob/HEAD/matrix-guide.md">Matrix</a>
+
+@53fc6a773e8e
+邮件列表存档：<a href="https://esdiscuss.org">https://esdiscuss.org/</a>
+
+@a3f4bcb57441
+关于本文档是如何创建的更多信息，请参阅<emu-xref href="#sec-colophon">后记</emu-xref>。

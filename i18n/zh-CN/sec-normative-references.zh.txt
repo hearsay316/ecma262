@@ -1,0 +1,23 @@
+# ECMA-262 简体中文译文 – 第 3 条 规范性引用文件（sec-normative-references）
+# 格式见 sec-scope.zh.txt。被引用标准的名称和编号保持原文。
+
+@8fad0923dba8
+规范性引用文件
+
+@ae784af8fa6f
+下列引用文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用；凡是不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+
+@b6ae3b1b0415
+IEEE 754-2019，<i>IEEE Standard for Floating-Point Arithmetic</i>。
+
+@9ade4818128d
+Unicode 标准。<br> <a href="https://unicode.org/versions/latest">https://unicode.org/versions/latest</a>
+
+@5b57e045636a
+ISO/IEC 10646，<i>Information Technology — Universal Multiple-Octet Coded Character Set (UCS)</i>，加上 Amendment 1:2005、Amendment 2:2006、Amendment 3:2008、Amendment 4:2008，以及后续的修正案和技术勘误，或其替代文件。
+
+@8beb4ec62d38
+ECMA-402，<i>ECMAScript Internationalization API Specification</i>，特指与本版规范对应的年度版本。<br> <a href="https://www.ecma-international.org/publications-and-standards/standards/ecma-402/">https://www.ecma-international.org/publications-and-standards/standards/ecma-402/</a>
+
+@eb3de6fa0e2c
+ECMA-404，<i>The JSON Data Interchange Format</i>。<br> <a href="https://www.ecma-international.org/publications-and-standards/standards/ecma-404/">https://www.ecma-international.org/publications-and-standards/standards/ecma-404/</a>

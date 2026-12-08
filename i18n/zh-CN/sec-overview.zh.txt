@@ -1,0 +1,153 @@
+# ECMA-262 简体中文译文 – 第 4 条 概述（sec-overview）
+# 格式见 sec-scope.zh.txt。术语：facility 设施；implementation 实现；host 宿主；built-in 内置；intrinsic 内建；
+# feature 功能；attribute 特性；strict mode 严格模式；clause 条款；subclause 子条款；Annex 附录。
+
+@0efc2e6be4c2
+概述
+
+@e914d862a3eb
+本节是对 ECMAScript 语言的非规范性概述。
+
+@dd06cf915d96
+ECMAScript 是一种面向对象的编程语言，用于在宿主环境中执行计算和对计算对象进行操作。这里定义的 ECMAScript 并不打算在计算上自给自足；事实上，本规范没有对输入外部数据或输出计算结果作出任何规定。相反，ECMAScript 程序的计算环境应当不仅提供本规范所描述的对象和其他设施，还要提供某些特定于环境的对象；除指出这些对象可能提供某些可被访问的属性和某些可被 ECMAScript 程序调用的函数之外，对它们的描述和行为不在本规范的范围内。
+
+@c92511c95110
+ECMAScript 最初被设计为一种脚本语言，但后来作为一种通用编程语言得到了广泛使用。<em>脚本语言</em>（scripting language）是一种用于操作、定制和自动化现有系统设施的编程语言。在这类系统中，有用的功能已经可以通过用户界面使用，而脚本语言是一种把这些功能暴露给程序控制的机制。这样，就说现有系统提供了由对象和设施构成的宿主环境，它补全了脚本语言的能力。脚本语言旨在供专业和非专业程序员使用。
+
+@1c81e3743c3c
+ECMAScript 最初被设计为一种 <em>Web 脚本语言</em>，提供一种机制，用于在浏览器中让网页变得生动，并在基于 Web 的客户端-服务器架构中执行服务器计算。如今，ECMAScript 被用来为各种宿主环境提供核心脚本编写能力。因此，本文档中规定的核心语言独立于任何特定的宿主环境。
+
+@14270f33c3a2
+ECMAScript 的用途已经超越了简单的脚本编写，如今在许多不同的环境和规模中被用于各种编程任务。随着 ECMAScript 用途的扩展，它提供的功能和设施也在增加。ECMAScript 现在是一种功能完备的通用编程语言。
+
+@32f0befdba06
+Web 脚本编程
+
+@0ea97f580b32
+Web 浏览器为客户端计算提供 ECMAScript 宿主环境，其中例如包含表示窗口、菜单、弹出窗口、对话框、文本区域、锚点、框架、历史记录、cookie 以及输入/输出的对象。此外，宿主环境还提供把脚本代码关联到事件上的手段，这些事件例如焦点变化、页面和图像的加载与卸载、错误与中止、选择、表单提交以及鼠标操作。脚本代码出现在 HTML 中，显示出来的页面是用户界面元素与固定的及计算得出的文本和图像的组合。脚本代码对用户交互作出响应，因此不需要主程序。
+
+@2d0e89bd5df4
+Web 服务器为服务器端计算提供另一种宿主环境，其中包含表示请求、客户端和文件的对象，以及锁定和共享数据的机制。将浏览器端脚本和服务器端脚本结合使用，就可以把计算分散到客户端和服务器之间，同时为基于 Web 的应用提供定制的用户界面。
+
+@1084a0ab8110
+每个支持 ECMAScript 的 Web 浏览器和服务器都提供自己的宿主环境，从而补全 ECMAScript 的执行环境。
+
+@2145b2d1a6ac
+宿主与实现
+
+@977240ac6e4f
+为了便于把 ECMAScript 集成到宿主环境中，本规范将某些设施（例如抽象操作）的全部或部分定义交由本规范之外的来源给出。在编排上，本规范区分以下几类下放定义的做法。
+
+@916c0acb8984
+<em>实现</em>（implementation）是一种外部来源，它进一步定义附录 <emu-xref href="#sec-host-layering-points"></emu-xref> 中列出的设施，或那些被标记为实现定义的或实现近似的设施。在非正式的用法中，实现指一个具体的产物，例如某个特定的 Web 浏览器。
+
+@08941c1f62c0
+<i>实现定义的</i>（implementation-defined）设施是指将其定义交由外部来源决定且不附加其他限定的设施。本规范不对具体行为作出任何建议，符合规范的实现可以自由选择本规范所提约束范围内的任何行为。
+
+@fcc5b3b38807
+<i>实现近似的</i>（implementation-approximated）设施是指将其定义交由外部来源决定、同时给出理想行为的设施。符合规范的实现虽然可以自由选择本规范所提约束范围内的任何行为，但鼓励其尽力逼近理想行为。某些数学运算是实现近似的，例如 <emu-xref href="#sec-math.exp"><code>Math.exp</code></emu-xref>。
+
+@b739e9907f32
+<i>宿主</i>（host）是一种外部来源，它进一步定义附录 <emu-xref href="#sec-host-layering-points"></emu-xref> 中列出的设施，但不进一步定义其他实现定义的或实现近似的设施。在非正式的用法中，宿主指以相同方式通过附录 <emu-xref href="#sec-host-layering-points"></emu-xref> 与本规范对接的所有实现的集合，例如所有 Web 浏览器的集合。宿主通常是一份外部规范，例如 WHATWG HTML（<a href="https://html.spec.whatwg.org/">https://html.spec.whatwg.org/</a>）。换言之，宿主定义的设施通常在外部规范中被进一步定义。
+
+@d8151fcc4717
+<i>宿主挂钩</i>（host hook）是指全部或部分由外部来源定义的抽象操作。所有宿主挂钩都必须列在附录 <emu-xref href="#sec-host-layering-points"></emu-xref> 中。宿主挂钩必须至少满足下列要求：
+
+@8ed7610caccb
+它必须返回正常完成或抛出完成二者之一。
+
+@5a4ffd8be85a
+<i>宿主定义的</i>（host-defined）设施是指将其定义交由外部来源决定且不附加其他限定、并且列在附录 <emu-xref href="#sec-host-layering-points"></emu-xref> 中的设施。不是宿主的实现也可以为宿主定义的设施提供定义。
+
+@0deda4c0b1dc
+<i>宿主环境</i>（host environment）是对所有宿主定义的设施所作的一组特定定义的选择。宿主环境通常包含一些对象或函数，它们作为全局对象的宿主定义属性，使得获取输入和提供输出成为可能。
+
+@39b8e1b51044
+本规范遵循始终使用最具体术语的编排惯例。例如，如果某个设施是宿主定义的，就不应把它称作实现定义的。
+
+@dcbd7f56ecfe
+宿主和实现都可以通过本规范定义的语言类型、规范类型、抽象操作、文法产生式、内建对象和内建符号来与本规范对接。
+
+@dd7139715672
+ECMAScript 概述
+
+@76c4225428df
+下面是对 ECMAScript 的非正式概述——并未描述该语言的所有部分。本概述不属于标准本身。
+
+@d058c341cede
+ECMAScript 是基于对象的：基本的语言设施和宿主设施由对象提供，ECMAScript 程序是一组相互通信的对象。在 ECMAScript 中，<em>对象</em>（object）是零个或多个<em>属性</em>（property）的集合，每个属性都带有决定该属性如何使用的<em>特性</em>（attribute）——例如，当某属性的 Writable 特性被设为 *false* 时，任何由已执行的 ECMAScript 代码给该属性赋予不同值的尝试都会失败。属性是容纳其他对象、<em>原始值</em>（primitive value）或<em>函数</em>（function）的容器。原始值是下列内置类型之一的成员：<b>Undefined</b>、<b>Null</b>、<b>Boolean</b>、<b>Number</b>、<b>BigInt</b>、<b>String</b> 和 <b>Symbol</b>；对象是内置类型 <b>Object</b> 的成员；函数是可调用的对象。通过属性与对象关联的函数称为<em>方法</em>（method）。
+
+@9c2af25ade49
+ECMAScript 定义了一组<em>内置对象</em>（built-in object），它们补全了对 ECMAScript 各类实体的定义。这些内置对象包括：全局对象；对语言运行时语义至关重要的对象，包括 `Object`、`Function`、`Boolean`、`Symbol` 以及各种 `Error` 对象；表示和操作数值的对象，包括 `Math`、`Number` 和 `Date`；文本处理对象 `String` 和 `RegExp`；作为值的索引集合的对象，包括 `Array` 以及九种不同类型的 Typed Array，它们的元素都具有特定的数值数据表示；键控集合，包括 `Map` 和 `Set` 对象；支持结构化数据的对象，包括 `JSON` 对象、`ArrayBuffer`、`SharedArrayBuffer` 和 `DataView`；支持控制抽象的对象，包括生成器函数和 `Promise` 对象；以及反射对象，包括 `Proxy` 和 `Reflect`。
+
+@49eae799c5a4
+ECMAScript 还定义了一组内置<em>运算符</em>（operator）。ECMAScript 的运算符包括各种一元运算、乘法运算符、加法运算符、按位移位运算符、关系运算符、相等运算符、二元按位运算符、二元逻辑运算符、赋值运算符以及逗号运算符。
+
+@1e646903683f
+大型 ECMAScript 程序由<em>模块</em>（module）提供支持，模块允许把一个程序划分为多个语句和声明的序列。每个模块都显式地标明它所使用的、需要由其他模块提供的声明，以及它自己的哪些声明可供其他模块使用。
+
+@85733b31ac4d
+ECMAScript 的语法有意与 Java 语法相似。ECMAScript 的语法比较宽松，以便能够作为一种易于使用的脚本语言。例如，不要求变量声明其类型，属性也不与类型相关联，并且不要求已定义的函数在文本上必须先出现于对它的调用之前。
+
+@72a83add2c5e
+对象
+
+@a261d63fc530
+尽管 ECMAScript 包含类定义的语法，但 ECMAScript 对象在根本上并不像 C++、Smalltalk 或 Java 中的对象那样基于类。相反，对象可以通过多种方式创建，包括通过字面量表示法，或者通过<em>构造函数</em>（constructor）——构造函数创建对象，然后通过给对象的属性赋予初值来执行初始化其全部或部分的代码。每个构造函数都是带有名为 *"prototype"* 的属性的函数，该属性用于实现<em>基于原型的继承</em>（prototype-based inheritance）和<em>共享属性</em>（shared property）。对象通过在 <b>new</b> 表达式中使用构造函数来创建；例如，`new Date(2009, 11)` 创建一个新的 Date 对象。不使用 <b>new</b> 调用构造函数会产生什么后果取决于该构造函数。例如，`Date()` 返回的是当前日期和时间的字符串表示，而不是一个对象。
+
+@b84153c7e2ae
+由构造函数创建的每个对象都对它的构造函数的 *"prototype"* 属性的值持有一个隐式引用（称为该对象的<em>原型</em>，即 prototype）。此外，原型也可以对它的原型持有非 *null* 的隐式引用，依此类推；这被称为<em>原型链</em>（prototype chain）。当引用对象中的某个属性时，该引用指的是原型链中第一个含有该名称属性的对象中的同名属性。换句话说，首先检查被直接提到的对象是否含有这样的属性；如果该对象含有该名称的属性，那就是该引用所指的属性；如果该对象不含该名称的属性，接下来就检查该对象的原型；依此类推。
+
+@e3f659daf0ef
+在基于类的面向对象语言中，一般来说，状态由实例承载，方法由类承载，继承只针对结构和行为。而在 ECMAScript 中，状态和方法都由对象承载，并且结构、行为和状态都可以被继承。
+
+@9d7b55207603
+所有本身并不直接含有、而其原型含有某个特定属性的对象，都共享该属性及其值。<emu-xref href="#figure-object-prototype-relationships"></emu-xref> 说明了这一点：
+
+@b81d34345395
+对象与原型的关系
+
+@e39f4566cfa0
+一个构造函数、由它创建的若干对象实例，以及位于构造函数与其实例之间的原型对象之间的隐式关系和显式关系
+
+@2d1b55358024
+<b>CF</b> 是一个构造函数（也是一个对象）。图中使用 `new` 表达式创建了五个对象：<b>cf<sub>1</sub></b>、<b>cf<sub>2</sub></b>、<b>cf<sub>3</sub></b>、<b>cf<sub>4</sub></b> 和 <b>cf<sub>5</sub></b>。这些对象每一个都含有名为 *"q1"* 和 *"q2"* 的属性。虚线表示隐式的原型关系；例如，<b>cf<sub>3</sub></b> 的原型是 <b>CF<sub>p</sub></b>。构造函数 <b>CF</b> 自身有两个属性，名为 *"P1"* 和 *"P2"*，它们对 <b>CF<sub>p</sub></b>、<b>cf<sub>1</sub></b>、<b>cf<sub>2</sub></b>、<b>cf<sub>3</sub></b>、<b>cf<sub>4</sub></b> 和 <b>cf<sub>5</sub></b> 不可见。<b>CF<sub>p</sub></b> 中名为 *"CFP1"* 的属性由 <b>cf<sub>1</sub></b>、<b>cf<sub>2</sub></b>、<b>cf<sub>3</sub></b>、<b>cf<sub>4</sub></b> 和 <b>cf<sub>5</sub></b> 共享（但不被 <b>CF</b> 共享），在 <b>CF<sub>p</sub></b> 的隐式原型链中找到的、名称不是 *"q1"*、*"q2"* 或 *"CFP1"* 的任何属性也是如此。注意，<b>CF</b> 和 <b>CF<sub>p</sub></b> 之间没有隐式的原型链接。
+
+@74935133ffec
+与大多数基于类的对象语言不同，可以通过给属性赋值来动态地向对象添加属性。也就是说，不要求构造函数为所构造对象的全部属性或任何属性命名或赋值。在上图中，可以通过给 <b>CF<sub>p</sub></b> 中的属性赋予新值，来为 <b>cf<sub>1</sub></b>、<b>cf<sub>2</sub></b>、<b>cf<sub>3</sub></b>、<b>cf<sub>4</sub></b> 和 <b>cf<sub>5</sub></b> 添加一个新的共享属性。
+
+@5030eb0c81b0
+尽管 ECMAScript 对象本质上不是基于类的，但基于构造函数、原型对象和方法的常见模式来定义类式抽象，往往是很方便的。ECMAScript 的内置对象本身就遵循这样的类式模式。从 ECMAScript 2015 开始，ECMAScript 语言包含了语法上的类定义，使程序员能够简洁地定义符合内置对象所使用的同一类式抽象模式的对象。
+
+@9adc8de19c52
+ECMAScript 的严格变体
+
+@aaaefbe79ff6
+ECMAScript 语言考虑到这样一种可能：某些使用者希望限制自己对语言中某些可用功能的使用。他们这样做可能是出于安全的考虑，为了避免那些他们认为容易出错的功能，为了获得增强的错误检查，或者出于他们自己选择的其他理由。为支持这种可能，ECMAScript 定义了该语言的一种严格变体。语言的严格变体排除了常规 ECMAScript 语言的某些特定的语法和语义功能，并修改了某些功能的详细语义。严格变体还规定了额外的错误条件，这些错误条件必须通过抛出错误异常来报告，而在语言的非严格形式中，这些情形并未被规定为错误。
+
+@8d04fe599ddb
+ECMAScript 的严格变体通常被称为该语言的<em>严格模式</em>（strict mode）。严格模式的选择以及对 ECMAScript 严格模式语法和语义的使用，是在各个 ECMAScript 源文本单元的层面上显式作出的，如 <emu-xref href="#sec-strict-mode-code"></emu-xref> 所述。由于严格模式是在语法源文本单元的层面上被选择的，严格模式只施加在该源文本单元内部具有局部作用的限制。严格模式不限制也不修改 ECMAScript 语义中任何必须在多个源文本单元之间一致运作的方面。一个完整的 ECMAScript 程序可以既由严格模式也由非严格模式的 ECMAScript 源文本单元组成。在这种情况下，严格模式只在实际执行定义于严格模式源文本单元内的代码时才适用。
+
+@526cdcea0290
+为了符合本规范，ECMAScript 实现必须既实现本规范所定义的完整的、不受限制的 ECMAScript 语言，也实现 ECMAScript 语言的严格变体。此外，实现必须支持把不受限制的源文本单元与严格模式源文本单元组合成单个复合程序。
+
+@e27b36db0462
+本规范的组织结构
+
+@0c154f1b52e5
+本规范的其余部分组织如下：
+
+@d01e172a026a
+条款 <emu-xref href="#sec-notational-conventions"></emu-xref> 定义了本规范通篇使用的记法约定。
+
+@ffe8fe4497fa
+条款 <emu-xref href="#sec-ecmascript-data-types-and-values"></emu-xref> 至条款 <emu-xref href="#sec-ordinary-and-exotic-objects-behaviours"></emu-xref> 定义了 ECMAScript 程序运行所在的执行环境。
+
+@74d24fedb2e3
+条款 <emu-xref href="#sec-ecmascript-language-source-code"></emu-xref> 至条款 <emu-xref href="#sec-error-handling-and-language-extensions"></emu-xref> 定义了实际的 ECMAScript 编程语言，包括它的语法编码以及所有语言功能的执行语义。
+
+@634e453d2c0e
+条款 <emu-xref href="#sec-ecmascript-standard-built-in-objects"></emu-xref> 至条款 <emu-xref href="#sec-reflection"></emu-xref> 定义了 ECMAScript 标准库。它们包括所有标准对象的定义，ECMAScript 程序在执行时可以使用这些对象。
+
+@6cf4dab4bc2f
+条款 <emu-xref href="#sec-memory-model"></emu-xref> 描述了对由 SharedArrayBuffer 支撑的内存的访问以及 Atomics 对象的方法的内存一致性模型。
