@@ -1,0 +1,3114 @@
+# ECMA-262 简体中文译文 – 第 10 条 普通对象与奇异对象的行为（sec-ordinary-and-exotic-objects-behaviours）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 39 个已复用单元已在第 5–9 章翻译，此处不重复。
+
+@0e084204035e
+普通对象与奇异对象的行为
+
+@4548d5a94d38
+普通对象的内部方法与内部槽
+
+@568656b849c0
+所有普通对象都有一个名为 [[Prototype]] 的内部槽。该内部槽的值要么是 *null*，要么是一个对象，用于实现继承。假设普通对象 _obj_ 缺少名为 _propertyKey_ 的属性，但该属性存在于其 [[Prototype]] 对象上。如果 _propertyKey_ 指向 [[Prototype]] 对象上的数据属性，则 _obj_ 会在获取访问时继承它，使其表现得如同 _propertyKey_ 是 _obj_ 的属性一样。如果 _propertyKey_ 指向 [[Prototype]] 对象上的可写数据属性，则对 _obj_ 上的 _propertyKey_ 进行设置访问会在 _obj_ 上创建一个新的名为 _propertyKey_ 的数据属性。如果 _propertyKey_ 指向 [[Prototype]] 对象上的不可写数据属性，则对 _obj_ 上的 _propertyKey_ 进行设置访问会失败。如果 _propertyKey_ 指向 [[Prototype]] 对象上的访问器属性，则 _obj_ 会在获取访问和设置访问时都继承该访问器。
+
+@01c0aef97bcf
+每个普通对象都有一个布尔值的 [[Extensible]] 内部槽，用于满足 <emu-xref href="#sec-invariants-of-the-essential-internal-methods"></emu-xref> 中规定的与可扩展性相关的内部方法不变量。即，一旦对象的 [[Extensible]] 内部槽的值被设为 *false*，就不再可能向该对象添加属性、修改该对象的 [[Prototype]] 内部槽的值，或随后将 [[Extensible]] 的值改为 *true*。
+
+@6d080a1c7df0
+在下面的算法描述中，假定 _obj_ 是普通对象，_propertyKey_ 是属性键值，_value_ 是任意 ECMAScript 语言值，_propertyDesc_ 是属性描述符记录。
+
+@a33d3dfdba48
+每个普通对象内部方法都委托给一个同名的抽象操作。如果这样的抽象操作依赖于另一个内部方法，则会在 _obj_ 上调用该内部方法，而不是直接调用同名的抽象操作。这一语义确保当把普通对象内部方法应用于奇异对象时，会调用奇异对象被重写的内部方法。
+
+@cb0826df0821
+普通对象 _obj_
+
+@e3f670fc8a69
+返回 OrdinaryGetPrototypeOf(_obj_)。
+
+@73888aab98da
+返回 _obj_.[[Prototype]]。
+
+@9ce186b1fb94
+返回 OrdinarySetPrototypeOf(_obj_, _proto_)。
+
+@bd5cb7b6da6e
+令 _current_ 为 _obj_.[[Prototype]]。
+
+@6d4e56a2a522
+如果 SameValue(_proto_, _current_) 是 *true*，返回 *true*。
+
+@7e7e7b83c229
+令 _extensible_ 为 _obj_.[[Extensible]]。
+
+@b529390fa2ca
+如果 _extensible_ 是 *false*，返回 *false*。
+
+@71bf82b56862
+令 _cursor_ 为 _proto_。
+
+@f5b66993fda5
+令 _done_ 为 *false*。
+
+@9a5dd09c3a48
+重复，当 _done_ 是 *false* 时，
+
+@fd1919dcccf5
+如果 _cursor_ 是 *null*，则
+
+@22b02d2a5c2a
+将 _done_ 设为 *true*。
+
+@b59a8b87c6b4
+否则，如果 SameValue(_cursor_, _obj_) 是 *true*，则
+
+@76187d88ee34
+如果 _cursor_.[[GetPrototypeOf]] 不是 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots-getprototypeof"></emu-xref> 中定义的普通对象内部方法，将 _done_ 设为 *true*。
+
+@46b160a87b86
+否则，将 _cursor_ 设为 _cursor_.[[Prototype]]。
+
+@558d471d257c
+将 _obj_.[[Prototype]] 设为 _proto_。
+
+@8eebbed4073a
+步骤 <emu-xref href="#step-ordinarysetprototypeof-loop"></emu-xref> 中的循环保证：在任何仅包含使用普通对象 [[GetPrototypeOf]] 和 [[SetPrototypeOf]] 定义的对象的原型链中，都不会存在环。
+
+@319d51b01d95
+返回 OrdinaryIsExtensible(_obj_)。
+
+@034532335285
+返回 _obj_.[[Extensible]]。
+
+@535d152f7777
+返回 OrdinaryPreventExtensions(_obj_)。
+
+@4bc2ce883c81
+将 _obj_.[[Extensible]] 设为 *false*。
+
+@69b2a3984fab
+返回 OrdinaryGetOwnProperty(_obj_, _propertyKey_)。
+
+@d63ffeded3d1
+如果 _obj_ 没有键为 _propertyKey_ 的自有属性，返回 *undefined*。
+
+@e008e325c7aa
+令 _propertyDesc_ 为一个新创建的不含任何字段的属性描述符。
+
+@49225c36b107
+令 _ownProperty_ 为 _obj_ 键为 _propertyKey_ 的自有属性。
+
+@fb1fa26dacb2
+如果 _ownProperty_ 是数据属性，则
+
+@8d4522de591e
+将 _propertyDesc_.[[Value]] 设为 _ownProperty_ 的 [[Value]] 特性的值。
+
+@d723c30b12d4
+将 _propertyDesc_.[[Writable]] 设为 _ownProperty_ 的 [[Writable]] 特性的值。
+
+@8b9288a4c234
+断言：_ownProperty_ 是访问器属性。
+
+@80bddb60e19e
+将 _propertyDesc_.[[Getter]] 设为 _ownProperty_ 的 [[Getter]] 特性的值。
+
+@1a1a948c810a
+将 _propertyDesc_.[[Setter]] 设为 _ownProperty_ 的 [[Setter]] 特性的值。
+
+@0467908898ad
+将 _propertyDesc_.[[Enumerable]] 设为 _ownProperty_ 的 [[Enumerable]] 特性的值。
+
+@2e01840b74cc
+将 _propertyDesc_.[[Configurable]] 设为 _ownProperty_ 的 [[Configurable]] 特性的值。
+
+@3d25c401cd7a
+返回 ? OrdinaryDefineOwnProperty(_obj_, _propertyKey_, _propertyDesc_)。
+
+@da18dcce67d8
+令 _current_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@979ef1ae9b95
+返回 ValidateAndApplyPropertyDescriptor(_obj_, _propertyKey_, _extensible_, _propertyDesc_, _current_)。
+
+@4f0322a9d8b1
+返回 ValidateAndApplyPropertyDescriptor(*undefined*, *""*, _extensible_, _propertyDesc_, _current_)。
+
+@5ad78996658e
+当且仅当 _propertyDesc_ 可以在满足<emu-xref href="#sec-invariants-of-the-essential-internal-methods">不变量</emu-xref>的前提下，作为具有指定可扩展性 _extensibility_ 及当前属性 _current_ 的对象的属性加以应用时，返回 *true*。当此类应用可行且 _obj_ 不是 *undefined* 时，对名为 _propertyKey_ 的属性执行该应用（必要时创建该属性）。
+
+@47adc5b3a8dd
+断言：_propertyKey_ 是属性键。
+
+@72b9b3063c0b
+如果 _current_ 是 *undefined*，则
+
+@c849ba0b7c2a
+如果 _obj_ 是 *undefined*，返回 *true*。
+
+@893891caf456
+如果 IsAccessorDescriptor(_propertyDesc_) 是 *true*，则
+
+@00f01ac24d4c
+在对象 _obj_ 上创建一个名为 _propertyKey_ 的自有访问器属性，其 [[Getter]]、[[Setter]]、[[Enumerable]] 和 [[Configurable]] 特性在 _propertyDesc_ 具有对应字段时设为 _propertyDesc_ 中对应字段的值，否则设为该特性的<emu-xref href="#table-object-property-attributes">默认值</emu-xref>。
+
+@9b2880a7d9cb
+在对象 _obj_ 上创建一个名为 _propertyKey_ 的自有数据属性，其 [[Value]]、[[Writable]]、[[Enumerable]] 和 [[Configurable]] 特性在 _propertyDesc_ 具有对应字段时设为 _propertyDesc_ 中对应字段的值，否则设为该特性的<emu-xref href="#table-object-property-attributes">默认值</emu-xref>。
+
+@b0e977958580
+断言：_current_ 是完整填充的属性描述符。
+
+@dc5845f4eeaa
+如果 _propertyDesc_ 不含任何字段，返回 *true*。
+
+@da23021c7b69
+如果 _current_.[[Configurable]] 是 *false*，则
+
+@7137713317d0
+如果 _propertyDesc_ 具有 [[Configurable]] 字段且 _propertyDesc_.[[Configurable]] 是 *true*，返回 *false*。
+
+@d2f77fe90e47
+如果 _propertyDesc_ 具有 [[Enumerable]] 字段且 _propertyDesc_.[[Enumerable]] 不是 _current_.[[Enumerable]]，返回 *false*。
+
+@57d2ababb604
+如果 IsGenericDescriptor(_propertyDesc_) 是 *false* 且 IsAccessorDescriptor(_propertyDesc_) 与 IsAccessorDescriptor(_current_) 不同，返回 *false*。
+
+@a0918e89c5d0
+如果 IsAccessorDescriptor(_current_) 是 *true*，则
+
+@7c3caa0e09bd
+如果 _propertyDesc_ 具有 [[Getter]] 字段且 SameValue(_propertyDesc_.[[Getter]], _current_.[[Getter]]) 是 *false*，返回 *false*。
+
+@59d3a2270ce2
+如果 _propertyDesc_ 具有 [[Setter]] 字段且 SameValue(_propertyDesc_.[[Setter]], _current_.[[Setter]]) 是 *false*，返回 *false*。
+
+@29c4a65bbd44
+否则，如果 _current_.[[Writable]] 是 *false*，则
+
+@9b3ddc1d4838
+如果 _propertyDesc_ 具有 [[Writable]] 字段且 _propertyDesc_.[[Writable]] 是 *true*，返回 *false*。
+
+@16c6b10efca3
+注：SameValue 对可能通过其他方式区分的 *NaN* 值返回 *true*。在此处返回可确保 _obj_ 的任何现有属性保持不被修改。
+
+@cfa0d49ae5a9
+如果 _propertyDesc_ 具有 [[Value]] 字段，返回 SameValue(_propertyDesc_.[[Value]], _current_.[[Value]])。
+
+@fd9b428ef048
+如果 _obj_ 不是 *undefined*，则
+
+@d7dce7cc2a92
+如果 IsDataDescriptor(_current_) 是 *true* 且 IsAccessorDescriptor(_propertyDesc_) 是 *true*，则
+
+@c4c11a8e4110
+如果 _propertyDesc_ 具有 [[Configurable]] 字段，令 _configurable_ 为 _propertyDesc_.[[Configurable]]；否则令 _configurable_ 为 _current_.[[Configurable]]。
+
+@30dfcc887832
+如果 _propertyDesc_ 具有 [[Enumerable]] 字段，令 _enumerable_ 为 _propertyDesc_.[[Enumerable]]；否则令 _enumerable_ 为 _current_.[[Enumerable]]。
+
+@f29a21ba5606
+将对象 _obj_ 上名为 _propertyKey_ 的属性替换为一个访问器属性，其 [[Configurable]] 和 [[Enumerable]] 特性分别设为 _configurable_ 和 _enumerable_，其 [[Getter]] 和 [[Setter]] 特性在 _propertyDesc_ 具有对应字段时设为 _propertyDesc_ 中对应字段的值，否则设为该特性的<emu-xref href="#table-object-property-attributes">默认值</emu-xref>。
+
+@1077ca23d92b
+否则，如果 IsAccessorDescriptor(_current_) 是 *true* 且 IsDataDescriptor(_propertyDesc_) 是 *true*，则
+
+@30ee421b5e17
+将对象 _obj_ 上名为 _propertyKey_ 的属性替换为一个数据属性，其 [[Configurable]] 和 [[Enumerable]] 特性分别设为 _configurable_ 和 _enumerable_，其 [[Value]] 和 [[Writable]] 特性在 _propertyDesc_ 具有对应字段时设为 _propertyDesc_ 中对应字段的值，否则设为该特性的<emu-xref href="#table-object-property-attributes">默认值</emu-xref>。
+
+@9df633449011
+对于 _propertyDesc_ 的每个字段名 _fieldName_，将对象 _obj_ 上名为 _propertyKey_ 的属性中名为 _fieldName_ 的特性设为 _propertyDesc_ 的 _fieldName_ 字段的值。
+
+@ae62f4a7394c
+返回 ? OrdinaryHasProperty(_obj_, _propertyKey_)。
+
+@69f6bfd0be29
+令 _hasOwn_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@1e50cb9bd75d
+如果 _hasOwn_ 不是 *undefined*，返回 *true*。
+
+@62004dc1822e
+令 _parent_ 为 ? <emu-meta effects="user-code">_obj_.[[GetPrototypeOf]]()</emu-meta>。
+
+@d14f130d5c3d
+如果 _parent_ 不是 *null*，则
+
+@bcf414bc9a56
+返回 ? <emu-meta effects="user-code">_parent_.[[HasProperty]](_propertyKey_)</emu-meta>。
+
+@9a8cb445b757
+返回 ? OrdinaryGet(_obj_, _propertyKey_, _receiver_)。
+
+@81d65f9a95aa
+如果 _parent_ 是 *null*，返回 *undefined*。
+
+@f376363efd4b
+返回 ? <emu-meta effects="user-code">_parent_.[[Get]](_propertyKey_, _receiver_)</emu-meta>。
+
+@ec91352d2468
+如果 IsDataDescriptor(_propertyDesc_) 是 *true*，返回 _propertyDesc_.[[Value]]。
+
+@215b6cd26165
+断言：IsAccessorDescriptor(_propertyDesc_) 是 *true*。
+
+@cc698f1c6b84
+令 _getter_ 为 _propertyDesc_.[[Getter]]。
+
+@5758358059ae
+如果 _getter_ 是 *undefined*，返回 *undefined*。
+
+@ebf7bd2249ac
+返回 ? Call(_getter_, _receiver_)。
+
+@80d7a6157402
+返回 ? OrdinarySet(_obj_, _propertyKey_, _value_, _receiver_)。
+
+@d06f1b322142
+令 _ownDesc_ 为 ? <emu-meta effects="user-code">_obj_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@a02974abf6a0
+返回 ? OrdinarySetWithOwnDescriptor(_obj_, _propertyKey_, _value_, _receiver_, _ownDesc_)。
+
+@6963c9dcd51e
+如果 _ownDesc_ 是 *undefined*，则
+
+@38c845d8f568
+如果 _parent_ 不是 *null*，返回 ? <emu-meta effects="user-code">_parent_.[[Set]](_propertyKey_, _value_, _receiver_)</emu-meta>。
+
+@2f3ee9373bb2
+将 _ownDesc_ 设为 PropertyDescriptor { [[Value]]: *undefined*, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: *true* }。
+
+@9c5bab7e5716
+如果 IsDataDescriptor(_ownDesc_) 是 *true*，则
+
+@f6cd705554f0
+如果 _ownDesc_.[[Writable]] 是 *false*，返回 *false*。
+
+@344804fcdfba
+如果 _receiver_ 不是 Object，返回 *false*。
+
+@86454346e993
+令 _existingDesc_ 为 ? <emu-meta effects="user-code">_receiver_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@c7f4a9c55b89
+如果 _existingDesc_ 是 *undefined*，则
+
+@b5fb7a8f46a3
+断言：_receiver_ 当前不具有属性 _propertyKey_。
+
+@40227d3dbf35
+返回 ? CreateDataProperty(_receiver_, _propertyKey_, _value_)。
+
+@548ad80a3cd4
+如果 IsAccessorDescriptor(_existingDesc_) 是 *true*，返回 *false*。
+
+@cc5969914cf9
+如果 _existingDesc_.[[Writable]] 是 *false*，返回 *false*。
+
+@ae4196c3def9
+令 _valueDesc_ 为 PropertyDescriptor { [[Value]]: _value_ }。
+
+@9377a247ace7
+返回 ? <emu-meta effects="user-code">_receiver_.[[DefineOwnProperty]](_propertyKey_, _valueDesc_)</emu-meta>。
+
+@331ba2de25a2
+断言：IsAccessorDescriptor(_ownDesc_) 是 *true*。
+
+@59d82995754d
+令 _setter_ 为 _ownDesc_.[[Setter]]。
+
+@4964b94ea8be
+如果 _setter_ 是 *undefined*，返回 *false*。
+
+@27da321bae6c
+执行 ? Call(_setter_, _receiver_, « _value_ »)。
+
+@4ff038826d06
+返回 ? OrdinaryDelete(_obj_, _propertyKey_)。
+
+@9831e72947b5
+如果 _propertyDesc_ 是 *undefined*，返回 *true*。
+
+@b1eb78a57a60
+如果 _propertyDesc_.[[Configurable]] 是 *true*，则
+
+@900e7a059730
+从 _obj_ 中移除名为 _propertyKey_ 的自有属性。
+
+@a5a949b907a5
+返回 OrdinaryOwnPropertyKeys(_obj_)。
+
+@11be230fe671
+令 _keys_ 为一个新的空列表。
+
+@93a85b575c08
+对于 _obj_ 中满足 _propertyKey_ 是数组索引的每个自有属性键 _propertyKey_，按数值索引升序执行
+
+@f443eb866967
+将 _propertyKey_ 追加到 _keys_。
+
+@20612c2ddd0e
+对于 _obj_ 中满足 _propertyKey_ 是 String 且 _propertyKey_ 不是数组索引的每个自有属性键 _propertyKey_，按属性创建时间升序执行
+
+@29571e51f9c1
+对于 _obj_ 中满足 _propertyKey_ 是 Symbol 的每个自有属性键 _propertyKey_，按属性创建时间升序执行
+
+@b564a1631632
+返回 _keys_。
+
+@deb99d8d4a5b
+用于规定新普通对象的运行时创建。_additionalInternalSlotsList_ 包含除 [[Prototype]] 和 [[Extensible]] 之外必须作为该对象一部分定义的附加内部槽的名称。如果未提供 _additionalInternalSlotsList_，则使用一个新的空列表。
+
+@5cfb733fdee2
+令 _internalSlotsList_ 为 « [[Prototype]], [[Extensible]] »。
+
+@6b1d55693a04
+如果传入了 _additionalInternalSlotsList_，将 _internalSlotsList_ 设为 _internalSlotsList_ 与 _additionalInternalSlotsList_ 的列表拼接。
+
+@ee21d1bbe730
+令 _obj_ 为 MakeBasicObject(_internalSlotsList_)。
+
+@4805907e6ac0
+尽管 OrdinaryObjectCreate 几乎只是调用 MakeBasicObject，但使用它表达了创建一个普通对象而非奇异对象的意图。因此，在本规范中，任何随后会以使结果变为非普通对象的方式修改对象内部方法的算法都不会调用它。创建奇异对象的操作直接调用 MakeBasicObject。
+
+@a7e334cc16d4
+创建一个普通对象，其 [[Prototype]] 值从构造函数的 *"prototype"* 属性获取（如果存在），否则为构造函数所在 Realm 中名为 _intrinsicDefaultProto_ 的内建对象。_internalSlotsList_ 包含必须作为该对象一部分定义的附加内部槽的名称。
+
+@9cad0fb16cf8
+断言：_intrinsicDefaultProto_ 是本规范中某个内建对象的名称。对应的对象必须是一个旨在用作对象 [[Prototype]] 值的内建对象。
+
+@7becbc74b182
+令 _proto_ 为 ? GetPrototypeFromConstructor(_ctor_, _intrinsicDefaultProto_)。
+
+@3020bb6bc2c8
+如果传入了 _internalSlotsList_，令 _slots_ 为 _internalSlotsList_。
+
+@ac269addf0f5
+否则，令 _slots_ 为一个新的空列表。
+
+@99d33103b6e3
+返回 OrdinaryObjectCreate(_proto_, _slots_)。
+
+@56d8db9aba18
+确定使用特定构造函数构造的对象应当使用的 [[Prototype]] 值。该值从构造函数的 *"prototype"* 属性获取（如果存在）。否则为构造函数所在 Realm 中名为 _intrinsicDefaultProto_ 的内建对象。
+
+@d17388d9679f
+如果 _proto_ 是 Object，返回 _proto_。
+
+@5e51550bf135
+注：从 _ctor_ 的 Realm 获取的后备值独立于正在运行的执行上下文。
+
+@b2562175f5f3
+令 _realm_ 为 ? GetFunctionRealm(_ctor_)。
+
+@83272c82edd2
+返回 _realm_.[[Intrinsics]] 中由 _intrinsicDefaultProto_ 标识的字段的值。
+
+@2788a5aac1e2
+除非 _obj_ 是 Object 且具有给定的内部槽，否则抛出异常。
+
+@f64406284907
+如果 _obj_ 没有 _internalSlot_ 内部槽，抛出 *TypeError* 异常。
+
+@02e48fd38918
+ECMAScript 函数对象
+
+@64d1b7b2fae1
+ECMAScript 函数对象封装了闭合于某个词法环境之上的参数化 ECMAScript 代码，并支持该代码的动态求值。ECMAScript 函数对象是普通对象，具有与其他普通对象相同的内部槽和相同的内部方法。ECMAScript 函数对象的代码既可以是严格模式代码（<emu-xref href="#sec-strict-mode-code"></emu-xref>），也可以是非严格代码。代码为严格模式代码的 ECMAScript 函数对象称为<i>严格函数</i>（strict function）。代码不是严格模式代码的称为<i>非严格函数</i>（non-strict function）。
+
+@5fc477e2fd42
+除了 [[Extensible]] 和 [[Prototype]] 之外，ECMAScript 函数对象还具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。
+
+@a776adfea926
+ECMAScript 函数对象的内部槽
+
+@b8aeaf47d540
+内部槽
+
+@3deb74565196
+类型
+
+@8216da510ea0
+环境记录
+
+@26ccaed90c53
+函数所闭合的环境记录。在求值函数代码时用作外层环境。
+
+@6ac44d5603ca
+函数所闭合的用于私有名的 PrivateEnvironment Record。如果此函数在语法上未包含在类中，则为 *null*。在求值函数代码时用作内部类的外层 PrivateEnvironment。
+
+@54b0d7d7fe45
+解析节点
+
+@aa79217ec0a7
+定义函数形参列表的源文本的根解析节点。
+
+@16afaf0b4516
+定义函数体的源文本的根解析节点。
+
+@6d815a3af4f9
+~base~ 或 ~derived~
+
+@94d685101069
+函数是否为派生类构造函数。
+
+@51898bd1e08f
+Realm Record
+
+@34215e433427
+创建该函数并为其求值期间所访问的任何内建对象提供来源的 Realm。
+
+@59f6ce809bbc
+Script Record 或 Module Record
+
+@1d6c91ebc1ca
+创建该函数所在的脚本或模块。
+
+@ae762defa1d8
+~lexical~、~strict~ 或 ~global~
+
+@298671b9417c
+定义如何在函数的形参和代码体中解释 `this` 引用。~lexical~ 表示 `this` 指向词法包围函数的 *this* 值。~strict~ 表示原样使用函数调用所提供的 *this* 值。~global~ 表示 *undefined* 或 *null* 的 *this* 值被解释为对全局对象的引用，任何其他 *this* 值都先传递给 ToObject。
+
+@7f352cfe71b0
+如果这是严格函数则为 *true*，如果是非严格函数则为 *false*。
+
+@c714cdcb48b0
+如果函数使用 `super`，这是其 [[GetPrototypeOf]] 提供 `super` 属性查找起始对象的对象。
+
+@57d448f4cef9
+Unicode 码点序列
+
+@85b70380ba5b
+定义该函数的<emu-xref href="#sec-source-text">源文本</emu-xref>。
+
+@5ca0bbfa14a0
+ClassFieldDefinition Record 列表
+
+@fb41a7a4fd5d
+如果该函数是一个类，这是一个表示该类的非静态字段及对应初始化器的记录列表。
+
+@05099f79d185
+PrivateElement 列表
+
+@db078a561b6b
+如果该函数是一个类，这是一个表示该类的非静态私有方法和访问器的列表。
+
+@8804263481ea
+String、Symbol、私有名或 ~empty~
+
+@ff67e9faeedd
+如果该函数是作为类字段的初始化器创建的，则为对该字段执行 NamedEvaluation 时使用的名称；否则为 ~empty~。
+
+@9577e10905fd
+指示该函数是否为类构造函数。（如果为 *true*，调用该函数的 [[Call]] 将立即抛出 *TypeError* 异常。）
+
+@b793a7136def
+所有 ECMAScript 函数对象都具有此处定义的 [[Call]] 内部方法。同时也是构造函数的 ECMAScript 函数还额外具有 [[Construct]] 内部方法。
+
+@a62d0ac937e8
+ECMAScript 函数对象 _func_
+
+@6636b41e1fb6
+令 _calleeContext_ 为 PrepareForOrdinaryCall(_func_, *undefined*)。
+
+@4c0bc2fd5a29
+断言：_calleeContext_ 现在是正在运行的执行上下文。
+
+@5de770e1efcd
+如果 _func_.[[IsClassConstructor]] 是 *true*，则
+
+@48192b5dabec
+令 _error_ 为一个新创建的 *TypeError* 对象。
+
+@3c7ce379a8fc
+注：_error_ 是在 _calleeContext_ 中使用 _func_ 关联的 Realm Record 创建的。
+
+@a30be100e22d
+将 _calleeContext_ 从执行上下文栈中移除，并将 _callerContext_ 恢复为正在运行的执行上下文。
+
+@cfbaa818249d
+抛出 _error_。
+
+@21be54657a65
+执行 OrdinaryCallBindThis(_func_, _calleeContext_, _thisArg_)。
+
+@f39ae8f1ad1f
+令 _result_ 为 Completion(OrdinaryCallEvaluateBody(_func_, _argList_))。
+
+@7e8dd2d547a3
+如果 _result_ 是抛出完成，返回 ? _result_。
+
+@1c063cad3f0a
+断言：_result_ 是返回完成。
+
+@6559fc142d7c
+返回 _result_.[[Value]]。
+
+@86833ce7d2d4
+当在步骤 <emu-xref href="#step-call-pop-context-stack"></emu-xref> 中将 _calleeContext_ 从执行上下文栈移除时，如果它被挂起并保留供可访问的生成器稍后恢复，则不得将其销毁。
+
+@91f6569bcf90
+令 _calleeContext_ 为一个新的 ECMAScript 代码执行上下文。
+
+@0de4e4a58328
+将 _calleeContext_ 的 Function 设为 _func_。
+
+@fb1875e32954
+令 _calleeRealm_ 为 _func_.[[Realm]]。
+
+@6084bcd5293b
+将 _calleeContext_ 的 Realm 设为 _calleeRealm_。
+
+@0d6d766a0bcf
+将 _calleeContext_ 的 ScriptOrModule 设为 _func_.[[ScriptOrModule]]。
+
+@4c5cb0d74d7b
+令 _localEnv_ 为 NewFunctionEnvironment(_func_, _newTarget_)。
+
+@7c714538a823
+将 _calleeContext_ 的 LexicalEnvironment 设为 _localEnv_。
+
+@443d68cb9b29
+将 _calleeContext_ 的 VariableEnvironment 设为 _localEnv_。
+
+@7079c2a7efe3
+将 _calleeContext_ 的 PrivateEnvironment 设为 _func_.[[PrivateEnvironment]]。
+
+@8d639d99d946
+如果 _callerContext_ 尚未被挂起，挂起 _callerContext_。
+
+@439ecb552b55
+将 _calleeContext_ 压入执行上下文栈；_calleeContext_ 现在成为正在运行的执行上下文。
+
+@4b395632587f
+注：在此之后产生的任何异常对象都与 _calleeRealm_ 相关联。
+
+@291bf54a2a81
+返回 _calleeContext_。
+
+@52e8dcff18f9
+令 _thisMode_ 为 _func_.[[ThisMode]]。
+
+@eeb0f993e213
+如果 _thisMode_ 是 ~lexical~，返回 ~unused~。
+
+@cf9060dd7314
+令 _localEnv_ 为 _calleeContext_ 的 LexicalEnvironment。
+
+@0a8a9384dc8b
+如果 _thisMode_ 是 ~strict~，则
+
+@9921cb0632b4
+令 _thisValue_ 为 _thisArg_。
+
+@38573f185c22
+如果 _thisArg_ 是 *undefined* 或 *null*，则
+
+@575220a7079c
+令 _globalEnv_ 为 _calleeRealm_.[[GlobalEnv]]。
+
+@ae1ae8e9134e
+断言：_globalEnv_ 是全局环境记录。
+
+@dce692d478b4
+令 _thisValue_ 为 _globalEnv_.[[GlobalThisValue]]。
+
+@2d6781c8b226
+令 _thisValue_ 为 ! ToObject(_thisArg_)。
+
+@80f82d174e7b
+注：ToObject 使用 _calleeRealm_ 生成包装对象。
+
+@a0f9a916bd57
+断言：_localEnv_ 是函数环境记录。
+
+@1c1d84999818
+断言：下一步绝不会返回突然完成，因为 _localEnv_.[[ThisBindingStatus]] 不是 ~initialized~。
+
+@959e8f625725
+执行 ! BindThisValue(_localEnv_, _thisValue_)。
+
+@87e1b9529499
+返回 ? 带参数 _func_ 和 _argList_ 对 |FunctionBody| 的 EvaluateFunctionBody。
+
+@b45023389e7b
+返回 ? 带参数 _func_ 和 _argList_ 对 |ConciseBody| 的 EvaluateConciseBody。
+
+@d29e926e8471
+返回 ? 带参数 _func_ 和 _argList_ 对 |GeneratorBody| 的 EvaluateGeneratorBody。
+
+@e0839f906277
+返回 ? 带参数 _func_ 和 _argList_ 对 |AsyncGeneratorBody| 的 EvaluateAsyncGeneratorBody。
+
+@57b67f13ac91
+返回 ? 带参数 _func_ 和 _argList_ 对 |AsyncFunctionBody| 的 EvaluateAsyncFunctionBody。
+
+@e64fa1c17166
+返回 ? 带参数 _func_ 和 _argList_ 对 |AsyncConciseBody| 的 EvaluateAsyncConciseBody。
+
+@7b8969c1cd33
+断言：_argList_ 为空。
+
+@9585b341a1b0
+断言：_func_.[[ClassFieldInitializerName]] 不是 ~empty~。
+
+@2f2dc2073954
+如果 IsAnonymousFunctionDefinition(|AssignmentExpression|) 是 *true*，则
+
+@e43c760ba330
+令 _value_ 为 ? 带参数 _func_.[[ClassFieldInitializerName]] 对 |Initializer| 的 NamedEvaluation。
+
+@308b3f979442
+令 _rhs_ 为 ? 对 |AssignmentExpression| 的 Evaluation。
+
+@6ca7ec411132
+令 _value_ 为 ? GetValue(_rhs_)。
+
+@c8be64ac6565
+返回 ReturnCompletion(_value_)。
+
+@66ce9184b886
+尽管字段初始化器构成函数边界，但调用 FunctionDeclarationInstantiation 没有任何可观测的效果，因此省略。
+
+@9ccab48a51cc
+返回 ? 带参数 _func_ 对 |ClassStaticBlockBody| 的 EvaluateClassStaticBlockBody。
+
+@d050e2b85407
+返回 ? 带参数 _func_ 和 _argList_ 对 _func_.[[ECMAScriptCode]] 的 EvaluateBody。
+
+@c494d9916215
+令 _kind_ 为 _func_.[[ConstructorKind]]。
+
+@538f6e82c67c
+如果 _kind_ 是 ~base~，则
+
+@7c60bc61a852
+令 _thisArg_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%Object.prototype%"*)。
+
+@462043bc237e
+令 _calleeContext_ 为 PrepareForOrdinaryCall(_func_, _newTarget_)。
+
+@da8c0ebbe059
+令 _initializeResult_ 为 Completion(InitializeInstanceElements(_thisArg_, _func_))。
+
+@4f473886d884
+如果 _initializeResult_ 是突然完成，则
+
+@8c36a3956068
+返回 ? _initializeResult_。
+
+@ee8d307bdb62
+令 _ctorEnv_ 为 _calleeContext_ 的 LexicalEnvironment。
+
+@4fc6d564bff9
+如果 _result_.[[Value]] 是 Object，返回 _result_.[[Value]]。
+
+@51e90e806744
+如果 _kind_ 是 ~base~，返回 _thisArg_。
+
+@ae914cdd4898
+如果 _result_.[[Value]] 不是 *undefined*，抛出 *TypeError* 异常。
+
+@70fd07920fc4
+令 _thisBinding_ 为 ? _ctorEnv_.GetThisBinding()。
+
+@ac7072c6fcd3
+断言：_thisBinding_ 是 Object。
+
+@8b26f0afab02
+返回 _thisBinding_。
+
+@bb9f768c04af
+用于规定在运行时创建一个具有默认 [[Call]] 内部方法且没有 [[Construct]] 内部方法的新函数（尽管后续可能通过 MakeConstructor 等操作添加该方法）。_sourceText_ 是待创建函数语法定义的源文本。
+
+@ad835f4aa7c3
+令 _internalSlotsList_ 为 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。
+
+@92b520beaf41
+令 _func_ 为 OrdinaryObjectCreate(_proto_, _internalSlotsList_)。
+
+@e5b841d0b8b5
+将 _func_.[[Call]] 设为 <emu-xref href="#sec-ecmascript-function-objects-call-thisargument-argumentslist"></emu-xref> 中规定的定义。
+
+@c7d5031779ca
+将 _func_.[[SourceText]] 设为 _sourceText_。
+
+@477bf97a4866
+将 _func_.[[FormalParameters]] 设为 _paramList_。
+
+@8641ef59180b
+将 _func_.[[ECMAScriptCode]] 设为 _body_。
+
+@7a21332fcb19
+令 _strict_ 为 IsStrict(_body_)。
+
+@6ddb5d149695
+将 _func_.[[Strict]] 设为 _strict_。
+
+@3983ba623174
+如果 _thisMode_ 是 ~lexical-this~，将 _func_.[[ThisMode]] 设为 ~lexical~。
+
+@e70db9e89157
+否则，如果 _strict_ 是 *true*，将 _func_.[[ThisMode]] 设为 ~strict~。
+
+@27af2dfd9442
+否则，将 _func_.[[ThisMode]] 设为 ~global~。
+
+@3fa3411e074a
+将 _func_.[[IsClassConstructor]] 设为 *false*。
+
+@5768063b875f
+将 _func_.[[Environment]] 设为 _envRecord_。
+
+@a1ff8a5e58ec
+将 _func_.[[PrivateEnvironment]] 设为 _privateEnv_。
+
+@517ceee03657
+将 _func_.[[ScriptOrModule]] 设为 GetActiveScriptOrModule()。
+
+@9a490978389d
+将 _func_.[[Realm]] 设为当前 Realm Record。
+
+@f195c300746c
+将 _func_.[[HomeObject]] 设为 *undefined*。
+
+@2230048c6837
+将 _func_.[[Fields]] 设为新的空列表。
+
+@f6e7ca0b6a67
+将 _func_.[[PrivateMethods]] 设为新的空列表。
+
+@1e991487a1e8
+将 _func_.[[ClassFieldInitializerName]] 设为 ~empty~。
+
+@dae02f360770
+令 _length_ 为对 _paramList_ 的 ExpectedArgumentCount。
+
+@e976401e9dce
+执行 SetFunctionLength(_func_, _length_)。
+
+@c6d999f6c2b2
+断言：_realm_.[[Intrinsics]].[[%ThrowTypeError%]] 存在且已初始化。
+
+@be54f7dfba6c
+令 _thrower_ 为 _realm_.[[Intrinsics]].[[%ThrowTypeError%]]。
+
+@fe62a46f84e4
+执行 ! DefinePropertyOrThrow(_func_, *"caller"*, PropertyDescriptor { [[Getter]]: _thrower_, [[Setter]]: _thrower_, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@53ea04b30d56
+执行 ! DefinePropertyOrThrow(_func_, *"arguments"*, PropertyDescriptor { [[Getter]]: _thrower_, [[Setter]]: _thrower_, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@068f32955101
+此函数是 <i>%ThrowTypeError%</i> 内建对象。
+
+@adba37539e2b
+它是一个为每个 Realm 定义一次的匿名内置函数对象。
+
+@99eeac8ea79d
+它在被调用时执行以下步骤：
+
+@3ea923f3c79c
+此函数的 [[Extensible]] 内部槽的值为 *false*。
+
+@325e57895618
+此函数的 *"length"* 属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@ceb51a69e72e
+此函数的 *"name"* 属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@95fb1f7cd28f
+将 _func_ 转换为构造函数。
+
+@696af026ff6b
+如果 _func_ 是 ECMAScript 函数对象，则
+
+@ec2807af4895
+断言：IsConstructor(_func_) 是 *false*。
+
+@04ee9c5c17e4
+断言：_func_ 是可扩展对象且没有 *"prototype"* 自有属性。
+
+@0e9ed33caf59
+将 _func_.[[Construct]] 设为 <emu-xref href="#sec-ecmascript-function-objects-construct-argumentslist-newtarget"></emu-xref> 中规定的定义。
+
+@e55c91d84b8e
+将 _func_.[[Construct]] 设为 <emu-xref href="#sec-built-in-function-objects-construct-argumentslist-newtarget"></emu-xref> 中规定的定义。
+
+@d998d4444bdf
+将 _func_.[[ConstructorKind]] 设为 ~base~。
+
+@9af5e16b4843
+如果未传入 _writableProto_，将 _writableProto_ 设为 *true*。
+
+@0a5a76fe6515
+如果未传入 _proto_，则
+
+@90abf2c6958b
+将 _proto_ 设为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@7237f29bfcf9
+执行 ! DefinePropertyOrThrow(_proto_, *"constructor"*, PropertyDescriptor { [[Value]]: _func_, [[Writable]]: _writableProto_, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@a37673b9352b
+执行 ! DefinePropertyOrThrow(_func_, *"prototype"*, PropertyDescriptor { [[Value]]: _proto_, [[Writable]]: _writableProto_, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@6eecf665a7b9
+断言：_func_.[[IsClassConstructor]] 是 *false*。
+
+@64628635a22c
+将 _func_.[[IsClassConstructor]] 设为 *true*。
+
+@8b8561137e61
+将 _func_ 配置为方法。
+
+@a4d0863a0491
+断言：_homeObj_ 是普通对象。
+
+@5b41f52228f7
+将 _func_.[[HomeObject]] 设为 _homeObj_。
+
+@98fe5c91249f
+断言：_homeObj_ 是普通的可扩展对象。
+
+@ba38674318a4
+如果 _name_ 是私有名，返回 PrivateElement { [[Key]]: _name_, [[Kind]]: ~method~, [[Value]]: _closure_ }。
+
+@91c87664e3a2
+令 _propertyDesc_ 为 PropertyDescriptor { [[Value]]: _closure_, [[Writable]]: *true*, [[Enumerable]]: _enumerable_, [[Configurable]]: *true* }。
+
+@2281d1355caf
+执行 ? DefinePropertyOrThrow(_homeObj_, _name_, _propertyDesc_)。
+
+@bac09d2a21f5
+注：DefinePropertyOrThrow 仅在试图定义 _name_ 为 *"prototype"* 的类静态方法时才会返回突然完成。
+
+@3e9840aa0c03
+为 _func_ 添加 *"name"* 属性。
+
+@4461a60e62dc
+断言：_func_ 是可扩展对象且没有 *"name"* 自有属性。
+
+@52f00e6dcc99
+如果 _name_ 是 Symbol，则
+
+@e469f4ff8a8b
+令 _description_ 为 _name_.[[Description]]。
+
+@893011d0db09
+如果 _description_ 是 *undefined*，将 _name_ 设为空 String。
+
+@b6321e813d6e
+否则，将 _name_ 设为 *"["*、_description_ 和 *"]"* 的字符串拼接。
+
+@c5e8e82ab566
+否则，如果 _name_ 是私有名，则
+
+@990c43623f6f
+将 _name_ 设为 _name_.[[Description]]。
+
+@250a4abcb9a0
+令 _initialName_ 为 _name_。
+
+@97fe90b04ace
+如果传入了 _prefix_，则
+
+@d39f040976fc
+令 _prefixedName_ 为 _prefix_、码元 0x0020 (SPACE) 和 _name_ 的字符串拼接。
+
+@dbff049df652
+将 _initialName_ 设为 _prefixedName_。
+
+@9e7fb507e6d5
+将 _initialName_ 设为实现定义的 _name_ 或 _prefixedName_ 之一。
+
+@93da49a3511f
+将 _name_ 设为 _prefixedName_。
+
+@01ddb6afebbc
+如果 _func_ 具有 [[InitialName]] 内部槽，将 _func_.[[InitialName]] 设为 _initialName_。
+
+@05e7fe8c52c1
+执行 ! DefinePropertyOrThrow(_func_, *"name"*, PropertyDescriptor { [[Value]]: _name_, [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@fe3a1e131e20
+是否为 _func_.[[InitialName]] 使用 _prefixedName_ 的选择会影响 <emu-xref href="#sec-function.prototype.tostring" title></emu-xref> 的输出。在步骤 <emu-xref href="#step-setfunctionname-maybe-prefix-initialname"></emu-xref> 中为不同的内置函数做出不同选择是不鼓励的遗留行为。
+
+@f6896332c8f5
+为 _func_ 添加 *"length"* 属性。
+
+@cb707024f6d0
+断言：_func_ 是可扩展对象且没有 *"length"* 自有属性。
+
+@46701fff6f07
+执行 ! DefinePropertyOrThrow(_func_, *"length"*, PropertyDescriptor { [[Value]]: 𝔽(_length_), [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@594e09387375
+_func_ 是正在为其建立执行上下文的函数对象。
+
+@b24ae9b6167a
+当为求值 ECMAScript 函数建立执行上下文时，会创建一个新的函数环境记录并在该环境记录中实例化每个形参的绑定。函数体中的每个声明也会被实例化。如果函数的形参不包含任何默认值初始化器，则函数体声明实例化在与形参相同的环境记录中。如果存在形参默认值初始化器，则会为函数体声明创建第二个环境记录。形参和函数作为 FunctionDeclarationInstantiation 的一部分进行初始化。所有其他绑定在函数体求值期间进行初始化。
+
+@a224b0c8948f
+令 _calleeContext_ 为正在运行的执行上下文。
+
+@29cb7077f499
+令 _code_ 为 _func_.[[ECMAScriptCode]]。
+
+@4f1a41aac59b
+令 _strict_ 为 _func_.[[Strict]]。
+
+@95fbbc99e2a0
+令 _formals_ 为 _func_.[[FormalParameters]]。
+
+@7474bacad4c7
+令 _paramNames_ 为对 _formals_ 的 BoundNames。
+
+@55e07ccea081
+如果 _paramNames_ 有任何重复条目，令 _hasDuplicates_ 为 *true*；否则令 _hasDuplicates_ 为 *false*。
+
+@8cb51b20d2ed
+令 _simpleParamList_ 为对 _formals_ 的 IsSimpleParameterList。
+
+@b99b18c09e66
+令 _hasParamExprs_ 为对 _formals_ 的 ContainsExpression。
+
+@124aa20cc42d
+令 _variableNames_ 为对 _code_ 的 VarDeclaredNames。
+
+@9ca75e1921db
+令 _variableDecls_ 为对 _code_ 的 VarScopedDeclarations。
+
+@2cf60794de3d
+令 _lexicalNames_ 为对 _code_ 的 LexicallyDeclaredNames。
+
+@f173a00cd94d
+令 _funcNames_ 为一个新的空列表。
+
+@b65a58da5669
+令 _funcsToInitialize_ 为一个新的空列表。
+
+@ae802ad69f25
+按列表逆序，对于 _variableDecls_ 中的每个元素 _variableDecl_，执行
+
+@b49e885f7259
+如果 _variableDecl_ 既不是 |VariableDeclaration|，也不是 |ForBinding|，也不是 |BindingIdentifier|，则
+
+@b8afcc37bd6f
+断言：_variableDecl_ 是 |FunctionDeclaration|、|GeneratorDeclaration|、|AsyncFunctionDeclaration| 或 |AsyncGeneratorDeclaration| 之一。
+
+@bd4e1e44c1fd
+令 _funcName_ 为对 _variableDecl_ 的 BoundNames 的唯一元素。
+
+@d24f402e2c25
+如果 _funcNames_ 不包含 _funcName_，则
+
+@63c6ad3a0dab
+将 _funcName_ 插入为 _funcNames_ 的第一个元素。
+
+@14aaf6fc387a
+注：如果存在多个同名的函数声明，则使用最后一个声明。
+
+@4e42390213da
+将 _variableDecl_ 插入为 _funcsToInitialize_ 的第一个元素。
+
+@bfb232cb389d
+令 _argumentsObjNeeded_ 为 *true*。
+
+@4948fa2a7dec
+如果 _func_.[[ThisMode]] 是 ~lexical~，则
+
+@4e532c954f8e
+注：箭头函数从不具有 arguments 对象。
+
+@ed047af4fd30
+将 _argumentsObjNeeded_ 设为 *false*。
+
+@870e71632785
+否则，如果 _paramNames_ 包含 *"arguments"*，则
+
+@bbce9a6ab551
+否则，如果 _hasParamExprs_ 是 *false*，则
+
+@bcbfab7e01a6
+如果 _funcNames_ 包含 *"arguments"* 或 _lexicalNames_ 包含 *"arguments"*，则
+
+@5ca846d6f529
+如果 _strict_ 是 *true* 或 _hasParamExprs_ 是 *false*，则
+
+@73ec93767464
+注：只需要单个环境记录来保存形参，因为在严格模式代码中调用 `eval` 不能创建在 `eval` 外部可见的新绑定。
+
+@071169e7f32c
+令 _envRecord_ 为 _calleeContext_ 的 LexicalEnvironment。
+
+@6712fcb72738
+注：需要单独的环境记录，以确保在形参列表中直接调用 eval 所创建的绑定位于声明形参的环境之外。
+
+@2751bffea35d
+令 _calleeEnv_ 为 _calleeContext_ 的 LexicalEnvironment。
+
+@4dc72e8d02b3
+令 _envRecord_ 为 NewDeclarativeEnvironment(_calleeEnv_)。
+
+@947ed46a195f
+断言：_calleeContext_ 的 VariableEnvironment 与 _calleeEnv_ 是同一个环境记录。
+
+@8519f17de21d
+将 _calleeContext_ 的 LexicalEnvironment 设为 _envRecord_。
+
+@159f3b8daba2
+对于 _paramNames_ 中的每个 String _paramName_，执行
+
+@c801f78710ee
+令 _alreadyDeclared_ 为 ! _envRecord_.HasBinding(_paramName_)。
+
+@75f241e6fc5b
+注：早期错误规则保证重复的形参名称只能出现在没有形参默认值或剩余参数的非严格函数中。
+
+@ccd2d15172ce
+如果 _alreadyDeclared_ 是 *false*，则
+
+@9ec87c0a46b4
+执行 ! _envRecord_.CreateMutableBinding(_paramName_, *false*)。
+
+@0cc169f49776
+如果 _hasDuplicates_ 是 *true*，则
+
+@ef1fc38e2d8f
+执行 ! _envRecord_.InitializeBinding(_paramName_, *undefined*)。
+
+@c015b6d37b44
+如果 _argumentsObjNeeded_ 是 *true*，则
+
+@3d2b0a75ff3b
+如果 _strict_ 是 *true* 或 _simpleParamList_ 是 *false*，则
+
+@7bd89bfd522c
+令 _argumentsObj_ 为 CreateUnmappedArgumentsObject(_argList_)。
+
+@05771d015ca8
+注：映射式 arguments 对象仅为没有剩余参数、没有任何形参默认值初始化器且没有任何解构形参的非严格函数提供。
+
+@2aa3f5475225
+令 _argumentsObj_ 为 CreateMappedArgumentsObject(_func_, _formals_, _argList_, _envRecord_)。
+
+@8036550b9943
+如果 _strict_ 是 *true*，则
+
+@6efee334aabc
+执行 ! _envRecord_.CreateImmutableBinding(*"arguments"*, *false*)。
+
+@5a8618d095b2
+注：在严格模式代码中，早期错误规则会阻止尝试对此绑定赋值，因此其可变性是不可观测的。
+
+@8a425fef2615
+执行 ! _envRecord_.CreateMutableBinding(*"arguments"*, *false*)。
+
+@2ff7f0489334
+执行 ! _envRecord_.InitializeBinding(*"arguments"*, _argumentsObj_)。
+
+@508a538f06a0
+令 _paramBindings_ 为 _paramNames_ 与 « *"arguments"* » 的列表拼接。
+
+@1ad05fd5243f
+令 _paramBindings_ 为 _paramNames_。
+
+@d2881c17e214
+令 _iteratorRecord_ 为 CreateListIteratorRecord(_argList_)。
+
+@4bbb50d9ada2
+令 _usedEnv_ 为 *undefined*。
+
+@92dd8e3f833e
+令 _usedEnv_ 为 _envRecord_。
+
+@9471f594354c
+注：下一步不可能返回 ReturnCompletion，因为在表达式位置产生此类完成的唯一方式是使用 |YieldExpression|，而 <emu-xref href="#sec-generator-function-definitions-static-semantics-early-errors"></emu-xref> 和 <emu-xref href="#sec-async-generator-function-definitions-static-semantics-early-errors"></emu-xref> 中的早期错误规则禁止在形参列表中使用它。
+
+@cd8e69306845
+执行 ? 带参数 _iteratorRecord_ 和 _usedEnv_ 对 _formals_ 的 IteratorBindingInitialization。
+
+@09dc5fee58c3
+如果 _hasParamExprs_ 是 *false*，则
+
+@900fc74456b3
+注：只需要单个环境记录来保存形参和顶层 var。
+
+@2231b818f690
+令 _instantiatedVariableNames_ 为列表 _paramBindings_ 的一个副本。
+
+@5fe58fc007bd
+对于 _variableNames_ 中的每个元素 _name_，执行
+
+@0d0128178f82
+如果 _instantiatedVariableNames_ 不包含 _name_，则
+
+@a837b3b72ce4
+将 _name_ 追加到 _instantiatedVariableNames_。
+
+@d2b8421a9eb0
+执行 ! _envRecord_.CreateMutableBinding(_name_, *false*)。
+
+@1a3f13409cbe
+执行 ! _envRecord_.InitializeBinding(_name_, *undefined*)。
+
+@92134cb99b26
+令 _variableEnv_ 为 _envRecord_。
+
+@84f6ad70232a
+注：需要单独的环境记录，以确保由形参列表中的表达式创建的闭包看不到函数体中的声明。
+
+@e912b9e8d384
+令 _variableEnv_ 为 NewDeclarativeEnvironment(_envRecord_)。
+
+@222b243386e9
+将 _calleeContext_ 的 VariableEnvironment 设为 _variableEnv_。
+
+@91c454ea7394
+令 _instantiatedVariableNames_ 为一个新的空列表。
+
+@0f70f0a68c1c
+执行 ! _variableEnv_.CreateMutableBinding(_name_, *false*)。
+
+@435d07566490
+如果 _paramBindings_ 不包含 _name_ 或 _funcNames_ 包含 _name_，则
+
+@4df96970b708
+令 _initialValue_ 为 *undefined*。
+
+@bc8551f37e49
+令 _initialValue_ 为 ! _envRecord_.GetBindingValue(_name_, *false*)。
+
+@f5c639ce81d1
+执行 ! _variableEnv_.InitializeBinding(_name_, _initialValue_)。
+
+@7aa94eee3c59
+注：与形参同名的 var 最初具有与对应已初始化形参相同的值。
+
+@e5eaf74df329
+令 _lexicalEnv_ 为 _variableEnv_。
+
+@d64d953e4529
+如果宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics" title></emu-xref>，则
+
+@53723d68302e
+对于直接包含在任何满足 _code_ Contains _x_ 为 *true* 的 |Block|、|CaseClause| 或 |DefaultClause| _x_ 的 |StatementList| 中的每个 |FunctionDeclaration| _funcDecl_，执行
+
+@b1e7c24f6152
+令 _funcName_ 为对 _funcDecl_ 的 |BindingIdentifier| 的 StringValue。
+
+@46573efb9c44
+如果将 |FunctionDeclaration| _funcDecl_ 替换为以 _funcName_ 作为 |BindingIdentifier| 的 |VariableStatement| 不会对 _func_ 产生任何早期错误，且 _paramNames_ 不包含 _funcName_，则
+
+@4435f14b94cd
+注：只有当 _funcName_ 既不是 VarDeclaredName，也不是形参名或其他 |FunctionDeclaration| 时，才会在此处为其创建 var 绑定。
+
+@2e7cf5adea3a
+如果 _instantiatedVariableNames_ 不包含 _funcName_ 且 _funcName_ 不是 *"arguments"*，则
+
+@8c3eb75e3ca2
+执行 ! _variableEnv_.CreateMutableBinding(_funcName_, *false*)。
+
+@14cc4af2470a
+执行 ! _variableEnv_.InitializeBinding(_funcName_, *undefined*)。
+
+@5fdd7d54fa41
+将 _funcName_ 追加到 _instantiatedVariableNames_。
+
+@feea94106b7f
+当对 |FunctionDeclaration| _funcDecl_ 求值时，执行以下步骤以代替 <emu-xref href="#sec-function-definitions-runtime-semantics-evaluation"></emu-xref> 中提供的 |FunctionDeclaration| Evaluation 算法：
+
+@486687a21725
+令 _funcEnv_ 为正在运行的执行上下文的 VariableEnvironment。
+
+@e785eb0164b3
+令 _blockEnv_ 为正在运行的执行上下文的 LexicalEnvironment。
+
+@3cab24257270
+令 _funcObj_ 为 ! _blockEnv_.GetBindingValue(_funcName_, *false*)。
+
+@aaf78efdd811
+执行 ! _funcEnv_.SetMutableBinding(_funcName_, _funcObj_, *false*)。
+
+@ccf4f6fb29a8
+令 _lexicalEnv_ 为 NewDeclarativeEnvironment(_variableEnv_)。
+
+@ea41e35b2504
+注：非严格函数为顶层词法声明使用单独的环境记录，以便直接 eval 能够判断 eval 代码引入的任何 var 作用域声明是否与已存在的顶层词法作用域声明冲突。严格函数不需要这样做，因为严格直接 eval 总是将所有声明放入一个新的环境记录中。
+
+@9943b060a26e
+将 _calleeContext_ 的 LexicalEnvironment 设为 _lexicalEnv_。
+
+@42ef7c037956
+令 _lexicalDecls_ 为对 _code_ 的 LexicallyScopedDeclarations。
+
+@a7da643d408c
+对于 _lexicalDecls_ 中的每个元素 _lexicalDecl_，执行
+
+@e33d3634a18c
+注：词法声明的名称不能与函数/生成器声明、形参或 var 名称相同。词法声明的名称在此处只进行实例化而不初始化。
+
+@ceddf763cfdb
+对于对 _lexicalDecl_ 的 BoundNames 中的每个元素 _name_，执行
+
+@991c5fbc00df
+如果对 _lexicalDecl_ 的 IsConstantDeclaration 是 *true*，则
+
+@4b51330ccd8d
+执行 ! _lexicalEnv_.CreateImmutableBinding(_name_, *true*)。
+
+@6952c03020c3
+执行 ! _lexicalEnv_.CreateMutableBinding(_name_, *false*)。
+
+@34a8f0bef8ff
+令 _privateEnv_ 为 _calleeContext_ 的 PrivateEnvironment。
+
+@21a929238d2f
+对于 _funcsToInitialize_ 中的每个解析节点 _funcDecl_，执行
+
+@2177d0be383a
+令 _funcName_ 为对 _funcDecl_ 的 BoundNames 的唯一元素。
+
+@06dba9b2cae7
+令 _funcObj_ 为带参数 _lexicalEnv_ 和 _privateEnv_ 对 _funcDecl_ 的 InstantiateFunctionDeclaration。
+
+@836116c4a141
+执行 ! _variableEnv_.SetMutableBinding(_funcName_, _funcObj_, *false*)。
+
+@7b2d55bba66c
+内置函数对象
+
+@7d5c9a25d24d
+内置函数对象是普通对象；它必须满足 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中规定的对普通对象的要求。
+
+@52db22c57687
+除了每个普通对象所需的内部槽（见 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref>）之外，内置函数对象还必须具有以下内部槽：
+
+@d4295248e0b3
+[[Realm]]，一个表示创建该函数的 Realm 的 Realm Record。
+
+@5838877f288f
+[[InitialName]]，一个表示该函数初始名称的 String。它供 <emu-xref href="#sec-function.prototype.tostring"></emu-xref> 使用。
+
+@bc28c99b80cc
+[[Async]]，一个指示该函数在 BuiltinCallOrConstruct 中是否具有异步函数调用和构造行为的 Boolean。
+
+@66420238ed8b
+除非另有规定，内置函数对象的 [[Prototype]] 内部槽的初始值为 %Function.prototype%。
+
+@fa3b04e9d52c
+内置函数对象必须具有符合 <emu-xref href="#sec-built-in-function-objects-call-thisargument-argumentslist"></emu-xref> 中定义的 [[Call]] 内部方法。
+
+@4bdf20c37e26
+当且仅当内置函数对象被描述为“构造函数”，或者本规范中的某个算法显式设置了其 [[Construct]] 内部方法时，该内置函数对象才具有 [[Construct]] 内部方法。此类 [[Construct]] 内部方法必须符合 <emu-xref href="#sec-built-in-function-objects-construct-argumentslist-newtarget"></emu-xref> 中的定义。
+
+@1387e7b41c05
+实现可以提供本规范中未定义的额外内置函数对象。
+
+@1c9539795b6a
+内置函数对象 _func_
+
+@cf6564d197f8
+返回 ? BuiltinCallOrConstruct(_func_, _thisArg_, _argList_, *undefined*)。
+
+@ba36aa13f24c
+内置函数对象 _func_（当该方法存在时）
+
+@401fb7afe548
+令 _result_ 为 ? BuiltinCallOrConstruct(_func_, ~uninitialized~, _argList_, _newTarget_)。
+
+@1bf4bc32b551
+断言：_result_ 是 Object。
+
+@fb9b151be324
+令 _calleeContext_ 为一个新的执行上下文。
+
+@37b3e1f91af8
+将 _calleeContext_ 的 ScriptOrModule 设为 *null*。
+
+@9fecde8f1fa4
+对 _calleeContext_ 执行任何必要的实现定义初始化。
+
+@785f8177b12b
+如果 _func_.[[Async]] 是 *true*，则
+
+@42fee52fdc94
+令 _resultsClosure_ 为一个新的无参数抽象闭包，它捕获 _func_、_thisArg_、_argList_ 和 _newTarget_，并在被调用时执行以下步骤：
+
+@447bdbce7dd3
+令 _result_ 为以符合 _func_ 规范的方式<emu-meta effects="user-code">对 _func_ 求值所得的</emu-meta>完成记录。如果 _thisArg_ 是 ~uninitialized~，则 *this* 值未初始化；否则 _thisArg_ 提供 *this* 值。_argList_ 提供具名形参。_newTarget_ 提供 NewTarget 值。
+
+@e368fd7f7abb
+注：如果 _func_ 在本文档中定义，则“_func_ 的规范”是指通过算法步骤或其他方式为其规定的行为。
+
+@9eda5b68fce5
+如果 _result_ 是正常完成，返回 ReturnCompletion(_result_.[[Value]])。
+
+@a3769acf8166
+执行 AsyncFunctionStart(_promiseCapability_, _resultsClosure_)。
+
+@a7e173de16f4
+当将 _calleeContext_ 从执行上下文栈移除时，如果它已被挂起并由可访问的生成器保留供稍后恢复，则不得将其销毁。
+
+@77dcb5a2675f
+_additionalInternalSlotsList_ 包含必须作为该对象一部分定义的附加内部槽的名称。此操作创建一个内置函数对象。
+
+@d5adf939a308
+如果未传入 _realm_，将 _realm_ 设为当前 Realm Record。
+
+@ce2f30395cc1
+如果未传入 _proto_，将 _proto_ 设为 _realm_.[[Intrinsics]].[[%Function.prototype%]]。
+
+@2f825cfdaba5
+如果未传入 _async_，将 _async_ 设为 *false*。
+
+@6c76b47bf298
+令 _internalSlotsList_ 为包含 <emu-xref href="#sec-built-in-function-objects"></emu-xref> 为即将创建的内置函数对象所要求的全部内部槽名称的列表。
+
+@466238b830b1
+将 _additionalInternalSlotsList_ 的元素追加到 _internalSlotsList_。
+
+@0bc60458ebcd
+令 _func_ 为一个新的内置函数对象，它在被调用时使用传入的实参作为 _behaviour_ 规定的对应形参的值，执行 _behaviour_ 所描述的动作。该新函数对象具有名称为 _internalSlotsList_ 元素的内部槽，以及一个 [[InitialName]] 内部槽。
+
+@4a4deb56baf4
+将 _func_.[[Async]] 设为 _async_。
+
+@04eac6e03aa3
+将 _func_.[[Prototype]] 设为 _proto_。
+
+@618f757b66a8
+将 _func_.[[Extensible]] 设为 *true*。
+
+@5c4ba1eaf805
+将 _func_.[[Realm]] 设为 _realm_。
+
+@51e729a333f1
+将 _func_.[[InitialName]] 设为 *null*。
+
+@072846baf071
+如果未传入 _prefix_，则
+
+@2b940aeae2c6
+执行 SetFunctionName(_func_, _name_)。
+
+@77e943529b2e
+执行 SetFunctionName(_func_, _name_, _prefix_)。
+
+@9edabd8bbc17
+本规范中定义的每个内置函数都是通过调用 CreateBuiltinFunction 抽象操作创建的。
+
+@0cc87bb7f357
+内置奇异对象的内部方法与内部槽
+
+@2fbd59e9ef27
+本规范定义了几种内置奇异对象。除了少数特定情况外，这些对象的行为通常类似于普通对象。除非下文另有明确规定，以下奇异对象使用普通对象内部方法：
+
+@8623f9a1f953
+绑定函数奇异对象
+
+@278597dbca02
+绑定函数奇异对象是一种包装另一个函数对象的奇异对象。绑定函数奇异对象是可调用的（它具有 [[Call]] 内部方法，并且可能具有 [[Construct]] 内部方法）。调用绑定函数奇异对象通常会导致调用其包装的函数。
+
+@bd70f18fe4ea
+如果一个对象的 [[Call]] 以及（如适用）[[Construct]] 内部方法使用以下实现，且其其他基本内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是<i>绑定函数奇异对象</i>（bound function exotic object）。这些方法在 BoundFunctionCreate 中安装。
+
+@f29c58a4b85c
+绑定函数奇异对象不具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的 ECMAScript 函数对象内部槽。相反，除 [[Prototype]] 和 [[Extensible]] 之外，它们具有 <emu-xref href="#table-internal-slots-of-bound-function-exotic-objects"></emu-xref> 中列出的内部槽。
+
+@cd10583dcb8f
+绑定函数奇异对象的内部槽
+
+@f087dfd982ef
+可调用的 Object
+
+@1b08713cda88
+被包装的函数对象。
+
+@0860b685c9ff
+调用被包装函数时始终作为 *this* 值传入的值。
+
+@4f7c1e56f776
+ECMAScript 语言值列表
+
+@b12e357a4142
+一个值列表，其元素用作对被包装函数的任何调用的前几个实参。
+
+@55437299833f
+绑定函数奇异对象 _func_
+
+@c112786701b4
+令 _target_ 为 _func_.[[BoundTargetFunction]]。
+
+@420adbe79452
+令 _boundThis_ 为 _func_.[[BoundThis]]。
+
+@d42028c2ebe4
+令 _boundArgs_ 为 _func_.[[BoundArguments]]。
+
+@0b37d8b7061b
+令 _args_ 为 _boundArgs_ 与 _argList_ 的列表拼接。
+
+@c281d48349d8
+返回 ? Call(_target_, _boundThis_, _args_)。
+
+@61f6042c45db
+断言：IsConstructor(_target_) 是 *true*。
+
+@a6a8ec041682
+如果 SameValue(_func_, _newTarget_) 是 *true*，将 _newTarget_ 设为 _target_。
+
+@0fafb2e1ce35
+返回 ? Construct(_target_, _args_, _newTarget_)。
+
+@9ccb8b5961a7
+用于规定新绑定函数奇异对象的创建。
+
+@033d10298569
+令 _proto_ 为 ? <emu-meta effects="user-code">_targetFunc_.[[GetPrototypeOf]]()</emu-meta>。
+
+@5175a06c53f8
+令 _internalSlotsList_ 为 « [[Prototype]], [[Extensible]] » 与 <emu-xref href="#table-internal-slots-of-bound-function-exotic-objects"></emu-xref> 中列出的内部槽的列表拼接。
+
+@05297c427778
+按 <emu-xref href="#sec-bound-function-exotic-objects-call-thisargument-argumentslist"></emu-xref> 的规定设置 _obj_.[[Call]]。
+
+@18969bd3cf8e
+如果 IsConstructor(_targetFunc_) 是 *true*，则
+
+@41c8af19cf3b
+按 <emu-xref href="#sec-bound-function-exotic-objects-construct-argumentslist-newtarget"></emu-xref> 的规定设置 _obj_.[[Construct]]。
+
+@6d2d8f6d8eb4
+将 _obj_.[[BoundTargetFunction]] 设为 _targetFunc_。
+
+@ee8672784f09
+将 _obj_.[[BoundThis]] 设为 _boundThis_。
+
+@c2bc8b0b6961
+将 _obj_.[[BoundArguments]] 设为 _boundArgs_。
+
+@a11f7baea4bb
+Array 奇异对象
+
+@7d2c1d6802ef
+Array 是一种对数组索引属性键进行特殊处理的奇异对象（见 <emu-xref href="#sec-object-type"></emu-xref>）。属性名为数组索引的属性也称为<em>元素</em>。每个 Array 都有一个不可配置的 *"length"* 属性，其值始终是一个数学值严格小于 2<sup>32</sup> 的非负整数值的 Number。*"length"* 属性的值在数值上大于每个名称为数组索引的自有属性的名称；每当创建或修改 Array 的自有属性时，都会按需调整其他属性以维护此不变量。具体而言，每当添加一个名称为数组索引的自有属性时，*"length"* 属性的值会在必要时修改为比该数组索引的数值大一的值；每当修改 *"length"* 属性的值时，每个名称为数组索引且其值不小于新长度的自有属性都会被删除。此约束仅适用于 Array 的自有属性，不受可能从其原型继承的 *"length"* 或数组索引属性的影响。
+
+@cec8c996fdde
+如果一个对象的 [[DefineOwnProperty]] 内部方法使用以下实现，且其其他基本内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是<i>Array 奇异对象</i>（Array exotic object，或简称 Array）。这些方法在 ArrayCreate 中安装。
+
+@f795eaeeb441
+Array 奇异对象 _array_
+
+@9bc075f6da08
+如果 _propertyKey_ 是 *"length"*，返回 ? ArraySetLength(_array_, _propertyDesc_)。
+
+@b2b501b1b2a8
+如果 _propertyKey_ 是数组索引，则
+
+@9a6a05622255
+令 _lengthDesc_ 为 OrdinaryGetOwnProperty(_array_, *"length"*)。
+
+@5bb8e712e47f
+断言：_lengthDesc_ 不是 *undefined*。
+
+@41ce6a6cec4c
+断言：IsDataDescriptor(_lengthDesc_) 是 *true*。
+
+@63cdc0245eae
+断言：_lengthDesc_.[[Configurable]] 是 *false*。
+
+@23e189341cf0
+令 _length_ 为 _lengthDesc_.[[Value]]。
+
+@ef2993125457
+断言：_length_ 是非负整数值的 Number。
+
+@fbd414303b2f
+令 _index_ 为 ! ToUint32(_propertyKey_)。
+
+@71684ebc37f1
+如果 _index_ ≥ _length_ 且 _lengthDesc_.[[Writable]] 是 *false*，返回 *false*。
+
+@b8640ca03dfd
+令 _succeeded_ 为 ! OrdinaryDefineOwnProperty(_array_, _propertyKey_, _propertyDesc_)。
+
+@a6d6586d2858
+如果 _succeeded_ 是 *false*，返回 *false*。
+
+@0aaea891c3a6
+如果 _index_ ≥ _length_，则
+
+@24f2ffa881e0
+将 _lengthDesc_.[[Value]] 设为 _index_ + *1*<sub>𝔽</sub>。
+
+@59741891243a
+将 _succeeded_ 设为 ! OrdinaryDefineOwnProperty(_array_, *"length"*, _lengthDesc_)。
+
+@75ef886b4a47
+断言：_succeeded_ 是 *true*。
+
+@6e1bebd8328a
+返回 ? OrdinaryDefineOwnProperty(_array_, _propertyKey_, _propertyDesc_)。
+
+@3ae1e767599d
+用于规定新 Array 的创建。
+
+@b49bf6326e2a
+如果 _length_ > 2<sup>32</sup> - 1，抛出 *RangeError* 异常。
+
+@81e1b22ad96a
+如果未传入 _proto_，将 _proto_ 设为 %Array.prototype%。
+
+@f1fb7c98be60
+令 _array_ 为 MakeBasicObject(« [[Prototype]], [[Extensible]] »)。
+
+@5d9cd4a95c25
+将 _array_.[[Prototype]] 设为 _proto_。
+
+@7d633f9f5bcc
+按 <emu-xref href="#sec-array-exotic-objects-defineownproperty-p-desc"></emu-xref> 的规定设置 _array_.[[DefineOwnProperty]]。
+
+@a56de3871a05
+执行 ! OrdinaryDefineOwnProperty(_array_, *"length"*, PropertyDescriptor { [[Value]]: 𝔽(_length_), [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@e8f9820935ea
+用于规定使用从 _originalArray_ 派生的构造函数创建新 Array 或类似对象。它不强制要求该构造函数返回 Array。
+
+@3700bee5b660
+令 _isArray_ 为 ? IsArray(_originalArray_)。
+
+@d7e49bf619fe
+如果 _isArray_ 是 *false*，返回 ? ArrayCreate(_length_)。
+
+@431a573cdea7
+令 _ctor_ 为 ? Get(_originalArray_, *"constructor"*)。
+
+@c746bc8f18c1
+如果 IsConstructor(_ctor_) 是 *true*，则
+
+@e00c626a3a80
+令 _thisRealm_ 为当前 Realm Record。
+
+@c08a87b85450
+令 _ctorRealm_ 为 ? GetFunctionRealm(_ctor_)。
+
+@873cf79c6491
+如果 _thisRealm_ 与 _ctorRealm_ 不是同一个 Realm Record，则
+
+@f49fb33d631f
+如果 SameValue(_ctor_, _ctorRealm_.[[Intrinsics]].[[%Array%]]) 是 *true*，将 _ctor_ 设为 *undefined*。
+
+@b20dbcdeb989
+如果 _ctor_ 是 Object，则
+
+@03bb712aa393
+将 _ctor_ 设为 ? Get(_ctor_, %Symbol.species%)。
+
+@1f77ba9c4dd5
+如果 _ctor_ 是 *null*，将 _ctor_ 设为 *undefined*。
+
+@296d1028ff4c
+如果 _ctor_ 是 *undefined*，返回 ? ArrayCreate(_length_)。
+
+@33e218fc660e
+如果 IsConstructor(_ctor_) 是 *false*，抛出 *TypeError* 异常。
+
+@07ee2beba154
+返回 ? Construct(_ctor_, « 𝔽(_length_) »)。
+
+@7699463754bd
+如果 _originalArray_ 是使用不属于正在运行的执行上下文所在 Realm 的标准内置 Array 构造函数创建的，则会使用正在运行的执行上下文所在 Realm 创建一个新 Array。这保持了与历史上对现在使用 ArraySpeciesCreate 定义的 `Array.prototype` 方法具有该行为的 Web 浏览器的兼容性。
+
+@d9350583d3d2
+如果 _propertyDesc_ 不具有 [[Value]] 字段，则
+
+@2dd2653ff4ac
+返回 ! OrdinaryDefineOwnProperty(_array_, *"length"*, _propertyDesc_)。
+
+@104a2c2dd06f
+令 _newLengthDesc_ 为 _propertyDesc_ 的一个副本。
+
+@4d5d2ea7750b
+令 _newLength_ 为 ? ToUint32(_propertyDesc_.[[Value]])。
+
+@fd1577718213
+令 _numberLength_ 为 ? ToNumber(_propertyDesc_.[[Value]])。
+
+@4a8d996897b9
+如果 SameValueZero(_newLength_, _numberLength_) 是 *false*，抛出 *RangeError* 异常。
+
+@115dedf3ebbe
+将 _newLengthDesc_.[[Value]] 设为 _newLength_。
+
+@49ee176d26fa
+令 _oldLengthDesc_ 为 OrdinaryGetOwnProperty(_array_, *"length"*)。
+
+@aa7679232616
+断言：_oldLengthDesc_ 不是 *undefined*。
+
+@7afb7a987ca4
+断言：IsDataDescriptor(_oldLengthDesc_) 是 *true*。
+
+@337c518ea4b0
+断言：_oldLengthDesc_.[[Configurable]] 是 *false*。
+
+@bcec4555a114
+令 _oldLength_ 为 _oldLengthDesc_.[[Value]]。
+
+@2aa3fd9aa8c6
+如果 _newLength_ ≥ _oldLength_，则
+
+@001b9637796a
+返回 ! OrdinaryDefineOwnProperty(_array_, *"length"*, _newLengthDesc_)。
+
+@d0074c4f257c
+如果 _oldLengthDesc_.[[Writable]] 是 *false*，返回 *false*。
+
+@3b504deb0252
+如果 _newLengthDesc_ 不具有 [[Writable]] 字段或 _newLengthDesc_.[[Writable]] 是 *true*，则
+
+@362c27198015
+令 _newWritable_ 为 *true*。
+
+@017123fde43a
+注：将 [[Writable]] 特性设为 *false* 的操作会延迟执行，以防有元素无法被删除。
+
+@2ab54c9ded1e
+令 _newWritable_ 为 *false*。
+
+@3fa22b5d2c16
+将 _newLengthDesc_.[[Writable]] 设为 *true*。
+
+@72771e4b5752
+令 _succeeded_ 为 ! OrdinaryDefineOwnProperty(_array_, *"length"*, _newLengthDesc_)。
+
+@9d02386b9107
+对于 _array_ 中满足 _propertyKey_ 是数组索引且 ! ToUint32(_propertyKey_) ≥ _newLength_ 的每个自有属性键 _propertyKey_，按数值索引降序执行
+
+@9bb8682037ef
+令 _deleteSucceeded_ 为 ! _array_.[[Delete]](_propertyKey_)。
+
+@da263e5d9b80
+如果 _deleteSucceeded_ 是 *false*，则
+
+@a275f9f495d5
+将 _newLengthDesc_.[[Value]] 设为 ! ToUint32(_propertyKey_) + *1*<sub>𝔽</sub>。
+
+@8ff368c1b8bb
+如果 _newWritable_ 是 *false*，将 _newLengthDesc_.[[Writable]] 设为 *false*。
+
+@b5121622c2a6
+执行 ! OrdinaryDefineOwnProperty(_array_, *"length"*, _newLengthDesc_)。
+
+@075536d4c175
+如果 _newWritable_ 是 *false*，则
+
+@09ac196dd2a5
+将 _succeeded_ 设为 ! OrdinaryDefineOwnProperty(_array_, *"length"*, PropertyDescriptor { [[Writable]]: *false* })。
+
+@28de58f8bfca
+在步骤 <emu-xref href="#step-arraysetlength-newlen"></emu-xref> 和 <emu-xref href="#step-arraysetlength-numberlen"></emu-xref> 中，如果 _propertyDesc_.[[Value]] 是对象，则其 `valueOf` 方法会被调用两次。这是从本规范第 2 版起就如此规定的遗留行为。
+
+@ee273f474dc3
+String 奇异对象
+
+@be6fc16b3a52
+String 对象是一种奇异对象，它封装了一个 String 值，并暴露对应于该 String 值中各个码元元素的虚拟整数索引数据属性。String 奇异对象始终具有一个名为 *"length"* 的数据属性，其值为所封装 String 值的长度。码元数据属性和 *"length"* 属性都是不可写且不可配置的。
+
+@5d21f3a166ef
+如果一个对象的 [[GetOwnProperty]]、[[DefineOwnProperty]] 和 [[OwnPropertyKeys]] 内部方法使用以下实现，且其其他基本内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是<i>String 奇异对象</i>（String exotic object，或简称 String 对象）。这些方法在 StringCreate 中安装。
+
+@23cd0f5224bb
+String 奇异对象具有与普通对象相同的内部槽。它们还具有一个 [[StringData]] 内部槽。
+
+@700dca68af26
+String 奇异对象 _string_
+
+@fd9a6767df2d
+令 _propertyDesc_ 为 OrdinaryGetOwnProperty(_string_, _propertyKey_)。
+
+@f178d033838f
+如果 _propertyDesc_ 不是 *undefined*，返回 _propertyDesc_。
+
+@7b62977be889
+返回 StringGetOwnProperty(_string_, _propertyKey_)。
+
+@fd014d1530d9
+令 _stringDesc_ 为 StringGetOwnProperty(_string_, _propertyKey_)。
+
+@8b5c934fd834
+如果 _stringDesc_ 不是 *undefined*，则
+
+@d057e2ae3c28
+令 _extensible_ 为 _string_.[[Extensible]]。
+
+@e4cd8f92a40e
+返回 IsCompatiblePropertyDescriptor(_extensible_, _propertyDesc_, _stringDesc_)。
+
+@be2854de70eb
+返回 ! OrdinaryDefineOwnProperty(_string_, _propertyKey_, _propertyDesc_)。
+
+@a3f7dae91bbd
+String 奇异对象 _obj_
+
+@853ee64ea34d
+令 _string_ 为 _obj_.[[StringData]]。
+
+@d48eeb4897ce
+断言：_string_ 是 String。
+
+@7f6415c38eb7
+对于满足 0 ≤ _i_ &lt; _length_ 的每个整数 _i_，按升序执行
+
+@574ab8a163fc
+将 ! ToString(𝔽(_i_)) 追加到 _keys_。
+
+@cd3805165c8c
+对于 _obj_ 中满足 _propertyKey_ 是数组索引且 ! ToIntegerOrInfinity(_propertyKey_) ≥ _length_ 的每个自有属性键 _propertyKey_，按数值索引升序执行
+
+@9ad5cb00c8a4
+用于规定新 String 奇异对象的创建。
+
+@9232251b2694
+令 _string_ 为 MakeBasicObject(« [[Prototype]], [[Extensible]], [[StringData]] »)。
+
+@46f4e2b3c0bc
+将 _string_.[[Prototype]] 设为 _proto_。
+
+@fb8af342476c
+将 _string_.[[StringData]] 设为 _value_。
+
+@dc8dd7535ae6
+按 <emu-xref href="#sec-string-exotic-objects-getownproperty-p"></emu-xref> 的规定设置 _string_.[[GetOwnProperty]]。
+
+@e18ffd3faae0
+按 <emu-xref href="#sec-string-exotic-objects-defineownproperty-p-desc"></emu-xref> 的规定设置 _string_.[[DefineOwnProperty]]。
+
+@6262d4da035c
+按 <emu-xref href="#sec-string-exotic-objects-ownpropertykeys"></emu-xref> 的规定设置 _string_.[[OwnPropertyKeys]]。
+
+@d127a2da92db
+令 _length_ 为 _value_ 的长度。
+
+@942db457288b
+执行 ! DefinePropertyOrThrow(_string_, *"length"*, PropertyDescriptor { [[Value]]: 𝔽(_length_), [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@91c68de940cc
+返回 _string_。
+
+@f19e1553c272
+如果 _propertyKey_ 不是 String，返回 *undefined*。
+
+@a683c8037604
+令 _numericIndex_ 为 CanonicalNumericIndexString(_propertyKey_)。
+
+@cadb9fafafaa
+如果 _numericIndex_ 不是整数值的 Number，返回 *undefined*。
+
+@847498a0662c
+如果 _numericIndex_ 是 *-0*<sub>𝔽</sub> 或 _numericIndex_ &lt; *-0*<sub>𝔽</sub>，返回 *undefined*。
+
+@5a9739869893
+令 _stringData_ 为 _string_.[[StringData]]。
+
+@770bfe7f726d
+断言：_stringData_ 是 String。
+
+@d3b97bc66fe2
+令 _length_ 为 _stringData_ 的长度。
+
+@7916d6ff33b0
+如果 ℝ(_numericIndex_) ≥ _length_，返回 *undefined*。
+
+@5d45447058f1
+令 _resultString_ 为 _stringData_ 从 ℝ(_numericIndex_) 到 ℝ(_numericIndex_) + 1 的子串。
+
+@d832f4f91608
+返回 PropertyDescriptor { [[Value]]: _resultString_, [[Writable]]: *false*, [[Enumerable]]: *true*, [[Configurable]]: *false* }。
+
+@2cd37de7a61e
+Arguments 奇异对象
+
+@5cf59a5ebc66
+大多数 ECMAScript 函数会向其代码提供一个 arguments 对象。根据函数定义的特征，其 arguments 对象要么是普通对象，要么是 arguments 奇异对象。arguments 奇异对象是一种其数组索引属性映射到所关联 ECMAScript 函数调用的形参绑定的奇异对象。
+
+@bb18518e2e5d
+如果一个对象的内部方法使用以下实现，且此处未规定的内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是<i>arguments 奇异对象</i>（arguments exotic object）。这些方法在 CreateMappedArgumentsObject 中安装。
+
+@ddd83bacc1a4
+虽然 CreateUnmappedArgumentsObject 归入本条款，但它创建的是普通对象，而不是 arguments 奇异对象。
+
+@57f9524a57ae
+arguments 奇异对象具有与普通对象相同的内部槽。它们还具有一个 [[ParameterMap]] 内部槽。普通 arguments 对象也具有一个 [[ParameterMap]] 内部槽，其值始终为 *undefined*。对于普通 arguments 对象，[[ParameterMap]] 内部槽仅供 `Object.prototype.toString`（<emu-xref href="#sec-object.prototype.tostring"></emu-xref>）用来识别它们。
+
+@bb9f955cbd5b
+对于 arguments 奇异对象，其数值名称小于对应函数对象的形参数量的整数索引数据属性最初与函数执行上下文中的对应实参绑定共享值。这意味着修改该属性会改变对应实参绑定的值，反之亦然。如果这样的属性被删除后再重新定义，或者被修改为访问器属性，则这种对应关系就会断开。如果 arguments 对象是普通对象，其属性的值仅仅是传给函数的实参的副本，属性值与形参值之间没有动态链接。
+
+@8d4e48795f2f
+ParameterMap 对象及其属性值用作规定 arguments 对象与实参绑定对应关系的机制。ParameterMap 对象及其属性值的对象无法从 ECMAScript 代码直接观测到。ECMAScript 实现不需要实际创建或使用这类对象来实现规定的语义。
+
+@dc60694199cb
+普通 arguments 对象定义了一个名为 *"callee"* 的不可配置访问器属性，访问时会抛出 *TypeError* 异常。*"callee"* 属性对于仅针对某些类别的非严格函数创建的 arguments 奇异对象具有更具体的含义。在普通变体中定义此属性是为了确保符合规范的 ECMAScript 实现不会以任何其他方式定义它。
+
+@3b5bb48d1e43
+历史上 ECMAScript 实现的 arguments 奇异对象曾包含一个名为 *"caller"* 的访问器属性。在 ECMAScript 2017 之前，本规范在普通 arguments 对象上包含了一个会抛出异常的 *"caller"* 属性定义。由于各实现不再包含此扩展，ECMAScript 2017 移除了对抛出异常的 *"caller"* 访问器的要求。
+
+@d1f467cf8142
+arguments 奇异对象 _args_
+
+@637aa831f2bb
+令 _propertyDesc_ 为 OrdinaryGetOwnProperty(_args_, _propertyKey_)。
+
+@2e779faa0d60
+令 _map_ 为 _args_.[[ParameterMap]]。
+
+@8c528e9b0c22
+令 _isMapped_ 为 ! HasOwnProperty(_map_, _propertyKey_)。
+
+@28e3487eb1a9
+如果 _isMapped_ 是 *true*，则
+
+@e3ac8fb7719a
+将 _propertyDesc_.[[Value]] 设为 ! Get(_map_, _propertyKey_)。
+
+@6ccbf6a0d62b
+令 _newArgDesc_ 为 _propertyDesc_。
+
+@745f7ed6aa4b
+如果 _isMapped_ 是 *true* 且 IsDataDescriptor(_propertyDesc_) 是 *true*，则
+
+@4c03661c8afe
+如果 _propertyDesc_ 不具有 [[Value]] 字段，_propertyDesc_ 具有 [[Writable]] 字段，且 _propertyDesc_.[[Writable]] 是 *false*，则
+
+@67c64430bb44
+将 _newArgDesc_ 设为 _propertyDesc_ 的一个副本。
+
+@7da32a8142be
+将 _newArgDesc_.[[Value]] 设为 ! Get(_map_, _propertyKey_)。
+
+@45da3b522c27
+令 _allowed_ 为 ! OrdinaryDefineOwnProperty(_args_, _propertyKey_, _newArgDesc_)。
+
+@037d7e9779f9
+如果 _allowed_ 是 *false*，返回 *false*。
+
+@e60e40ed3445
+执行 ! _map_.[[Delete]](_propertyKey_)。
+
+@74f1d9a003da
+断言：下面的 Set 必定会成功，因为被 arguments 对象映射的形参始终是可写的。
+
+@d81b39506ae2
+执行 ! Set(_map_, _propertyKey_, _propertyDesc_.[[Value]], *false*)。
+
+@11f94c3e24dd
+如果 _propertyDesc_ 具有 [[Writable]] 字段且 _propertyDesc_.[[Writable]] 是 *false*，则
+
+@273d15f770f2
+如果 _isMapped_ 是 *false*，返回 ? OrdinaryGet(_args_, _propertyKey_, _receiver_)。
+
+@05eaffbd27f6
+断言：_map_ 包含 _propertyKey_ 的形参映射。
+
+@12f50248df68
+返回 ! Get(_map_, _propertyKey_)。
+
+@5a3c16e14e7f
+如果 SameValue(_args_, _receiver_) 是 *false*，则
+
+@01cf37ddb86f
+令 _isMapped_ 为 *false*。
+
+@d4df376920c9
+执行 ! Set(_map_, _propertyKey_, _value_, *false*)。
+
+@8e020bd6e9c0
+返回 ? OrdinarySet(_args_, _propertyKey_, _value_, _receiver_)。
+
+@3bec1608e283
+令 _result_ 为 ? OrdinaryDelete(_args_, _propertyKey_)。
+
+@0b92d4e4a024
+如果 _result_ 是 *true* 且 _isMapped_ 是 *true*，则
+
+@0155f0f80fcc
+令 _length_ 为 _argList_ 中的元素个数。
+
+@7294f74d058c
+令 _obj_ 为 OrdinaryObjectCreate(%Object.prototype%, « [[ParameterMap]] »)。
+
+@a7a8a551b6b1
+将 _obj_.[[ParameterMap]] 设为 *undefined*。
+
+@11f1b6908a2e
+执行 ! DefinePropertyOrThrow(_obj_, *"length"*, PropertyDescriptor { [[Value]]: 𝔽(_length_), [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@2f7484ba1406
+令 _value_ 为 _argList_[_index_]。
+
+@d952025d4975
+执行 ! CreateDataPropertyOrThrow(_obj_, ! ToString(𝔽(_index_)), _value_)。
+
+@d454c108f37d
+执行 ! DefinePropertyOrThrow(_obj_, %Symbol.iterator%, PropertyDescriptor { [[Value]]: %Array.prototype.values%, [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@e1438deec526
+执行 ! DefinePropertyOrThrow(_obj_, *"callee"*, PropertyDescriptor { [[Getter]]: %ThrowTypeError%, [[Setter]]: %ThrowTypeError%, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@4f65a3531b98
+断言：_formals_ 不包含剩余参数、任何绑定模式或任何初始化器。它可能包含重复的标识符。
+
+@56a9eff5de85
+令 _obj_ 为 MakeBasicObject(« [[Prototype]], [[Extensible]], [[ParameterMap]] »)。
+
+@c2015af79520
+按 <emu-xref href="#sec-arguments-exotic-objects-getownproperty-p"></emu-xref> 的规定设置 _obj_.[[GetOwnProperty]]。
+
+@9b7bdec2c6d4
+按 <emu-xref href="#sec-arguments-exotic-objects-defineownproperty-p-desc"></emu-xref> 的规定设置 _obj_.[[DefineOwnProperty]]。
+
+@352ab9d2fe78
+按 <emu-xref href="#sec-arguments-exotic-objects-get-p-receiver"></emu-xref> 的规定设置 _obj_.[[Get]]。
+
+@009117e7b25a
+按 <emu-xref href="#sec-arguments-exotic-objects-set-p-v-receiver"></emu-xref> 的规定设置 _obj_.[[Set]]。
+
+@0eddd79537e7
+按 <emu-xref href="#sec-arguments-exotic-objects-delete-p"></emu-xref> 的规定设置 _obj_.[[Delete]]。
+
+@1fbf61995d16
+将 _obj_.[[Prototype]] 设为 %Object.prototype%。
+
+@1c2884cb3e3d
+令 _map_ 为 OrdinaryObjectCreate(*null*)。
+
+@698c66eb8c62
+将 _obj_.[[ParameterMap]] 设为 _map_。
+
+@cda3a22f674f
+令 _paramCount_ 为 _paramNames_ 中的元素个数。
+
+@01bd97745e1c
+令 _mappedNames_ 为一个新的空列表。
+
+@e91767659b4a
+将 _index_ 设为 _paramCount_ - 1。
+
+@724de190ed00
+重复，当 _index_ ≥ 0 时，
+
+@17448eb76784
+令 _name_ 为 _paramNames_[_index_]。
+
+@72f55b9874c5
+如果 _mappedNames_ 不包含 _name_，则
+
+@367c7060ba1a
+将 _name_ 追加到 _mappedNames_。
+
+@2f06f35e1434
+如果 _index_ &lt; _length_，则
+
+@becf3f6c3ddf
+令 _getter_ 为 MakeArgGetter(_name_, _envRecord_)。
+
+@7afff886c049
+令 _setter_ 为 MakeArgSetter(_name_, _envRecord_)。
+
+@de632759e497
+执行 ! _map_.[[DefineOwnProperty]](! ToString(𝔽(_index_)), PropertyDescriptor { [[Setter]]: _setter_, [[Getter]]: _getter_, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@16ccd43e14f4
+将 _index_ 设为 _index_ - 1。
+
+@2c6fdce89850
+执行 ! DefinePropertyOrThrow(_obj_, *"callee"*, PropertyDescriptor { [[Value]]: _func_, [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* })。
+
+@1d10e727cd61
+创建一个内置函数对象，执行时返回 _envRecord_ 中为 _name_ 绑定的值。
+
+@2511344d4761
+令 _getterClosure_ 为一个新的无参数抽象闭包，它捕获 _name_ 和 _envRecord_，并在被调用时执行以下步骤：
+
+@5ebcf7c7a67d
+返回 NormalCompletion(! _envRecord_.GetBindingValue(_name_, *false*))。
+
+@2cade1bca277
+令 _getter_ 为 CreateBuiltinFunction(_getterClosure_, 0, *""*, « »)。
+
+@fcbf600b5783
+注：_getter_ 绝不可被 ECMAScript 代码直接访问。
+
+@6760bc8c6b5f
+返回 _getter_。
+
+@da2aa982d148
+创建一个内置函数对象，执行时设置 _envRecord_ 中为 _name_ 绑定的值。
+
+@894fd2421fe4
+令 _setterClosure_ 为一个新的带参数 (_value_) 的抽象闭包，它捕获 _name_ 和 _envRecord_，并在被调用时执行以下步骤：
+
+@6cf1fc48080f
+返回 NormalCompletion(! _envRecord_.SetMutableBinding(_name_, _value_, *false*))。
+
+@4c685e926c69
+令 _setter_ 为 CreateBuiltinFunction(_setterClosure_, 1, *""*, « »)。
+
+@62d3377c7faf
+注：_setter_ 绝不可被 ECMAScript 代码直接访问。
+
+@9e2cff739435
+返回 _setter_。
+
+@ca9cc32ef7c2
+TypedArray 奇异对象
+
+@a7ebbc817331
+TypedArray 是一种奇异对象，它对作为规范数字字符串的属性键进行特殊处理：使用其中界内整数索引的子集来索引统一类型的元素，并在不触发原型链遍历的情况下强制执行其余键均不存在的不变量。
+
+@f647d9118a9e
+由于对任意 Number _n_ 而言 ToString(_n_) 都是规范数字字符串，实现可以将 Number 直接作为 TypedArray 的属性键处理而无需实际执行字符串转换。
+
+@80cf3cf14d4a
+TypedArray 具有与普通对象相同的内部槽，并额外具有 [[ViewedArrayBuffer]]、[[TypedArrayName]]、[[ContentType]]、[[ByteLength]]、[[ByteOffset]] 和 [[ArrayLength]] 内部槽。
+
+@6ee706af658e
+如果一个对象的 [[PreventExtensions]]、[[GetOwnProperty]]、[[HasProperty]]、[[DefineOwnProperty]]、[[Get]]、[[Set]]、[[Delete]] 和 [[OwnPropertyKeys]] 内部方法使用本节中的定义，且其其他基本内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是 <i>TypedArray</i>。这些方法由 TypedArrayCreate 安装。
+
+@188d075363b2
+TypedArray _obj_
+
+@e556c174656e
+注：<emu-xref href="#sec-invariants-of-the-essential-internal-methods"></emu-xref> 中规定的可扩展性相关不变量不允许此方法在 _obj_ 仍可能获得（或失去后再重新获得）属性时返回 *true*，而当底层缓冲区被调整大小时，具有整数索引名称的属性就可能发生这种情况。
+
+@ceebffc37987
+如果 IsTypedArrayFixedLength(_obj_) 是 *false*，返回 *false*。
+
+@4406c978bf88
+如果 _propertyKey_ 是 String，则
+
+@87179dc7fbbb
+如果 _numericIndex_ 不是 *undefined*，则
+
+@06c3c1f18e2f
+令 _value_ 为 TypedArrayGetElement(_obj_, _numericIndex_)。
+
+@a8ddcee34e81
+如果 _value_ 是 *undefined*，返回 *undefined*。
+
+@ca3899fc461b
+返回 PropertyDescriptor { [[Value]]: _value_, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: *true* }。
+
+@fc04202695b7
+如果 _numericIndex_ 不是 *undefined*，返回 IsValidIntegerIndex(_obj_, _numericIndex_)。
+
+@583ba32eebee
+如果 IsValidIntegerIndex(_obj_, _numericIndex_) 是 *false*，返回 *false*。
+
+@73e1e3bec767
+如果 _propertyDesc_ 具有 [[Configurable]] 字段且 _propertyDesc_.[[Configurable]] 是 *false*，返回 *false*。
+
+@3293017360f2
+如果 _propertyDesc_ 具有 [[Enumerable]] 字段且 _propertyDesc_.[[Enumerable]] 是 *false*，返回 *false*。
+
+@ef98d23d6818
+如果 _propertyDesc_ 具有 [[Writable]] 字段且 _propertyDesc_.[[Writable]] 是 *false*，返回 *false*。
+
+@d5facf5b85c5
+如果 _propertyDesc_ 具有 [[Value]] 字段，执行 ? TypedArraySetElement(_obj_, _numericIndex_, _propertyDesc_.[[Value]])。
+
+@53c2e4afb6ad
+返回 ! OrdinaryDefineOwnProperty(_obj_, _propertyKey_, _propertyDesc_)。
+
+@9449577a310e
+返回 TypedArrayGetElement(_obj_, _numericIndex_)。
+
+@dedeccb84466
+如果 SameValue(_obj_, _receiver_) 是 *true*，则
+
+@9ac210e10711
+执行 ? TypedArraySetElement(_obj_, _numericIndex_, _value_)。
+
+@635ba072ff1c
+如果 IsValidIntegerIndex(_obj_, _numericIndex_) 是 *false*，返回 *true*。
+
+@6e9880255545
+返回 ! OrdinaryDelete(_obj_, _propertyKey_)。
+
+@4a41f7c13db9
+令 _taRecord_ 为 MakeTypedArrayWithBufferWitnessRecord(_obj_, ~seq-cst~)。
+
+@fe6f92afe1f9
+如果 IsTypedArrayOutOfBounds(_taRecord_) 是 *false*，则
+
+@27b46d246bff
+令 _length_ 为 TypedArrayLength(_taRecord_)。
+
+@f6b98eb90780
+对于 _obj_ 中满足 _propertyKey_ 是 String 且 _propertyKey_ 不是整数索引的每个自有属性键 _propertyKey_，按属性创建时间升序执行
+
+@0f3d75ce75d4
+TypedArray With Buffer Witness Record
+
+@26ddd20126ef
+<i>TypedArray With Buffer Witness Record</i> 是一种用于封装 TypedArray 及其所查看缓冲区的缓存字节长度的记录。它用于帮助确保当所查看的缓冲区是可增长 SharedArrayBuffer 时，对字节长度数据块仅产生单次 ReadSharedMemory 事件。
+
+@43ec3b93fa9f
+TypedArray With Buffer Witness Record 具有 <emu-xref href="#table-typedarray-with-buffer-witness-record-fields"></emu-xref> 中列出的字段。
+
+@8a415324bf5b
+TypedArray With Buffer Witness Record 字段
+
+@a56f7efa281e
+TypedArray
+
+@7edddbb1b751
+正在加载其缓冲区字节长度的 TypedArray。
+
+@2177b8fce53b
+非负整数或 ~detached~
+
+@1227702bb0aa
+创建该记录时对象的 [[ViewedArrayBuffer]] 的字节长度。
+
+@826d94645526
+令 _buffer_ 为 _obj_.[[ViewedArrayBuffer]]。
+
+@0c4f280c75fa
+如果 IsDetachedBuffer(_buffer_) 是 *true*，则
+
+@a5f19012277f
+令 _byteLength_ 为 ~detached~。
+
+@2ff055ece4c7
+令 _byteLength_ 为 ArrayBufferByteLength(_buffer_, _order_)。
+
+@ba5831e64ddb
+返回 TypedArray With Buffer Witness Record { [[Object]]: _obj_, [[CachedBufferByteLength]]: _byteLength_ }。
+
+@3585e9254c24
+用于规定新 TypedArray 的创建。
+
+@e92b0373aa76
+令 _internalSlotsList_ 为 « [[Prototype]], [[Extensible]], [[ViewedArrayBuffer]], [[TypedArrayName]], [[ContentType]], [[ByteLength]], [[ByteOffset]], [[ArrayLength]] »。
+
+@2d3ec115d55c
+令 _ta_ 为 MakeBasicObject(_internalSlotsList_)。
+
+@76ec8272a8da
+按 <emu-xref href="#sec-typedarray-preventextensions"></emu-xref> 的规定设置 _ta_.[[PreventExtensions]]。
+
+@124dc2edfa26
+按 <emu-xref href="#sec-typedarray-getownproperty"></emu-xref> 的规定设置 _ta_.[[GetOwnProperty]]。
+
+@3dba29da3b9e
+按 <emu-xref href="#sec-typedarray-hasproperty"></emu-xref> 的规定设置 _ta_.[[HasProperty]]。
+
+@ff062ae2f928
+按 <emu-xref href="#sec-typedarray-defineownproperty"></emu-xref> 的规定设置 _ta_.[[DefineOwnProperty]]。
+
+@608e5b9d095c
+按 <emu-xref href="#sec-typedarray-get"></emu-xref> 的规定设置 _ta_.[[Get]]。
+
+@383e271a9347
+按 <emu-xref href="#sec-typedarray-set"></emu-xref> 的规定设置 _ta_.[[Set]]。
+
+@a44b9db2a11a
+按 <emu-xref href="#sec-typedarray-delete"></emu-xref> 的规定设置 _ta_.[[Delete]]。
+
+@3bfd7e43cdff
+按 <emu-xref href="#sec-typedarray-ownpropertykeys"></emu-xref> 的规定设置 _ta_.[[OwnPropertyKeys]]。
+
+@d786f61ba007
+将 _ta_.[[Prototype]] 设为 _proto_。
+
+@6bed9d23d809
+返回 _ta_。
+
+@dbddaaed5294
+断言：IsTypedArrayOutOfBounds(_taRecord_) 是 *false*。
+
+@18a56736b038
+令 _obj_ 为 _taRecord_.[[Object]]。
+
+@8ac5cf59c1ab
+如果 _obj_.[[ByteLength]] 不是 ~auto~，返回 _obj_.[[ByteLength]]。
+
+@58c9730752cc
+令 _elementSize_ 为 TypedArrayElementSize(_obj_)。
+
+@eaa2e72a923e
+注：即使底层缓冲区已被调整为非整数倍大小，返回的字节长度也始终是 _elementSize_ 的整数倍。
+
+@83ad66b4dc67
+返回 _length_ × _elementSize_。
+
+@26f51dcd63e9
+如果 _obj_.[[ArrayLength]] 不是 ~auto~，返回 _obj_.[[ArrayLength]]。
+
+@fa82c8ddb232
+断言：IsFixedLengthArrayBuffer(_obj_.[[ViewedArrayBuffer]]) 是 *false*。
+
+@fa58383697c5
+令 _byteOffset_ 为 _obj_.[[ByteOffset]]。
+
+@2119b962ccda
+令 _byteLength_ 为 _taRecord_.[[CachedBufferByteLength]]。
+
+@f4057e377a0d
+断言：_byteLength_ 不是 ~detached~。
+
+@d2af84530ef2
+返回 floor((_byteLength_ - _byteOffset_) / _elementSize_)。
+
+@8b05ac1e2616
+检查该对象的任何数值属性是否引用了超出底层缓冲区边界的索引处的值。
+
+@96c0d2205133
+令 _bufferByteLength_ 为 _taRecord_.[[CachedBufferByteLength]]。
+
+@f795fad1a04b
+如果 IsDetachedBuffer(_obj_.[[ViewedArrayBuffer]]) 是 *true*，则
+
+@d51dddc30e7f
+断言：_bufferByteLength_ 是 ~detached~。
+
+@77392cb3e1a6
+断言：_bufferByteLength_ 是非负整数。
+
+@78c52cbaa030
+令 _byteOffsetStart_ 为 _obj_.[[ByteOffset]]。
+
+@b606acbfbdac
+如果 _obj_.[[ArrayLength]] 是 ~auto~，则
+
+@bdce3e1b381f
+令 _byteOffsetEnd_ 为 _bufferByteLength_。
+
+@976a82f99f4f
+令 _arrayByteLength_ 为 _obj_.[[ArrayLength]] × _elementSize_。
+
+@3436af1665e0
+令 _byteOffsetEnd_ 为 _byteOffsetStart_ + _arrayByteLength_。
+
+@a6c760b13c4f
+注：[[ByteOffset]] 等于 _bufferByteLength_ 的长度为 0 的 TypedArray 不被视为越界。
+
+@e4880636ee12
+如果 _byteOffsetStart_ > _bufferByteLength_ 或 _byteOffsetEnd_ > _bufferByteLength_，返回 *true*。
+
+@6a9a67bed9d2
+如果 _obj_.[[ArrayLength]] 是 ~auto~，返回 *false*。
+
+@194cd3d966f1
+如果 IsFixedLengthArrayBuffer(_buffer_) 是 *false* 且 IsSharedArrayBuffer(_buffer_) 是 *false*，返回 *false*。
+
+@182b9bfb5109
+如果 IsDetachedBuffer(_obj_.[[ViewedArrayBuffer]]) 是 *true*，返回 *false*。
+
+@636081662e08
+如果 _index_ 不是整数值的 Number，返回 *false*。
+
+@528a1bd675d4
+如果 _index_ 是 *-0*<sub>𝔽</sub> 或 _index_ &lt; *-0*<sub>𝔽</sub>，返回 *false*。
+
+@3b5aa02a89ac
+令 _taRecord_ 为 MakeTypedArrayWithBufferWitnessRecord(_obj_, ~unordered~)。
+
+@5af8871e8aa0
+注：当 _obj_ 的底层缓冲区是可增长 SharedArrayBuffer 时，边界检查不是同步操作。
+
+@7807033a5620
+如果 IsTypedArrayOutOfBounds(_taRecord_) 是 *true*，返回 *false*。
+
+@dd2babdc46d9
+如果 ℝ(_index_) ≥ _length_，返回 *false*。
+
+@e0243f8bd640
+如果 IsValidIntegerIndex(_obj_, _index_) 是 *false*，返回 *undefined*。
+
+@33bcc04924bd
+令 _offset_ 为 _obj_.[[ByteOffset]]。
+
+@137197be6f04
+令 _byteIndexInBuffer_ 为 (ℝ(_index_) × _elementSize_) + _offset_。
+
+@5c8c2c35a432
+令 _elementType_ 为 TypedArrayElementType(_obj_)。
+
+@db23c1a3b1fb
+返回 GetValueFromBuffer(_obj_.[[ViewedArrayBuffer]], _byteIndexInBuffer_, _elementType_, *true*, ~unordered~)。
+
+@26114725787a
+如果 _obj_.[[ContentType]] 是 ~bigint~，令 _number_ 为 ? ToBigInt(_value_)。
+
+@9f24c34502a2
+否则，令 _number_ 为 ? ToNumber(_value_)。
+
+@4940c2adc4d9
+如果 IsValidIntegerIndex(_obj_, _index_) 是 *true*，则
+
+@9e3bff3f62cf
+执行 SetValueInBuffer(_obj_.[[ViewedArrayBuffer]], _byteIndexInBuffer_, _elementType_, _number_, *true*, ~unordered~)。
+
+@8cdbff65a761
+此操作表面上总是成功，但在试图写入超出 TypedArray 末尾的位置或写入由已分离 ArrayBuffer 支持的 TypedArray 时没有任何效果。
+
+@289c6e6b041c
+检查 TypedArray 的任何数值属性或 DataView 对象的任何方法是否可能引用超出底层数据块边界的索引处的值。此抽象操作是为上游规范提供便利而存在的。
+
+@de094dc1c386
+如果 _obj_ 具有 [[DataView]] 内部槽，则
+
+@47498e799519
+令 _viewRecord_ 为 MakeDataViewWithBufferWitnessRecord(_obj_, ~seq-cst~)。
+
+@04e2fdd84ce4
+返回 IsViewOutOfBounds(_viewRecord_)。
+
+@f670a9604017
+返回 IsTypedArrayOutOfBounds(_taRecord_)。
+
+@340636a7a319
+模块命名空间奇异对象
+
+@79338fad1138
+模块命名空间奇异对象是一种暴露从 ECMAScript |Module| 导出的绑定的奇异对象（见 <emu-xref href="#sec-exports"></emu-xref>）。模块命名空间奇异对象的 String 键自有属性与该 |Module| 导出的绑定名之间存在一一对应关系。导出的绑定包括使用 `export *` 导出项间接导出的任何绑定。每个 String 值的自有属性键都是对应导出绑定名的 StringValue。这些是模块命名空间奇异对象仅有的 String 键属性。每个此类属性都具有特性 { [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: *false* }。模块命名空间奇异对象不可扩展。
+
+@3742f4e799e3
+如果一个对象的 [[GetPrototypeOf]]、[[SetPrototypeOf]]、[[IsExtensible]]、[[PreventExtensions]]、[[GetOwnProperty]]、[[DefineOwnProperty]]、[[HasProperty]]、[[Get]]、[[Set]]、[[Delete]] 和 [[OwnPropertyKeys]] 内部方法使用本节中的定义，且其其他基本内部方法使用 <emu-xref href="#sec-ordinary-object-internal-methods-and-internal-slots"></emu-xref> 中的定义，则该对象是<i>模块命名空间奇异对象</i>（module namespace exotic object）。这些方法由 ModuleNamespaceCreate 安装。
+
+@e69f4d471c4f
+模块命名空间奇异对象具有 <emu-xref href="#table-internal-slots-of-module-namespace-exotic-objects"></emu-xref> 中定义的内部槽。
+
+@1236621dd6ae
+模块命名空间奇异对象的内部槽
+
+@698085658f77
+Module Record
+
+@504b67da6259
+此命名空间所暴露其导出的 Module Record。
+
+@04a2828477ed
+String 列表
+
+@ebc40214863c
+一个列表，其元素为作为此对象自有属性暴露的导出名称的 String 值。该列表按码元字典序排序。
+
+@9802864e49b8
+模块命名空间奇异对象
+
+@cc3a16fbb23a
+返回 *null*。
+
+@eaaf1080d86f
+模块命名空间奇异对象 _obj_
+
+@985e950da001
+返回 ! SetImmutablePrototype(_obj_, _proto_)。
+
+@66dedc4bc43e
+如果 _propertyKey_ 是 Symbol，返回 OrdinaryGetOwnProperty(_obj_, _propertyKey_)。
+
+@4465f8ceba34
+令 _exports_ 为 _obj_.[[Exports]]。
+
+@e0fa0e608d40
+如果 _exports_ 不包含 _propertyKey_，返回 *undefined*。
+
+@77e5456d2f34
+令 _value_ 为 ? _obj_.[[Get]](_propertyKey_, _obj_)。
+
+@f8f8045ebfd5
+返回 PropertyDescriptor { [[Value]]: _value_, [[Writable]]: *true*, [[Enumerable]]: *true*, [[Configurable]]: *false* }。
+
+@db636617851b
+如果 _propertyKey_ 是 Symbol，返回 ! OrdinaryDefineOwnProperty(_obj_, _propertyKey_, _propertyDesc_)。
+
+@80e69906ccbe
+令 _current_ 为 ? _obj_.[[GetOwnProperty]](_propertyKey_)。
+
+@a0c4acc6a726
+如果 _current_ 是 *undefined*，返回 *false*。
+
+@a700242e01cf
+如果 _propertyKey_ 是 Symbol，返回 ! OrdinaryHasProperty(_obj_, _propertyKey_)。
+
+@9f871249b125
+如果 _exports_ 包含 _propertyKey_，返回 *true*。
+
+@a2c586436d2f
+如果 _propertyKey_ 是 Symbol，则
+
+@ad77d6527d15
+返回 ! OrdinaryGet(_obj_, _propertyKey_, _receiver_)。
+
+@9bba3da4c6bf
+令 _module_ 为 _obj_.[[Module]]。
+
+@7c0da4046c56
+令 _binding_ 为 _module_.ResolveExport(_propertyKey_)。
+
+@41954b2ccccc
+断言：_binding_ 是 ResolvedBinding Record。
+
+@30b01bc5ee15
+令 _targetModule_ 为 _binding_.[[Module]]。
+
+@46264d272806
+断言：_targetModule_ 不是 *undefined*。
+
+@30c3eb890fa0
+如果 _binding_.[[BindingName]] 是 ~namespace~，则
+
+@ee1dbf9b39dd
+返回 GetModuleNamespace(_targetModule_)。
+
+@f5bdd591434e
+令 _targetEnv_ 为 _targetModule_.[[Environment]]。
+
+@4c6bf2dd3415
+返回 ? _targetEnv_.GetBindingValue(_binding_.[[BindingName]], *true*)。
+
+@936f0129066d
+ResolveExport 没有副作用。每次使用特定的 _exportName_、_resolveSet_ 参数对调用此操作时，它都必须返回相同的结果。实现可以选择预先计算或缓存每个模块命名空间奇异对象的 [[Exports]] 的 ResolveExport 结果。
+
+@513bca420327
+如果 _exports_ 包含 _propertyKey_，返回 *false*。
+
+@36f8e8587bd1
+令 _symbolKeys_ 为 OrdinaryOwnPropertyKeys(_obj_)。
+
+@3a0b3e48fa29
+返回 _exports_ 与 _symbolKeys_ 的列表拼接。
+
+@8ced23039590
+用于规定新模块命名空间奇异对象的创建。
+
+@9e4ae53faa41
+断言：_module_.[[Namespace]] 是 ~empty~。
+
+@d05ae910b91a
+令 _internalSlotsList_ 为 <emu-xref href="#table-internal-slots-of-module-namespace-exotic-objects"></emu-xref> 中列出的内部槽。
+
+@19b894c508ed
+令 _namespace_ 为 MakeBasicObject(_internalSlotsList_)。
+
+@a3546b7245e5
+将 _namespace_ 的基本内部方法设为 <emu-xref href="#sec-module-namespace-exotic-objects"></emu-xref> 中规定的定义。
+
+@b233009fce45
+将 _namespace_.[[Module]] 设为 _module_。
+
+@8d5ade188a58
+令 _sortedExports_ 为一个列表，其元素为 _exports_ 的元素按码元字典序排序后的结果。
+
+@a8e6535ce664
+将 _namespace_.[[Exports]] 设为 _sortedExports_。
+
+@da35b0f07b62
+在 _namespace_ 上创建对应于 <emu-xref href="#sec-module-namespace-objects"></emu-xref> 中定义的自有属性。
+
+@ff480990418c
+将 _module_.[[Namespace]] 设为 _namespace_。
+
+@b933c9d65ebb
+返回 _namespace_。
+
+@baf62223a6f3
+不可变原型奇异对象
+
+@c36977fbe413
+不可变原型奇异对象是一种具有 [[Prototype]] 内部槽、且该槽一旦初始化便不可更改的奇异对象。
+
+@13de4c0e3ee6
+如果一个对象的 [[SetPrototypeOf]] 内部方法使用以下实现，则该对象是<i>不可变原型奇异对象</i>（immutable prototype exotic object）。（其其他基本内部方法可以使用任意实现，具体取决于所涉及的特定不可变原型奇异对象。）
+
+@8c898c6e88ab
+与其他奇异对象不同，本规范没有为不可变原型奇异对象提供专用的创建抽象操作。这是因为它们仅被 %Object.prototype% 和宿主环境使用，而在宿主环境中，相关对象可能在其他方面也是奇异的，因此需要它们自己专用的创建操作。
+
+@a0e978221fb5
+不可变原型奇异对象 _obj_
+
+@37e682117b08
+返回 ? SetImmutablePrototype(_obj_, _proto_)。
+
+@1a404c0c5c12
+令 _current_ 为 ? <emu-meta effects="user-code">_obj_.[[GetPrototypeOf]]()</emu-meta>。
+
+@432dae7a35a5
+Proxy 对象的内部方法与内部槽
+
+@0f69292789f8
+Proxy 对象是一种其基本内部方法部分由 ECMAScript 代码实现的奇异对象。每个 Proxy 对象都有一个名为 [[ProxyHandler]] 的内部槽。[[ProxyHandler]] 的值是一个对象，称为该代理的<em>处理程序对象</em>（handler object），或者为 *null*。处理程序对象的方法（见 <emu-xref href="#table-proxy-handler-methods"></emu-xref>）可用于增强 Proxy 对象的一个或多个内部方法的实现。每个 Proxy 对象还具有一个名为 [[ProxyTarget]] 的内部槽，其值要么是一个对象，要么为 *null*。该对象称为该代理的<em>目标对象</em>（target object）。
+
+@caa418a0470b
+如果一个对象的基本内部方法（包括 [[Call]] 和 [[Construct]]，如适用）使用本节中的定义，则该对象是<i>Proxy 奇异对象</i>（Proxy exotic object）。这些内部方法在 ProxyCreate 中安装。
+
+@9fd174824fb3
+Proxy 处理程序方法
+
+@6eba3ae72576
+处理程序方法
+
+@92bb678c1a7b
+当调用处理程序方法以提供 Proxy 对象内部方法的实现时，该代理的目标对象会作为参数传递给处理程序方法。代理的处理程序对象不必针对每个基本内部方法都具有对应的方法。如果处理程序对象没有与内部陷阱对应的方法，则在代理上调用内部方法会导致在代理的目标对象上调用相应的内部方法。
+
+@464b15f091e8
+Proxy 对象的 [[ProxyHandler]] 和 [[ProxyTarget]] 内部槽总是在创建对象时初始化，并且通常不可修改。某些 Proxy 对象以允许后续被<em>撤销</em>的方式创建。当代理被撤销时，其 [[ProxyHandler]] 和 [[ProxyTarget]] 内部槽会被设为 *null*，导致后续在该 Proxy 对象上调用内部方法时抛出 *TypeError* 异常。
+
+@6e9ffd9602f2
+由于 Proxy 对象允许由任意 ECMAScript 代码提供内部方法的实现，因此可能定义一个其处理程序方法违反 <emu-xref href="#sec-invariants-of-the-essential-internal-methods"></emu-xref> 中所定义不变量的 Proxy 对象。<emu-xref href="#sec-invariants-of-the-essential-internal-methods"></emu-xref> 中定义的部分内部方法不变量是基本完整性不变量。这些不变量由本节规定的 Proxy 对象内部方法显式强制执行。ECMAScript 实现必须在面对所有可能的不变量违反情况时保持健壮。
+
+@6f3a39b03b78
+在下面的算法描述中，假定 _obj_ 是 ECMAScript Proxy 对象，_propertyKey_ 是属性键值，_value_ 是任意 ECMAScript 语言值，_propertyDesc_ 是属性描述符记录。
+
+@e60c62af59fb
+Proxy 奇异对象 _obj_
+
+@69345b9cdee5
+执行 ? ValidateNonRevokedProxy(_obj_)。
+
+@12308967548e
+令 _target_ 为 _obj_.[[ProxyTarget]]。
+
+@205bc3da2f42
+令 _handler_ 为 _obj_.[[ProxyHandler]]。
+
+@74a7b462f200
+断言：_handler_ 是 Object。
+
+@a86d5504dee1
+令 _trap_ 为 ? GetMethod(_handler_, *"getPrototypeOf"*)。
+
+@96a0741f4ed3
+如果 _trap_ 是 *undefined*，则
+
+@5bf1c8d1390a
+返回 ? <emu-meta effects="user-code">_target_.[[GetPrototypeOf]]()</emu-meta>。
+
+@d4c7a773061a
+令 _handlerProto_ 为 ? Call(_trap_, _handler_, « _target_ »)。
+
+@985616ae5064
+如果 _handlerProto_ 不是 Object 且 _handlerProto_ 不是 *null*，抛出 *TypeError* 异常。
+
+@f0991451b7cb
+令 _extensibleTarget_ 为 ? IsExtensible(_target_)。
+
+@d1ab02e5b0b5
+如果 _extensibleTarget_ 是 *true*，返回 _handlerProto_。
+
+@9cd3bd642879
+令 _targetProto_ 为 ? <emu-meta effects="user-code">_target_.[[GetPrototypeOf]]()</emu-meta>。
+
+@8a0b1966607f
+如果 SameValue(_handlerProto_, _targetProto_) 是 *false*，抛出 *TypeError* 异常。
+
+@1b8012ef72dd
+返回 _handlerProto_。
+
+@a0bf2969dbfd
+Proxy 对象的 [[GetPrototypeOf]] 强制执行以下不变量：
+
+@a983f608bb27
+[[GetPrototypeOf]] 的结果必须是 Object 或 *null*。
+
+@95ec8c05b421
+如果目标对象不可扩展，则应用于 Proxy 对象的 [[GetPrototypeOf]] 必须返回与应用于 Proxy 对象目标对象的 [[GetPrototypeOf]] 相同的值。
+
+@76b1b629da5d
+令 _trap_ 为 ? GetMethod(_handler_, *"setPrototypeOf"*)。
+
+@0d69fbf553d7
+返回 ? <emu-meta effects="user-code">_target_.[[SetPrototypeOf]](_proto_)</emu-meta>。
+
+@8032614b3514
+令 _boolTrapResult_ 为 ToBoolean(? Call(_trap_, _handler_, « _target_, _proto_ »))。
+
+@d8ce44dc0c46
+如果 _boolTrapResult_ 是 *false*，返回 *false*。
+
+@82d317b393b0
+如果 _extensibleTarget_ 是 *true*，返回 *true*。
+
+@f0407a178c31
+如果 SameValue(_proto_, _targetProto_) 是 *false*，抛出 *TypeError* 异常。
+
+@9de85fe0746e
+Proxy 对象的 [[SetPrototypeOf]] 强制执行以下不变量：
+
+@1322c15f1fba
+[[SetPrototypeOf]] 的结果是 Boolean 值。
+
+@99f00187e501
+如果目标对象不可扩展，则参数值必须与应用于目标对象的 [[GetPrototypeOf]] 的结果相同。
+
+@fdafb73718c5
+令 _trap_ 为 ? GetMethod(_handler_, *"isExtensible"*)。
+
+@510edcdbd332
+返回 ? IsExtensible(_target_)。
+
+@a976eb89811c
+令 _boolTrapResult_ 为 ToBoolean(? Call(_trap_, _handler_, « _target_ »))。
+
+@21d4cc4a2009
+令 _targetResult_ 为 ? IsExtensible(_target_)。
+
+@1f157b0c5e63
+如果 _boolTrapResult_ 不是 _targetResult_，抛出 *TypeError* 异常。
+
+@143f97f960f5
+返回 _boolTrapResult_。
+
+@f8a377457ea7
+Proxy 对象的 [[IsExtensible]] 强制执行以下不变量：
+
+@27bb89a0445a
+[[IsExtensible]] 的结果是 Boolean 值。
+
+@850939aed43d
+应用于 Proxy 对象的 [[IsExtensible]] 必须返回与使用相同参数应用于 Proxy 对象目标对象的 [[IsExtensible]] 相同的值。
+
+@ad96e87b43b2
+令 _trap_ 为 ? GetMethod(_handler_, *"preventExtensions"*)。
+
+@ce40d882fc6d
+返回 ? <emu-meta effects="user-code">_target_.[[PreventExtensions]]()</emu-meta>。
+
+@ca5a4f6f1273
+如果 _boolTrapResult_ 是 *true*，则
+
+@60c45c4d214d
+如果 _extensibleTarget_ 是 *true*，抛出 *TypeError* 异常。
+
+@80ff853c4ab2
+Proxy 对象的 [[PreventExtensions]] 强制执行以下不变量：
+
+@18c85583357e
+[[PreventExtensions]] 的结果是 Boolean 值。
+
+@86d40f8b3815
+仅当应用于 Proxy 对象目标对象的 [[IsExtensible]] 为 *false* 时，应用于 Proxy 对象的 [[PreventExtensions]] 才返回 *true*。
+
+@2082db0f03c9
+令 _trap_ 为 ? GetMethod(_handler_, *"getOwnPropertyDescriptor"*)。
+
+@0335e5e4d93e
+返回 ? <emu-meta effects="user-code">_target_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@284b946f1d5a
+令 _trapResultObj_ 为 ? Call(_trap_, _handler_, « _target_, _propertyKey_ »)。
+
+@806a5b2da12d
+如果 _trapResultObj_ 不是 Object 且 _trapResultObj_ 不是 *undefined*，抛出 *TypeError* 异常。
+
+@c2966da14597
+令 _targetDesc_ 为 ? <emu-meta effects="user-code">_target_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@9277d86c8c58
+如果 _trapResultObj_ 是 *undefined*，则
+
+@7d09755a5243
+如果 _targetDesc_ 是 *undefined*，返回 *undefined*。
+
+@ffbd2e53718b
+如果 _targetDesc_.[[Configurable]] 是 *false*，抛出 *TypeError* 异常。
+
+@e454b4e7b4f0
+如果 _extensibleTarget_ 是 *false*，抛出 *TypeError* 异常。
+
+@47489d992b5f
+令 _resultDesc_ 为 ? ToPropertyDescriptor(_trapResultObj_)。
+
+@6d6852763c48
+执行 CompletePropertyDescriptor(_resultDesc_)。
+
+@2eb6754c429b
+令 _valid_ 为 IsCompatiblePropertyDescriptor(_extensibleTarget_, _resultDesc_, _targetDesc_)。
+
+@7970c3248e1b
+如果 _valid_ 是 *false*，抛出 *TypeError* 异常。
+
+@302e8ecdc4e2
+如果 _resultDesc_.[[Configurable]] 是 *false*，则
+
+@c4939404b2eb
+如果 _targetDesc_ 是 *undefined* 或 _targetDesc_.[[Configurable]] 是 *true*，则
+
+@323c09da4f7d
+如果 _resultDesc_ 具有 [[Writable]] 字段且 _resultDesc_.[[Writable]] 是 *false*，则
+
+@766fec7c571f
+断言：_targetDesc_ 具有 [[Writable]] 字段。
+
+@c4f1da1e373e
+如果 _targetDesc_.[[Writable]] 是 *true*，抛出 *TypeError* 异常。
+
+@fe7a60a6c0b6
+返回 _resultDesc_。
+
+@dbdc47b2c3f6
+Proxy 对象的 [[GetOwnProperty]] 强制执行以下不变量：
+
+@671e2586bc9f
+[[GetOwnProperty]] 的结果必须是属性描述符或 *undefined*。
+
+@88e9d157bd35
+如果某属性作为目标对象的不可配置自有属性存在，则不能将其报告为不存在。
+
+@1401bb3fdd6e
+如果某属性作为不可扩展目标对象的自有属性存在，则不能将其报告为不存在。
+
+@ded24f4e0f87
+如果某属性不是目标对象的自有属性且目标对象不可扩展，则不能将其报告为存在。
+
+@0f750e00cb9b
+除非某属性作为目标对象的不可配置自有属性存在，否则不能将其报告为不可配置。
+
+@3f3d7ba79049
+除非某属性作为目标对象的不可配置且不可写的自有属性存在，否则不能将其报告为既不可配置又不可写。
+
+@b0a9fb9f7cc6
+令 _trap_ 为 ? GetMethod(_handler_, *"defineProperty"*)。
+
+@b347a3420d28
+返回 ? <emu-meta effects="user-code">_target_.[[DefineOwnProperty]](_propertyKey_, _propertyDesc_)</emu-meta>。
+
+@b71e2c3ebc55
+令 _propertyDescObj_ 为 FromPropertyDescriptor(_propertyDesc_)。
+
+@810700a1af52
+令 _boolTrapResult_ 为 ToBoolean(? Call(_trap_, _handler_, « _target_, _propertyKey_, _propertyDescObj_ »))。
+
+@99db83140f9c
+如果 _propertyDesc_ 具有 [[Configurable]] 字段且 _propertyDesc_.[[Configurable]] 是 *false*，则
+
+@d67e805ff0ee
+令 _settingConfigurableFalse_ 为 *true*。
+
+@fda0f14299fa
+令 _settingConfigurableFalse_ 为 *false*。
+
+@acc295749579
+如果 _targetDesc_ 是 *undefined*，则
+
+@f87745ceaca1
+如果 _settingConfigurableFalse_ 是 *true*，抛出 *TypeError* 异常。
+
+@d9333c5e8038
+如果 IsCompatiblePropertyDescriptor(_extensibleTarget_, _propertyDesc_, _targetDesc_) 是 *false*，抛出 *TypeError* 异常。
+
+@c0cb50affd5f
+如果 _settingConfigurableFalse_ 是 *true* 且 _targetDesc_.[[Configurable]] 是 *true*，抛出 *TypeError* 异常。
+
+@75673d28a0df
+如果 IsDataDescriptor(_targetDesc_) 是 *true*、_targetDesc_.[[Configurable]] 是 *false* 且 _targetDesc_.[[Writable]] 是 *true*，则
+
+@c6f35fd16db3
+如果 _propertyDesc_ 具有 [[Writable]] 字段且 _propertyDesc_.[[Writable]] 是 *false*，抛出 *TypeError* 异常。
+
+@99932fc8e583
+Proxy 对象的 [[DefineOwnProperty]] 强制执行以下不变量：
+
+@eb3f47efea20
+[[DefineOwnProperty]] 的结果是 Boolean 值。
+
+@2e04530278a6
+如果目标对象不可扩展，则不能添加属性。
+
+@1b3316277c37
+除非目标对象存在对应的不可配置自有属性，否则属性不能设为不可配置。
+
+@efb0369de80d
+除非目标对象存在对应的不可配置且不可写的自有属性，否则不可配置属性不能设为不可写。
+
+@667782877887
+如果某属性存在对应的目标对象属性，则使用 [[DefineOwnProperty]] 将该属性的属性描述符应用于目标对象时不会抛出异常。
+
+@7699ee239223
+令 _trap_ 为 ? GetMethod(_handler_, *"has"*)。
+
+@d33e66297b02
+返回 ? <emu-meta effects="user-code">_target_.[[HasProperty]](_propertyKey_)</emu-meta>。
+
+@5927c145ed4a
+令 _boolTrapResult_ 为 ToBoolean(? Call(_trap_, _handler_, « _target_, _propertyKey_ »))。
+
+@4cdc2024cb8a
+如果 _boolTrapResult_ 是 *false*，则
+
+@7f495fed87cc
+如果 _targetDesc_ 不是 *undefined*，则
+
+@815552a2aa6e
+Proxy 对象的 [[HasProperty]] 强制执行以下不变量：
+
+@c7d803565fd8
+[[HasProperty]] 的结果是 Boolean 值。
+
+@badcbd6294ee
+如果某属性作为目标对象的自有属性存在且目标对象不可扩展，则不能将其报告为不存在。
+
+@b0620e790acf
+令 _trap_ 为 ? GetMethod(_handler_, *"get"*)。
+
+@9c2324120999
+返回 ? <emu-meta effects="user-code">_target_.[[Get]](_propertyKey_, _receiver_)</emu-meta>。
+
+@0af4b35caf1c
+令 _trapResult_ 为 ? Call(_trap_, _handler_, « _target_, _propertyKey_, _receiver_ »)。
+
+@e72edb95107a
+如果 _targetDesc_ 不是 *undefined* 且 _targetDesc_.[[Configurable]] 是 *false*，则
+
+@749014dd47f6
+如果 IsDataDescriptor(_targetDesc_) 是 *true* 且 _targetDesc_.[[Writable]] 是 *false*，则
+
+@106154ae547d
+如果 SameValue(_trapResult_, _targetDesc_.[[Value]]) 是 *false*，抛出 *TypeError* 异常。
+
+@e4559e48a661
+如果 IsAccessorDescriptor(_targetDesc_) 是 *true* 且 _targetDesc_.[[Getter]] 是 *undefined*，则
+
+@45be31314654
+如果 _trapResult_ 不是 *undefined*，抛出 *TypeError* 异常。
+
+@fdf50e6ea2ab
+返回 _trapResult_。
+
+@a5c0150ad69f
+Proxy 对象的 [[Get]] 强制执行以下不变量：
+
+@f2b74d883cbc
+如果对应的目标对象属性是不可写且不可配置的自有数据属性，则该属性报告的值必须与对应目标对象属性的值相同。
+
+@b52f0aa99592
+如果对应的目标对象属性是 [[Getter]] 特性为 *undefined* 的不可配置自有访问器属性，则该属性报告的值必须是 *undefined*。
+
+@4e90cbce966c
+令 _trap_ 为 ? GetMethod(_handler_, *"set"*)。
+
+@3cc550384150
+返回 ? <emu-meta effects="user-code">_target_.[[Set]](_propertyKey_, _value_, _receiver_)</emu-meta>。
+
+@2d486cdd8a32
+令 _boolTrapResult_ 为 ToBoolean(? Call(_trap_, _handler_, « _target_, _propertyKey_, _value_, _receiver_ »))。
+
+@41ece346104f
+如果 SameValue(_value_, _targetDesc_.[[Value]]) 是 *false*，抛出 *TypeError* 异常。
+
+@43b1a70ef2f4
+如果 IsAccessorDescriptor(_targetDesc_) 是 *true*，则
+
+@bd3c38cb66db
+如果 _targetDesc_.[[Setter]] 是 *undefined*，抛出 *TypeError* 异常。
+
+@e2c72a86fd6c
+Proxy 对象的 [[Set]] 强制执行以下不变量：
+
+@e0075767d070
+[[Set]] 的结果是 Boolean 值。
+
+@a5cd3e935d12
+如果对应的目标对象属性是不可写且不可配置的自有数据属性，则不能将该属性的值修改为与对应目标对象属性不同的值。
+
+@ae25b5239815
+如果对应的目标对象属性是 [[Setter]] 特性为 *undefined* 的不可配置自有访问器属性，则不能设置该属性的值。
+
+@c397a4c8a46a
+令 _trap_ 为 ? GetMethod(_handler_, *"deleteProperty"*)。
+
+@2e38fcfe03f5
+返回 ? <emu-meta effects="user-code">_target_.[[Delete]](_propertyKey_)</emu-meta>。
+
+@848c3b666222
+如果 _targetDesc_ 是 *undefined*，返回 *true*。
+
+@01a397b947d0
+Proxy 对象的 [[Delete]] 强制执行以下不变量：
+
+@661fab7fe8ec
+[[Delete]] 的结果是 Boolean 值。
+
+@fc314c144cec
+如果某属性作为目标对象的不可配置自有属性存在，则不能将其报告为已删除。
+
+@42a6b551d4ca
+如果某属性作为目标对象的自有属性存在且目标对象不可扩展，则不能将其报告为已删除。
+
+@054d6cd27c7d
+令 _trap_ 为 ? GetMethod(_handler_, *"ownKeys"*)。
+
+@9022ca771907
+返回 ? <emu-meta effects="user-code">_target_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@c0feab4d0e9f
+令 _trapResultArray_ 为 ? Call(_trap_, _handler_, « _target_ »)。
+
+@cbab3c7d7519
+令 _trapResult_ 为 ? CreateListFromArrayLike(_trapResultArray_, ~property-key~)。
+
+@afbed65a3883
+如果 _trapResult_ 包含任何重复条目，抛出 *TypeError* 异常。
+
+@6547092e0485
+令 _targetKeys_ 为 ? <emu-meta effects="user-code">_target_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@55f36d077b0f
+断言：_targetKeys_ 是属性键列表。
+
+@da8632e5f3fa
+断言：_targetKeys_ 不包含重复条目。
+
+@3e01232532e6
+令 _targetConfigurableKeys_ 为一个新的空列表。
+
+@564f8f51c1ed
+令 _targetNonconfigurableKeys_ 为一个新的空列表。
+
+@90100913fd46
+对于 _targetKeys_ 中的每个元素 _key_，执行
+
+@8bd4c39959ce
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_target_.[[GetOwnProperty]](_key_)</emu-meta>。
+
+@2b0709604440
+如果 _propertyDesc_ 不是 *undefined* 且 _propertyDesc_.[[Configurable]] 是 *false*，则
+
+@43221e32a295
+将 _key_ 追加到 _targetNonconfigurableKeys_。
+
+@a02666a81fd2
+将 _key_ 追加到 _targetConfigurableKeys_。
+
+@fa7a4f680de5
+如果 _extensibleTarget_ 是 *true* 且 _targetNonconfigurableKeys_ 为空，则
+
+@07b3ff6d15f6
+令 _uncheckedResultKeys_ 为一个元素与 _trapResult_ 相同的列表。
+
+@6eded9bba5b9
+对于 _targetNonconfigurableKeys_ 中的每个元素 _key_，执行
+
+@ed480912fd5c
+如果 _uncheckedResultKeys_ 不包含 _key_，抛出 *TypeError* 异常。
+
+@f6dc98055821
+从 _uncheckedResultKeys_ 中移除 _key_。
+
+@6eab9f386f37
+如果 _extensibleTarget_ 是 *true*，返回 _trapResult_。
+
+@b1612676d40e
+对于 _targetConfigurableKeys_ 中的每个元素 _key_，执行
+
+@7e07b8f4f89b
+如果 _uncheckedResultKeys_ 非空，抛出 *TypeError* 异常。
+
+@f63ae48e779b
+Proxy 对象的 [[OwnPropertyKeys]] 强制执行以下不变量：
+
+@db3421a71f0b
+[[OwnPropertyKeys]] 的结果是一个列表。
+
+@e62e9badd5cc
+返回的列表不包含重复条目。
+
+@e891fc765d4e
+返回列表的每个元素都是属性键。
+
+@e4ce073e3259
+结果列表必须包含目标对象所有不可配置自有属性的键。
+
+@b7e003732737
+如果目标对象不可扩展，则结果列表必须包含目标对象所有自有属性的键，且不得包含其他值。
+
+@394df79d72af
+令 _trap_ 为 ? GetMethod(_handler_, *"apply"*)。
+
+@51172748bd74
+返回 ? Call(_target_, _thisArg_, _argList_)。
+
+@af6cc437aa3a
+令 _argArray_ 为 CreateArrayFromList(_argList_)。
+
+@ccd67a9ebfdb
+返回 ? Call(_trap_, _handler_, « _target_, _thisArg_, _argArray_ »)。
+
+@f66916a70886
+仅当 Proxy 奇异对象的 [[ProxyTarget]] 内部槽的初始值是具有 [[Call]] 内部方法的对象时，该 Proxy 奇异对象才具有 [[Call]] 内部方法。
+
+@64f506b9763a
+令 _trap_ 为 ? GetMethod(_handler_, *"construct"*)。
+
+@6a636988ada8
+返回 ? Construct(_target_, _argList_, _newTarget_)。
+
+@8d9a7033f6ea
+令 _newObj_ 为 ? Call(_trap_, _handler_, « _target_, _argArray_, _newTarget_ »)。
+
+@38865bd1acc0
+如果 _newObj_ 不是 Object，抛出 *TypeError* 异常。
+
+@271ee0d400c8
+返回 _newObj_。
+
+@a01dbfdd65de
+仅当 Proxy 奇异对象的 [[ProxyTarget]] 内部槽的初始值是具有 [[Construct]] 内部方法的对象时，该 Proxy 奇异对象才具有 [[Construct]] 内部方法。
+
+@b885f0bfa1e8
+Proxy 对象的 [[Construct]] 强制执行以下不变量：
+
+@2ef6bc53fb69
+[[Construct]] 的结果必须是 Object。
+
+@e38179b2f326
+如果 _proxy_ 已被撤销，抛出 *TypeError* 异常。
+
+@92c1e4aca45e
+如果 _proxy_.[[ProxyTarget]] 是 *null*，抛出 *TypeError* 异常。
+
+@0328c8526193
+断言：_proxy_.[[ProxyHandler]] 不是 *null*。
+
+@68f1aa8f0d86
+用于规定新 Proxy 对象的创建。
+
+@daad20024b07
+如果 _target_ 不是 Object，抛出 *TypeError* 异常。
+
+@188c297a1332
+如果 _handler_ 不是 Object，抛出 *TypeError* 异常。
+
+@74c5d094d065
+令 _proxy_ 为 MakeBasicObject(« [[ProxyHandler]], [[ProxyTarget]] »)。
+
+@4291dae1a401
+将 _proxy_ 除 [[Call]] 和 [[Construct]] 之外的基本内部方法设为 <emu-xref href="#sec-proxy-object-internal-methods-and-internal-slots"></emu-xref> 中规定的定义。
+
+@cbfcefc97dc6
+如果 IsCallable(_target_) 是 *true*，则
+
+@95accb71c76e
+按 <emu-xref href="#sec-proxy-object-internal-methods-and-internal-slots-call-thisargument-argumentslist"></emu-xref> 的规定设置 _proxy_.[[Call]]。
+
+@c3180fabe8f0
+如果 IsConstructor(_target_) 是 *true*，则
+
+@ade3af8dd0c2
+按 <emu-xref href="#sec-proxy-object-internal-methods-and-internal-slots-construct-argumentslist-newtarget"></emu-xref> 的规定设置 _proxy_.[[Construct]]。
+
+@5f2d3e20cbbc
+将 _proxy_.[[ProxyTarget]] 设为 _target_。
+
+@391a4efa859b
+将 _proxy_.[[ProxyHandler]] 设为 _handler_。
+
+@d8dda8f3f824
+返回 _proxy_。
