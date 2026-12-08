@@ -1,0 +1,136 @@
+# ECMA-262 简体中文译文 – 第 28 条 反射（sec-reflection）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 33 个已复用单元已在第 6–27 章处理，此处不重复。
+
+@fda05af620d8
+反射
+
+@5822d694177b
+Reflect 对象
+
+@77c489d95d3a
+Reflect 对象：
+
+@959ea0abbdae
+是 <i>%Reflect%</i>。
+
+@72d96c117a6b
+是全局对象的 *"Reflect"* 属性的初始值。
+
+@5219fd60b4f3
+令 _argList_ 为 ? CreateListFromArrayLike(_args_)。
+
+@fa31b1a28395
+如果 IsConstructor(_target_) 为 *false*，抛出 *TypeError* 异常。
+
+@a77aca1852a2
+如果 _newTarget_ 未传入，将 _newTarget_ 设为 _target_。
+
+@5555588b3141
+否则如果 IsConstructor(_newTarget_) 为 *false*，抛出 *TypeError* 异常。
+
+@716142ab35ea
+如果 _receiver_ 未传入，则
+
+@aa97a6597bb6
+将 _receiver_ 设为 _target_。
+
+@5850058290be
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_target_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@7c11f49856d7
+返回 ? <emu-meta effects="user-code">_target_.[[IsExtensible]]()</emu-meta>。
+
+@ccbe060b657a
+令 _keys_ 为 ? <emu-meta effects="user-code">_target_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@f19f6fbff15f
+返回 CreateArrayFromList(_keys_)。
+
+@ba930832085f keep
+
+@57d99cd72c36
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Reflect"*。
+
+@25510081ac86
+Proxy 对象
+
+@629d96318fc2
+Proxy 构造函数
+
+@92ef585b01cc
+Proxy 构造函数：
+
+@ef1296a8b46e
+是 <i>%Proxy%</i>。
+
+@6e540ad66822
+是全局对象的 *"Proxy"* 属性的初始值。
+
+@6c7729d9b40f
+作为构造函数调用时创建并初始化一个新的 Proxy 对象。
+
+@3e1656b75507
+返回 ? ProxyCreate(_target_, _handler_)。
+
+@c7bf49d49fde
+Proxy 构造函数的属性
+
+@64082061f22e
+没有 *"prototype"* 属性，因为 Proxy 对象没有需要初始化的 [[Prototype]] 内部槽。
+
+@8d7f29a570ba
+该函数创建一个可撤销的 Proxy 对象。
+
+@845af2432b9f
+令 _proxy_ 为 ? ProxyCreate(_target_, _handler_)。
+
+@a3e6130513a3
+令 _revokerClosure_ 为新的无参数抽象闭包，不捕获任何内容并在被调用时执行以下步骤：
+
+@38f931268295
+令 _revocableProxy_ 为 _activeFunc_.[[RevocableProxy]]。
+
+@51505d3586c0
+如果 _revocableProxy_ 为 *null*，返回 NormalCompletion(*undefined*)。
+
+@69af10e540e1
+将 _activeFunc_.[[RevocableProxy]] 设为 *null*。
+
+@157d32f229fe
+断言：_revocableProxy_ 是一个 Proxy 奇异对象。
+
+@c9c0f659f4db
+将 _revocableProxy_.[[ProxyTarget]] 设为 *null*。
+
+@91c91ef835a2
+将 _revocableProxy_.[[ProxyHandler]] 设为 *null*。
+
+@853ca5d7f3df
+令 _revoker_ 为 CreateBuiltinFunction(_revokerClosure_, 0, *""*, « [[RevocableProxy]] »)。
+
+@6ecf5e4be93f
+将 _revoker_.[[RevocableProxy]] 设为 _proxy_。
+
+@3f7564a6147e
+令 _result_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@e09f709b0ad8
+执行 ! CreateDataPropertyOrThrow(_result_, *"proxy"*, _proxy_)。
+
+@819df776acd7
+执行 ! CreateDataPropertyOrThrow(_result_, *"revoke"*, _revoker_)。
+
+@370053249079
+模块命名空间对象
+
+@297c2ee1d1b5
+模块命名空间对象是一种模块命名空间奇异对象，用于提供对模块导出绑定的运行时基于属性的访问。模块命名空间对象没有构造函数；相反，每当模块由包含 |NameSpaceImport| 的 |ImportDeclaration| 导入时，就会为该模块创建这样一个对象。
+
+@7da88532e8ec
+除 <emu-xref href="#sec-module-namespace-exotic-objects"></emu-xref> 中规定的属性外，每个模块命名空间对象还具有以下自有属性：
+
+@025d875c9cf3 keep
+
+@62cf8997b548
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Module"*。
