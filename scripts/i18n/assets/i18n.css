@@ -115,6 +115,24 @@ html[data-lang='zh'] #menu-toc .i18n[lang='zh-CN'] {
   font-style: italic;
 }
 
+/* 代码示例里的双语注释：保持单行合法注释与对齐缩进，不加块级边框 */
+.i18n-bi-only {
+  display: none;
+}
+html[data-lang='bi'] .i18n-bi-only {
+  display: inline;
+}
+html[data-lang='bi'] #spec-container [lang='zh-CN'].i18n.i18n-comment,
+html[data-lang='zh'] #spec-container [lang='zh-CN'].i18n.i18n-comment {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  line-height: inherit;
+  font-family: inherit;
+}
+
 @media print {
   #i18n-switch {
     display: none;

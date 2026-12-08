@@ -31,6 +31,10 @@ const opt = (n, d) => {
 const OUT = path.resolve(REPO, opt('--out', 'out/i18n'));
 const ASSETS = path.join(REPO, 'scripts', 'i18n', 'assets');
 const site = JSON.parse(fs.readFileSync(path.join(I18N_DIR, 'site.json'), 'utf8'));
+const codeCommentsPath = path.join(I18N_DIR, 'code-comments.json');
+const codeComments = fs.existsSync(codeCommentsPath)
+  ? JSON.parse(fs.readFileSync(codeCommentsPath, 'utf8'))
+  : {};
 
 function upstreamDate() {
   try {
@@ -446,6 +450,42 @@ function postProcess(html, mode) {
     for (const n of before) enWrap.appendChild(n);
   }
 
+  // 4d-2. code comments inside <pre><code>: JS syntax stays untouched, comments are localized
+  for (const el of doc.querySelectorAll('pre > code .hljs-comment')) {
+    const enText = el.textContent;
+    if (!Object.prototype.hasOwnProperty.call(codeComments, enText)) continue;
+    const zh = codeComments[enText];
+    if (typeof zh !== 'string' || zh.trim() === '') continue;
+    // Measure column of this comment on its line inside <code> so the bilingual line aligns cleanly.
+    const code = el.closest('code');
+    let beforeText = '';
+    if (code) {
+      const tw = doc.createTreeWalker(code, 4 /* SHOW_TEXT */);
+      let cur;
+      while ((cur = tw.nextNode())) {
+        if (el.contains(cur)) break;
+        beforeText += cur.nodeValue;
+      }
+    }
+    const lastNl = beforeText.lastIndexOf('\n');
+    const col = lastNl >= 0 ? beforeText.length - lastNl - 1 : beforeText.length;
+    el.textContent = '';
+    const enSpan = doc.createElement('span');
+    enSpan.className = 'i18n-en';
+    enSpan.setAttribute('lang', 'en');
+    enSpan.textContent = enText;
+    const sep = doc.createElement('span');
+    sep.className = 'i18n-bi-only';
+    sep.textContent = '\n' + ' '.repeat(col);
+    const zhEl = doc.createElement('span');
+    zhEl.className = 'i18n i18n-comment';
+    zhEl.setAttribute('lang', 'zh-CN');
+    zhEl.textContent = zh;
+    el.appendChild(enSpan);
+    el.appendChild(sep);
+    el.appendChild(zhEl);
+  }
+
   // 4e. notice, styles, language switch
   const style = doc.createElement('style');
   style.textContent = fs.readFileSync(path.join(ASSETS, 'i18n.css'), 'utf8');
@@ -467,7 +507,7 @@ function postProcess(html, mode) {
       '<button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="bi">双语</button><button type="button" data-lang="zh">中</button>';
     doc.body.prepend(bar);
   } else {
-    for (const s of [...doc.querySelectorAll('span.i18n-en')]) s.remove();
+    for (const s of [...doc.querySelectorAll('span.i18n-en, span.i18n-bi-only')]) s.remove();
     for (const s of [...doc.querySelectorAll('span.i18n[lang="zh-CN"]')]) {
       if (!s.classList.contains('i18n-title')) s.replaceWith(...s.childNodes);
     }

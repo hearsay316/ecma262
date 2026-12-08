@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { I18N_DIR, readSpec, extractUnits, loadTranslations, protectedTokens } from './lib.mjs';
 
-const { units, byId } = extractUnits(readSpec());
+const specSrc = readSpec();
+const { units, byId } = extractUnits(specSrc);
 const tr = loadTranslations();
 
 const strip = t => {
@@ -76,6 +77,48 @@ for (const [id, rec] of tr) {
   const zhWords = zhPlain.replace(/（[A-Za-z][^（）]*）/g, ' ');
   const extra = [...new Set(zhWords.match(/[A-Za-z][A-Za-z'-]*/g) || [])].filter(w => w.length > 2 && !enWords.has(w));
   if (extra.length) note('new-latin-words', rec.file, id, extra.slice(0, 8).join(' '));
+}
+
+// Validate JS code-example comment translations (i18n/zh-CN/code-comments.json).
+const codeCommentsPath = path.join(I18N_DIR, 'code-comments.json');
+if (fs.existsSync(codeCommentsPath)) {
+  const cc = JSON.parse(fs.readFileSync(codeCommentsPath, 'utf8'));
+  const decodeEnt = s =>
+    s
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  const foundComments = new Set();
+  const blockRe = /<pre\b[^>]*>\s*<code\b[^>]*class="javascript"[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/g;
+  let bm;
+  while ((bm = blockRe.exec(specSrc))) {
+    const code = decodeEnt(bm[1]);
+    for (const line of code.split('\n')) {
+      const cm = line.match(/\/\/.*$/);
+      if (cm) foundComments.add(cm[0]);
+    }
+  }
+  for (const en of foundComments) {
+    if (!Object.prototype.hasOwnProperty.call(cc, en)) {
+      errors++;
+      console.log(`error  code-comments.json: missing entry for ${JSON.stringify(en)}`);
+    }
+  }
+  for (const [en, zh] of Object.entries(cc)) {
+    if (!foundComments.has(en)) {
+      errors++;
+      console.log(`error  code-comments.json: stale entry ${JSON.stringify(en)}`);
+      continue;
+    }
+    if (zh === null) continue;
+    if (typeof zh !== 'string' || !zh.startsWith('//') || /[\r\n]/.test(zh) || zh.includes('*/')) {
+      errors++;
+      console.log(`error  code-comments.json: invalid single-line JS comment ${JSON.stringify(zh)}`);
+    }
+  }
 }
 
 let translated = 0;
