@@ -1,0 +1,946 @@
+# ECMA-262 简体中文译文 – 第 19 条 全局对象（sec-global-object）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 62 个已复用单元已在第 6–18 章翻译，此处不重复。
+
+@7846b3dec0b8
+全局对象
+
+@3b221fc1f2ed
+<i>全局对象</i>（global object）：
+
+@8ae289e39b4b
+在控制进入任何执行上下文之前创建。
+
+@76b07f4848fc
+没有 [[Construct]] 内部方法；不能与 `new` 运算符一起用作构造函数。
+
+@cb16ebc307d6
+没有 [[Call]] 内部方法；不能作为函数调用。
+
+@1ed17065e4c5
+具有一个值由宿主定义的 [[Prototype]] 内部槽。
+
+@4d421b761822
+除本规范定义的属性外，还可以具有宿主定义的属性。这可能包括一个其值为全局对象自身的属性。
+
+@d51cc0b0f98a
+全局对象的值属性
+
+@fdb2a613330b keep
+
+@8919d8b3d16a
+领域记录 _realm_ 中全局对象的 *"globalThis"* 属性的初始值是 _realm_.[[GlobalEnv]].[[GlobalThisValue]]。
+
+@eefa867b17c1
+此属性具有特性 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@0219fd54bd58 keep
+
+@ee3bc0439b53
+全局对象的 *"Infinity"* 属性的初始值是 *+∞*<sub>𝔽</sub>（见 <emu-xref href="#sec-ecmascript-language-types-number-type"></emu-xref>）。
+
+@5b3cdceb6d73
+此属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@f7fd9c68f804 keep
+
+@7f921955fa4e
+全局对象的 *"NaN"* 属性的初始值是 *NaN*（见 <emu-xref href="#sec-ecmascript-language-types-number-type"></emu-xref>）。
+
+@d5d4cd07616a keep
+
+@4bbeb6f60db7
+全局对象的 *"undefined"* 属性的初始值是 *undefined*（见 <emu-xref href="#sec-ecmascript-language-types-undefined-type"></emu-xref>）。
+
+@52441c42e17e
+全局对象的函数属性
+
+@52ef8c083c8b
+此函数是 <i>%eval%</i> 内在对象。
+
+@d16495363b96
+返回 ? PerformEval(_source_, *false*, ~indirect-eval~)。
+
+@8f01033bdda1
+断言：如果 _direct_ 为 ~indirect-eval~，则 _strictCaller_ 为 *false*。
+
+@6c4da1496250
+如果 _source_ 是 Object，令 _sourceString_ 为 HostGetCodeForEval(_source_)；否则令 _sourceString_ 为 _source_。
+
+@2d561ddf6fea
+如果 _sourceString_ 不是 String，返回 _source_。
+
+@0da6ab820c8e
+令 _evalRealm_ 为当前领域记录。
+
+@5506b50ae422
+注：在直接 eval 的情况下，_evalRealm_ 既是 `eval` 调用方的领域，也是 `eval` 函数自身的领域。
+
+@8ad983babec7
+执行 ? HostEnsureCanCompileStrings(_evalRealm_, « », _sourceString_, _sourceString_, _direct_, « », _source_)。
+
+@799703592ac7
+令 _inFunc_ 为 *false*。
+
+@9fa33a33ec7d
+令 _inMethod_ 为 *false*。
+
+@07395c00ec74
+令 _inDerivedCtor_ 为 *false*。
+
+@966a0eccce89
+令 _inClassFieldInitializer_ 为 *false*。
+
+@0dfa6fa51c1f
+如果 _direct_ 为 ~direct-eval~，则
+
+@a6139f3c3a57
+令 _thisEnvRecord_ 为 GetThisEnvironment()。
+
+@9f9abc98d997
+如果 _thisEnvRecord_ 是函数环境记录，则
+
+@1ce079610fe5
+令 _func_ 为 _thisEnvRecord_.[[FunctionObject]]。
+
+@74f7561068c8
+将 _inFunc_ 设为 *true*。
+
+@1b8eeb8d2c9b
+将 _inMethod_ 设为 _thisEnvRecord_.HasSuperBinding()。
+
+@7e23155bb104
+如果 _func_.[[ConstructorKind]] 为 ~derived~，将 _inDerivedCtor_ 设为 *true*。
+
+@e87396cc309d
+令 _classFieldInitializerName_ 为 _func_.[[ClassFieldInitializerName]]。
+
+@3053ff1aaaa6
+如果 _classFieldInitializerName_ 不是 ~empty~，将 _inClassFieldInitializer_ 设为 *true*。
+
+@dc8951a0c60d
+按实现定义的顺序执行以下子步骤，解析与错误检测可以交错进行：
+
+@ada48f074fbb
+令 _script_ 为 ParseText(_sourceString_, |Script|)。
+
+@c9946738a7c4
+如果 _script_ 是一个错误列表，抛出一个 *SyntaxError* 异常。
+
+@2a430283a3df
+如果 _script_ Contains |ScriptBody| 为 *false*，返回 *undefined*。
+
+@1ba898ef8f69
+令 _body_ 为 _script_ 的 |ScriptBody|。
+
+@b9368273446e
+如果 _inFunc_ 为 *false* 且 _body_ Contains |NewTarget|，抛出一个 *SyntaxError* 异常。
+
+@dfe0628e9aaf
+如果 _inMethod_ 为 *false* 且 _body_ Contains |SuperProperty|，抛出一个 *SyntaxError* 异常。
+
+@0fd5e7c80afe
+如果 _inDerivedCtor_ 为 *false* 且 _body_ Contains |SuperCall|，抛出一个 *SyntaxError* 异常。
+
+@83f42baea744
+如果 _inClassFieldInitializer_ 为 *true* 且对 _body_ 的 ContainsArguments 为 *true*，抛出一个 *SyntaxError* 异常。
+
+@cd268c8c8d0e
+如果 _strictCaller_ 为 *true*，令 _strictEval_ 为 *true*。
+
+@1ada1906e1f1
+否则，令 _strictEval_ 为对 _script_ 的 ScriptIsStrict。
+
+@9152d40957fd
+令 _runningContext_ 为运行中执行上下文。
+
+@03ae742d1672
+注：如果 _direct_ 为 ~direct-eval~，_runningContext_ 将是执行该直接 eval 的执行上下文。如果 _direct_ 为 ~indirect-eval~，_runningContext_ 将是调用 `eval` 函数的执行上下文。
+
+@30de8e56d4b3
+令 _lexicalEnv_ 为 NewDeclarativeEnvironment(_runningContext_ 的 LexicalEnvironment)。
+
+@cb04a92a2a42
+令 _variableEnv_ 为 _runningContext_ 的 VariableEnvironment。
+
+@82083a282606
+令 _privateEnv_ 为 _runningContext_ 的 PrivateEnvironment。
+
+@dc40b4d54811
+令 _lexicalEnv_ 为 NewDeclarativeEnvironment(_evalRealm_.[[GlobalEnv]])。
+
+@c0a18f4604f2
+令 _variableEnv_ 为 _evalRealm_.[[GlobalEnv]]。
+
+@7d2df5d3dde7
+如果 _strictEval_ 为 *true*，将 _variableEnv_ 设为 _lexicalEnv_。
+
+@ed79f0cd4d79
+如果 _runningContext_ 尚未挂起，挂起 _runningContext_。
+
+@06cf288ec0c1
+令 _evalContext_ 为一个新的 ECMAScript 代码执行上下文。
+
+@894452365166
+将 _evalContext_ 的 Function 设为 *null*。
+
+@c3d13116acc3
+将 _evalContext_ 的 Realm 设为 _evalRealm_。
+
+@4ec8bfaa2f2e
+将 _evalContext_ 的 ScriptOrModule 设为 _runningContext_ 的 ScriptOrModule。
+
+@99b8e36051bd
+将 _evalContext_ 的 VariableEnvironment 设为 _variableEnv_。
+
+@589d907a0c09
+将 _evalContext_ 的 LexicalEnvironment 设为 _lexicalEnv_。
+
+@7fed43a1e1b2
+将 _evalContext_ 的 PrivateEnvironment 设为 _privateEnv_。
+
+@3555f4dd0796
+将 _evalContext_ 压入执行上下文栈；_evalContext_ 现在是运行中执行上下文。
+
+@62ba6c26759f
+令 _result_ 为 Completion(EvalDeclarationInstantiation(_body_, _variableEnv_, _lexicalEnv_, _privateEnv_, _strictEval_))。
+
+@165cb1fc648d
+将 _result_ 设为 Completion(对 _body_ 的 Evaluation)。
+
+@ccfb174bd83d
+挂起 _evalContext_ 并将其从执行上下文栈中移除。
+
+@a9465290c553
+如果调用 eval 的上下文的代码或 eval 代码任一方是严格模式代码，则 eval 代码不能在调用上下文的变量环境中实例化变量或函数绑定。相反，这些绑定会在一个新的、仅对 eval 代码可访问的 VariableEnvironment 中实例化。由 `let`、`const` 或 `class` 声明引入的绑定总是在一个新的 LexicalEnvironment 中实例化。
+
+@783d1115a599
+它允许宿主环境阻止某些允许将 String 值解释并求值为 ECMAScript 代码的 ECMAScript 操作。
+
+@9437f48edcad
+_calleeRealm_ 是正在被调用的 `eval` 函数或函数构造函数的领域。
+
+@28a0cd765839
+_paramStrings_ 是在使用函数构造函数之一时将拼接在一起以构造形参列表的字符串。
+
+@673e797165ff
+_bodyString_ 是函数体或传递给 `eval` 调用的字符串。
+
+@5f88b3e3b71a
+_codeString_ 是 Function 的拼接字符串或传递给 `eval` 调用的字符串。
+
+@1b0588eda751
+_compilationType_ 描述编译是由于直接 `eval` 调用、间接 `eval` 调用还是函数构造函数之一而发生的。
+
+@116fb35993c8
+_paramArgs_ 是作为前导形参传递给 Function 构造函数之一的值。
+
+@9a106da6ea7a
+_bodyArg_ 是传递给 Function 构造函数之一的最后一个形参，或者是传递给 `eval` 调用的值。
+
+@7396584cc5ce
+HostEnsureCanCompileStrings 的默认实现在被调用时执行以下步骤：
+
+@89a7a9ddda9a
+它允许宿主环境返回一个表示 _arg_ 的 String，供 <emu-xref href="#sec-eval-x" title></emu-xref> 和函数构造函数将其解释为源文本，而不是按原样返回 _arg_。
+
+@77fda2239038
+HostGetCodeForEval 的默认实现是返回 ~no-code~。
+
+@0c719bbcea59
+令 _variableNames_ 为对 _body_ 的 VarDeclaredNames。
+
+@97921d96e080
+令 _variableDecls_ 为对 _body_ 的 VarScopedDeclarations。
+
+@37f2e9965cd8
+如果 _variableEnv_ 是全局环境记录，则
+
+@49a788dc861e
+如果 HasLexicalDeclaration(_variableEnv_, _name_) 为 *true*，抛出一个 *SyntaxError* 异常。
+
+@c1066fcb04b4
+注：`eval` 不会创建会被全局词法声明遮蔽的全局 var 声明。
+
+@5ba81206b27d
+令 _thisEnv_ 为 _lexicalEnv_。
+
+@0e69397387cd
+断言：以下循环将会终止。
+
+@78c36e9835a0
+重复，当 _thisEnv_ 与 _variableEnv_ 不是同一个环境记录时，
+
+@b736ee9db2df
+如果 _thisEnv_ 不是对象环境记录，则
+
+@0a40bd647445
+注：with 语句的环境不可能包含任何词法声明，因此无需检查 var/let 提升冲突。
+
+@9036f08cc690
+如果 ! _thisEnv_.HasBinding(_name_) 为 *true*，则
+
+@79272accf9cd
+如果宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-variablestatements-in-catch-blocks" title></emu-xref>，则
+
+@d2fa1e10d47f
+如果 _thisEnv_ 不是 |Catch| 子句的环境记录，抛出一个 *SyntaxError* 异常。
+
+@7625b4a57f0b
+注：直接 eval 不会将 var 声明提升到同名词法声明之上。
+
+@26a1a18d336a
+将 _thisEnv_ 设为 _thisEnv_.[[OuterEnv]]。
+
+@08039f571ca3
+令 _privateIdentifiers_ 为一个新的空列表。
+
+@cdaf0d07f4a1
+令 _pointer_ 为 _privateEnv_。
+
+@b344756ac7f1
+重复，当 _pointer_ 不是 *null* 时，
+
+@a9ed3a5c99f8
+对于 _pointer_.[[Names]] 中的每个私有名称 _binding_，执行
+
+@327c3d30cf4a
+如果 _privateIdentifiers_ 不包含 _binding_.[[Description]]，将 _binding_.[[Description]] 追加到 _privateIdentifiers_。
+
+@b58374d8ec55
+将 _pointer_ 设为 _pointer_.[[OuterPrivateEnvironment]]。
+
+@40e208e7c8b8
+如果带参数 _privateIdentifiers_ 对 _body_ 的 AllPrivateIdentifiersValid 为 *false*，抛出一个 *SyntaxError* 异常。
+
+@8b7ceb3e24c1
+令 _funcDefinable_ 为 ? CanDeclareGlobalFunction(_variableEnv_, _funcName_)。
+
+@8f462f29a4f6
+令 _variableDefinable_ 为 ? CanDeclareGlobalVar(_variableEnv_, _name_)。
+
+@36e95aa72c5a
+如果 _strict_ 为 *false*，且宿主是 Web 浏览器或以其他方式支持 <emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics" title></emu-xref>，则
+
+@c95674b2b433
+对于直接包含在任何满足 _body_ Contains _x_ 为 *true* 的 |Block|、|CaseClause| 或 |DefaultClause| _x_ 的 |StatementList| 中的每个 |FunctionDeclaration| _funcDecl_，执行
+
+@a2ea345c1e62
+如果将 |FunctionDeclaration| _funcDecl_ 替换为以 _funcName_ 作为 |BindingIdentifier| 的 |VariableStatement| 不会对 _body_ 产生任何早期错误，则
+
+@280604ebd4c0
+令 _bindingExists_ 为 *false*。
+
+@c5bb470d8c74
+将 _thisEnv_ 设为 _lexicalEnv_。
+
+@ecbb55d3c783
+重复，当 _thisEnv_ 不是 _variableEnv_ 时，
+
+@e2cf2317f0a3
+如果 ! _thisEnv_.HasBinding(_funcName_) 为 *true*，则
+
+@2516975a42fc
+如果 _thisEnv_ 不是 |Catch| 子句的环境记录，将 _bindingExists_ 设为 *true*。
+
+@d56dd679e2b2
+将 _bindingExists_ 设为 *true*。
+
+@17722926675a
+如果 _bindingExists_ 为 *false* 且 _variableEnv_ 是全局环境记录，则
+
+@3c248f334d81
+如果 HasLexicalDeclaration(_variableEnv_, _funcName_) 为 *false*，则
+
+@73fe9e9354d5
+令 _funcDefinable_ 为 ? CanDeclareGlobalVar(_variableEnv_, _funcName_)。
+
+@b98854f18f18
+令 _funcDefinable_ 为 *false*。
+
+@8642972e1f45
+令 _funcDefinable_ 为 *true*。
+
+@457928f25e9b
+如果 _bindingExists_ 为 *false* 且 _funcDefinable_ 为 *true*，则
+
+@effee2911cd9
+执行 ? CreateGlobalVarBinding(_variableEnv_, _funcName_, *true*)。
+
+@1ef85facb171
+将 _bindingExists_ 设为 ! _variableEnv_.HasBinding(_funcName_)。
+
+@e1641b95030e
+如果 _bindingExists_ 为 *false*，则
+
+@ffdeac4b35a6
+执行 ! _variableEnv_.CreateMutableBinding(_funcName_, *true*)。
+
+@354c72dad0b7
+注：除非 _variableEnv_ 是全局环境记录且全局对象是 Proxy 奇异对象，否则在此算法步骤之后不会发生异常终止。
+
+@47f9c2d20f09
+令 _lexicalDecls_ 为对 _body_ 的 LexicallyScopedDeclarations。
+
+@168f94394934
+执行 ? CreateGlobalFunctionBinding(_variableEnv_, _funcName_, _funcObj_, *true*)。
+
+@9fc0cff5bb86
+令 _bindingExists_ 为 ! _variableEnv_.HasBinding(_funcName_)。
+
+@4a63af866d83
+注：由于第 <emu-xref href="#step-evaldeclarationinstantiation-post-validation"></emu-xref> 步之前的校验，以下调用不会返回突然完成。
+
+@3cc4db9df173
+执行 ! _variableEnv_.InitializeBinding(_funcName_, _funcObj_)。
+
+@34aed5cccbe8
+执行 ? CreateGlobalVarBinding(_variableEnv_, _variableName_, *true*)。
+
+@6ba278005c18
+令 _bindingExists_ 为 ! _variableEnv_.HasBinding(_variableName_)。
+
+@dc7305683c42
+执行 ! _variableEnv_.CreateMutableBinding(_variableName_, *true*)。
+
+@60e9d3fa33b6
+执行 ! _variableEnv_.InitializeBinding(_variableName_, *undefined*)。
+
+@de162a2eb74f
+此函数是 <i>%isFinite%</i> 内在对象。
+
+@11674f5dc443
+令 _number_ 为 ? ToNumber(_value_)。
+
+@57a9565e847b
+如果 _number_ 是有限 Number，返回 *true*。
+
+@b782bb8a4812
+此函数是 <i>%isNaN%</i> 内在对象。
+
+@d5ad6f1d7ad3
+如果 _number_ 为 *NaN*，返回 *true*。
+
+@ab9288b7fed3
+ECMAScript 代码测试一个值 `X` 是否为 *NaN* 的可靠方式是使用形如 `X !== X` 的表达式。当且仅当 `X` 为 *NaN* 时，结果为 *true*。
+
+@c6ee53e51874
+此函数通过将 _string_ 实参的内容解释为十进制字面量来产生一个 Number 值。
+
+@181a93cdb57f
+它是 <i>%parseFloat%</i> 内在对象。
+
+@0e34140dca41
+令 _inputString_ 为 ? ToString(_string_)。
+
+@0b2c85fbbd35
+令 _trimmedString_ 为 ! TrimString(_inputString_, ~start~)。
+
+@ceab48eb32ab
+令 _trimmed_ 为 StringToCodePoints(_trimmedString_)。
+
+@74632ec5ddb8
+令 _trimmedPrefix_ 为 _trimmed_ 中满足 |StrDecimalLiteral| 语法的最长前缀（可能是 _trimmed_ 自身）。如果不存在这样的前缀，返回 *NaN*。
+
+@030422411583
+令 _parsedNumber_ 为 ParseText(_trimmedPrefix_, |StrDecimalLiteral|)。
+
+@8cf315d83e95
+断言：_parsedNumber_ 是一个解析节点。
+
+@896d09e01ea5
+返回对 _parsedNumber_ 的 StringNumericValue。
+
+@0eb884ace675
+此函数可能只将 _string_ 的前导部分解释为 Number 值；它会忽略任何不能被解释为十进制字面量记法一部分的码元，且不会给出任何已忽略此类码元的指示。
+
+@95b90d1137cd
+此函数通过按指定的 _radix_ 解释 _string_ 的内容来产生一个整数 Number。_string_ 中的前导空白符会被忽略。如果 _radix_ 强制转换为 0（例如当其为 *undefined* 时），则假定其为 10，除非数字表示以 *"0x"* 或 *"0X"* 开头，此时假定其为 16。如果 _radix_ 为 16，数字表示可以选择以 *"0x"* 或 *"0X"* 开头。
+
+@fe9843f4d9f3
+它是 <i>%parseInt%</i> 内在对象。
+
+@b66007c12f6f
+令 _radixMV_ 为 ℝ(? ToInt32(_radix_))。
+
+@721ef8216b6d
+如果 _radixMV_ ≠ 0 且 _radixMV_ 不在从 2 到 36 的闭区间内，返回 *NaN*。
+
+@b75d78b85d87
+如果 _trimmedString_ 为空 String，返回 *NaN*。
+
+@5cf97c3d8e41
+令 _sign_ 为 1。
+
+@d1899c37e53b
+如果 _trimmedString_ 的第一个码元是码元 0x002D (HYPHEN-MINUS)，则
+
+@815e11f5c728
+将 _sign_ 设为 -1。
+
+@bca58276688e
+将 _trimmedString_ 设为 _trimmedString_ 从 1 开始的子串。
+
+@9268f3880c08
+否则，如果 _trimmedString_ 的第一个码元是码元 0x002B (PLUS SIGN)，则
+
+@95126a2b4d60
+如果 _radixMV_ = 0 或 _radixMV_ = 16，则
+
+@35422c977033
+如果 _trimmedString_ 的长度 ≥ 2 且 _trimmedString_ 从 0 到 2 的子串是 *"0x"* 或 *"0X"*，则
+
+@d5cf72f8ac38
+将 _trimmedString_ 设为 _trimmedString_ 从 2 开始的子串。
+
+@11a80e81d8d0
+将 _radixMV_ 设为 16。
+
+@18106e42bfe9
+如果 _radixMV_ = 0，将 _radixMV_ 设为 10。
+
+@b6421c8c25e5
+如果 _trimmedString_ 包含不是 _radixMV_ 进制数字的码元，令 _end_ 为 _trimmedString_ 中第一个此类码元的索引；否则令 _end_ 为 _trimmedString_ 的长度。
+
+@306a2a129e48
+令 _numberString_ 为 _trimmedString_ 从 0 到 _end_ 的子串。
+
+@a190cd7d9538
+如果 _numberString_ 为空，返回 *NaN*。
+
+@ca678dee5dc4
+令 _mathInt_ 为由 _numberString_ 以 _radixMV_ 进制表示法所表示的整数值，其中使用字母 <b>A</b> 至 <b>Z</b> 和 <b>a</b> 至 <b>z</b> 表示值为 10 至 35 的数字。（但是，如果 _radixMV_ = 10 且 _numberString_ 包含超过 20 位有效数字，实现可以选择将第 20 位之后的每一位有效数字替换为数字 0；并且如果 _radixMV_ 不是 2、4、8、10、16 或 32 之一，则 _mathInt_ 可以是由实现近似的、表示 _numberString_ 在 _radixMV_ 进制表示法中所指代整数值的整数。）
+
+@81e39572d5cd
+如果 _sign_ = -1 且 _mathInt_ = 0，返回 *-0*<sub>𝔽</sub>。
+
+@b2c2350ecaa8
+返回 𝔽(_sign_ × _mathInt_)。
+
+@8a863a8f9d54
+此函数可能只将 _string_ 的前导部分解释为整数值；它会忽略任何不能被解释为整数记法一部分的码元，且不会给出任何已忽略此类码元的指示。
+
+@5699387dbfc0
+URI 处理函数
+
+@b43516614a61
+统一资源标识符（Uniform Resource Identifier，简称 URI）是在互联网上标识资源（例如网页或文件）及其访问传输协议（例如 HTTP 或 FTP）的 String。ECMAScript 语言本身除了本节所述的用于编码和解码 URI 的函数外，不提供对使用 URI 的任何支持。`encodeURI` 和 `decodeURI` 旨在处理完整的 URI；它们假定任何保留字符都旨在具有特殊含义（例如作为分隔符），因此不对其进行编码。`encodeURIComponent` 和 `decodeURIComponent` 旨在处理 URI 的各个组成部分；它们假定任何保留字符都表示普通文本，必须进行编码以避免在该组成部分成为完整 URI 的一部分时产生特殊含义。
+
+@5e4f2ef6cb41
+保留字符集基于 RFC 2396，并未反映较新的 RFC 3986 引入的变更。
+
+@e30a14954e26
+许多 ECMAScript 实现提供了用于操作网页的附加函数和方法；这些函数超出了本标准的范围。
+
+@bfe4e082f18a
+此函数计算 URI 的新版本，其中每个可能由 `encodeURI` 函数引入的转义序列和 UTF-8 编码都被替换为其所表示码点的 UTF-16 编码。表示 *";/?:@&=+$,#"* 中字符的转义序列不会被替换。
+
+@f48399ccc2e7
+它是 <i>%decodeURI%</i> 内在对象。
+
+@f0330fc34544
+令 _uriString_ 为 ? ToString(_encodedURI_)。
+
+@9b7cf06a6f1f
+令 _preserveEscapeSet_ 为 *";/?:@&=+$,#"*。
+
+@420d8d82b0bf
+返回 ? Decode(_uriString_, _preserveEscapeSet_)。
+
+@59481a022c46
+此函数计算 URI 的新版本，其中每个可能由 `encodeURIComponent` 函数引入的转义序列和 UTF-8 编码都被替换为其所表示码点的 UTF-16 编码。
+
+@461b45d79d58
+它是 <i>%decodeURIComponent%</i> 内在对象。
+
+@2fbfa77454c2
+令 _componentString_ 为 ? ToString(_encodedURIComponent_)。
+
+@ee7bc5ebb77e
+令 _preserveEscapeSet_ 为空 String。
+
+@78413541a686
+返回 ? Decode(_componentString_, _preserveEscapeSet_)。
+
+@1b143c8f2c90
+此函数计算 UTF-16 编码（<emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref>）的 URI 的新版本，其中某些码点的每次出现都会被替换为表示该码点 UTF-8 编码的一个、两个、三个或四个转义序列。
+
+@4b58972fded4
+它是 <i>%encodeURI%</i> 内在对象。
+
+@9c6f57258e59
+令 _uriString_ 为 ? ToString(_uri_)。
+
+@8807cabc816d
+令 _extraUnescaped_ 为 *";/?:@&=+$,#"*。
+
+@a0836213cc0c
+返回 ? Encode(_uriString_, _extraUnescaped_)。
+
+@c6560bd9cce2
+它是 <i>%encodeURIComponent%</i> 内在对象。
+
+@11b896082dd3
+令 _componentString_ 为 ? ToString(_uriComponent_)。
+
+@8d60002064b8
+令 _extraUnescaped_ 为空 String。
+
+@3ecb67847449
+返回 ? Encode(_componentString_, _extraUnescaped_)。
+
+@6e0b1e4d08cf
+它执行 URI 编码和转义，按 <emu-xref href="#sec-ecmascript-language-types-string-type"></emu-xref> 所述将 _string_ 解释为 UTF-16 编码的码点序列。如果字符在 RFC 2396 中被标识为未保留字符或出现在 _extraUnescaped_ 中，则不对其进行转义。
+
+@a0ab498dcd89
+令 _alwaysUnescaped_ 为 ASCII 单词字符与 *"-.!~\*'()"* 的字符串拼接。
+
+@085abc85481e
+令 _unescapedSet_ 为 _alwaysUnescaped_ 与 _extraUnescaped_ 的字符串拼接。
+
+@e5b02ef40940
+令 _codeUnit_ 为 _string_ 中索引 _k_ 处的码元。
+
+@2137f4ffdf56
+如果 _unescapedSet_ 包含 _codeUnit_，则
+
+@2fb081c4a8e7
+将 _result_ 设为 _result_ 与 _codeUnit_ 的字符串拼接。
+
+@e69bcfc4d946
+如果 _codePoint_.[[IsUnpairedSurrogate]] 为 *true*，抛出一个 *URIError* 异常。
+
+@6ec21d235987
+令 _octets_ 为对 _codePoint_.[[CodePoint]] 应用 UTF-8 变换所得的八位字节列表。
+
+@982db52186cb
+对于 _octets_ 中的每个元素 _octet_，执行
+
+@4e87e7301e1a
+令 _hex_ 为 _octet_ 格式化为大写十六进制数的 String 表示。
+
+@ec2966983170
+将 _result_ 设为 _result_、*"%"* 与 StringPad(_hex_, 2, *"0"*, ~start~) 的字符串拼接。
+
+@dafd86abe824
+由于百分号编码用于表示单个八位字节，因此单个码点可能表示为多个连续的转义序列（每个 8 位 UTF-8 码元对应一个）。
+
+@fe8776b29b35
+它执行 URI 反转义和解码，保留对应于 _preserveEscapeSet_ 中基本拉丁字符的任何转义序列。
+
+@0a9b279a5c9f
+令 _segment_ 为 _codeUnit_。
+
+@77281cd8c7bd
+如果 _codeUnit_ 是码元 0x0025 (PERCENT SIGN)，则
+
+@ec3ea9d11070
+如果 _k_ + 3 > _length_，抛出一个 *URIError* 异常。
+
+@cb68b6e790f3
+令 _escape_ 为 _string_ 从 _k_ 到 _k_ + 3 的子串。
+
+@16d4fb74228c
+令 _firstOctet_ 为 ParseHexOctet(_string_, _k_ + 1)。
+
+@8b7bd27edf46
+如果 _firstOctet_ 不是整数，抛出一个 *URIError* 异常。
+
+@57252905bcdc
+将 _k_ 设为 _k_ + 2。
+
+@a518fad2fd79
+令 _n_ 为 _firstOctet_ 中前导 1 位的数量。
+
+@77c7ef4d8ac6
+如果 _n_ = 0，则
+
+@454f0201be23
+令 _asciiChar_ 为数值为 _firstOctet_ 的码元。
+
+@ef13d9f77eaf
+如果 _preserveEscapeSet_ 包含 _asciiChar_，将 _segment_ 设为 _escape_；否则将 _segment_ 设为 _asciiChar_。
+
+@6966b58206b8
+如果 _n_ = 1 或 _n_ > 4，抛出一个 *URIError* 异常。
+
+@29fa20773e75
+令 _octets_ 为 « _firstOctet_ »。
+
+@45c77f158a68
+令 _j_ 为 1。
+
+@da8edebeba39
+重复，当 _j_ &lt; _n_ 时，
+
+@36b8d4f92213
+如果 _string_ 中索引 _k_ 处的码元不是码元 0x0025 (PERCENT SIGN)，抛出一个 *URIError* 异常。
+
+@faa6ae9ab3a7
+令 _continuationByte_ 为 ParseHexOctet(_string_, _k_ + 1)。
+
+@c0c7ff05bb91
+如果 _continuationByte_ 不是整数，抛出一个 *URIError* 异常。
+
+@7d8c32de476e
+将 _continuationByte_ 追加到 _octets_。
+
+@3388b701cb5f
+将 _j_ 设为 _j_ + 1。
+
+@5a2a928b1148
+断言：_octets_ 的长度为 _n_。
+
+@fa025f86efa4
+如果 _octets_ 不包含某个 Unicode 码点的有效 UTF-8 编码，抛出一个 *URIError* 异常。
+
+@99c7cdb9334a
+令 _codePoint_ 为对 _octets_ 应用 UTF-8 变换（即从八位字节列表转换为 21 位值）得到的码点。
+
+@c19d26da3286
+将 _segment_ 设为 UTF16EncodeCodePoint(_codePoint_)。
+
+@a35d6fe71088
+将 _result_ 设为 _result_ 与 _segment_ 的字符串拼接。
+
+@12bf6652f473
+RFC 3629 禁止解码无效的 UTF-8 八位字节序列。例如，无效序列 0xC0 0x80 不得解码为码元 0x0000。Decode 算法的实现在遇到此类无效序列时必须抛出 *URIError*。
+
+@1922c1f427bb
+它将 _string_ 中指定 _position_ 处的两个十六进制字符序列解析为一个无符号 8 位整数。
+
+@97f48b4d2a33
+断言：_position_ + 2 ≤ _length_。
+
+@f5fadaef56b5
+令 _hexDigits_ 为 _string_ 从 _position_ 到 _position_ + 2 的子串。
+
+@8632b94f9db5
+令 _parseResult_ 为 ParseText(_hexDigits_, |HexDigits[~Sep]|)。
+
+@714b8dc08a95
+如果 _parseResult_ 不是解析节点，返回 _parseResult_。
+
+@e7fda0c2c28b
+令 _n_ 为对 _parseResult_ 的 MV。
+
+@9486c66594ab
+断言：_n_ 在从 0 到 255 的闭区间内。
+
+@88548cec6de4
+全局对象的构造函数属性
+
+@e499f2a56f49 keep
+
+@abad52243b73
+见 <emu-xref href="#sec-aggregate-error-constructor"></emu-xref>。
+
+@9f2607087b64 keep
+
+@9a7989f2bdb9
+见 <emu-xref href="#sec-array-constructor"></emu-xref>。
+
+@0c4def4701b9 keep
+
+@a8206a9bbcce
+见 <emu-xref href="#sec-arraybuffer-constructor"></emu-xref>。
+
+@daa3a8d26de3 keep
+
+@f54ce412066e
+见 <emu-xref href="#sec-asyncdisposablestack-constructor"></emu-xref>。
+
+@6780234cf3af keep
+
+@f499044932a5
+见 <emu-xref href="#sec-bigint-constructor"></emu-xref>。
+
+@d37331d3e5a6 keep
+
+@d9f00a9958c7
+见 <emu-xref href="#sec-typedarray-constructors"></emu-xref>。
+
+@d661b9617b94 keep
+
+@a01d3a3b6e91 keep
+
+@5fe425585d23
+见 <emu-xref href="#sec-boolean-constructor"></emu-xref>。
+
+@37799acbaf7b keep
+
+@868e3ac768ff
+见 <emu-xref href="#sec-dataview-constructor"></emu-xref>。
+
+@c08cd4d837a9 keep
+
+@03ecf32e8cc8
+见 <emu-xref href="#sec-date-constructor"></emu-xref>。
+
+@ab6d3e88e95d keep
+
+@7e1fac9759b0
+见 <emu-xref href="#sec-disposablestack-constructor"></emu-xref>。
+
+@6bd1c5d8157d keep
+
+@f76e3bce24d3
+见 <emu-xref href="#sec-error-constructor"></emu-xref>。
+
+@b1c129db9881 keep
+
+@168e98e6f24c
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-evalerror"></emu-xref>。
+
+@f1fc6856a0d4 keep
+
+@70f4eaaf4b51
+见 <emu-xref href="#sec-finalization-registry-constructor"></emu-xref>。
+
+@e063b97714c0 keep
+
+@36aba348ec58 keep
+
+@55f5039b65ad keep
+
+@33b70c4f4590 keep
+
+@fe393c3a90e5
+见 <emu-xref href="#sec-function-constructor"></emu-xref>。
+
+@2212adcc3014 keep
+
+@9db6e2332946 keep
+
+@1ec989fcccba keep
+
+@89ac04104d9a keep
+
+@89be2ae29bf9
+见 <emu-xref href="#sec-iterator-constructor"></emu-xref>。
+
+@a33097ff6395 keep
+
+@6b286f33d91d
+见 <emu-xref href="#sec-map-constructor"></emu-xref>。
+
+@4ec3f33beafe keep
+
+@72f3ca85d41e
+见 <emu-xref href="#sec-number-constructor"></emu-xref>。
+
+@dec345277c06 keep
+
+@b8315adc3e32
+见 <emu-xref href="#sec-object-constructor"></emu-xref>。
+
+@114f42f6b0ae keep
+
+@5abb1f8d2237
+见 <emu-xref href="#sec-promise-constructor"></emu-xref>。
+
+@7700eafff657 keep
+
+@c09fbe587e98
+见 <emu-xref href="#sec-proxy-constructor"></emu-xref>。
+
+@9ddcd440e156 keep
+
+@044dbe684f10
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-rangeerror"></emu-xref>。
+
+@82b1e76a16ef keep
+
+@21b9982790d7
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-referenceerror"></emu-xref>。
+
+@80999513444c keep
+
+@d8c73ee83581
+见 <emu-xref href="#sec-regexp-constructor"></emu-xref>。
+
+@f49b1204f7d0 keep
+
+@be39e0a332a3
+见 <emu-xref href="#sec-set-constructor"></emu-xref>。
+
+@a0ba2dfc2bb2 keep
+
+@861a53edde5b
+见 <emu-xref href="#sec-sharedarraybuffer-constructor"></emu-xref>。
+
+@6080a26fa5b8 keep
+
+@a6c82544c191
+见 <emu-xref href="#sec-string-constructor"></emu-xref>。
+
+@90c0d872dd5a keep
+
+@f1f099651577
+见 <emu-xref href="#sec-suppressederror-constructor"></emu-xref>。
+
+@37317d345272 keep
+
+@fc9ff084b55a
+见 <emu-xref href="#sec-symbol-constructor"></emu-xref>。
+
+@97f0a6bba221 keep
+
+@528401dca328
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-syntaxerror"></emu-xref>。
+
+@3c16d0dc7c4e keep
+
+@9ff354072556
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-typeerror"></emu-xref>。
+
+@bc88b73366ef keep
+
+@311197e8620a keep
+
+@686d1d0d7552 keep
+
+@39493781f86e keep
+
+@377661c355f8 keep
+
+@4681f032d105
+见 <emu-xref href="#sec-native-error-types-used-in-this-standard-urierror"></emu-xref>。
+
+@f88160ade721 keep
+
+@4f442a93bcdd
+见 <emu-xref href="#sec-weakmap-constructor"></emu-xref>。
+
+@903f09c11674 keep
+
+@6004ed877767
+见 <emu-xref href="#sec-weak-ref-constructor"></emu-xref>。
+
+@53b05f5cb76b keep
+
+@a1d7c534084b
+见 <emu-xref href="#sec-weakset-objects"></emu-xref>。
+
+@9650dca72729
+全局对象的其他属性
+
+@22cd0cbd81de keep
+
+@d73d005b5d76
+见 <emu-xref href="#sec-atomics-object"></emu-xref>。
+
+@031a4e76f0b3 keep
+
+@5f9848799346
+见 <emu-xref href="#sec-json-object"></emu-xref>。
+
+@3edf0df49942 keep
+
+@0f7256a510b8
+见 <emu-xref href="#sec-math-object"></emu-xref>。
+
+@11a5b905dd43 keep
+
+@34f9a109957a
+见 <emu-xref href="#sec-reflect-object"></emu-xref>。
