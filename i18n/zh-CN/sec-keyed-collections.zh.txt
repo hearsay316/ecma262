@@ -1,0 +1,899 @@
+# ECMA-262 简体中文译文 – 第 24 条 键控集合（sec-keyed-collections）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 55 个已复用单元（53 个已译、2 个保留）已在第 6–23 章处理，此处不重复。
+
+@31df16fdf188
+键控集合
+
+@81272d714e2f
+Map 对象
+
+@143326644cde
+Map 是键值对的集合，其中键和值都可以是任意 ECMAScript 语言值。在 Map 的集合中，每个不同的键值只能出现在一个键值对中。不同键值使用 SameValueZero 比较算法的语义来区分。
+
+@c1b5ebc6f504
+Map 必须使用哈希表或其他在平均情况下能够按集合中元素数量提供亚线性访问时间的机制来实现。本规范中使用的数据结构仅用于描述 Map 所需的可观测语义，并不旨在作为可行的实现模型。
+
+@ed94cfd0c820
+Map 构造函数
+
+@186c11476578
+Map 构造函数：
+
+@917a0b205c21
+是 <i>%Map%</i>。
+
+@f100aef2b6ff
+是全局对象的 *"Map"* 属性的初始值。
+
+@4697925a8250
+作为构造函数调用时创建并初始化一个新的 Map。
+
+@c459f51f316c
+可以用作类定义中 `extends` 子句的值。意图继承规定 Map 行为的子类构造函数必须包含对 Map 构造函数的 `super` 调用，以创建并初始化带有支持 `Map.prototype` 内置方法所需内部状态的子类实例。
+
+@bdfb78b65dcd
+令 _map_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Map.prototype%"*, « [[MapData]] »)。
+
+@07d6586e8b6c
+将 _map_.[[MapData]] 设为新的空列表。
+
+@117e26df1069
+如果 _iterable_ 为 *undefined* 或 *null*，返回 _map_。
+
+@9d481a3c25ed
+令 _adder_ 为 ? Get(_map_, *"set"*)。
+
+@6e97befa7d8c
+如果 IsCallable(_adder_) 为 *false*，抛出 *TypeError* 异常。
+
+@61c2792c6af0
+返回 ? AddEntriesFromIterable(_map_, _iterable_, _adder_)。
+
+@ad1513b6b606
+如果提供了形参 _iterable_，预期它是一个实现了 %Symbol.iterator% 方法的对象，该方法返回一个迭代器对象，该迭代器对象产生二元素类数组对象，其第一个元素将用作 Map 键，第二个元素是将与该键关联的值。
+
+@9c694bd55bc6
+_adder_ 将以 _target_ 作为接收者被调用。
+
+@11bae5d1ef66
+令 _iteratorRecord_ 为 ? GetIterator(_iterable_, ~sync~)。
+
+@f3cc44a4c5cf
+如果 _next_ 为 ~done~，返回 _target_。
+
+@b3625404cf50
+如果 _next_ 不是对象，则
+
+@8684b728cc7c
+令 _key_ 为 Completion(Get(_next_, *"0"*))。
+
+@5245d7944834
+令 _value_ 为 Completion(Get(_next_, *"1"*))。
+
+@298c6745db57
+令 _status_ 为 Completion(Call(_adder_, _target_, « _key_, _value_ »))。
+
+@b3bc8d63d31c
+IfAbruptCloseIterator(_status_, _iteratorRecord_)。
+
+@94841c33b082
+预期形参 _iterable_ 是一个实现了 %Symbol.iterator% 方法的对象，该方法返回一个迭代器对象，该迭代器对象产生二元素类数组对象，其第一个元素将用作 Map 键，第二个元素是将与该键关联的值。
+
+@cbea5daabc3c
+Map 构造函数的属性
+
+@e9de6f7655dd
+_callback_ 应当是一个接受两个实参的函数。`groupBy` 按升序对 _items_ 中的每个元素调用一次 _callback_，并构造一个新的 Map。_callback_ 返回的每个值都用作该 Map 中的键。对于每个此类键，结果 Map 中都有一个条目，其键为该键，其值为一个包含所有使 _callback_ 返回该键的元素的数组。
+
+@1724690326c4
+`groupBy` 的返回值是一个 Map。
+
+@1326b9ddd11d
+令 _groups_ 为 ? GroupBy(_items_, _callback_, ~collection~)。
+
+@90efb85f3f28
+令 _map_ 为 ! Construct(%Map%)。
+
+@132274679db9
+令 _entry_ 为记录 { [[Key]]: _group_.[[Key]], [[Value]]: _elements_ }。
+
+@fbb94c4fd4be
+将 _entry_ 追加到 _map_.[[MapData]]。
+
+@e12c462f3c06
+返回 _map_。
+
+@f7784cb6fc12 keep
+
+@04838fac9219
+`Map.prototype` 的初始值是 Map 原型对象。
+
+@b0be355ace8b
+`Map[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@16e4eaab0adb
+创建派生集合对象的方法应当调用 %Symbol.species% 来确定用于创建派生对象的构造函数。子类构造函数可以覆盖 %Symbol.species% 以更改默认的构造函数指定。
+
+@67b30659672c
+Map 原型对象的属性
+
+@d7522193ae97
+<i>Map 原型对象</i>（Map prototype object）：
+
+@79bfda26911c
+是 <i>%Map.prototype%</i>。
+
+@5c91d6dcb40f
+没有 [[MapData]] 内部槽。
+
+@54381f01628e
+令 _map_ 为 *this* 值。
+
+@85424ce53e53
+执行 ? RequireInternalSlot(_map_, [[MapData]])。
+
+@99f951b8df08
+对于 _map_.[[MapData]] 中的每个记录 { [[Key]], [[Value]] } _entry_，执行
+
+@128f653b358e
+之所以保留现有的 [[MapData]] 列表，是因为可能存在正在迭代该列表途中被挂起的现有 Map 迭代器对象。
+
+@7670670c635c keep
+
+@52d04eff93da
+`Map.prototype.constructor` 的初始值是 %Map%。
+
+@e4164737feac
+如果 _entry_.[[Key]] 不是 ~empty~ 且 SameValue(_entry_.[[Key]], _key_) 为 *true*，则
+
+@e1ea36490ed6
+值 ~empty~ 用作规范手段以指示条目已被删除。实际实现可以采取其他操作，例如从内部数据结构中物理移除该条目。
+
+@557f98522569
+返回 ? CreateMapIterator(_map_, ~key+value~)。
+
+@760cbb19b77b
+令 _entries_ 为 _map_.[[MapData]]。
+
+@d1320c7474e2
+令 _entriesCount_ 为 _entries_ 中的元素个数。
+
+@67b2e2e5742a
+重复，当 _index_ &lt; _entriesCount_ 时，
+
+@45fb4e348f7c
+令 _entry_ 为 _entries_[_index_]。
+
+@34800e3414d2
+如果 _entry_.[[Key]] 不是 ~empty~，则
+
+@51b1258f15cc
+执行 ? Call(_callback_, _thisArg_, « _entry_.[[Value]], _entry_.[[Key]], _map_ »)。
+
+@1c4e958efd70
+注：在执行 _callback_ 期间，_entries_ 中的元素个数可能已增加。
+
+@d5ea6c99945b
+将 _entriesCount_ 设为 _entries_ 中的元素个数。
+
+@78ec6538fdae
+_callback_ 应当是一个接受三个实参的函数。`forEach` 按键插入顺序对 Map 中存在的每个键值对调用一次 _callback_。仅对 Map 中实际存在的键调用 _callback_；不会对已从 Map 中删除的键调用它。
+
+@3ce938c2cb0e
+调用 _callback_ 时传入三个实参：项的值、项的键以及正在被遍历的 Map。
+
+@a6cd802ce89c
+`forEach` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。Map 的 [[MapData]] 中的每个条目仅被访问一次。在开始调用 `forEach` 之后添加的新键会被访问。如果一个键在被访问后被删除，然后在 `forEach` 调用完成前又重新添加，则该键将被再次访问。在开始调用 `forEach` 之后、被访问之前删除的键不会被访问，除非在 `forEach` 调用完成前再次添加该键。
+
+@9149a2317c78
+如果 _entry_.[[Key]] 不是 ~empty~ 且 SameValue(_entry_.[[Key]], _key_) 为 *true*，返回 _entry_.[[Value]]。
+
+@7c0e76f2c25d
+令 _entry_ 为记录 { [[Key]]: _key_, [[Value]]: _value_ }。
+
+@e18537c82b57
+令 _value_ 为 ? Call(_callback_, *undefined*, « _key_ »)。
+
+@09c51d91b087
+注：在执行 _callback_ 期间，该 Map 可能已被修改。
+
+@21f234ad6afc
+如果 _entry_.[[Key]] 不是 ~empty~ 且 SameValue(_entry_.[[Key]], _key_) 为 *true*，返回 *true*。
+
+@5b7aff808e00
+返回 ? CreateMapIterator(_map_, ~key~)。
+
+@4751f142dac6
+`Map.prototype.size` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@e0a7d572bce6
+如果 _entry_.[[Key]] 不是 ~empty~，将 _count_ 设为 _count_ + 1。
+
+@c06e97fc43b7
+返回 𝔽(_count_)。
+
+@249c1da1a04e
+返回 ? CreateMapIterator(_map_, ~value~)。
+
+@c46fb0bd7c00
+%Symbol.iterator% 属性的初始值是 %Map.prototype.entries%，定义于 <emu-xref href="#sec-map.prototype.entries"></emu-xref>。
+
+@708b084b818b keep
+
+@629a805414df
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Map"*。
+
+@32ea273afdc2
+Map 实例的属性
+
+@dd62b0e77c04
+Map 实例是从 Map 原型对象继承属性的普通对象。Map 实例还具有一个 [[MapData]] 内部槽。
+
+@89947c9fc4fc
+Map 迭代器对象
+
+@f524d1813ef1
+<i>Map 迭代器</i>（Map Iterator）是一种对象，表示对某个特定 Map 实例对象的特定迭代。Map 迭代器对象没有具名构造函数。相反，Map 迭代器对象是通过调用 Map 实例对象的某些方法创建的。
+
+@1b530870444b
+它用于为返回此类迭代器的 Map 方法创建迭代器对象。
+
+@8ad9fc2d502a
+令 _closure_ 为一个新的无形参抽象闭包，它捕获 _map_ 和 _kind_ 并在被调用时执行以下步骤：
+
+@df305ee675af
+令 _result_ 为 _entry_.[[Key]]。
+
+@e29405c299a2
+否则如果 _kind_ 为 ~value~，则
+
+@3803a32854c9
+令 _result_ 为 _entry_.[[Value]]。
+
+@16d3f4ab73de
+令 _result_ 为 CreateArrayFromList(« _entry_.[[Key]], _entry_.[[Value]] »)。
+
+@09fcd877cbf9
+执行 ? GeneratorYield(CreateIteratorResultObject(_result_, *false*))。
+
+@752d0a1c1115
+注：在此抽象操作的执行被 GeneratorYield 暂停期间，_entries_ 中的元素个数可能已增加。
+
+@29153f9405f3
+返回 CreateIteratorFromClosure(_closure_, *"%MapIteratorPrototype%"*, %MapIteratorPrototype%)。
+
+@84227e7de8c7
+%MapIteratorPrototype% 对象
+
+@cc9efb365406
+<i>%MapIteratorPrototype%</i> 对象：
+
+@9a10b96c3541
+具有由所有 Map 迭代器对象继承的属性。
+
+@4ff5460564f5
+返回 ? <emu-meta suppress-effects="user-code">GeneratorResume(*this* 值, ~empty~, *"%MapIteratorPrototype%"*)</emu-meta>。
+
+@25cb79910b00 keep
+
+@a4fcfc60783c
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Map Iterator"*。
+
+@674986860efa
+Set 对象
+
+@91795db431cb
+<i>Set 对象</i>（Set objects）是 ECMAScript 语言值的集合。Set 最多只能包含每个不同的值一次。不同值使用 SameValueZero 比较算法的语义来区分。
+
+@0f3539a65d0d
+Set 对象必须使用哈希表或其他在平均情况下能够按集合中元素数量提供亚线性访问时间的机制来实现。本规范中使用的数据结构仅用于描述 Set 对象所需的可观测语义，并不旨在作为可行的实现模型。
+
+@dfe20d616ae0
+Set 对象的抽象操作
+
+@37b2755a98a2
+Set 记录
+
+@29af5caa7d90
+<i>Set 记录</i>（Set Record）是一种用于封装 Set 或类似对象的接口的记录。
+
+@ea780efee270
+Set 记录具有 <emu-xref href="#table-set-record-fields"></emu-xref> 中列出的字段。
+
+@cc8a57d5bdd4
+Set 记录字段
+
+@20cf305e8a51
+该 Set 或类似对象。
+
+@2e0a14d2c4a5
+一个非负整数或 +∞
+
+@fb7d3e3b775c
+该对象报告的大小。
+
+@4e70d3e5ff40
+该对象的 `has` 方法。
+
+@8ca7e639fda6
+该对象的 `keys` 方法。
+
+@c0b7f939c7b6
+令 _rawSize_ 为 ? Get(_obj_, *"size"*)。
+
+@8054fec99ed7
+令 _numberSize_ 为 ? ToNumber(_rawSize_)。
+
+@3b335847543f
+注：如果 _rawSize_ 为 *undefined*，则 _numberSize_ 将为 *NaN*。
+
+@12c6254f798a
+如果 _numberSize_ 为 *NaN*，抛出 *TypeError* 异常。
+
+@200d4e476f4b
+令 _intSize_ 为 ! ToIntegerOrInfinity(_numberSize_)。
+
+@696320a12c4f
+如果 _intSize_ &lt; 0，抛出 *RangeError* 异常。
+
+@511a4bed8229
+令 _has_ 为 ? Get(_obj_, *"has"*)。
+
+@2a93140b915b
+如果 IsCallable(_has_) 为 *false*，抛出 *TypeError* 异常。
+
+@c254242dc71c
+令 _keys_ 为 ? Get(_obj_, *"keys"*)。
+
+@413475671e85
+如果 IsCallable(_keys_) 为 *false*，抛出 *TypeError* 异常。
+
+@77d7d4f86978
+返回一个新的 Set 记录 { [[SetObject]]: _obj_, [[Size]]: _intSize_, [[Has]]: _has_, [[Keys]]: _keys_ }。
+
+@3c659415a1b8
+如果 SetDataIndex(_setData_, _value_) 为 ~not-found~，返回 *false*。
+
+@f05ade27a91e
+将 _value_ 设为 CanonicalizeKeyedCollectionKey(_value_)。
+
+@5f169c1ff4eb
+令 _size_ 为 _setData_ 中的元素个数。
+
+@6340b3b50472
+重复，当 _index_ &lt; _size_ 时，
+
+@40c5b2096104
+令 _element_ 为 _setData_[_index_]。
+
+@42b264a53da6
+如果 _element_ 不是 ~empty~ 且 _element_ 是 _value_，则
+
+@b149695b7630
+对于 _setData_ 中的每个元素 _element_，执行
+
+@97d74f349161
+如果 _element_ 不是 ~empty~，将 _count_ 设为 _count_ + 1。
+
+@17078c838793
+Set 构造函数
+
+@798944ecbb7f
+Set 构造函数：
+
+@9c416c6cf29e
+是 <i>%Set%</i>。
+
+@9e7a67d4c9ce
+是全局对象的 *"Set"* 属性的初始值。
+
+@369d05de77eb
+作为构造函数调用时创建并初始化一个新的 Set 对象。
+
+@8321cb58ceae
+可以用作类定义中 `extends` 子句的值。意图继承规定 Set 行为的子类构造函数必须包含对 Set 构造函数的 `super` 调用，以创建并初始化带有支持 `Set.prototype` 内置方法所需内部状态的子类实例。
+
+@cd1e80d161e5
+令 _set_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Set.prototype%"*, « [[SetData]] »)。
+
+@f0e85b3e6e2e
+将 _set_.[[SetData]] 设为新的空列表。
+
+@22839d774262
+如果 _iterable_ 为 *undefined* 或 *null*，返回 _set_。
+
+@022adacabbb9
+令 _adder_ 为 ? Get(_set_, *"add"*)。
+
+@0d98385c68dc
+如果 _next_ 为 ~done~，返回 _set_。
+
+@a855a7cd23c1
+令 _status_ 为 Completion(Call(_adder_, _set_, « _next_ »))。
+
+@eb023233cab8
+Set 构造函数的属性
+
+@27396d2cb880 keep
+
+@f6d38de7b82d
+`Set.prototype` 的初始值是 Set 原型对象。
+
+@ca8e1bba5f0f
+`Set[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@ace282fa8178
+Set 原型对象的属性
+
+@d38f251b42fc
+<i>Set 原型对象</i>（Set prototype object）：
+
+@a47bc9785e30
+是 <i>%Set.prototype%</i>。
+
+@f48109a91513
+没有 [[SetData]] 内部槽。
+
+@410adb3779ec
+令 _set_ 为 *this* 值。
+
+@bb0ececedfcf
+执行 ? RequireInternalSlot(_set_, [[SetData]])。
+
+@1660c1aa925a
+对于 _set_.[[SetData]] 中的每个元素 _entry_，执行
+
+@9449983079d4
+如果 _entry_ 不是 ~empty~ 且 SameValue(_entry_, _value_) 为 *true*，则
+
+@53df5739973a
+返回 _set_。
+
+@589f916e397e
+将 _value_ 追加到 _set_.[[SetData]]。
+
+@9c3a73402e3c
+将 _set_.[[SetData]] 中值为 _entry_ 的元素替换为值为 ~empty~ 的元素。
+
+@849c8a070c2e
+之所以保留现有的 [[SetData]] 列表，是因为可能存在正在迭代该列表途中被挂起的现有 Set 迭代器对象。
+
+@e65a64783028 keep
+
+@57abeb77c71b
+`Set.prototype.constructor` 的初始值是 %Set%。
+
+@0b00cece55b4
+令 _otherRecord_ 为 ? GetSetRecord(_other_)。
+
+@2ee7a6db688e
+令 _resultSetData_ 为 _set_.[[SetData]] 的一份副本。
+
+@32cabf4648e6
+如果 SetDataSize(_set_.[[SetData]]) ≤ _otherRecord_.[[Size]]，则
+
+@30658b553d4f
+令 _thisSize_ 为 _set_.[[SetData]] 中的元素个数。
+
+@f64292713d36
+重复，当 _index_ &lt; _thisSize_ 时，
+
+@74a9a4b2b2c7
+令 _entry_ 为 _resultSetData_[_index_]。
+
+@1423c66d47af
+如果 _entry_ 不是 ~empty~，则
+
+@54059cf2c6d1
+令 _inOther_ 为 ToBoolean(? Call(_otherRecord_.[[Has]], _otherRecord_.[[SetObject]], « _entry_ »))。
+
+@295eaa280f57
+如果 _inOther_ 为 *true*，则
+
+@179213a080bd
+将 _resultSetData_[_index_] 设为 ~empty~。
+
+@3d69cc42b6f1
+令 _keysIterator_ 为 ? GetIteratorFromMethod(_otherRecord_.[[SetObject]], _otherRecord_.[[Keys]])。
+
+@e7161f559ebb
+将 _next_ 设为 ? IteratorStepValue(_keysIterator_)。
+
+@3bf77f0a6e0e
+将 _next_ 设为 CanonicalizeKeyedCollectionKey(_next_)。
+
+@8306c6cfacdb
+令 _valueIndex_ 为 SetDataIndex(_resultSetData_, _next_)。
+
+@db825266f3f0
+如果 _valueIndex_ 不是 ~not-found~，则
+
+@4060dbbb3bf1
+将 _resultSetData_[_valueIndex_] 设为 ~empty~。
+
+@06b21bb81f55
+令 _result_ 为 OrdinaryObjectCreate(%Set.prototype%, « [[SetData]] »)。
+
+@06723c6ab4c7
+将 _result_.[[SetData]] 设为 _resultSetData_。
+
+@5421b6e8d41d
+返回 ? CreateSetIterator(_set_, ~key+value~)。
+
+@b50ec2c69d6d
+出于迭代目的，Set 看起来类似于每个条目的键与值相同的 Map。
+
+@e46f127458c4
+令 _entries_ 为 _set_.[[SetData]]。
+
+@61168ae2902a
+执行 ? Call(_callback_, _thisArg_, « _entry_, _entry_, _set_ »)。
+
+@bdc53470ca5b
+_callback_ 应当是一个接受三个实参的函数。`forEach` 按值插入顺序对 Set 对象中存在的每个值调用一次 _callback_。仅对 Set 中实际存在的值调用 _callback_；不会对已从 Set 中删除的键调用它。
+
+@b7c90b1f8328
+调用 _callback_ 时传入三个实参：前两个实参是 Set 中包含的一个值，这两个实参传入的是同一个值；正在被遍历的 Set 对象作为第三个实参传入。
+
+@94bb1fe18652
+调用 _callback_ 时传入三个实参，是为了与 Map 和 Array 的 `forEach` 方法所使用的回调函数保持一致。对于 Set，每个项的值同时被视为键和值。
+
+@d7ef3df2a496
+每个值通常仅被访问一次。但是，如果一个值在被访问后被删除，然后在 `forEach` 调用完成前又重新添加，则该值将被再次访问。在开始调用 `forEach` 之后、被访问之前删除的值不会被访问，除非在 `forEach` 调用完成前再次添加该值。在开始调用 `forEach` 之后添加的新值会被访问。
+
+@e38c8ae3160f
+如果 _entry_ 不是 ~empty~ 且 SameValue(_entry_, _value_) 为 *true*，返回 *true*。
+
+@ed889202423f
+令 _resultSetData_ 为一个新的空列表。
+
+@baaf82858667
+令 _entry_ 为 _set_.[[SetData]][_index_]。
+
+@7e6488f4af8d
+注：早先对 _otherRecord_.[[Has]] 的调用有可能移除并重新添加 _set_.[[SetData]] 中的元素，这会导致同一元素在本次迭代中被访问两次。
+
+@99c0f407fc28
+如果 SetDataHas(_resultSetData_, _entry_) 为 *false*，则
+
+@7492d2499fc7
+将 _entry_ 追加到 _resultSetData_。
+
+@b21c0766b556
+注：在执行 _otherRecord_.[[Has]] 期间，_set_.[[SetData]] 中的元素个数可能已增加。
+
+@8bf0ac17522b
+将 _thisSize_ 设为 _set_.[[SetData]] 中的元素个数。
+
+@029bd0e10a15
+令 _inThis_ 为 SetDataHas(_set_.[[SetData]], _next_)。
+
+@2cbf99d7d80b
+如果 _inThis_ 为 *true*，则
+
+@14a552e13878
+注：由于 _other_ 是任意对象，其 *"keys"* 迭代器有可能不止一次产生相同的值。
+
+@632c2fd6e431
+如果 SetDataHas(_resultSetData_, _next_) 为 *false*，则
+
+@388b7b0d265d
+将 _next_ 追加到 _resultSetData_。
+
+@b38bff916d31
+如果 _inOther_ 为 *true*，返回 *false*。
+
+@5c24fbf7806a
+如果 SetDataHas(_set_.[[SetData]], _next_) 为 *true*，则
+
+@67e36ada4d15
+执行 ? IteratorClose(_keysIterator_, NormalCompletion(~unused~))。
+
+@f98a43043df1
+如果 SetDataSize(_set_.[[SetData]]) > _otherRecord_.[[Size]]，返回 *false*。
+
+@22c6cd94e6e9
+如果 _inOther_ 为 *false*，返回 *false*。
+
+@4a2eeb0f1374
+如果 SetDataSize(_set_.[[SetData]]) &lt; _otherRecord_.[[Size]]，返回 *false*。
+
+@252d0b04481d
+如果 SetDataHas(_set_.[[SetData]], _next_) 为 *false*，则
+
+@dbfacc1418ea
+*"keys"* 属性的初始值是 %Set.prototype.values%，定义于 <emu-xref href="#sec-set.prototype.values"></emu-xref>。
+
+@f6c9eb31035d
+`Set.prototype.size` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@055d5b99364b
+令 _size_ 为 SetDataSize(_set_.[[SetData]])。
+
+@a71cb355e1b9
+令 _resultIndex_ 为 SetDataIndex(_resultSetData_, _next_)。
+
+@c35d2ef0d57f
+如果 _resultIndex_ 为 ~not-found~，令 _alreadyInResult_ 为 *false*；否则令 _alreadyInResult_ 为 *true*。
+
+@f2e4a6d56305
+如果 _alreadyInResult_ 为 *true*，将 _resultSetData_[_resultIndex_] 设为 ~empty~。
+
+@3844f2d61d64
+如果 _alreadyInResult_ 为 *false*，将 _next_ 追加到 _resultSetData_。
+
+@bd9cbca4f549
+返回 ? CreateSetIterator(_set_, ~value~)。
+
+@920b69ed1bd0
+%Symbol.iterator% 属性的初始值是 %Set.prototype.values%，定义于 <emu-xref href="#sec-set.prototype.values"></emu-xref>。
+
+@c5a68f6e8e9f keep
+
+@da6394c38c37
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Set"*。
+
+@0531320bbc00
+Set 实例的属性
+
+@62c547b34640
+Set 实例是从 Set 原型对象继承属性的普通对象。Set 实例还具有一个 [[SetData]] 内部槽。
+
+@ffedc092d425
+Set 迭代器对象
+
+@00b7394a322b
+<i>Set 迭代器</i>（Set Iterator）是一种具有下文所定义结构的普通对象，表示对某个特定 Set 实例对象的特定迭代。Set 迭代器对象没有具名构造函数。相反，Set 迭代器对象是通过调用 Set 实例对象的某些方法创建的。
+
+@6bf1d7524d36
+它用于为返回此类迭代器的 Set 方法创建迭代器对象。
+
+@192208f9ad55
+令 _closure_ 为一个新的无形参抽象闭包，它捕获 _set_ 和 _kind_ 并在被调用时执行以下步骤：
+
+@772fba8464a7
+如果 _kind_ 为 ~key+value~，则
+
+@681f70c3af5f
+令 _result_ 为 CreateArrayFromList(« _entry_, _entry_ »)。
+
+@2efd16a9d223
+断言：_kind_ 为 ~value~。
+
+@479d827265b9
+执行 ? GeneratorYield(CreateIteratorResultObject(_entry_, *false*))。
+
+@902d1b4a737a
+返回 CreateIteratorFromClosure(_closure_, *"%SetIteratorPrototype%"*, %SetIteratorPrototype%)。
+
+@5f48abc32311
+%SetIteratorPrototype% 对象
+
+@51fb81fb2405
+<i>%SetIteratorPrototype%</i> 对象：
+
+@db5f2599c02b
+具有由所有 Set 迭代器对象继承的属性。
+
+@a1b84e1f3ec6
+返回 ? <emu-meta suppress-effects="user-code">GeneratorResume(*this* 值, ~empty~, *"%SetIteratorPrototype%"*)</emu-meta>。
+
+@f0122a72514b keep
+
+@0bcdd30bd86e
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Set Iterator"*。
+
+@41099b660d8c
+WeakMap 对象
+
+@ca94d2555c9f
+WeakMap 是键值对的集合，其中键是对象和/或 Symbol，值可以是任意 ECMAScript 语言值。可以查询 WeakMap 以查看它是否包含具有特定键的键值对，但不提供用于枚举其所持键的值的机制。在某些条件下，非存活的值会被移除出 WeakMap 的键，如 <emu-xref href="#sec-weakref-execution"></emu-xref> 所述。
+
+@decd3f9e2803
+实现可以在 WeakMap 的键值对变得不可达的时间与该键值对从 WeakMap 中被移除的时间之间施加任意确定的延迟。如果这种延迟对 ECMAScript 程序可观测，就会成为可能影响程序执行的不确定性来源。因此，ECMAScript 实现不得提供任何不要求观测者出示被观测键就能观测 WeakMap 键的手段。
+
+@789527962458
+WeakMap 必须使用哈希表或其他在平均情况下能够按集合中键值对数量提供亚线性访问时间的机制来实现。本规范中使用的数据结构仅用于描述 WeakMap 所需的可观测语义，并不旨在作为可行的实现模型。
+
+@0f775e32ff89
+WeakMap 和 WeakSet 旨在提供一种以不会“泄漏”内存资源的方式将状态动态关联到对象或 Symbol 的机制——即在不存在该 WeakMap 或 WeakSet 实例的情况下，该对象或 Symbol 本会变得不可达并由实现的垃圾回收机制回收资源。这一特性可以通过使用按对象/Symbol 反转的从 WeakMap 或 WeakSet 实例到键的映射来实现。或者，每个 WeakMap 或 WeakSet 实例可以在内部存储其键和值数据，但这种方法需要 WeakMap 或 WeakSet 实现与垃圾回收器之间进行协作。以下参考文献描述了可能对 WeakMap 和 WeakSet 的实现有用的机制：
+
+@43145953bdd7 keep
+
+@049c49d8f15c keep
+
+@2b1abfda9359
+WeakMap 构造函数
+
+@57d2fc75671b
+WeakMap 构造函数：
+
+@b290265e7fa6
+是 <i>%WeakMap%</i>。
+
+@863278fdd4c1
+是全局对象的 *"WeakMap"* 属性的初始值。
+
+@184f9ffda3fc
+作为构造函数调用时创建并初始化一个新的 WeakMap。
+
+@f174a708f389
+可以用作类定义中 `extends` 子句的值。意图继承规定 WeakMap 行为的子类构造函数必须包含对 WeakMap 构造函数的 `super` 调用，以创建并初始化带有支持 `WeakMap.prototype` 内置方法所需内部状态的子类实例。
+
+@aa67e5694917
+令 _map_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%WeakMap.prototype%"*, « [[WeakMapData]] »)。
+
+@a11b8b942190
+将 _map_.[[WeakMapData]] 设为新的空列表。
+
+@785ac7f03fc0
+如果提供了形参 _iterable_，预期它是一个实现了 %Symbol.iterator% 方法的对象，该方法返回一个迭代器对象，该迭代器对象产生二元素类数组对象，其第一个元素将用作 WeakMap 键，第二个元素是将与该键关联的值。
+
+@33781a612f7a
+WeakMap 构造函数的属性
+
+@c7b4a8358590 keep
+
+@8f3fbe9b3072
+`WeakMap.prototype` 的初始值是 WeakMap 原型对象。
+
+@a10e18ff6aeb
+WeakMap 原型对象的属性
+
+@9b8a42a9dd0d
+<i>WeakMap 原型对象</i>（WeakMap prototype object）：
+
+@1eeb46bcc530
+是 <i>%WeakMap.prototype%</i>。
+
+@6e11aedc007b
+没有 [[WeakMapData]] 内部槽。
+
+@b3d6116b46f6 keep
+
+@d86b432da9c4
+`WeakMap.prototype.constructor` 的初始值是 %WeakMap%。
+
+@7988d09a9d7a
+令 _weakMap_ 为 *this* 值。
+
+@876417698570
+执行 ? RequireInternalSlot(_weakMap_, [[WeakMapData]])。
+
+@4c2bc1b6dfdb
+如果 CanBeHeldWeakly(_key_) 为 *false*，返回 *false*。
+
+@1d25131fec54
+对于 _weakMap_.[[WeakMapData]] 中的每个记录 { [[Key]], [[Value]] } _entry_，执行
+
+@a7397dbc9e49
+如果 CanBeHeldWeakly(_key_) 为 *false*，返回 *undefined*。
+
+@d1146a1134f4
+如果 CanBeHeldWeakly(_key_) 为 *false*，抛出 *TypeError* 异常。
+
+@34b3d5ea0454
+将 _entry_ 追加到 _weakMap_.[[WeakMapData]]。
+
+@670b8f8b6197
+注：在执行 _callback_ 期间，该 WeakMap 可能已被修改。
+
+@4ed1c73c72bf
+返回 _weakMap_。
+
+@61349a79875d keep
+
+@fc77734c3861
+%Symbol.toStringTag% 属性的初始值是 String 值 *"WeakMap"*。
+
+@74cc54f2da71
+WeakMap 实例的属性
+
+@2a05d17376f4
+WeakMap 实例是从 WeakMap 原型对象继承属性的普通对象。WeakMap 实例还具有一个 [[WeakMapData]] 内部槽。
+
+@cdb696123b22
+WeakSet 对象
+
+@b87d613c9947
+WeakSet 是对象和/或 Symbol 的集合。每个不同的对象或 Symbol 在 WeakSet 的集合中只能作为元素出现一次。可以查询 WeakSet 以查看它是否包含特定值，但不提供用于枚举其所持值的机制。在某些条件下，非存活的值会被移除出 WeakSet 的元素，如 <emu-xref href="#sec-weakref-execution"></emu-xref> 所述。
+
+@c4994dc955cf
+实现可以在 WeakSet 中包含的值变得不可达的时间与该值从 WeakSet 中被移除的时间之间施加任意确定的延迟。如果这种延迟对 ECMAScript 程序可观测，就会成为可能影响程序执行的不确定性来源。因此，ECMAScript 实现不得提供任何不要求观测者出示被观测值就能确定 WeakSet 是否包含特定值的手段。
+
+@52dc22990e1c
+WeakSet 必须使用哈希表或其他在平均情况下能够按集合中元素数量提供亚线性访问时间的机制来实现。本规范中使用的数据结构仅用于描述 WeakSet 所需的可观测语义，并不旨在作为可行的实现模型。
+
+@a85ff9b5bafb
+见 <emu-xref href="#sec-weakmap-objects"></emu-xref> 中的注。
+
+@e390bb663cbf
+WeakSet 构造函数
+
+@b1037827dad5
+WeakSet 构造函数：
+
+@2928a07be7dc
+是 <i>%WeakSet%</i>。
+
+@36ad92cecf6c
+是全局对象的 *"WeakSet"* 属性的初始值。
+
+@50e8926bb650
+作为构造函数调用时创建并初始化一个新的 WeakSet。
+
+@95a4a9b03182
+可以用作类定义中 `extends` 子句的值。意图继承规定 WeakSet 行为的子类构造函数必须包含对 WeakSet 构造函数的 `super` 调用，以创建并初始化带有支持 `WeakSet.prototype` 内置方法所需内部状态的子类实例。
+
+@5940b208ef55
+令 _set_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%WeakSet.prototype%"*, « [[WeakSetData]] »)。
+
+@3dee080d9567
+将 _set_.[[WeakSetData]] 设为新的空列表。
+
+@82600f678a7e
+WeakSet 构造函数的属性
+
+@2a2796d332df keep
+
+@cc2375b8657a
+`WeakSet.prototype` 的初始值是 WeakSet 原型对象。
+
+@cf46f03906c7
+WeakSet 原型对象的属性
+
+@baf9682448f8
+<i>WeakSet 原型对象</i>（WeakSet prototype object）：
+
+@112ce4729f9c
+是 <i>%WeakSet.prototype%</i>。
+
+@6d35a43934e7
+没有 [[WeakSetData]] 内部槽。
+
+@992b91c7c3f0
+令 _weakSet_ 为 *this* 值。
+
+@79d67b29b171
+执行 ? RequireInternalSlot(_weakSet_, [[WeakSetData]])。
+
+@dcd0d85f832b
+如果 CanBeHeldWeakly(_value_) 为 *false*，抛出 *TypeError* 异常。
+
+@d40f488a758b
+对于 _weakSet_.[[WeakSetData]] 中的每个元素 _entry_，执行
+
+@7ed25d347b4c
+返回 _weakSet_。
+
+@53a02c19c080
+将 _value_ 追加到 _weakSet_.[[WeakSetData]]。
+
+@501156ea788f keep
+
+@9ab8531f4c1a
+`WeakSet.prototype.constructor` 的初始值是 %WeakSet%。
+
+@6f0238aa00a3
+如果 CanBeHeldWeakly(_value_) 为 *false*，返回 *false*。
+
+@4e7ed0bf3092
+将 _weakSet_.[[WeakSetData]] 中值为 _entry_ 的元素替换为值为 ~empty~ 的元素。
+
+@27e682fb9591 keep
+
+@6bc2a79a20d1
+%Symbol.toStringTag% 属性的初始值是 String 值 *"WeakSet"*。
+
+@347a27a8defe
+WeakSet 实例的属性
+
+@823804bac0c6
+WeakSet 实例是从 WeakSet 原型对象继承属性的普通对象。WeakSet 实例还具有一个 [[WeakSetData]] 内部槽。
+
+@8fdade128aed
+键控集合的抽象操作
+
+@843a60225b59
+如果 _key_ 为 *-0*<sub>𝔽</sub>，返回 *+0*<sub>𝔽</sub>。
