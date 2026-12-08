@@ -1,0 +1,1681 @@
+# ECMA-262 简体中文译文 – 第 20 条 基础对象（sec-fundamental-objects）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 44 个已复用单元已在第 6–19 章翻译，此处不重复。
+
+@7e47eb858413
+基础对象
+
+@e31f539c3241
+Object 对象
+
+@b9c62ba52e0b
+Object 构造函数
+
+@cd764dacf21b
+Object 构造函数：
+
+@88061cac3bf6
+是 <i>%Object%</i>。
+
+@01a5372e696d
+是全局对象的 *"Object"* 属性的初始值。
+
+@d525e5379336
+作为构造函数调用时创建一个新的普通对象。
+
+@cd94aef91183
+作为函数而非构造函数调用时执行类型转换。
+
+@990350671afe
+可以用作类定义中 `extends` 子句的值。
+
+@270b5108914e
+此函数在被调用时执行以下步骤：
+
+@6d0c7439d30c
+如果 NewTarget 既不是 *undefined* 也不是活动函数对象，则
+
+@a8790072d455
+返回 ? OrdinaryCreateFromConstructor(NewTarget, *"%Object.prototype%"*)。
+
+@cffc71c96842
+如果 _value_ 为 *undefined* 或 *null*，返回 OrdinaryObjectCreate(%Object.prototype%)。
+
+@25c0da4cdfba
+返回 ! ToObject(_value_)。
+
+@ebd5c6602308
+Object 构造函数的属性
+
+@809745d84d27
+具有一个值为 %Function.prototype% 的 [[Prototype]] 内部槽。
+
+@498bb6b66c86
+具有以下附加属性：
+
+@b667ba950775
+此函数将一个或多个源对象的所有可枚举自有属性的值复制到 _target_ 对象。
+
+@56102ed23be1
+令 _targetObj_ 为 ? ToObject(_target_)。
+
+@2dda61d8047b
+如果仅传入了一个实参，返回 _targetObj_。
+
+@fe51f6410631
+对于 _sources_ 中的每个元素 _nextSource_，执行
+
+@cfe24b627322
+如果 _nextSource_ 既不是 *undefined* 也不是 *null*，则
+
+@73cb06ac761e
+令 _from_ 为 ! ToObject(_nextSource_)。
+
+@d064aa7e5893
+执行 ? Set(_targetObj_, _nextKey_, _propertyValue_, *true*)。
+
+@f02b7a794101
+返回 _targetObj_。
+
+@763e4ef713b8
+此函数的 *"length"* 属性值为 *2*<sub>𝔽</sub>。
+
+@d00abdf40e0b
+此函数创建一个具有指定原型的新对象。
+
+@1b778d37796c
+如果 _proto_ 不是 Object 且 _proto_ 不是 *null*，抛出一个 *TypeError* 异常。
+
+@24bdf68abb47
+令 _obj_ 为 OrdinaryObjectCreate(_proto_)。
+
+@f9fcc53ae658
+如果 _properties_ 不是 *undefined*，则
+
+@82fa34211d1c
+返回 ? ObjectDefineProperties(_obj_, _properties_)。
+
+@78372dbcdd5e
+此函数为对象添加自有属性和/或更新现有自有属性的特性。
+
+@d7b5a570734f
+将 _properties_ 设为 ? ToObject(_properties_)。
+
+@b10239826057
+令 _keys_ 为 ? <emu-meta effects="user-code">_properties_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@225006ad2372
+令 _propertyDescs_ 为一个新的空列表。
+
+@0e0d7c22fd4b
+令 _currentPropertyDesc_ 为 ? <emu-meta effects="user-code">_properties_.[[GetOwnProperty]](_nextKey_)</emu-meta>。
+
+@dcb088c04fad
+如果 _currentPropertyDesc_ 不是 *undefined* 且 _currentPropertyDesc_.[[Enumerable]] 为 *true*，则
+
+@774e9b468bc1
+令 _propertyDescObj_ 为 ? Get(_properties_, _nextKey_)。
+
+@de38a834d3f9
+令 _propertyDesc_ 为 ? ToPropertyDescriptor(_propertyDescObj_)。
+
+@dfaf06d71a1a
+将 Record { [[Key]]: _nextKey_, [[Descriptor]]: _propertyDesc_ } 追加到 _propertyDescs_。
+
+@1b49e8d9f7ee
+对于 _propertyDescs_ 中的每个元素 _property_，执行
+
+@3b4e1aa31e0a
+执行 ? DefinePropertyOrThrow(_obj_, _property_.[[Key]], _property_.[[Descriptor]])。
+
+@7bf982e42e16
+此函数为对象添加一个自有属性和/或更新现有自有属性的特性。
+
+@82d10912dd06
+令 _propertyKey_ 为 ? ToPropertyKey(_key_)。
+
+@ec02c37c6f16
+令 _propertyDesc_ 为 ? ToPropertyDescriptor(_attrs_)。
+
+@56aff6d00c51
+令 _coerced_ 为 ? ToObject(_obj_)。
+
+@4e4e3b51f72f
+令 _entryList_ 为 ? EnumerableOwnProperties(_coerced_, ~key+value~)。
+
+@4e20f53e66fb
+返回 CreateArrayFromList(_entryList_)。
+
+@dae4173eb43e
+如果 _obj_ 不是 Object，返回 _obj_。
+
+@d6de5a828605
+令 _status_ 为 ? SetIntegrityLevel(_obj_, ~frozen~)。
+
+@df9a4271b7f3
+如果 _status_ 为 *false*，抛出一个 *TypeError* 异常。
+
+@ae2ebede14c4
+执行 ? RequireObjectCoercible(_iterable_)。
+
+@d089ddb54032
+令 _closure_ 为一个新的带参数 (_key_, _value_) 的抽象闭包，它捕获 _obj_，并在被调用时执行以下步骤：
+
+@58735deb9f29
+执行 ! CreateDataPropertyOrThrow(_obj_, _propertyKey_, _value_)。
+
+@fd45bc842b6b
+令 _adder_ 为 CreateBuiltinFunction(_closure_, 2, *""*, « »)。
+
+@36c3130b2f5e
+返回 ? AddEntriesFromIterable(_obj_, _iterable_, _adder_)。
+
+@ff472cee8cd0
+为 _adder_ 创建的函数永远不会直接暴露给 ECMAScript 代码访问。
+
+@f9798c7dcd65
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_coerced_.[[GetOwnProperty]](_propertyKey_)</emu-meta>。
+
+@e8c67eaa310b
+返回 FromPropertyDescriptor(_propertyDesc_)。
+
+@9f99b52c5e1e
+令 _ownKeys_ 为 ? <emu-meta effects="user-code">_coerced_.[[OwnPropertyKeys]]()</emu-meta>。
+
+@84936bd4d816
+令 _descs_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@9ac62a2acf0b
+令 _propertyDesc_ 为 ? <emu-meta effects="user-code">_coerced_.[[GetOwnProperty]](_key_)</emu-meta>。
+
+@7f88f8c5b5c8
+如果 _propertyDescObj_ 不是 *undefined*，执行 ! CreateDataPropertyOrThrow(_descs_, _key_, _propertyDescObj_)。
+
+@a054237892f0
+返回 _descs_。
+
+@d41c3ee46199
+返回 CreateArrayFromList(? GetOwnPropertyKeys(_obj_, ~string~))。
+
+@f5c74bc251d7
+返回 CreateArrayFromList(? GetOwnPropertyKeys(_obj_, ~symbol~))。
+
+@71bd7981540c
+令 _nameList_ 为一个新的空列表。
+
+@5ad2454e4b14
+如果 _nextKey_ 是 Symbol 且 _type_ 为 ~symbol~，或者如果 _nextKey_ 是 String 且 _type_ 为 ~string~，则
+
+@cbd1139286d9
+将 _nextKey_ 追加到 _nameList_。
+
+@03194433a8ca
+返回 _nameList_。
+
+@6a740808994e
+返回 ? <emu-meta effects="user-code">_coerced_.[[GetPrototypeOf]]()</emu-meta>。
+
+@f3f750c1855a
+_callback_ 应当是一个接受两个实参的函数。`groupBy` 按升序对 _items_ 中的每个元素调用一次 _callback_，并构造一个新对象。_callback_ 返回的每个值都会被强制转换为属性键。对于每个这样的属性键，结果对象都有一个以该属性键为键的属性，其值为包含所有使 _callback_ 返回值强制转换为该键的元素的数组。
+
+@86db9d28f542
+调用 _callback_ 时传入两个实参：元素的值和元素的索引。
+
+@74a044b1f40d
+`groupBy` 的返回值是一个不继承自 %Object.prototype% 的对象。
+
+@dd477c037127
+令 _groups_ 为 ? GroupBy(_items_, _callback_, ~property~)。
+
+@7e8235e00e9c
+令 _obj_ 为 OrdinaryObjectCreate(*null*)。
+
+@b9431ff103da
+令 _elements_ 为 CreateArrayFromList(_group_.[[Elements]])。
+
+@5920bd3a559c
+执行 ! CreateDataPropertyOrThrow(_obj_, _group_.[[Key]], _elements_)。
+
+@acc8a577c708
+返回 ? HasOwnProperty(_coerced_, _propertyKey_)。
+
+@13cbf315b1b3
+返回 SameValue(_value1_, _value2_)。
+
+@3def3ed9b8c2
+如果 _obj_ 不是 Object，返回 *false*。
+
+@92508a2ada93
+返回 ? IsExtensible(_obj_)。
+
+@a75533e23a7a
+如果 _obj_ 不是 Object，返回 *true*。
+
+@b58fca580990
+返回 ? TestIntegrityLevel(_obj_, ~frozen~)。
+
+@300f0b346d76
+返回 ? TestIntegrityLevel(_obj_, ~sealed~)。
+
+@da5a8b83ff2f
+令 _keyList_ 为 ? EnumerableOwnProperties(_coerced_, ~key~)。
+
+@2473f87cc982
+返回 CreateArrayFromList(_keyList_)。
+
+@dd8ee22eb395
+令 _status_ 为 ? <emu-meta effects="user-code">_obj_.[[PreventExtensions]]()</emu-meta>。
+
+@e361988f8a29 keep
+
+@36bd92e6bb96
+`Object.prototype` 的初始值是 Object 原型对象。
+
+@4b0fc2099b44
+令 _status_ 为 ? SetIntegrityLevel(_obj_, ~sealed~)。
+
+@077ac5fb2df1
+执行 ? RequireObjectCoercible(_obj_)。
+
+@900ba88f8f0b
+令 _status_ 为 ? <emu-meta effects="user-code">_obj_.[[SetPrototypeOf]](_proto_)</emu-meta>。
+
+@bce1fb93a657
+令 _valueList_ 为 ? EnumerableOwnProperties(_coerced_, ~value~)。
+
+@f8bf7898f262
+返回 CreateArrayFromList(_valueList_)。
+
+@d2341ca7e3ea
+Object 原型对象的属性
+
+@a903caff32f7
+<i>Object 原型对象</i>（Object prototype object）：
+
+@d5dec8bec138
+是 <i>%Object.prototype%</i>。
+
+@1a946faaf133
+具有一个值为 *true* 的 [[Extensible]] 内部槽。
+
+@6b2384e79048
+具有为普通对象定义的内部方法，但 [[SetPrototypeOf]] 方法除外，该方法按 <emu-xref href="#sec-immutable-prototype-exotic-objects-setprototypeof-v"></emu-xref> 定义。（因此，它是一个不可变原型奇异对象。）
+
+@9f9e61e30686
+具有一个值为 *null* 的 [[Prototype]] 内部槽。
+
+@2be0f5b5be7a keep
+
+@da34e7da452f
+`Object.prototype.constructor` 的初始值是 %Object%。
+
+@84317e8bedb2
+此方法在被调用时执行以下步骤：
+
+@c7ac625d9b35
+令 _propertyKey_ 为 ? ToPropertyKey(_value_)。
+
+@3a62cd738427
+令 _obj_ 为 ? ToObject(*this* 值)。
+
+@a7baf5a3f2c3
+返回 ? HasOwnProperty(_obj_, _propertyKey_)。
+
+@a4477e04c4f8
+选择步骤 <emu-xref href="#step-hasownproperty-topropertykey"></emu-xref> 和步骤 <emu-xref href="#step-hasownproperty-toobject"></emu-xref> 的顺序是为了确保即使 *this* 值为 *undefined* 或 *null*，在本规范先前版本中原本会由步骤 <emu-xref href="#step-hasownproperty-topropertykey"></emu-xref> 抛出的任何异常仍会继续抛出。
+
+@d748d9b75dfd
+如果 _value_ 不是 Object，返回 *false*。
+
+@2761fcd8c3c1
+将 _value_ 设为 ? <emu-meta effects="user-code">_value_.[[GetPrototypeOf]]()</emu-meta>。
+
+@3763aa3c2d1d
+如果 _value_ 为 *null*，返回 *false*。
+
+@4e45a1f3aa64
+如果 SameValue(_obj_, _value_) 为 *true*，返回 *true*。
+
+@a4e4f9b23276
+步骤 <emu-xref href="#step-isprototypeof-check-object"></emu-xref> 和步骤 <emu-xref href="#step-isprototypeof-toobject"></emu-xref> 的顺序保留了本规范先前版本中在 _value_ 不是对象且 *this* 值为 *undefined* 或 *null* 时的行为。
+
+@eb5acbb60e9f
+返回 _propertyDesc_.[[Enumerable]]。
+
+@45f8bd2d5506
+此方法不考虑原型链中的对象。
+
+@7f74b2cfffa9
+选择步骤 <emu-xref href="#step-propertyisenumerable-topropertykey"></emu-xref> 和步骤 <emu-xref href="#step-propertyisenumerable-toobject"></emu-xref> 的顺序是为了确保即使 *this* 值为 *undefined* 或 *null*，在本规范先前版本中原本会由步骤 <emu-xref href="#step-propertyisenumerable-topropertykey"></emu-xref> 抛出的任何异常仍会继续抛出。
+
+@65d8ef5421fd
+令 _thisValue_ 为 *this* 值。
+
+@33b83fdbd6ff
+返回 ? Invoke(_thisValue_, *"toString"*)。
+
+@528a9d20baaa
+此方法的可选形参未被使用，但旨在与 ECMA-402 `toLocaleString` 方法所使用的形参模式相对应。不包含 ECMA-402 支持的实现不得将这些形参位置用于其他目的。
+
+@f10515f52c30
+此方法为没有区域敏感 `toString` 行为的对象提供通用的 `toLocaleString` 实现。`Array`、`Number`、`Date` 和 %TypedArray% 提供了它们各自区域敏感的 `toLocaleString` 方法。
+
+@40c561d86c8e
+ECMA-402 有意不为此默认实现提供替代方案。
+
+@5a5183feff59
+如果 *this* 值为 *undefined*，返回 *"[object Undefined]"*。
+
+@4e45d241a959
+如果 *this* 值为 *null*，返回 *"[object Null]"*。
+
+@f1ffcef28620
+令 _obj_ 为 ! ToObject(*this* 值)。
+
+@444de982ce5e
+令 _isArray_ 为 ? IsArray(_obj_)。
+
+@e590a5eb0689
+如果 _isArray_ 为 *true*，令 _builtinTag_ 为 *"Array"*。
+
+@c8a2e32799d1
+否则，如果 _obj_ 具有 [[ParameterMap]] 内部槽，令 _builtinTag_ 为 *"Arguments"*。
+
+@9bfd889f054c
+否则，如果 _obj_ 具有 [[Call]] 内部方法，令 _builtinTag_ 为 *"Function"*。
+
+@30940b2d24cf
+否则，如果 _obj_ 具有 [[ErrorData]] 内部槽，令 _builtinTag_ 为 *"Error"*。
+
+@eff0a65bb9dc
+否则，如果 _obj_ 具有 [[BooleanData]] 内部槽，令 _builtinTag_ 为 *"Boolean"*。
+
+@c46d06c8a7c9
+否则，如果 _obj_ 具有 [[NumberData]] 内部槽，令 _builtinTag_ 为 *"Number"*。
+
+@786bd1dc3e66
+否则，如果 _obj_ 具有 [[StringData]] 内部槽，令 _builtinTag_ 为 *"String"*。
+
+@87252e32dee0
+否则，如果 _obj_ 具有 [[DateValue]] 内部槽，令 _builtinTag_ 为 *"Date"*。
+
+@201aed439fcc
+否则，如果 _obj_ 具有 [[RegExpMatcher]] 内部槽，令 _builtinTag_ 为 *"RegExp"*。
+
+@c465151db559
+否则，令 _builtinTag_ 为 *"Object"*。
+
+@2719db0234bd
+令 _tag_ 为 ? Get(_obj_, %Symbol.toStringTag%)。
+
+@e0a3ea75054f
+如果 _tag_ 不是 String，将 _tag_ 设为 _builtinTag_。
+
+@2a122aa2b5fd
+返回 *"[object "*、_tag_ 与 *"]"* 的字符串拼接。
+
+@7d0813efbb8d
+历史上，此方法偶尔被用来访问本规范先前版本中用作各类内置对象名义类型标签的 [[Class]] 内部槽的 String 值。上述 `toString` 定义保留了针对那些特定种类内置对象使用 `toString` 进行测试的遗留代码的兼容性。它并不为其他种类的内置对象或程序定义的对象提供可靠的类型测试机制。此外，程序可以通过某种方式使用 %Symbol.toStringTag% 来使此类遗留类型测试不再可靠。
+
+@385a410d333e
+返回 ? ToObject(*this* 值)。
+
+@9da35ec632ee keep
+
+@f5b4bb6db942
+`Object.prototype.__proto__` 是一个具有特性 { [[Enumerable]]: *false*, [[Configurable]]: *true* } 的访问器属性。其 [[Getter]] 和 [[Setter]] 特性定义如下：
+
+@f3ee21d0ebf7
+[[Getter]] 特性的值是一个不需要实参的内置函数。它在被调用时执行以下步骤：
+
+@a50ad00e0bf1
+返回 ? <emu-meta effects="user-code">_obj_.[[GetPrototypeOf]]()</emu-meta>。
+
+@74701642e06d
+[[Setter]] 特性的值是一个接受实参 _proto_ 的内置函数。它在被调用时执行以下步骤：
+
+@6c9061423227
+执行 ? RequireObjectCoercible(_thisValue_)。
+
+@1c8613963e8f
+如果 _proto_ 不是 Object 且 _proto_ 不是 *null*，返回 *undefined*。
+
+@89e5ed64b4ca
+如果 _thisValue_ 不是 Object，返回 *undefined*。
+
+@090a191a37af
+令 _status_ 为 ? <emu-meta effects="user-code">_thisValue_.[[SetPrototypeOf]](_proto_)</emu-meta>。
+
+@7b552869a277
+遗留 Object.prototype 访问器方法
+
+@38f5125d6a63
+如果 IsCallable(_getter_) 为 *false*，抛出一个 *TypeError* 异常。
+
+@669947d73d44
+令 _propertyDesc_ 为 PropertyDescriptor { [[Getter]]: _getter_, [[Enumerable]]: *true*, [[Configurable]]: *true* }。
+
+@3dec623f86bc
+如果 IsCallable(_setter_) 为 *false*，抛出一个 *TypeError* 异常。
+
+@9b3183c7235e
+令 _propertyDesc_ 为 PropertyDescriptor { [[Setter]]: _setter_, [[Enumerable]]: *true*, [[Configurable]]: *true* }。
+
+@32ff8b161f7d
+如果 IsAccessorDescriptor(_propertyDesc_) 为 *true*，返回 _propertyDesc_.[[Getter]]。
+
+@15c9fa8a3448
+如果 _obj_ 为 *null*，返回 *undefined*。
+
+@43cab582c413
+如果 IsAccessorDescriptor(_propertyDesc_) 为 *true*，返回 _propertyDesc_.[[Setter]]。
+
+@5126df561d6b
+Object 实例的属性
+
+@879ab1a097be
+Object 实例除了继承自 Object 原型对象的属性外没有特殊属性。
+
+@0ca544d74576
+Function 对象
+
+@cbba75f9a7bc
+Function 构造函数
+
+@50aeb1953913
+Function 构造函数：
+
+@242c33466cb9
+是 <i>%Function%</i>。
+
+@bc9b12ff83a1
+是全局对象的 *"Function"* 属性的初始值。
+
+@49c8f78ce2c7
+作为函数而非构造函数调用时创建并初始化一个新的函数对象。因此，函数调用 `Function(…)` 等价于带有相同实参的对象创建表达式 `new Function(…)`。
+
+@4d64c1364b98
+可以用作类定义中 `extends` 子句的值。意图继承规定 Function 行为的子类构造函数必须包含对 Function 构造函数的 `super` 调用，以创建并初始化带有内置函数行为所需内部槽的子类实例。所有用于定义函数对象的 ECMAScript 语法形式都会创建 Function 的实例。除了内置的 GeneratorFunction、AsyncFunction 和 AsyncGeneratorFunction 子类之外，没有任何语法手段可以创建 Function 子类的实例。
+
+@b45b5b4d076e
+最后一个实参（如有）指定函数的函数体（可执行代码）；其前面的任何实参指定形式参数。
+
+@074f61738725
+令 _ctor_ 为活动函数对象。
+
+@e02cecac8de5
+如果未提供 _bodyArg_，将 _bodyArg_ 设为空 String。
+
+@d48ffc95077f
+返回 ? CreateDynamicFunction(_ctor_, NewTarget, ~normal~, _paramArgs_, _bodyArg_)。
+
+@70030d361052
+允许但不必为每个要指定的形式参数都提供一个实参。例如，以下三个表达式全部产生相同的结果：
+
+@94828fc03c3e
+_ctor_ 是正在执行此动作的构造函数。_newTarget_ 是最初应用 `new` 的构造函数。_paramArgs_ 和 _bodyArg_ 反映传递给 _ctor_ 的实参值。
+
+@7b6d5ad70724
+如果 _newTarget_ 为 *undefined*，将 _newTarget_ 设为 _ctor_。
+
+@b574f3d9f770
+如果 _kind_ 为 ~normal~，则
+
+@1b766ef4476a
+令 _prefix_ 为 *"function"*。
+
+@3b0ac5c01c5f
+令 _exprGrammar_ 为文法符号 |FunctionExpression|。
+
+@e879b2d7c1f8
+令 _bodyGrammar_ 为文法符号 |FunctionBody[~Yield, ~Await]|。
+
+@1eecef4e1f3c
+令 _paramGrammar_ 为文法符号 |FormalParameters[~Yield, ~Await]|。
+
+@b593a6cb983d
+令 _fallbackProto_ 为 *"%Function.prototype%"*。
+
+@053e3e3b0dfb
+否则，如果 _kind_ 为 ~generator~，则
+
+@c465ee901c94
+令 _prefix_ 为 *"function\*"*。
+
+@4ea0a23be62d
+令 _exprGrammar_ 为文法符号 |GeneratorExpression|。
+
+@eb3bd4b2eda5
+令 _bodyGrammar_ 为文法符号 |GeneratorBody|。
+
+@1b2470cfc3e3
+令 _paramGrammar_ 为文法符号 |FormalParameters[+Yield, ~Await]|。
+
+@364b89a1bea3
+令 _fallbackProto_ 为 *"%GeneratorFunction.prototype%"*。
+
+@26fe883ba5e7
+否则，如果 _kind_ 为 ~async~，则
+
+@237337d2de68
+令 _prefix_ 为 *"async function"*。
+
+@e811087ff367
+令 _exprGrammar_ 为文法符号 |AsyncFunctionExpression|。
+
+@54ac3c4694b1
+令 _bodyGrammar_ 为文法符号 |AsyncFunctionBody|。
+
+@51b93a46ba0f
+令 _paramGrammar_ 为文法符号 |FormalParameters[~Yield, +Await]|。
+
+@296264aa0de2
+令 _fallbackProto_ 为 *"%AsyncFunction.prototype%"*。
+
+@4a75ecd7654c
+断言：_kind_ 为 ~async-generator~。
+
+@6f769df89f8d
+令 _prefix_ 为 *"async function\*"*。
+
+@ea4a0bb75ad8
+令 _exprGrammar_ 为文法符号 |AsyncGeneratorExpression|。
+
+@76d35c61b019
+令 _bodyGrammar_ 为文法符号 |AsyncGeneratorBody|。
+
+@01e18f7ab343
+令 _paramGrammar_ 为文法符号 |FormalParameters[+Yield, +Await]|。
+
+@fa61c438642f
+令 _fallbackProto_ 为 *"%AsyncGeneratorFunction.prototype%"*。
+
+@d7a2c1f44c62
+令 _argCount_ 为 _paramArgs_ 中的元素数量。
+
+@5b9958ba1d2b
+令 _paramStrings_ 为一个新的空列表。
+
+@ce17eeb7c95a
+对于 _paramArgs_ 中的每个元素 _arg_，执行
+
+@1ae23497eb71
+如果 _arg_ 是 Object，令 _paramString_ 为 HostGetCodeForEval(_arg_)；否则令 _paramString_ 为 ~no-code~。
+
+@438664c03dd2
+如果 _paramString_ 为 ~no-code~，将 _paramString_ 设为 ? ToString(_arg_)。
+
+@bf6dbd4a5bcf
+将 _paramString_ 追加到 _paramStrings_。
+
+@5e3c8d6836ce
+如果 _bodyArg_ 是 Object，令 _bodyString_ 为 HostGetCodeForEval(_bodyArg_)；否则令 _bodyString_ 为 ~no-code~。
+
+@523cf83a52bf
+如果 _bodyString_ 为 ~no-code~，将 _bodyString_ 设为 ? ToString(_bodyArg_)。
+
+@bd532dc319c1
+令 _joinedParamsString_ 为空 String。
+
+@277dc9d0ba3f
+如果 _argCount_ > 0，则
+
+@88dc289cede1
+将 _joinedParamsString_ 设为 _paramStrings_[0]。
+
+@bc409716ca48
+令 _k_ 为 1。
+
+@4246ed85141b
+重复，当 _k_ &lt; _argCount_ 时，
+
+@dabb399ff085
+令 _nextArgString_ 为 _paramStrings_[_k_]。
+
+@86425e61c6c4
+将 _joinedParamsString_ 设为 _joinedParamsString_、*","*（逗号）与 _nextArgString_ 的字符串拼接。
+
+@8482269003c9
+令 _bodyParseString_ 为 0x000A (LINE FEED)、_bodyString_ 与 0x000A (LINE FEED) 的字符串拼接。
+
+@3760d00d6b81
+令 _sourceString_ 为 _prefix_、*" anonymous("*、_joinedParamsString_、0x000A (LINE FEED)、*") {"*、_bodyParseString_ 与 *"}"* 的字符串拼接。
+
+@882f273c4e81
+执行 ? HostEnsureCanCompileStrings(_currentRealm_, _paramStrings_, _bodyString_, _sourceString_, ~function~, _paramArgs_, _bodyArg_)。
+
+@1c6f0ea93f23
+令 _sourceText_ 为 StringToCodePoints(_sourceString_)。
+
+@2588fcab38d7
+令 _params_ 为 ParseText(_joinedParamsString_, _paramGrammar_)。
+
+@f7ab9dc6b68c
+如果 _params_ 是一个错误列表，抛出一个 *SyntaxError* 异常。
+
+@74b1a28f9e55
+令 _body_ 为 ParseText(_bodyParseString_, _bodyGrammar_)。
+
+@27a28ba12f8d
+如果 _body_ 是一个错误列表，抛出一个 *SyntaxError* 异常。
+
+@48a32ef66d0f
+注：形参和函数体是分别解析的，以确保各自单独有效。例如，`new Function("/*", "*/ ) {")` 不会求值为一个函数。
+
+@a521aaddaba7
+注：如果到达此步骤，则 _sourceText_ 必然符合 _exprGrammar_ 的语法（尽管反之不成立）。接下来两步的目的是强制执行直接适用于 _exprGrammar_ 的任何早期错误规则。
+
+@b0b9f6a29431
+令 _expr_ 为 ParseText(_sourceText_, _exprGrammar_)。
+
+@c729f32d375a
+如果 _expr_ 是一个错误列表，抛出一个 *SyntaxError* 异常。
+
+@70867ff54ac1
+令 _funcProto_ 为 ? GetPrototypeFromConstructor(_newTarget_, _fallbackProto_)。
+
+@b0c5741c100d
+令 _envRecord_ 为 _currentRealm_.[[GlobalEnv]]。
+
+@add5a5211ee8
+令 _func_ 为 OrdinaryFunctionCreate(_funcProto_, _sourceText_, _params_, _body_, ~non-lexical-this~, _envRecord_, _privateEnv_)。
+
+@6f9069c3be1b
+执行 SetFunctionName(_func_, *"anonymous"*)。
+
+@18c60e4f9907
+如果 _kind_ 为 ~generator~，则
+
+@593b50bf341e
+令 _protoProto_ 为 OrdinaryObjectCreate(%GeneratorPrototype%)。
+
+@d8e58d86da77
+执行 ! DefinePropertyOrThrow(_func_, *"prototype"*, PropertyDescriptor { [[Value]]: _protoProto_, [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* })。
+
+@a3e55bc28f52
+否则，如果 _kind_ 为 ~async-generator~，则
+
+@45f78cf0e930
+令 _protoProto_ 为 OrdinaryObjectCreate(%AsyncGeneratorPrototype%)。
+
+@6c2086387091
+否则，如果 _kind_ 为 ~normal~，则
+
+@a5c798f69dc6
+执行 MakeConstructor(_func_)。
+
+@1f759334c611
+注：_kind_ 为 ~async~ 的函数不可构造，也没有 [[Construct]] 内部方法或 *"prototype"* 属性。
+
+@150dc6d4b572
+CreateDynamicFunction 会为其创建的任何 _kind_ 不是 ~async~ 的函数定义一个 *"prototype"* 属性，以支持该函数被用作构造函数的可能性。
+
+@67ce5bea0838
+Function 构造函数的属性
+
+@140eac3f1643
+自身是一个内置函数对象。
+
+@4c4e6076441b
+具有一个值为 *1*<sub>𝔽</sub> 的 *"length"* 属性。
+
+@61048c595732 keep
+
+@66e70561ea23
+`Function.prototype` 的值是 Function 原型对象。
+
+@41841edb146a
+Function 原型对象的属性
+
+@5d5d6dab2d1f
+<i>Function 原型对象</i>（Function prototype object）：
+
+@6a59d86d09df
+是 <i>%Function.prototype%</i>。
+
+@0d610a7fd083
+在被调用时接受任意实参并返回 *undefined*。
+
+@c1b2ba442c16
+具有一个值为 %Object.prototype% 的 [[Prototype]] 内部槽。
+
+@377fa9a041e5
+没有 *"prototype"* 属性。
+
+@c1d38e905d3d
+具有一个值为 *+0*<sub>𝔽</sub> 的 *"length"* 属性。
+
+@b4ec40226c93
+具有一个值为空 String 的 *"name"* 属性。
+
+@c645c884ba42
+将 Function 原型对象规定为函数对象是为了确保与在 ECMAScript 2015 规范之前创建的 ECMAScript 代码兼容。
+
+@43fdd398a15f
+令 _func_ 为 *this* 值。
+
+@244d63103326
+如果 _argArray_ 为 *undefined* 或 *null*，则
+
+@9b83a5f3cbb1
+执行 PrepareForTailCall()。
+
+@f652df277a3a
+返回 ? Call(_func_, _thisArg_)。
+
+@21bf06cbdacd
+令 _argList_ 为 ? CreateListFromArrayLike(_argArray_)。
+
+@c9f6be2e1c6b
+返回 ? Call(_func_, _thisArg_, _argList_)。
+
+@de93c9988911
+_thisArg_ 值未经修改即作为 *this* 值传递。这与第 3 版相比有所变化：在该版本中，*undefined* 或 *null* 的 _thisArg_ 会被替换为全局对象，且对其余所有值都会应用 ToObject 并将结果作为 *this* 值传递。尽管 _thisArg_ 未经修改即传递，非严格函数在进入函数时仍会执行这些转换。
+
+@87ff3ade015c
+如果 _func_ 是箭头函数或绑定函数奇异对象，则 _thisArg_ 将在第 <emu-xref href="#step-function-proto-apply-call"></emu-xref> 步的函数 [[Call]] 中被忽略。
+
+@eaa2ebfcff4b
+令 _target_ 为 *this* 值。
+
+@5d5297c8f284
+令 _boundFunc_ 为 ? BoundFunctionCreate(_target_, _thisArg_, _args_)。
+
+@ab2b17ccebf7
+令 _length_ 为 0。
+
+@15c56c57902e
+令 _targetHasLength_ 为 ? HasOwnProperty(_target_, *"length"*)。
+
+@74ce0946f4ee
+如果 _targetHasLength_ 为 *true*，则
+
+@227b9f0457d7
+令 _targetLength_ 为 ? Get(_target_, *"length"*)。
+
+@260e91a68266
+如果 _targetLength_ 是 Number，则
+
+@c10d141f23cd
+令 _targetLengthAsInt_ 为 ! ToIntegerOrInfinity(_targetLength_)。
+
+@aa38a110b380
+如果 _targetLengthAsInt_ = +∞，则
+
+@4e08012f7a93
+将 _length_ 设为 +∞。
+
+@0317f463e24c
+否则，如果 _targetLengthAsInt_ = -∞，则
+
+@df3f576b7fcb
+将 _length_ 设为 0。
+
+@1fcd34600705
+令 _argCount_ 为 _args_ 中的元素数量。
+
+@e42a002ece45
+将 _length_ 设为 max(_targetLengthAsInt_ - _argCount_, 0)。
+
+@60f42b5d578d
+执行 SetFunctionLength(_boundFunc_, _length_)。
+
+@c2d65b4f1353
+令 _targetName_ 为 ? Get(_target_, *"name"*)。
+
+@6e28d0dc3885
+如果 _targetName_ 不是 String，将 _targetName_ 设为空 String。
+
+@331b91d9c447
+执行 SetFunctionName(_boundFunc_, _targetName_, *"bound"*)。
+
+@695f60836bc4
+返回 _boundFunc_。
+
+@5ed02dc94590
+使用 `Function.prototype.bind` 创建的函数对象是奇异对象。它们也没有 *"prototype"* 属性。
+
+@cc695c360d4e
+如果 _target_ 是箭头函数或绑定函数奇异对象，则传递给此方法的 _thisArg_ 不会在后续对 _boundFunc_ 的调用中使用。
+
+@f0d88c98b76e
+返回 ? Call(_func_, _thisArg_, _args_)。
+
+@991afc5e9fe0
+如果 _func_ 是箭头函数或绑定函数奇异对象，则 _thisArg_ 将在第 <emu-xref href="#step-function-proto-call-call"></emu-xref> 步的函数 [[Call]] 中被忽略。
+
+@a16883c64bd2 keep
+
+@c025f68b9a88
+`Function.prototype.constructor` 的初始值是 %Function%。
+
+@859ca7c6a462
+如果 _func_ 是 Object、_func_ 具有 [[SourceText]] 内部槽、_func_.[[SourceText]] 是一个 Unicode 码点序列，且 HostHasSourceTextAvailable(_func_) 为 *true*，则
+
+@2acd128de860
+返回 CodePointsToString(_func_.[[SourceText]])。
+
+@572c6c4003b9
+如果 _func_ 是<emu-xref href="#sec-built-in-function-objects">内置函数对象</emu-xref>，返回实现定义的 _func_ 的 String 源代码表示。该表示必须符合 |NativeFunction| 的语法。此外，如果 _func_ 具有 [[InitialName]] 内部槽且 _func_.[[InitialName]] 是 String，则返回的 String 中本应由 |NativeFunctionAccessor?| |PropertyName| 匹配的部分必须是 _func_.[[InitialName]]。
+
+@6279c71af7e1
+如果 _func_ 是 Object 且 IsCallable(_func_) 为 *true*，返回实现定义的 _func_ 的 String 源代码表示。该表示必须符合 |NativeFunction| 的语法。
+
+@ffffdf91189b
+返回 ? OrdinaryHasInstance(_thisValue_, _value_)。
+
+@817623aa4bca
+这是大多数函数所继承的 `%Symbol.hasInstance%` 的默认实现。`instanceof` 运算符会调用 `%Symbol.hasInstance%` 来确定某个值是否为特定构造函数的实例。形如
+
+@bbc7548952c6
+的表达式会求值为
+
+@bc123fd6a4da
+构造函数可以通过在函数上暴露不同的 `%Symbol.hasInstance%` 方法来控制 `instanceof` 将哪些对象识别为其实例。
+
+@90457214e664
+此属性不可写且不可配置，以防止可能被用于全局暴露绑定函数的目标函数的篡改。
+
+@56b37f755135
+此方法的 *"name"* 属性值是 *"[Symbol.hasInstance]"*。
+
+@9c0e8eb3c3b8
+Function 实例
+
+@277b17cfa836
+每个 Function 实例都是 ECMAScript 函数对象，并具有 <emu-xref href="#table-internal-slots-of-ecmascript-function-objects"></emu-xref> 中列出的内部槽。使用 `Function.prototype.bind` 方法（<emu-xref href="#sec-function.prototype.bind"></emu-xref>）创建的函数对象具有 <emu-xref href="#table-internal-slots-of-bound-function-exotic-objects"></emu-xref> 中列出的内部槽。
+
+@df75586af8ed
+Function 实例具有以下属性：
+
+@3d54973f528b keep
+
+@6958c0e5acd4
+*"length"* 属性的值是一个整数 Number，表示该函数通常期望的实参数量。然而，语言允许以其他数量的实参调用该函数。以不同于其 *"length"* 属性所规定数量的实参调用函数时的行为取决于该函数本身。此属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@6ae999552a0d keep
+
+@536923c6460c
+*"name"* 属性的值是一个描述该函数的 String。该名称没有语义意义，但通常是 ECMAScript 源文本中在函数定义处用于引用该函数的变量名或属性名。此属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@03de65183b9d
+本规范未为其关联上下文名称的匿名函数对象使用空 String 作为 *"name"* 属性的值。
+
+@7c257c6a8cd5 keep
+
+@0da5119fe54d
+可以用作构造函数的 Function 实例具有 *"prototype"* 属性。每当创建此类 Function 实例时，还会创建另一个普通对象作为该函数 *"prototype"* 属性的初始值。除非另有规定，*"prototype"* 属性的值用于初始化将该函数作为构造函数调用时所创建对象的 [[Prototype]] 内部槽。
+
+@f43abfec5a16
+此属性具有特性 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@49721e6bebea
+使用 `Function.prototype.bind` 创建的函数对象，或通过求值 |MethodDefinition|（非 |GeneratorMethod| 或 |AsyncGeneratorMethod|）或 |ArrowFunction| 创建的函数对象，没有 *"prototype"* 属性。
+
+@b9ccf7163f67
+它允许宿主环境阻止为 _func_ 提供源文本。
+
+@d7b2f9292cb9
+HostHasSourceTextAvailable 的实现必须符合以下要求：
+
+@c3071afa9270
+它相对于其参数必须是确定性的。每次以特定的 _func_ 作为实参调用它时，都必须返回相同的结果。
+
+@0c0753ddb298
+HostHasSourceTextAvailable 的默认实现是返回 *true*。
+
+@77a9606dcfca
+Boolean 对象
+
+@dcfe8e2626ab
+Boolean 构造函数
+
+@a0c788415feb
+Boolean 构造函数：
+
+@faf64839127d
+是 <i>%Boolean%</i>。
+
+@312d176a71c2
+是全局对象的 *"Boolean"* 属性的初始值。
+
+@e43ee9c5df68
+作为构造函数调用时创建并初始化一个新的 Boolean 对象。
+
+@15f3f94876f6
+可以用作类定义中 `extends` 子句的值。意图继承规定 Boolean 行为的子类构造函数必须包含对 Boolean 构造函数的 `super` 调用，以创建并初始化带有 [[BooleanData]] 内部槽的子类实例。
+
+@05ee9c8cfbe7
+令 _bool_ 为 ToBoolean(_value_)。
+
+@7d264f750ecf
+如果 NewTarget 为 *undefined*，返回 _bool_。
+
+@0d4952706453
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(NewTarget, *"%Boolean.prototype%"*, « [[BooleanData]] »)。
+
+@5c92d78a5871
+将 _obj_.[[BooleanData]] 设为 _bool_。
+
+@8d4344df00af
+Boolean 构造函数的属性
+
+@1f102602ed24 keep
+
+@52db59dc0c6d
+`Boolean.prototype` 的初始值是 Boolean 原型对象。
+
+@81046ad07ec5
+Boolean 原型对象的属性
+
+@d9d400cbdbb6
+<i>Boolean 原型对象</i>（Boolean prototype object）：
+
+@323f4b93951b
+是 <i>%Boolean.prototype%</i>。
+
+@c265bfa8e3b8
+自身是一个 Boolean 对象；它具有一个值为 *false* 的 [[BooleanData]] 内部槽。
+
+@e64511d8456b keep
+
+@281d01032561
+`Boolean.prototype.constructor` 的初始值是 %Boolean%。
+
+@d0e879f79a47
+令 _bool_ 为 ? ThisBooleanValue(*this* 值)。
+
+@753e198a7adf
+如果 _bool_ 为 *true*，返回 *"true"*。
+
+@531da9aa4e4f
+返回 *"false"*。
+
+@60d9b2aa4453
+返回 ? ThisBooleanValue(*this* 值)。
+
+@a7f33d2816c5
+如果 _arg_ 是 Object 且 _arg_ 具有 [[BooleanData]] 内部槽，则
+
+@f9ec18265ffc
+令 _bool_ 为 _arg_.[[BooleanData]]。
+
+@95ca7843600e
+断言：_bool_ 是 Boolean。
+
+@0cdee4518693
+返回 _bool_。
+
+@9e5d9ac60428
+Boolean 实例的属性
+
+@0a87d41ba358
+<i>Boolean 对象</i>（Boolean object）是一个具有包含其所表示 Boolean 值的 [[BooleanData]] 内部槽的 Object。Boolean 实例是继承自 Boolean 原型对象的普通对象。
+
+@46dd7959e181
+Boolean 对象可以通过在 `new` 表达式中使用 Boolean 构造函数并提供一个 Boolean 值作为实参来创建。Boolean 对象可以通过调用 `Boolean.prototype.valueOf`（<emu-xref href="#sec-boolean.prototype.valueof"></emu-xref>）转换为其所表示的 Boolean 值。所有 Boolean 对象在期望 Boolean 值的位置都会转换为 *true*。
+
+@e61866d8b2c8
+Symbol 对象
+
+@ae6e96badc13
+Symbol 构造函数
+
+@d44bc0eae966
+Symbol 构造函数：
+
+@819a0cfc3f8e
+是 <i>%Symbol%</i>。
+
+@777fe3063829
+是全局对象的 *"Symbol"* 属性的初始值。
+
+@c866134bb5e4
+作为函数调用时返回一个新的 Symbol 值。
+
+@8f26f9fa1ffc
+不打算与 `new` 运算符一起使用。
+
+@e58adb53ea3c
+不打算被子类化。
+
+@d194fab42f82
+可以用作类定义中 `extends` 子句的值，但对其执行 `super` 调用将会引发异常。
+
+@2ebd9eff73dd
+如果 NewTarget 不是 *undefined*，抛出一个 *TypeError* 异常。
+
+@88f88e0a60ab
+如果 _description_ 为 *undefined*，令 _descString_ 为 *undefined*。
+
+@a6847a8ab0c5
+否则，令 _descString_ 为 ? ToString(_description_)。
+
+@b0f862c47428
+返回一个其 [[Description]] 为 _descString_ 的新 Symbol。
+
+@fd8875cf8292
+Symbol 构造函数的属性
+
+@aaf4619bcbc5 keep
+
+@1ae840dc10a0
+`Symbol.asyncDispose` 的初始值是知名符号 %Symbol.asyncDispose%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@32bc6a44c415 keep
+
+@5ba6981580a8
+`Symbol.asyncIterator` 的初始值是知名符号 %Symbol.asyncIterator%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@c4bcd9b8fd17 keep
+
+@5ddb6f990c72
+`Symbol.dispose` 的初始值是知名符号 %Symbol.dispose%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@0c8b377dfef9
+令 _stringKey_ 为 ? ToString(_key_)。
+
+@b7a472facc3b
+令 _globalSymbolRegistry_ 为 _agentRecord_.[[GlobalSymbolRegistry]]。
+
+@0eb4d2ba80fa
+对于 _globalSymbolRegistry_ 中的每个元素 _element_，执行
+
+@73cf87c5fc4e
+如果 _element_.[[Key]] 为 _stringKey_，返回 _element_.[[Symbol]]。
+
+@9a8f35a305a4
+断言：_globalSymbolRegistry_ 当前不包含键为 _stringKey_ 的条目。
+
+@5011c34adbaf
+令 _newSymbol_ 为一个其 [[Description]] 为 _stringKey_ 的新 Symbol。
+
+@c6a532639855
+将 GlobalSymbolRegistry Record { [[Key]]: _stringKey_, [[Symbol]]: _newSymbol_ } 追加到 _globalSymbolRegistry_。
+
+@4b22ca8ca651
+返回 _newSymbol_。
+
+@ca59308d7d87 keep
+
+@97d6e66a5fb3
+`Symbol.hasInstance` 的初始值是知名符号 %Symbol.hasInstance%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@a0e6a702e72e keep
+
+@b31f0eeed10a
+`Symbol.isConcatSpreadable` 的初始值是知名符号 %Symbol.isConcatSpreadable%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@5b13d44bd1bf keep
+
+@d4683cc28fd7
+`Symbol.iterator` 的初始值是知名符号 %Symbol.iterator%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@1e8257de9304
+如果 _symbol_ 不是 Symbol，抛出一个 *TypeError* 异常。
+
+@0522afe1e65b
+返回 KeyForSymbol(_symbol_)。
+
+@9b51653793b1 keep
+
+@60c37941867c
+`Symbol.match` 的初始值是知名符号 %Symbol.match%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@a95169025296 keep
+
+@905ebf373eb5
+`Symbol.matchAll` 的初始值是知名符号 %Symbol.matchAll%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@743053a54f03 keep
+
+@0942fdcd9eb5
+`Symbol.prototype` 的初始值是 Symbol 原型对象。
+
+@bb2a80bf5c69 keep
+
+@ceba29b22ae4
+`Symbol.replace` 的初始值是知名符号 %Symbol.replace%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@70bded1f8d76 keep
+
+@f470a3eb7bde
+`Symbol.search` 的初始值是知名符号 %Symbol.search%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@d58b2e811981 keep
+
+@479d24c093a1
+`Symbol.species` 的初始值是知名符号 %Symbol.species%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@e01cfc6e029b keep
+
+@bf8210939189
+`Symbol.split` 的初始值是知名符号 %Symbol.split%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@305ea436a5f1 keep
+
+@5c1f35086d80
+`Symbol.toPrimitive` 的初始值是知名符号 %Symbol.toPrimitive%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@2d71509bbd5a keep
+
+@e156a21435fb
+`Symbol.toStringTag` 的初始值是知名符号 %Symbol.toStringTag%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@7dc53e253690 keep
+
+@17265d95b960
+`Symbol.unscopables` 的初始值是知名符号 %Symbol.unscopables%（<emu-xref href="#table-well-known-symbols"></emu-xref>）。
+
+@367d406fd447
+Symbol 原型对象的属性
+
+@c8ffeea0b9bf
+<i>Symbol 原型对象</i>（Symbol prototype object）：
+
+@823959246481
+是 <i>%Symbol.prototype%</i>。
+
+@2cde4f4f6af7
+不是 Symbol 实例，且没有 [[SymbolData]] 内部槽。
+
+@13b7a7495e71 keep
+
+@c69b5aeb9c30
+`Symbol.prototype.constructor` 的初始值是 %Symbol%。
+
+@1e42cfff7028
+`Symbol.prototype.description` 是一个访问器属性，其 set 访问器函数为 *undefined*。其 get 访问器函数在被调用时执行以下步骤：
+
+@ffff5b4c525d
+令 _symbol_ 为 ? ThisSymbolValue(*this* 值)。
+
+@46edae757732
+返回 _symbol_.[[Description]]。
+
+@0f65362fcede
+返回 SymbolDescriptiveString(_symbol_)。
+
+@b004e3dec299
+令 _description_ 为 _symbol_.[[Description]]。
+
+@65db7f733496
+如果 _description_ 为 *undefined*，将 _description_ 设为空 String。
+
+@f1f484ba68a9
+断言：_description_ 是 String。
+
+@ab418f5196bf
+返回 *"Symbol("*、_description_ 与 *")"* 的字符串拼接。
+
+@da5e6b1f433d
+返回 ? ThisSymbolValue(*this* 值)。
+
+@e1b84b4f813f
+如果 _arg_ 是 Symbol，返回 _arg_。
+
+@cc8c387260ec
+如果 _arg_ 是 Object 且 _arg_ 具有 [[SymbolData]] 内部槽，则
+
+@d20fa4da0d70
+令 _symbol_ 为 _arg_.[[SymbolData]]。
+
+@51b7c6f8dea2
+断言：_symbol_ 是 Symbol。
+
+@80d52f9391f4
+返回 _symbol_。
+
+@37bd3cb75cd3
+此方法由 ECMAScript 语言运算符调用，用于将 Symbol 对象转换为原始值。
+
+@120385bfe73d
+实参会被忽略。
+
+@96efa3f9233b
+此属性具有特性 { [[Writable]]: *false*, [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@a8231045decc
+此方法的 *"name"* 属性值是 *"[Symbol.toPrimitive]"*。
+
+@4af31c5be7d3 keep
+
+@327b9e4ec42e
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Symbol"*。
+
+@8ee936a984ce
+Symbol 实例的属性
+
+@9b9ce10e8d32
+<i>Symbol 对象</i>（Symbol object）是一个具有包含其所表示 Symbol 值的 [[SymbolData]] 内部槽的 Object。Symbol 实例是继承自 Symbol 原型对象的普通对象。
+
+@c9daae4243a3
+Symbol 的抽象操作
+
+@41de6fe65e97
+GlobalSymbolRegistry 记录
+
+@bbd5fd22eadc
+<i>GlobalSymbolRegistry 记录</i>（GlobalSymbolRegistry Record）是一种用于将 String 键与通过 <emu-xref href="#sec-symbol.for">Symbol.for</emu-xref> 注册的 Symbol 值相关联的记录。
+
+@fb61fb704e73
+GlobalSymbolRegistry 记录具有 <emu-xref href="#table-globalsymbolregistry-record-fields"></emu-xref> 中列出的字段。
+
+@22c31e84bf01
+GlobalSymbolRegistry 记录字段
+
+@0bb18642b70b
+用途
+
+@177e84000738
+用于全局标识一个 Symbol 的字符串键。
+
+@f0a98c1fea65
+一个 Symbol
+
+@baa3e97dae1a
+可从任意领域检索到的符号。
+
+@06ac166c4ba1
+如果 _symbol_ 位于所在代理的 [[GlobalSymbolRegistry]] 列表中，将返回用于注册 _symbol_ 的 String。
+
+@e6f13b5910b4
+如果 SameValue(_element_.[[Symbol]], _symbol_) 为 *true*，返回 _element_.[[Key]]。
+
+@b801592af1d4
+断言：_globalSymbolRegistry_ 当前不包含对应 _symbol_ 的条目。
+
+@92a8ce7b9d34
+Error 对象
+
+@e8e7dd6176a3
+发生运行时错误时，会抛出 Error 对象的实例作为异常。Error 对象也可作为用户定义异常类的基对象。
+
+@a4c316214576
+当 ECMAScript 实现检测到运行时错误时，它会抛出 <emu-xref href="#sec-native-error-types-used-in-this-standard"></emu-xref> 中定义的 _NativeError_ 对象之一、<emu-xref href="#sec-aggregate-error-objects"></emu-xref> 中定义的 AggregateError 对象，或 <emu-xref href="#sec-suppressederror-objects"></emu-xref> 中定义的 SuppressedError 对象的新实例。
+
+@b02389ba8007
+Error 构造函数
+
+@d6404e559a69
+Error 构造函数：
+
+@1ef799f528d6
+是 <i>%Error%</i>。
+
+@1f2dd636fe8c
+是全局对象的 *"Error"* 属性的初始值。
+
+@f01f602166b2
+作为函数而非构造函数调用时创建并初始化一个新的 Error 对象。因此，函数调用 `Error(…)` 等价于带有相同实参的对象创建表达式 `new Error(…)`。
+
+@76dc6b3e898b
+可以用作类定义中 `extends` 子句的值。意图继承规定 Error 行为的子类构造函数必须包含对 Error 构造函数的 `super` 调用，以创建并初始化带有 [[ErrorData]] 内部槽的子类实例。
+
+@a52774fc3199
+如果 NewTarget 为 *undefined*，令 _newTarget_ 为活动函数对象；否则令 _newTarget_ 为 NewTarget。
+
+@f77ede771c8b
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%Error.prototype%"*, « [[ErrorData]] »)。
+
+@ee7283732a78
+如果 _message_ 不是 *undefined*，则
+
+@39c55661512f
+令 _messageString_ 为 ? ToString(_message_)。
+
+@f806515c363f
+执行 CreateNonEnumerableDataPropertyOrThrow(_obj_, *"message"*, _messageString_)。
+
+@1a4fb4ec71a1
+执行 ? InstallErrorCause(_obj_, _options_)。
+
+@fc5251d46b44
+Error 构造函数的属性
+
+@33b35a8d2fc2
+如果 _arg_ 没有 [[ErrorData]] 内部槽，返回 *false*。
+
+@1d8bbcf33ba4 keep
+
+@3cbfd86ddbe1
+`Error.prototype` 的初始值是 Error 原型对象。
+
+@cb79ecdf309b
+Error 原型对象的属性
+
+@f32f5b73b67f
+<i>Error 原型对象</i>（Error prototype object）：
+
+@c7d5d25eed8f
+是 <i>%Error.prototype%</i>。
+
+@dfaeaf9e9fc7
+不是 Error 实例，且没有 [[ErrorData]] 内部槽。
+
+@4a3279c5db49 keep
+
+@673058db13c2
+`Error.prototype.constructor` 的初始值是 %Error%。
+
+@69282b14645d keep
+
+@7a21ad51f208
+`Error.prototype.message` 的初始值是空 String。
+
+@2f460e2e512f keep
+
+@c927f7c65c74
+`Error.prototype.name` 的初始值是 *"Error"*。
+
+@465dfe2ea3c1
+令 _name_ 为 ? Get(_obj_, *"name"*)。
+
+@2bf2219f6767
+如果 _name_ 为 *undefined*，将 _name_ 设为 *"Error"*；否则将 _name_ 设为 ? ToString(_name_)。
+
+@715d864380e2
+令 _message_ 为 ? Get(_obj_, *"message"*)。
+
+@75b3919410f1
+如果 _message_ 为 *undefined*，将 _message_ 设为空 String；否则将 _message_ 设为 ? ToString(_message_)。
+
+@50991a068dee
+如果 _name_ 为空 String，返回 _message_。
+
+@999c76ecb6b5
+如果 _message_ 为空 String，返回 _name_。
+
+@761fd5c8f9d5
+返回 _name_、码元 0x003A (COLON)、码元 0x0020 (SPACE) 与 _message_ 的字符串拼接。
+
+@3dfa86d4a1e5
+Error 实例的属性
+
+@04747603ddc2
+Error 实例是继承自 Error 原型对象并具有值为 *undefined* 的 [[ErrorData]] 内部槽的普通对象。[[ErrorData]] 唯一规定的用途是在 `Object.prototype.toString` 和 `Error.isError` 中将 Error、AggregateError、SuppressedError 和 _NativeError_ 实例识别为 Error 对象。
+
+@d5da4d2bef80
+本标准使用的原生错误类型
+
+@cef6d5745beb
+检测到运行时错误时，会抛出下列 _NativeError_ 对象之一、AggregateError 对象或 SuppressedError 对象的新实例。所有 _NativeError_ 对象都共享 <emu-xref href="#sec-nativeerror-object-structure"></emu-xref> 所述的相同结构。
+
+@cfd2a1c09718 keep
+
+@68555dd5309d
+EvalError 构造函数是 <i>%EvalError%</i>。
+
+@d8afaf93e8f6
+本规范当前不使用此异常。保留此对象是为了与本规范的先前版本兼容。
+
+@92e6317b431b keep
+
+@6d792ee7b59a
+RangeError 构造函数是 <i>%RangeError%</i>。
+
+@b7e9572709c8
+表示某个值不在允许值的集合或范围内。
+
+@2eca1b4d68ae keep
+
+@4b72cfaa2125
+ReferenceError 构造函数是 <i>%ReferenceError%</i>。
+
+@443431a8b5a8
+表示检测到了无效引用。
+
+@de4af2ff6c0b keep
+
+@a9c62006d30d
+SyntaxError 构造函数是 <i>%SyntaxError%</i>。
+
+@e1793213e74a
+表示发生了语法解析错误。
+
+@9af8f14bd152 keep
+
+@b1e91884103e
+TypeError 构造函数是 <i>%TypeError%</i>。
+
+@8b30de3e1dd7
+当其他 _NativeError_ 对象均不适合指示失败原因时，使用 TypeError 表示操作未成功。
+
+@d093bdaa782f keep
+
+@cc3e1b7de824
+URIError 构造函数是 <i>%URIError%</i>。
+
+@fe8f6504671d
+表示全局 URI 处理函数之一的使用方式与其定义不兼容。
+
+@8bb9061123e9
+_NativeError_ 对象结构
+
+@1a6a145e67a9
+这些对象各自具有下文所述的结构，仅在用作构造函数名称的名称和原型对象的 *"name"* 属性上有所不同。
+
+@dbf78226f687
+对于每个错误对象，定义中对 _NativeError_ 的引用均应替换为 <emu-xref href="#sec-native-error-types-used-in-this-standard"></emu-xref> 中对应的错误对象名称。
+
+@8e5b45c7b7ed
+_NativeError_ 构造函数
+
+@644885dc2a63
+每个 _NativeError_ 构造函数：
+
+@2b3bfb1eec0d
+作为函数而非构造函数调用时创建并初始化一个新的 _NativeError_ 对象。将该对象作为函数调用等价于以相同实参将其作为构造函数调用。因此，函数调用 <code><var>NativeError</var>(&hellip;)</code> 等价于带有相同实参的对象创建表达式 <code>new <var>NativeError</var>(&hellip;)</code>。
+
+@90ad0e1c56df
+可以用作类定义中 `extends` 子句的值。意图继承规定 _NativeError_ 行为的子类构造函数必须包含对 _NativeError_ 构造函数的 `super` 调用，以创建并初始化带有 [[ErrorData]] 内部槽的子类实例。
+
+@447994340a8e
+每个 _NativeError_ 函数在被调用时执行以下步骤：
+
+@e612584e5253
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%<var>NativeError</var>.prototype%"*, « [[ErrorData]] »)。
+
+@e550e070d1a5
+第 <emu-xref href="#step-nativeerror-ordinarycreatefromconstructor"></emu-xref> 步传入的字符串的实际值是 *"%EvalError.prototype%"*、*"%RangeError.prototype%"*、*"%ReferenceError.prototype%"*、*"%SyntaxError.prototype%"*、*"%TypeError.prototype%"* 或 *"%URIError.prototype%"* 之一，对应于正在定义的 _NativeError_ 构造函数。
+
+@47442d84467d
+_NativeError_ 构造函数的属性
+
+@3cb74a6b606a
+具有一个值为 %Error% 的 [[Prototype]] 内部槽。
+
+@fb6a17398682
+具有一个值为 String 值 <emu-val>"<var>NativeError</var>"</emu-val> 的 *"name"* 属性。
+
+@f81c36075726 keep
+
+@d4bb07e17c3f
+<code><var>NativeError</var>.prototype</code> 的初始值是一个 _NativeError_ 原型对象（<emu-xref href="#sec-properties-of-the-nativeerror-prototype-objects"></emu-xref>）。每个 _NativeError_ 构造函数都具有不同的原型对象。
+
+@ef843a24bc33
+_NativeError_ 原型对象的属性
+
+@7a51ef0f4286
+每个 <i>_NativeError_ 原型对象</i>：
+
+@ed69781223f3
+具有一个值为 %Error.prototype% 的 [[Prototype]] 内部槽。
+
+@495d1b0b3e9e keep
+
+@786a8f334715
+给定 _NativeError_ 构造函数的原型的 *"constructor"* 属性的初始值是该构造函数自身。
+
+@fec141f41dcb keep
+
+@d066fc9d5a61
+给定 _NativeError_ 构造函数的原型的 *"message"* 属性的初始值是空 String。
+
+@0464ae5df7ee keep
+
+@0b7b55b22413
+给定 _NativeError_ 构造函数的原型的 *"name"* 属性的初始值是由该构造函数的名称（替代 _NativeError_ 使用的名称）组成的 String 值。
+
+@ee21ef29ac44
+_NativeError_ 实例的属性
+
+@5504c5d4e9a6
+_NativeError_ 实例是继承自其 _NativeError_ 原型对象并具有值为 *undefined* 的 [[ErrorData]] 内部槽的普通对象。[[ErrorData]] 唯一规定的用途是供 `Object.prototype.toString`（<emu-xref href="#sec-object.prototype.tostring"></emu-xref>）和 `Error.isError`（<emu-xref href="#sec-error.iserror"></emu-xref>）识别 Error、AggregateError、SuppressedError 或 _NativeError_ 实例。
+
+@40c83d48a7e9
+AggregateError 对象
+
+@db760a7a1a9a
+AggregateError 构造函数
+
+@8eac63daaecc
+AggregateError 构造函数：
+
+@3229d936acfe
+是 <i>%AggregateError%</i>。
+
+@b639896f3d4f
+是全局对象的 *"AggregateError"* 属性的初始值。
+
+@6fcaa8ca148c
+作为函数而非构造函数调用时创建并初始化一个新的 AggregateError 对象。因此，函数调用 `AggregateError(…)` 等价于带有相同实参的对象创建表达式 `new AggregateError(…)`。
+
+@6a2588b6d08a
+可以用作类定义中 `extends` 子句的值。意图继承规定 AggregateError 行为的子类构造函数必须包含对 AggregateError 构造函数的 `super` 调用，以创建并初始化带有 [[ErrorData]] 内部槽的子类实例。
+
+@5f6201f8a0f9
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%AggregateError.prototype%"*, « [[ErrorData]] »)。
+
+@adfd4bc201a4
+令 _errorsList_ 为 ? IteratorToList(? GetIterator(_errors_, ~sync~))。
+
+@57857ca8e69e
+执行 ! DefinePropertyOrThrow(_obj_, *"errors"*, PropertyDescriptor { [[Configurable]]: *true*, [[Enumerable]]: *false*, [[Writable]]: *true*, [[Value]]: CreateArrayFromList(_errorsList_) })。
+
+@47df9024724d
+AggregateError 构造函数的属性
+
+@13834644e68d keep
+
+@bef42eb22700
+`AggregateError.prototype` 的初始值是 %AggregateError.prototype%。
+
+@7b789073f5d8
+AggregateError 原型对象的属性
+
+@86c144c4f660
+<i>AggregateError 原型对象</i>（AggregateError prototype object）：
+
+@381eba9ae4c6
+是 <i>%AggregateError.prototype%</i>。
+
+@4759930c6ddc
+不是 Error 实例或 AggregateError 实例，且没有 [[ErrorData]] 内部槽。
+
+@7bc0c3168d3b keep
+
+@aca1ca3291e1
+`AggregateError.prototype.constructor` 的初始值是 %AggregateError%。
+
+@279afa30cad2 keep
+
+@c1870ef3747c
+`AggregateError.prototype.message` 的初始值是空 String。
+
+@3e82b9b8a0e6 keep
+
+@e73ac9c8f17e
+`AggregateError.prototype.name` 的初始值是 *"AggregateError"*。
+
+@e996622b9524
+AggregateError 实例的属性
+
+@dfceba6dd8d6
+AggregateError 实例是继承自其 AggregateError 原型对象并具有值为 *undefined* 的 [[ErrorData]] 内部槽的普通对象。[[ErrorData]] 唯一规定的用途是供 `Object.prototype.toString`（<emu-xref href="#sec-object.prototype.tostring"></emu-xref>）和 `Error.isError`（<emu-xref href="#sec-error.iserror"></emu-xref>）识别 Error、AggregateError、SuppressedError 或 _NativeError_ 实例。
+
+@a7def93641f0
+SuppressedError 对象
+
+@c1a2543e3ee4
+SuppressedError 构造函数
+
+@098f7253dfa4
+SuppressedError 构造函数：
+
+@512281cb29f0
+是 <i>%SuppressedError%</i>。
+
+@f0c381c4616e
+是全局对象的 *"SuppressedError"* 属性的初始值。
+
+@30f84c19f800
+作为函数而非构造函数调用时创建并初始化一个新的 SuppressedError 对象。因此，函数调用 `SuppressedError(…)` 等价于带有相同实参的对象创建表达式 `new SuppressedError(…)`。
+
+@ee007d8fdda0
+可以用作类定义中 `extends` 子句的值。意图继承规定 SuppressedError 行为的子类构造函数必须包含对 SuppressedError 构造函数的 `super` 调用，以创建并初始化带有 [[ErrorData]] 内部槽的子类实例。
+
+@4f0f427d8558
+令 _obj_ 为 ? OrdinaryCreateFromConstructor(_newTarget_, *"%SuppressedError.prototype%"*, « [[ErrorData]] »)。
+
+@0be712007b86
+执行 CreateNonEnumerableDataPropertyOrThrow(_obj_, *"error"*, _error_)。
+
+@c34bf406350b
+执行 CreateNonEnumerableDataPropertyOrThrow(_obj_, *"suppressed"*, _suppressed_)。
+
+@3dd2a7ff0259
+SuppressedError 构造函数的属性
+
+@29e51fb72556 keep
+
+@250bdb1351f8
+`SuppressedError.prototype` 的初始值是 SuppressedError 原型对象。
+
+@db3411ea388e
+SuppressedError 原型对象的属性
+
+@5f8a94f41e06
+<i>SuppressedError 原型对象</i>（SuppressedError prototype object）：
+
+@83a1fecbb637
+是 <i>%SuppressedError.prototype%</i>。
+
+@f1efc9448152
+不是 Error 实例或 SuppressedError 实例，且没有 [[ErrorData]] 内部槽。
+
+@eadb17b93062 keep
+
+@0fae3ca8b993
+`SuppressedError.prototype.constructor` 的初始值是 %SuppressedError%。
+
+@936b3ee2b8c4 keep
+
+@1693a4d23811
+`SuppressedError.prototype.message` 的初始值是空 String。
+
+@53056f896a92 keep
+
+@dc35740ff1e2
+`SuppressedError.prototype.name` 的初始值是 *"SuppressedError"*。
+
+@be8172320ca4
+SuppressedError 实例的属性
+
+@b5aaea5bc8d6
+SuppressedError 实例是继承自其 SuppressedError 原型对象并具有值为 *undefined* 的 [[ErrorData]] 内部槽的普通对象。[[ErrorData]] 唯一规定的用途是在 `Object.prototype.toString` 和 `Error.isError` 中将 Error、AggregateError、SuppressedError 和 _NativeError_ 实例识别为 Error 对象。
+
+@43f542d183e1
+Error 对象的抽象操作
+
+@0f688b999f07
+当 _options_ 上存在 *"cause"* 属性时，它用于在 _obj_ 上创建一个 *"cause"* 属性。
+
+@3d6f414f7bd6
+如果 _options_ 是 Object 且 ? HasProperty(_options_, *"cause"*) 为 *true*，则
+
+@6db1c6ba9fb8
+令 _cause_ 为 ? Get(_options_, *"cause"*)。
+
+@4994425256b8
+执行 CreateNonEnumerableDataPropertyOrThrow(_obj_, *"cause"*, _cause_)。
