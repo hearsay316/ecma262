@@ -1,0 +1,122 @@
+/* ECMA-262 简体中文版：语言切换与双语排版 */
+
+:root {
+  --i18n-cjk: 'IBM Plex Sans', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --i18n-rule: #c9d6e3;
+  --i18n-ink: #1f2d3d;
+}
+
+/* 语言切换按钮（仅双语版） */
+#i18n-switch {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  font: 13px/1.7 var(--i18n-cjk);
+  border: 1px solid #b9c6d3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+#i18n-switch button {
+  border: 0;
+  background: #fff;
+  color: #33475b;
+  padding: 2px 11px;
+  cursor: pointer;
+  font: inherit;
+}
+#i18n-switch button + button {
+  border-left: 1px solid #dfe6ec;
+}
+#i18n-switch button[aria-pressed='true'] {
+  background: #2b6cb0;
+  color: #fff;
+}
+
+/* 非官方译本声明 */
+#i18n-notice {
+  margin: 0 0 1.5em;
+  padding: 8px 190px 8px 14px; /* right padding keeps the text clear of the language switch */
+  border: 1px solid #e6c96a;
+  border-left: 5px solid #d4a72c;
+  border-radius: 4px;
+  background: #fff8dd;
+  color: #5b4a12;
+  font: 14px/1.7 var(--i18n-cjk);
+}
+html[lang='zh-CN'] #i18n-notice {
+  padding-right: 14px;
+}
+#i18n-notice a {
+  color: #2b6cb0;
+}
+
+/* 按当前语言显示或隐藏 */
+html[data-lang='en'] [lang='zh-CN'].i18n {
+  display: none;
+}
+html[data-lang='zh'] [lang='en'].i18n-en {
+  display: none;
+}
+
+/* 字体 */
+[lang='zh-CN'].i18n,
+html[lang='zh-CN'] body {
+  font-family: var(--i18n-cjk);
+}
+
+/* 双语：段间对照，中文紧跟在对应的英文之后 */
+html[data-lang='bi'] #spec-container [lang='zh-CN'].i18n {
+  display: block;
+  margin: 0.3em 0 0.15em;
+  padding-left: 0.7em;
+  border-left: 3px solid var(--i18n-rule);
+  color: var(--i18n-ink);
+  line-height: 1.75;
+  text-align: left;
+}
+html[data-lang='bi'] emu-alg [lang='zh-CN'].i18n {
+  margin: 0.1em 0;
+  padding-left: 0.6em;
+}
+html[data-lang='bi'] #spec-container h1 > [lang='zh-CN'].i18n.i18n-title {
+  border-left: 0;
+  padding-left: 0;
+  margin: 0.12em 0 0;
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #3a4f66;
+}
+html[data-lang='zh'] #spec-container h1 > [lang='zh-CN'].i18n.i18n-title {
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+/* 目录里的中文标题 */
+#menu-toc .i18n[lang='zh-CN'] {
+  font: 12px/1.5 var(--i18n-cjk);
+  color: #5b6b7c;
+  margin-left: 0.45em;
+}
+html[data-lang='zh'] #menu-toc .i18n[lang='zh-CN'] {
+  font: inherit;
+  color: inherit;
+  margin-left: 0;
+}
+
+/* 尚未翻译、暂时保留的英文 */
+.i18n-missing {
+  color: #8a6d3b;
+  font-style: italic;
+}
+
+@media print {
+  #i18n-switch {
+    display: none;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "upstream": "https://tc39.es/ecma262/",
+  "docTitleZh": "ECMAScript® 2027 语言规范（非官方中文译本）",
+  "titleZh": "ECMAScript<sup>®</sup> 2027 语言规范",
+  "shortnameZh": "ECMA-262 草案",
+  "noticeZh": "非官方译本：本页面是 ECMA-262 的非官方简体中文翻译（机器翻译，尚待人工审校）。译文与原文如有出入，以 <a href=\"https://tc39.es/ecma262/\">tc39.es 上的英文原版</a> 为准。"
+}
