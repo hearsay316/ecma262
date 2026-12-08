@@ -1,0 +1,137 @@
+# ECMA-262 简体中文译文 – 附录 F 引入与先前版本不兼容的增补与变更（sec-additions-and-changes-that-introduce-incompatibilities-with-prior-editions）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@95724d9daaa6
+引入与先前版本不兼容的增补与变更
+
+@3c7c88797c1f
+<emu-xref href="#sec-reference-record-specification-type"></emu-xref>：在 ECMAScript 2015 中，不再允许函数调用返回 Reference Record。
+
+@ecf18bc3295d
+<emu-xref href="#sec-tonumber-applied-to-the-string-type"></emu-xref>：在 ECMAScript 2015 中，应用于 String 值的 ToNumber 现在会识别并转换 |BinaryIntegerLiteral| 和 |OctalIntegerLiteral| 数字字符串。在先前版本中，此类字符串被转换为 *NaN*。
+
+@a3117de6569b
+<emu-xref href="#sec-code-realms"></emu-xref>：在 ECMAScript 2018 中，模板对象基于解析节点（源位置）进行规范化，而不是像先前版本那样在一个 Realm 中跨该模板字面量或带标签模板的所有出现位置进行规范化。
+
+@6564e2de4af7
+<emu-xref href="#sec-white-space"></emu-xref>：在 ECMAScript 2016 中强制要求 Unicode 8.0.0 或更高版本，而 ECMAScript 2015 要求 Unicode 5.1。特别地，这导致 U+180E MONGOLIAN VOWEL SEPARATOR（原先属于 `Space_Separator`（`Zs`）类别，因而在 ECMAScript 2015 中被视为空白）自 Unicode 6.3.0 起被移至 `Format`（`Cf`）类别。这导致对空白敏感的方法表现不同。例如，`"\u180E".trim().length` 在先前版本中为 `0`，但在 ECMAScript 2016 及更高版本中为 `1`。此外，ECMAScript 2017 强制要求始终使用最新版本的 Unicode 标准。
+
+@6a2d8e3d566c
+<emu-xref href="#sec-names-and-keywords"></emu-xref>：在 ECMAScript 2015 中，|IdentifierName| 的有效码点依据 Unicode 属性“ID_Start”和“ID_Continue”进行规定。在先前版本中，有效的 |IdentifierName| 或 |Identifier| 码点通过枚举若干 Unicode 码点类别来规定。
+
+@8c42ef7178d2
+<emu-xref href="#sec-rules-of-automatic-semicolon-insertion"></emu-xref>：在 ECMAScript 2015 中，如果 do-while 语句末尾缺少分号，自动分号插入会添加分号。此变更使规范与大多数现有实现的实际行为保持一致。
+
+@b381d12f53dd
+<emu-xref href="#sec-object-initializer-static-semantics-early-errors"></emu-xref>：在 ECMAScript 2015 中，对象初始化器中出现重复属性名不再是早期错误。
+
+@9e4c8e898934
+<emu-xref href="#sec-assignment-operators-static-semantics-early-errors"></emu-xref>：在 ECMAScript 2015 中，包含对不可变绑定（例如 |FunctionExpression| 的函数名）进行赋值的严格模式代码不会产生早期错误，而是产生运行时错误。
+
+@e3ef538b70af
+<emu-xref href="#sec-block"></emu-xref>：在 ECMAScript 2015 中，以记号 let 开头、后接输入元素 |LineTerminator| 再接 |Identifier| 的 |StatementList| 是一个 |LexicalDeclaration| 的开始。在先前版本中，自动分号插入总会在此 |Identifier| 输入元素之前插入一个分号。
+
+@bbca8a32601e
+<emu-xref href="#sec-expression-statement"></emu-xref>：在 ECMAScript 2015 中，以记号 `let` 开头、后接记号 `[` 的 |StatementListItem| 是一个 |LexicalDeclaration| 的开始。在先前版本中，此类序列会是一个 |ExpressionStatement| 的开始。
+
+@4587a7d61fbf
+<emu-xref href="#sec-if-statement-runtime-semantics-evaluation"></emu-xref>：在 ECMAScript 2015 中，|IfStatement| 的正常结果绝不是 ~empty~ 值。如果没有对任何 |Statement| 部分求值，或者被求值的 |Statement| 部分产生了包含 ~empty~ 的正常完成，则 |IfStatement| 的结果为 *undefined*。
+
+@ab060e43dfef
+<emu-xref href="#sec-iteration-statements"></emu-xref>：在 ECMAScript 2015 中，如果 for 语句的 `(` 记号紧跟记号序列 `let [`，则该 `let` 被视为 |LexicalDeclaration| 的开始。在先前版本中，此类记号序列会是一个 |Expression| 的开始。
+
+@4ee8135438b2
+<emu-xref href="#sec-iteration-statements"></emu-xref>：在 ECMAScript 2015 中，如果 for-in 语句的 ( 记号紧跟记号序列 `let [`，则该 `let` 被视为 |ForDeclaration| 的开始。在先前版本中，此类记号序列会是一个 |LeftHandSideExpression| 的开始。
+
+@8db3254321d7
+<emu-xref href="#sec-iteration-statements"></emu-xref>：在 ECMAScript 2015 之前，位于 `in` 关键字之前的 |VariableDeclaration| 中可以出现初始化表达式。在 ECMAScript 2015 中，同一位置的 |ForBinding| 不允许出现此类初始化器。在 ECMAScript 2017 中，仅在非严格代码中允许此类初始化器。
+
+@ae39ac615ac4
+<emu-xref href="#sec-iteration-statements"></emu-xref>：在 ECMAScript 2015 中，求值 |IterationStatement| 的结果绝不是 [[Value]] 为 ~empty~ 的正常完成。如果未求值 |IterationStatement| 的 |Statement| 部分，或者对 |Statement| 部分的最后一次求值产生了 [[Value]] 为 ~empty~ 的正常完成，则求值该 |IterationStatement| 的结果是 [[Value]] 为 *undefined* 的正常完成。
+
+@81a800d8af96
+<emu-xref href="#sec-with-statement-runtime-semantics-evaluation"></emu-xref>：在 ECMAScript 2015 中，求值 |WithStatement| 的结果绝不是 [[Value]] 为 ~empty~ 的正常完成。如果求值 |WithStatement| 的 |Statement| 部分产生了 [[Value]] 为 ~empty~ 的正常完成，则求值该 |WithStatement| 的结果是 [[Value]] 为 *undefined* 的正常完成。
+
+@81be78953cf3
+<emu-xref href="#sec-switch-statement-runtime-semantics-evaluation"></emu-xref>：在 ECMAScript 2015 中，求值 |SwitchStatement| 的结果绝不是 [[Value]] 为 ~empty~ 的正常完成。如果求值 |SwitchStatement| 的 |CaseBlock| 部分产生了 [[Value]] 为 ~empty~ 的正常完成，则求值该 |SwitchStatement| 的结果是 [[Value]] 为 *undefined* 的正常完成。
+
+@c154d5a69604
+<emu-xref href="#sec-try-statement"></emu-xref>：在 ECMAScript 2015 中，|Catch| 子句包含针对与 |Catch| 子句形参相同的 |Identifier| 的 `var` 声明属于早期错误。在先前版本中，此类变量声明会在外围变量环境中实例化，但该声明的 |Initializer| 值会赋给 |Catch| 形参。
+
+@7fe0e5004dae
+<emu-xref href="#sec-try-statement"></emu-xref>、<emu-xref href="#sec-evaldeclarationinstantiation"></emu-xref>：在 ECMAScript 2015 中，如果 |Catch| 子句求值一个非严格直接 `eval`，而其 eval 代码包含绑定与 |Catch| 子句形参相同的 |Identifier| 的 `var` 或 `FunctionDeclaration` 声明，则会抛出运行时 *SyntaxError*。
+
+@ca4072929518
+<emu-xref href="#sec-try-statement-runtime-semantics-evaluation"></emu-xref>：在 ECMAScript 2015 中，|TryStatement| 的结果绝不是 ~empty~ 值。如果 |TryStatement| 的 |Block| 部分求值为包含 ~empty~ 的正常完成，则该 |TryStatement| 的结果为 *undefined*。如果 |TryStatement| 的 |Block| 部分求值为抛出完成且它具有求值为包含 ~empty~ 的正常完成的 |Catch| 部分，则在没有 |Finally| 子句或者其 |Finally| 子句求值为 ~empty~ 正常完成的情况下，该 |TryStatement| 的结果为 *undefined*。
+
+@2593dafb2548
+<emu-xref href="#sec-runtime-semantics-methoddefinitionevaluation"></emu-xref> 在 ECMAScript 2015 中，作为 |ObjectLiteral| 中访问器属性的 [[Getter]] 或 [[Setter]] 特性值而创建的函数对象不是构造函数，也没有 *"prototype"* 自有属性。在先前版本中，它们是构造函数并具有 *"prototype"* 属性。
+
+@54f1b615a14a
+<emu-xref href="#sec-object.freeze"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.freeze` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@6104b9b7eccf
+<emu-xref href="#sec-object.getownpropertydescriptor"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.getOwnPropertyDescriptor` 的参数不是对象，则会尝试使用 ToObject 强制转换该参数；若转换成功，则用结果替代原参数值。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@1c0b8526ed3a
+<emu-xref href="#sec-object.getownpropertynames"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.getOwnPropertyNames` 的参数不是对象，则会尝试使用 ToObject 强制转换该参数；若转换成功，则用结果替代原参数值。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@d0ceea931bae
+<emu-xref href="#sec-object.getprototypeof"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.getPrototypeOf` 的参数不是对象，则会尝试使用 ToObject 强制转换该参数；若转换成功，则用结果替代原参数值。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@3907e61b24ab
+<emu-xref href="#sec-object.isextensible"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.isExtensible` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@a445232b5f95
+<emu-xref href="#sec-object.isfrozen"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.isFrozen` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@86d8b0365f4a
+<emu-xref href="#sec-object.issealed"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.isSealed` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@bd124e072dc9
+<emu-xref href="#sec-object.keys"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.keys` 的参数不是对象，则会尝试使用 ToObject 强制转换该参数；若转换成功，则用结果替代原参数值。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@ce52110790be
+<emu-xref href="#sec-object.preventextensions"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.preventExtensions` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@977e64663390
+<emu-xref href="#sec-object.seal"></emu-xref>：在 ECMAScript 2015 中，如果传给 `Object.seal` 的参数不是对象，则视同没有自有属性的不可扩展普通对象处理。在先前版本中，非对象参数总会触发抛出 *TypeError*。
+
+@2c0272d9995b
+<emu-xref href="#sec-function.prototype.bind"></emu-xref>：在 ECMAScript 2015 中，绑定函数的 [[Prototype]] 内部槽被设为其目标函数的 [[GetPrototypeOf]] 值。在先前版本中，[[Prototype]] 总是被设为 %Function.prototype%。
+
+@b8a897dde4d9
+<emu-xref href="#sec-function-instances-length"></emu-xref>：在 ECMAScript 2015 中，函数实例的 *"length"* 属性是可配置的。在先前版本中它是不可配置的。
+
+@c832185079c5
+<emu-xref href="#sec-properties-of-the-nativeerror-constructors"></emu-xref>：在 ECMAScript 2015 中，_NativeError_ 构造函数的 [[Prototype]] 内部槽是 Error 构造函数。在先前版本中它是 Function 原型对象。
+
+@714c3952ed3f
+<emu-xref href="#sec-properties-of-the-date-prototype-object"></emu-xref> 在 ECMAScript 2015 中，Date 原型对象不是 Date 实例。在先前版本中它是一个 TimeValue 为 *NaN* 的 Date 实例。
+
+@9c2dcaa7301b
+<emu-xref href="#sec-string.prototype.localecompare"></emu-xref> 在 ECMAScript 2015 中，`String.prototype.localeCompare` 函数必须将按照 Unicode 标准规范等价的 String 视为相同。在先前版本中，允许实现忽略规范等价并改用按位比较。
+
+@9eff603c462e
+<emu-xref href="#sec-string.prototype.tolowercase"></emu-xref> 和 <emu-xref href="#sec-string.prototype.touppercase"></emu-xref> 在 ECMAScript 2015 中，小写/大写转换处理在码点上操作。在先前版本中，此类转换处理仅应用于单个码元。唯一受影响的码点位于 Unicode 的 Deseret 区块。
+
+@4d14ff34a8bd
+<emu-xref href="#sec-string.prototype.trim"></emu-xref> 在 ECMAScript 2015 中，`String.prototype.trim` 方法被定义为识别可能存在于 Unicode BMP 之外的空白码点。不过，截至 Unicode 7 尚未定义此类码点。在先前版本中，此类码点不会被识别为空白。
+
+@b94a55da79ba
+<emu-xref href="#sec-regexp-pattern-flags"></emu-xref> 在 ECMAScript 2015 中，如果 _pattern_ 参数是 RegExp 实例且 _flags_ 参数不为 *undefined*，则会创建一个与 _pattern_ 相同的新 RegExp 实例，只是 _pattern_ 的标志被替换为参数 _flags_。在先前版本中，当 _pattern_ 是 RegExp 实例且 _flags_ 不为 *undefined* 时会抛出 *TypeError* 异常。
+
+@c994e310c9eb
+<emu-xref href="#sec-properties-of-the-regexp-prototype-object"></emu-xref> 在 ECMAScript 2015 中，RegExp 原型对象不是 RegExp 实例。在先前版本中它是一个模式为空 String 的 RegExp 实例。
+
+@2623901fce7c
+<emu-xref href="#sec-properties-of-the-regexp-prototype-object"></emu-xref> 在 ECMAScript 2015 中，*"source"*、*"global"*、*"ignoreCase"* 和 *"multiline"* 是定义在 RegExp 原型对象上的访问器属性。在先前版本中它们是定义在 RegExp 实例上的数据属性。
+
+@5b2076ffaf3c
+<emu-xref href="#sec-atomics.notify"></emu-xref>：在 ECMAScript 2019 中，`Atomics.wake` 被重命名为 `Atomics.notify`，以避免与 `Atomics.wait` 混淆。
+
+@2820131cbfb7
+<emu-xref href="#sec-asyncfromsynciteratorcontinuation"></emu-xref>、<emu-xref href="#sec-asyncgeneratorresume"></emu-xref>：在 ECMAScript 2019 中，减少了 `await` 入队的作业数量，这可能导致 `then()` 调用与 `await` 表达式之间的决议顺序产生可观察差异。
+
+@edd51d6a6b44
+<emu-xref href="#sec-get-dataview.prototype.bytelength"></emu-xref>、<emu-xref href="#sec-get-dataview.prototype.byteoffset"></emu-xref>：在 ECMAScript 2027 中，`DataView.prototype.byteLength` 和 `DataView.prototype.byteOffset` 访问器被修改为：当底层 ArrayBuffer 已分离或缩小以致 DataView 越界时返回 *+0*<sub>𝔽</sub>，而不再抛出异常。
