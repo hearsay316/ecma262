@@ -1,0 +1,62 @@
+# ECMA-262 简体中文译文 – 第 17 条 错误处理与语言扩展（sec-error-handling-and-language-extensions）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+
+@8f69a2931c11
+错误处理与语言扩展
+
+@32c0f6ab9ea2
+实现必须在求值相关 ECMAScript 语言构造时报告大多数错误。<i>早期错误</i>（early error）是指在包含该错误的 |Script| 中的任何构造被求值之前即可检测并报告的错误。早期错误的存在会阻止该构造的求值。实现必须将 |Script| 中的早期错误作为 ParseScript 中解析该 |Script| 的一部分予以报告。|Module| 中的早期错误在原本要对 |Module| 求值时报告，且该 |Module| 绝不会被初始化。<b>eval</b> 代码中的早期错误在调用 `eval` 时报告，并阻止对 <b>eval</b> 代码的求值。所有非早期错误都是运行时错误。
+
+@1947420ffc0d
+实现必须将本规范的“静态语义：早期错误（Static Semantics: Early Errors）”子条款中列出的任何条件的出现报告为早期错误。
+
+@4b0209da914c
+即使编译器可以证明某个构造在任何情况下都无法无错执行，实现也不得将其他种类的错误视为早期错误。在这种情况下，实现可以发出早期警告，但在实际执行相关构造之前不应报告该错误。
+
+@2e922e13f082
+除以下情形外，实现应按规定报告所有错误：
+
+@20ee507787fc
+除 <emu-xref href="#sec-forbidden-extensions"></emu-xref> 所限制的情形外，宿主或实现可以扩展 |Script| 语法、|Module| 语法以及正则表达式模式或标志语法。为允许这种扩展，所有允许抛出 *SyntaxError* 的操作（例如调用 `eval`、使用正则表达式字面量，或使用 Function 或 RegExp 构造函数）在遇到对脚本语法或正则表达式模式或标志语法的宿主定义扩展时，均允许表现出宿主定义的行为，而不抛出 *SyntaxError*。
+
+@437afeb11d96
+除 <emu-xref href="#sec-forbidden-extensions"></emu-xref> 所限制的情形外，宿主或实现可以提供本规范所述之外的附加类型、值、对象、属性和函数。这可能导致某些构造（例如在全局作用域中查找变量）表现出宿主定义的行为，而不抛出错误（例如 *ReferenceError*）。
+
+@e8495d3746a8
+禁止的扩展
+
+@caf9a13209a5
+实现不得以如下方式扩展本规范：
+
+@9106051e90dc
+在严格模式代码中使用语法构造器定义的 ECMAScript 函数对象不得在创建时带有具名 *"caller"* 或 *"arguments"* 的自有属性。无论定义是否包含在严格模式代码中，使用 |ArrowFunction|、|MethodDefinition|、|GeneratorDeclaration|、|GeneratorExpression|、|AsyncGeneratorDeclaration|、|AsyncGeneratorExpression|、|ClassDeclaration|、|ClassExpression|、|AsyncFunctionDeclaration|、|AsyncFunctionExpression| 或 |AsyncArrowFunction| 定义的函数对象也不得在创建时带有此类自有属性。内置函数、使用 Function 构造函数创建的严格函数、使用 Generator 构造函数创建的生成器函数、使用 AsyncFunction 构造函数创建的异步函数，以及使用 `bind` 方法创建的函数，同样不得在创建时带有此类自有属性。
+
+@36aa39edfb8e
+如果实现为任何函数对象扩展了名为 *"caller"* 的自有属性，则通过 [[Get]] 或 [[GetOwnProperty]] 观测到的该属性的值不得是严格函数对象。如果它是一个访问器属性，则作为该属性 [[Getter]] 特性值的函数在被调用时绝不得返回严格函数。
+
+@3ede8c8d2e01
+映射式或非映射式 arguments 对象均不得在创建时带有具名 *"caller"* 的自有属性。
+
+@2fc90db19705
+在 ECMA-402 中规定的内置方法（例如名为 `toLocaleString` 的方法）的行为，除按 ECMA-402 规定外不得扩展。
+
+@23b0384fc7eb
+当存在 <sub>[UnicodeMode]</sub> 文法参数时，不得扩展 <emu-xref href="#sec-patterns"></emu-xref> 和 <emu-xref href="#sec-regular-expressions-patterns"></emu-xref> 中的 RegExp 模式文法，使其将源字符 A-Z 或 a-z 中的任意字符识别为 |IdentityEscape[+UnicodeMode]|。
+
+@91a346895ba6
+不得以任何允许记号 `:` 紧跟在 |BindingIdentifier| 非终结符所匹配源文本之后的方式扩展语法文法。
+
+@449ce376feb8
+处理严格模式代码时，实现不得放宽 <emu-xref href="#sec-numeric-literals-early-errors"></emu-xref> 中的早期错误规则。
+
+@3466a00aba58
+不得扩展 |TemplateEscapeSequence| 使其包含 <emu-xref href="#sec-literals-string-literals"></emu-xref> 中定义的 |LegacyOctalEscapeSequence| 或 |NonOctalDecimalEscapeSequence|。
+
+@da5bfaea7cce
+处理严格模式代码时，不得支持 <emu-xref href="#sec-labelled-function-declarations"></emu-xref>、<emu-xref href="#sec-block-level-function-declarations-web-legacy-compatibility-semantics"></emu-xref>、<emu-xref href="#sec-functiondeclarations-in-ifstatement-statement-clauses"></emu-xref> 和 <emu-xref href="#sec-initializers-in-forin-statement-heads"></emu-xref> 中定义的扩展。
+
+@e130d22259ca
+以 |Module| 为目标符进行解析时，不得支持 <emu-xref href="#sec-html-like-comments"></emu-xref> 中定义的词法文法扩展。
+
+@61a929f1b409
+不得扩展 |ImportCall|。
