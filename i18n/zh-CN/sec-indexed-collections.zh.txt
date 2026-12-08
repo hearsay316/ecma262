@@ -1,0 +1,3191 @@
+# ECMA-262 简体中文译文 – 第 23 条 索引集合（sec-indexed-collections）
+# 格式见 sec-scope.zh.txt；术语与算法句式见 GLOSSARY.md。
+# 前 99 个已复用单元（98 个已译、1 个保留）已在第 6–22 章处理，此处不重复。
+
+@45e917d5246c
+索引集合
+
+@521d9c30534a
+Array 对象
+
+@32bb392a2611
+Array 是对某类属性名给予特殊处理的奇异对象。关于这种特殊处理的定义，见 <emu-xref href="#sec-array-exotic-objects"></emu-xref>。
+
+@1a38cba1629e
+Array 构造函数
+
+@4888ff80efa6
+Array 构造函数：
+
+@cc64b519f535
+是 <i>%Array%</i>。
+
+@63ad9979cc94
+是全局对象的 *"Array"* 属性的初始值。
+
+@ab0568e76cf0
+作为构造函数调用时创建并初始化一个新的 Array。
+
+@dad934f6825f
+作为函数而非构造函数调用时也会创建并初始化一个新的 Array。因此，函数调用 `Array(…)` 等价于带有相同实参的对象创建表达式 `new Array(…)`。
+
+@8dc91b59c177
+可以用作类定义中 `extends` 子句的值。意图继承奇异 Array 行为的子类构造函数必须包含对 Array 构造函数的 `super` 调用，以初始化作为 Array 奇异对象的子类实例。不过，大多数 `Array.prototype` 方法都是通用方法，不依赖于其 *this* 值是 Array 奇异对象。
+
+@f457d389be2d
+令 _proto_ 为 ? GetPrototypeFromConstructor(_newTarget_, *"%Array.prototype%"*)。
+
+@8b8c88938af6
+如果 _numberOfArgs_ = 0，返回 ! ArrayCreate(0, _proto_)。
+
+@7b52ef227cbb
+如果 _numberOfArgs_ = 1，则
+
+@910a722ce8b8
+令 _length_ 为 _values_[0]。
+
+@beafad4e54fd
+令 _array_ 为 ! ArrayCreate(0, _proto_)。
+
+@bbf5b067a72c
+如果 _length_ 不是 Number，则
+
+@a1b9711f8292
+执行 ! CreateDataPropertyOrThrow(_array_, *"0"*, _length_)。
+
+@9d5838b26d12
+令 _intLength_ 为 *1*<sub>𝔽</sub>。
+
+@9fecf1aee66d
+令 _intLength_ 为 ! ToUint32(_length_)。
+
+@30fd7b3a7932
+如果 SameValueZero(_intLength_, _length_) 为 *false*，抛出 *RangeError* 异常。
+
+@1397082add08
+执行 ! Set(_array_, *"length"*, _intLength_, *true*)。
+
+@57c86296af51
+令 _array_ 为 ? ArrayCreate(_numberOfArgs_, _proto_)。
+
+@83e178d0bfc7
+重复，当 _k_ &lt; _numberOfArgs_ 时，
+
+@bb1a6a25f4a2
+令 _propertyKey_ 为 ! ToString(𝔽(_k_))。
+
+@19cb981d9781
+令 _itemK_ 为 _values_[_k_]。
+
+@ce920c6e5746
+执行 ! CreateDataPropertyOrThrow(_array_, _propertyKey_, _itemK_)。
+
+@2acbb2218f38
+断言：_array_ 的 *"length"* 属性的数学值为 _numberOfArgs_。
+
+@fc2a637c8403
+Array 构造函数的属性
+
+@954ebc1c7712
+令 _ctor_ 为 *this* 值。
+
+@6b430fa6a347
+如果 _mapper_ 为 *undefined*，则
+
+@8e6183140477
+令 _mapping_ 为 *false*。
+
+@a44eff0493a1
+如果 IsCallable(_mapper_) 为 *false*，抛出 *TypeError* 异常。
+
+@e5949e39c745
+令 _mapping_ 为 *true*。
+
+@fed02c85c1f4
+令 _usingIterator_ 为 ? GetMethod(_items_, %Symbol.iterator%)。
+
+@f9e996da94fb
+如果 _usingIterator_ 不是 *undefined*，则
+
+@2c3912414e70
+令 _array_ 为 ? Construct(_ctor_)。
+
+@493c0232d9de
+令 _iteratorRecord_ 为 ? GetIteratorFromMethod(_items_, _usingIterator_)。
+
+@2bd0102b3b1f
+执行 ? Set(_array_, *"length"*, 𝔽(_k_), *true*)。
+
+@eba980fc3c58
+如果 _mapping_ 为 *true*，则
+
+@7f42430c4f03
+令 _mappedValue_ 为 Completion(Call(_mapper_, _thisArg_, « _next_, 𝔽(_k_) »))。
+
+@2711eee039e7
+IfAbruptCloseIterator(_mappedValue_, _iteratorRecord_)。
+
+@27438cf24e61
+令 _mappedValue_ 为 _next_。
+
+@d9a00e35eda7
+令 _defineStatus_ 为 Completion(CreateDataPropertyOrThrow(_array_, _propertyKey_, _mappedValue_))。
+
+@5c9e13f9681f
+IfAbruptCloseIterator(_defineStatus_, _iteratorRecord_)。
+
+@9e36a89ae4df
+注：_items_ 不是可迭代对象，因此假定它是类数组对象。
+
+@b759fd73700f
+令 _arrayLike_ 为 ! ToObject(_items_)。
+
+@b1488a7b1d33
+令 _length_ 为 ? LengthOfArrayLike(_arrayLike_)。
+
+@4f07dfda15e3
+令 _array_ 为 ? Construct(_ctor_, « 𝔽(_length_) »)。
+
+@9297f35d6fd4
+令 _array_ 为 ? ArrayCreate(_length_)。
+
+@9b3fc62358a0
+令 _kValue_ 为 ? Get(_arrayLike_, _propertyKey_)。
+
+@d7015e554365
+令 _mappedValue_ 为 ? Call(_mapper_, _thisArg_, « _kValue_, 𝔽(_k_) »)。
+
+@b98aefb2929d
+令 _mappedValue_ 为 _kValue_。
+
+@d5836b22232b
+执行 ? CreateDataPropertyOrThrow(_array_, _propertyKey_, _mappedValue_)。
+
+@d779671b309d
+此方法有意设计为通用的工厂方法；它不要求其 *this* 值是 Array 构造函数。因此，它可以转移给或被任何其他可以用单个数值实参调用的构造函数继承。
+
+@77058ac476f0
+此异步函数在被调用时执行以下步骤：
+
+@c2751b96e4ce
+如果 _mapper_ 不是 *undefined*，则
+
+@291a18663112
+将 _mapping_ 设为 *true*。
+
+@c119c6fde8ad
+令 _iteratorRecord_ 为 *undefined*。
+
+@84ab5aed7168
+令 _usingAsyncIterator_ 为 ? GetMethod(_items_, %Symbol.asyncIterator%)。
+
+@e7927e483bd9
+如果 _usingAsyncIterator_ 为 *undefined*，则
+
+@e283b8b6c537
+令 _usingSyncIterator_ 为 ? GetMethod(_items_, %Symbol.iterator%)。
+
+@88baa0fb3e06
+如果 _usingSyncIterator_ 不是 *undefined*，则
+
+@ea7ac3777e67
+将 _iteratorRecord_ 设为 CreateAsyncFromSyncIterator(? GetIteratorFromMethod(_items_, _usingSyncIterator_))。
+
+@c1cd30b72abb
+将 _iteratorRecord_ 设为 ? GetIteratorFromMethod(_items_, _usingAsyncIterator_)。
+
+@ed282dff14d3
+如果 _iteratorRecord_ 不是 *undefined*，则
+
+@dbeefea17bd7
+返回 ? AsyncIteratorClose(_iteratorRecord_, _error_)。
+
+@307761b52c88
+将 _nextResult_ 设为 ? Await(_nextResult_)。
+
+@35a884804c53
+令 _mappedValue_ 为 Completion(Call(_mapper_, _thisArg_, « _nextValue_, 𝔽(_k_) »))。
+
+@c9461a63cba6
+IfAbruptCloseAsyncIterator(_mappedValue_, _iteratorRecord_)。
+
+@44ff734712e3
+将 _mappedValue_ 设为 Completion(Await(_mappedValue_))。
+
+@d0e8442a699d
+令 _mappedValue_ 为 _nextValue_。
+
+@70f442a3d3f7
+IfAbruptCloseAsyncIterator(_defineStatus_, _iteratorRecord_)。
+
+@a66a96e42a58
+注：_items_ 既不是异步可迭代对象也不是可迭代对象，因此假定它是类数组对象。
+
+@57f4d61573d1
+将 _kValue_ 设为 ? Await(_kValue_)。
+
+@a7c6d8038c8b
+将 _mappedValue_ 设为 ? Await(_mappedValue_)。
+
+@64fd9e97546a
+返回 ? IsArray(_arg_)。
+
+@2ff8351b5d23
+令 _length_ 为 _items_ 中的元素个数。
+
+@38c85d9e69e3
+令 _lengthNumber_ 为 𝔽(_length_)。
+
+@87a5b9330aa1
+令 _array_ 为 ? Construct(_ctor_, « _lengthNumber_ »)。
+
+@353978e26697
+令 _kValue_ 为 _items_[_k_]。
+
+@d38a29e4ddf1
+执行 ? CreateDataPropertyOrThrow(_array_, _propertyKey_, _kValue_)。
+
+@7a74054cbd77
+执行 ? Set(_array_, *"length"*, _lengthNumber_, *true*)。
+
+@fd7e35966c1c
+此方法有意设计为通用的工厂方法；它不要求其 *this* 值是 Array 构造函数。因此，它可以转移给或被其他可以用单个数值实参调用的构造函数继承。
+
+@9db637ab084a keep
+
+@66fb5b412f52
+`Array.prototype` 的值是 Array 原型对象。
+
+@3ec6d3cabbaf
+`Array[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@5869a3bdfcfb
+Array 原型方法通常使用其 *this* 值的构造函数来创建派生对象。但是，子类构造函数可以通过重定义其 %Symbol.species% 属性来覆盖该默认行为。
+
+@c1411f169b7f
+Array 原型对象的属性
+
+@118d09a205c2
+<i>Array 原型对象</i>（Array prototype object）：
+
+@ec858d4366e5
+是 <i>%Array.prototype%</i>。
+
+@24f1bef4f02b
+是一个 Array 奇异对象，并具有为此类对象规定的内部方法。
+
+@8b8d08d7bbcc
+具有一个 *"length"* 属性，其初始值为 *+0*<sub>𝔽</sub>，其特性为 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@8dee42e2427f
+将 Array 原型对象规定为 Array 奇异对象，是为了确保与在 ECMAScript 2015 规范之前创建的 ECMAScript 代码的兼容性。
+
+@6407609b3442
+返回 ? Get(_obj_, ! ToString(𝔽(_k_)))。
+
+@779684d2c7fe
+此方法返回一个数组，其中包含该对象的数组元素，后接每个实参的数组元素。
+
+@59076e309417
+令 _array_ 为 ? ArraySpeciesCreate(_obj_, 0)。
+
+@fe767b539044
+将 _obj_ 前置到 _items_。
+
+@3cf2f7ac72b5
+对于 _items_ 中的每个元素 _item_，执行
+
+@78e3976ed911
+令 _spreadable_ 为 ? IsConcatSpreadable(_item_)。
+
+@6b0c8516e6cb
+如果 _spreadable_ 为 *true*，则
+
+@85583e7985ae
+令 _length_ 为 ? LengthOfArrayLike(_item_)。
+
+@d532f06399a7
+如果 _nextIndex_ + _length_ > 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@e91124726dcb
+令 _sourceIndex_ 为 0。
+
+@edd8fa7aed4c
+重复，当 _sourceIndex_ &lt; _length_ 时，
+
+@43fbe91afcde
+令 _propertyKey_ 为 ! ToString(𝔽(_sourceIndex_))。
+
+@b56adb7907e3
+令 _exists_ 为 ? HasProperty(_item_, _propertyKey_)。
+
+@550177063ea8
+令 _subElement_ 为 ? Get(_item_, _propertyKey_)。
+
+@e4233c2e4b79
+执行 ? CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_nextIndex_)), _subElement_)。
+
+@57ff519ed518
+将 _sourceIndex_ 设为 _sourceIndex_ + 1。
+
+@430b736086bc
+注：_item_ 作为单个项添加，而非展开添加。
+
+@688214dfb3aa
+如果 _nextIndex_ ≥ 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@83c85e7d379a
+执行 ? CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_nextIndex_)), _item_)。
+
+@2a342cb73b9f
+执行 ? Set(_array_, *"length"*, 𝔽(_nextIndex_), *true*)。
+
+@85b00e3b5462
+步骤 <emu-xref href="#step-array-proto-concat-set-length"></emu-xref> 中显式设置 *"length"* 属性的目的是确保当 _items_ 的最后一个非空元素有尾部空位或 _array_ 不是内置 Array 时，长度仍然是正确的。
+
+@6d2f95eaf273
+此方法有意设计为通用的；它不要求其 *this* 值是 Array。因此，它可以转移到其他种类的对象上作为方法使用。
+
+@c71249840fbe
+令 _spreadable_ 为 ? Get(_obj_, %Symbol.isConcatSpreadable%)。
+
+@2375fad4227b
+如果 _spreadable_ 不是 *undefined*，返回 ToBoolean(_spreadable_)。
+
+@6e85f53c279b
+返回 ? IsArray(_obj_)。
+
+@1b2fe0205bde keep
+
+@a6f14473817a
+`Array.prototype.constructor` 的初始值是 %Array%。
+
+@2f7758dad587
+_end_ 实参是可选的。如果未提供，则使用 *this* 值的长度。
+
+@b7b8f96de7cd
+如果 _target_ 为负，则视其为 <emu-eqn>_length_ + _target_</emu-eqn>，其中 _length_ 是数组的长度。如果 _start_ 为负，则视其为 <emu-eqn>_length_ + _start_</emu-eqn>。如果 _end_ 为负，则视其为 <emu-eqn>_length_ + _end_</emu-eqn>。
+
+@d7aea96fef1c
+令 _to_ 为 ? ToClampedIndex(_target_, _length_)。
+
+@0b4d9635894f
+如果 _end_ 为 *undefined*，令 _final_ 为 _length_；否则令 _final_ 为 ? ToClampedIndex(_end_, _length_)。
+
+@a7abc4cc4ac8
+令 _count_ 为 min(_final_ - _from_, _length_ - _to_)。
+
+@49369ffbfb4f
+如果 _from_ &lt; _to_ 且 _to_ &lt; _from_ + _count_，则
+
+@b188699d403d
+令 _direction_ 为 -1。
+
+@76061e3c0938
+将 _from_ 设为 _from_ + _count_ - 1。
+
+@da8b3afeac90
+将 _to_ 设为 _to_ + _count_ - 1。
+
+@ee2c1de025ea
+令 _direction_ 为 1。
+
+@2bdbbb477c10
+令 _fromKey_ 为 ! ToString(𝔽(_from_))。
+
+@c2a089483f4a
+令 _toKey_ 为 ! ToString(𝔽(_to_))。
+
+@566eddbf3c4f
+令 _fromPresent_ 为 ? HasProperty(_obj_, _fromKey_)。
+
+@b16ddb25016a
+如果 _fromPresent_ 为 *true*，则
+
+@4d5284e35e7f
+令 _fromValue_ 为 ? Get(_obj_, _fromKey_)。
+
+@08185f92885b
+执行 ? Set(_obj_, _toKey_, _fromValue_, *true*)。
+
+@c0f5042722fc
+断言：_fromPresent_ 为 *false*。
+
+@5456f203165f
+执行 ? DeletePropertyOrThrow(_obj_, _toKey_)。
+
+@8cf8fff199ec
+将 _from_ 设为 _from_ + _direction_。
+
+@a2383a58d8a5
+将 _to_ 设为 _to_ + _direction_。
+
+@f43842b6b09e
+返回 CreateArrayIterator(_obj_, ~key+value~)。
+
+@f79a00ade01a
+_callback_ 应当是一个接受三个实参并返回一个可强制转换为 Boolean 值的值的函数。`every` 按升序对数组中存在的每个元素调用一次 _callback_，直到找到一个使 _callback_ 返回 *false* 的元素。如果找到这样的元素，`every` 立即返回 *false*。否则，`every` 返回 *true*。仅对数组中实际存在的元素调用 _callback_；不会对数组中缺失的元素调用它。
+
+@233eef8b1182
+如果提供了 _thisArg_ 形参，它将用作每次调用 _callback_ 时的 *this* 值。如果未提供，则改用 *undefined*。
+
+@0b347df8e76b
+调用 _callback_ 时传入三个实参：元素的值、元素的索引以及正在被遍历的对象。
+
+@b47f161ef659
+`every` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@da2e09b19b4f
+`every` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `every` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `every` 访问它们时的值；在开始调用 `every` 之后、被访问之前删除的元素不会被访问。`every` 的行为类似于数学中的“全称”量词。特别地，对于空数组，它返回 *true*。
+
+@9e3849831259
+令 _kPresent_ 为 ? HasProperty(_obj_, _propertyKey_)。
+
+@e767a890875c
+如果 _kPresent_ 为 *true*，则
+
+@5f880d017183
+令 _kValue_ 为 ? Get(_obj_, _propertyKey_)。
+
+@4cbed78282df
+令 _testResult_ 为 ToBoolean(? Call(_callback_, _thisArg_, « _kValue_, 𝔽(_k_), _obj_ »))。
+
+@41d78fe9a49b
+如果 _testResult_ 为 *false*，返回 *false*。
+
+@9414cbfa7e53
+_start_ 实参是可选的。如果未提供，则使用 *+0*<sub>𝔽</sub>。
+
+@1232433914fb
+如果 _start_ 为负，则视其为 <emu-eqn>_length_ + _start_</emu-eqn>，其中 _length_ 是数组的长度。如果 _end_ 为负，则视其为 <emu-eqn>_length_ + _end_</emu-eqn>。
+
+@ff0533ff9141
+令 _k_ 为 ? ToClampedIndex(_start_, _length_)。
+
+@e41de87744d2
+重复，当 _k_ &lt; _final_ 时，
+
+@d2bbe169acf2
+执行 ? Set(_obj_, _propertyKey_, _value_, *true*)。
+
+@f0ff732bc286
+_callback_ 应当是一个接受三个实参并返回一个可强制转换为 Boolean 值的值的函数。`filter` 按升序对数组中的每个元素调用一次 _callback_，并由所有使 _callback_ 返回 *true* 的值构造一个新数组。仅对数组中实际存在的元素调用 _callback_；不会对数组中缺失的元素调用它。
+
+@c3f211377fe5
+`filter` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@1bdc43f8591a
+`filter` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `filter` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `filter` 访问它们时的值；在开始调用 `filter` 之后、被访问之前删除的元素不会被访问。
+
+@0b3f88cf9b8f
+令 _to_ 为 0。
+
+@6912074c32c8
+令 _selected_ 为 ToBoolean(? Call(_callback_, _thisArg_, « _kValue_, 𝔽(_k_), _obj_ »))。
+
+@3bb14e3820c2
+如果 _selected_ 为 *true*，则
+
+@d299b0dd508a
+执行 ? CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_to_)), _kValue_)。
+
+@a14a05dca595
+将 _to_ 设为 _to_ + 1。
+
+@a14ff580e5f1
+此方法按升序索引顺序对数组的每个元素调用一次 _predicate_，直到找到一个使 _predicate_ 返回强制转换为 *true* 的值的元素。如果找到这样的元素，`find` 立即返回该元素的值。否则，`find` 返回 *undefined*。
+
+@05e324713a3d
+更多信息见 FindViaPredicate。
+
+@ff3312ff55a2
+令 _findRecord_ 为 ? FindViaPredicate(_obj_, _length_, ~ascending~, _predicate_, _thisArg_)。
+
+@d92d051bb943
+返回 _findRecord_.[[Value]]。
+
+@c8e8d55fb39f
+此方法按升序索引顺序对数组的每个元素调用一次 _predicate_，直到找到一个使 _predicate_ 返回强制转换为 *true* 的值的元素。如果找到这样的元素，`findIndex` 立即返回该元素值的索引。否则，`findIndex` 返回 -1。
+
+@f40560fc0b50
+返回 _findRecord_.[[Index]]。
+
+@c485f0bd31cf
+此方法按降序索引顺序对数组的每个元素调用一次 _predicate_，直到找到一个使 _predicate_ 返回强制转换为 *true* 的值的元素。如果找到这样的元素，`findLast` 立即返回该元素的值。否则，`findLast` 返回 *undefined*。
+
+@71b373c243f3
+令 _findRecord_ 为 ? FindViaPredicate(_obj_, _length_, ~descending~, _predicate_, _thisArg_)。
+
+@918836e75499
+此方法有意设计为通用的；它不要求其 *this* 值是 Array 对象。因此，它可以转移到其他种类的对象上作为方法使用。
+
+@96c98250bcdb
+此方法按降序索引顺序对数组的每个元素调用一次 _predicate_，直到找到一个使 _predicate_ 返回强制转换为 *true* 的值的元素。如果找到这样的元素，`findLastIndex` 立即返回该元素值的索引。否则，`findLastIndex` 返回 -1。
+
+@9a0370731cfe
+_obj_ 应当是一个类数组对象或 TypedArray。此操作按升序索引顺序或降序索引顺序（由 _direction_ 指示）对 _obj_ 的每个元素调用一次 _predicate_，直到找到一个使 _predicate_ 返回强制转换为 *true* 的值的元素。此时，此操作返回一个给出所找到元素的索引和值的记录。如果未找到此类元素，此操作返回一个将索引指定为 *-1*<sub>𝔽</sub>、将值指定为 *undefined* 的记录。
+
+@ba2476ef0509
+_predicate_ 应当是一个函数。为数组元素调用它时，会传入三个实参：元素的值、元素的索引以及正在被遍历的对象。其返回值将被强制转换为 Boolean 值。
+
+@749383f0eda2
+_thisArg_ 将用作每次调用 _predicate_ 时的 *this* 值。
+
+@45bbdc8dbedb
+此操作不会直接修改在其上调用它的对象，但该对象可能会因对 _predicate_ 的调用而被修改。
+
+@b1fa83bc2309
+处理的元素范围在首次调用 _predicate_ 之前、即将开始遍历之前即已确定。在此之后追加到数组的元素不会被 _predicate_ 访问。如果数组中现有的元素发生了改变，则传递给 _predicate_ 的值将是此操作访问它们时的值。在开始遍历之后、被访问之前删除的元素仍会被访问，并从原型中查找或为 *undefined*。
+
+@88f272d15594
+如果 IsCallable(_predicate_) 为 *false*，抛出 *TypeError* 异常。
+
+@edf346ba0d8e
+如果 _direction_ 为 ~ascending~，则
+
+@78e6e3ae5988
+令 _indices_ 为一个包含区间从 0（含）到 _length_（不含）内的整数的列表，按升序排列。
+
+@42083aac4c62
+令 _indices_ 为一个包含区间从 0（含）到 _length_（不含）内的整数的列表，按降序排列。
+
+@cdc03e024ca2
+对于 _indices_ 中的每个整数 _k_，执行
+
+@a80fd3414852
+注：如果 _obj_ 是 TypedArray，以下对 Get 的调用将返回正常完成。
+
+@79b23e6790e6
+令 _testResult_ 为 ? Call(_predicate_, _thisArg_, « _kValue_, 𝔽(_k_), _obj_ »)。
+
+@db639605845f
+如果 ToBoolean(_testResult_) 为 *true*，返回记录 { [[Index]]: 𝔽(_k_), [[Value]]: _kValue_ }。
+
+@0dc635e02b63
+返回记录 { [[Index]]: *-1*<sub>𝔽</sub>, [[Value]]: *undefined* }。
+
+@343d7c4517bb
+令 _sourceLength_ 为 ? LengthOfArrayLike(_obj_)。
+
+@4a311ea84659
+令 _depthNumber_ 为 1。
+
+@293078a8ef0f
+如果 _depth_ 不是 *undefined*，则
+
+@d115bf3851bc
+将 _depthNumber_ 设为 ? ToIntegerOrInfinity(_depth_)。
+
+@1c35f6235a1d
+如果 _depthNumber_ &lt; 0，将 _depthNumber_ 设为 0。
+
+@68f4a876fa29
+执行 ? FlattenIntoArray(_array_, _obj_, _sourceLength_, 0, _depthNumber_)。
+
+@3b10c85fd302
+断言：如果 _mapperFunc_ 存在，则 IsCallable(_mapperFunc_) 为 *true*，_thisArg_ 存在，且 _depth_ 为 1。
+
+@33f6cede44fe
+令 _targetIndex_ 为 _start_。
+
+@56c640ba7182
+重复，当 _sourceIndex_ &lt; _sourceLength_ 时，
+
+@f0170dbe88a1
+令 _exists_ 为 ? HasProperty(_source_, _propertyKey_)。
+
+@186d8c918619
+令 _element_ 为 ? Get(_source_, _propertyKey_)。
+
+@ff8edd6eb3f4
+如果 _mapperFunc_ 存在，则
+
+@e257c7226e28
+将 _element_ 设为 ? Call(_mapperFunc_, _thisArg_, « _element_, 𝔽(_sourceIndex_), _source_ »)。
+
+@0f3b7130eb70
+令 _shouldFlatten_ 为 *false*。
+
+@fa34bb22c7e9
+如果 _depth_ > 0，则
+
+@29e1e6faba31
+将 _shouldFlatten_ 设为 ? IsArray(_element_)。
+
+@5fa9a1c1b07d
+如果 _shouldFlatten_ 为 *true*，则
+
+@820f7fb0fe9b
+如果 _depth_ = +∞，令 _newDepth_ 为 +∞。
+
+@d73059ae4440
+否则，令 _newDepth_ 为 _depth_ - 1。
+
+@1d1dc59813d4
+令 _elementLength_ 为 ? LengthOfArrayLike(_element_)。
+
+@3211c7e52b9d
+将 _targetIndex_ 设为 ? FlattenIntoArray(_target_, _element_, _elementLength_, _targetIndex_, _newDepth_)。
+
+@0363c1827de4
+如果 _targetIndex_ ≥ 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@56070bfe04e7
+执行 ? CreateDataPropertyOrThrow(_target_, ! ToString(𝔽(_targetIndex_)), _element_)。
+
+@5f23ee5ec54a
+将 _targetIndex_ 设为 _targetIndex_ + 1。
+
+@09e9577297bd
+返回 _targetIndex_。
+
+@040345ea6f7b
+如果 IsCallable(_mapperFunc_) 为 *false*，抛出 *TypeError* 异常。
+
+@3a0b5958f2f4
+执行 ? FlattenIntoArray(_array_, _obj_, _sourceLength_, 0, 1, _mapperFunc_, _thisArg_)。
+
+@d07c785bcdf1
+_callback_ 应当是一个接受三个实参的函数。`forEach` 按升序对数组中存在的每个元素调用一次 _callback_。仅对数组中实际存在的元素调用 _callback_；不会对数组中缺失的元素调用它。
+
+@5134cd344a6a
+`forEach` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@5eac1108c489
+`forEach` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `forEach` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `forEach` 访问它们时的值；在开始调用 `forEach` 之后、被访问之前删除的元素不会被访问。
+
+@dee4e3b37527
+执行 ? Call(_callback_, _thisArg_, « _kValue_, 𝔽(_k_), _obj_ »)。
+
+@fc220bfda155
+此方法按升序使用 SameValueZero 算法将 _searchElement_ 与数组中的元素进行比较，如果在任意位置找到则返回 *true*；否则返回 *false*。
+
+@4b4899e75a79
+可选的第二个实参 _fromIndex_ 默认为 *+0*<sub>𝔽</sub>（即搜索整个数组）。如果它大于或等于数组的长度，则返回 *false*，即不搜索该数组。如果它小于 *-0*<sub>𝔽</sub>，则将其用作从数组末尾起算的偏移量来计算 _fromIndex_。如果计算出的索引小于或等于 *+0*<sub>𝔽</sub>，则将搜索整个数组。
+
+@0230585cb997
+如果 _length_ = 0，返回 *false*。
+
+@50b4e59cd396
+令 _k_ 为 ? ToClampedIndex(_fromIndex_, _length_)。
+
+@2a694ed46651
+令 _elementK_ 为 ? Get(_obj_, ! ToString(𝔽(_k_)))。
+
+@b92486f7a1c5
+如果 SameValueZero(_searchElement_, _elementK_) 为 *true*，返回 *true*。
+
+@962b3d4c6fe4
+此方法有意在两方面区别于类似的 `indexOf` 方法。第一，它使用 SameValueZero 算法而非 IsStrictlyEqual，从而能够检测到 *NaN* 数组元素。第二，它不跳过缺失的数组元素，而是将其视为 *undefined*。
+
+@0e0ba3759d2a
+此方法按升序使用 IsStrictlyEqual 算法将 _searchElement_ 与数组中的元素进行比较，如果在一个或多个索引处找到，则返回其中最小的索引；否则返回 *-1*<sub>𝔽</sub>。
+
+@ee55a25ef0ba
+可选的第二个实参 _fromIndex_ 默认为 *+0*<sub>𝔽</sub>（即搜索整个数组）。如果它大于或等于数组的长度，则返回 *-1*<sub>𝔽</sub>，即不搜索该数组。如果它小于 *-0*<sub>𝔽</sub>，则用于计算从数组末尾起算的偏移量。如果计算出的索引小于或等于 *+0*<sub>𝔽</sub>，则将搜索整个数组。
+
+@f305a66e22a5
+如果 _length_ = 0，返回 *-1*<sub>𝔽</sub>。
+
+@80ecaab75415
+令 _elementK_ 为 ? Get(_obj_, _propertyKey_)。
+
+@75164e3afa55
+如果 IsStrictlyEqual(_searchElement_, _elementK_) 为 *true*，返回 𝔽(_k_)。
+
+@58fd8c42989e
+返回 *-1*<sub>𝔽</sub>。
+
+@91b6c7273b5d
+此方法将数组的各个元素转换为 String，然后用 _separator_ 分隔并拼接这些 String。如果未提供分隔符，则使用单个逗号作为分隔符。
+
+@0df52abcbfc0
+如果 _separator_ 为 *undefined*，令 _separatorString_ 为 *","*；否则令 _separatorString_ 为 ? ToString(_separator_)。
+
+@acd4aa74565d
+返回 ? JoinIndexedProperties(_obj_, _length_, _separatorString_)。
+
+@6e725b2e9844
+此方法有意设计为通用的；它不要求其 *this* 值是 Array。因此，它可以转移到其他种类的对象上作为方法使用。
+
+@011bb12fc8bc
+它将 _obj_ 在从 0 到 _length_ - 1 闭区间内的整数索引属性转换为 String（可选地通过方法调用），然后用分隔符 String 分隔并拼接这些 String。
+
+@d21a77958308
+如果 _methodName_ 存在且 _methodArgs_ 不存在，将 _methodArgs_ 设为新的空列表。
+
+@08a1a1b98387
+如果 _k_ > 0，将 _result_ 设为 _result_ 和 _separator_ 的字符串拼接。
+
+@b121be155a8e
+令 _element_ 为 ? Get(_obj_, ! ToString(𝔽(_k_)))。
+
+@8c4c86e527b8
+如果 _element_ 既不是 *undefined* 也不是 *null*，则
+
+@6e769c9beff6
+如果 _methodName_ 存在，则
+
+@cf55414c0bbf
+令 _elementString_ 为 ? ToString(? Invoke(_element_, _methodName_, _methodArgs_))。
+
+@dd9dcbe55b3c
+注：如果 _obj_ 是 TypedArray，以下对 ToString 的调用将返回正常完成。
+
+@2ec2d8628a13
+令 _elementString_ 为 ? ToString(_element_)。
+
+@59df038a5955
+将 _result_ 设为 _result_ 和 _elementString_ 的字符串拼接。
+
+@5754fb45ef69
+_methodArgs_ 形参供依赖于此操作的其他规范（如 ECMA-402）使用。
+
+@facce000ef2c
+返回 CreateArrayIterator(_obj_, ~key~)。
+
+@611716d37de9
+此方法按降序使用 IsStrictlyEqual 算法将 _searchElement_ 与数组中的元素进行比较，如果在一个或多个索引处找到，则返回其中最大的索引；否则返回 *-1*<sub>𝔽</sub>。
+
+@2ce2515a462d
+可选的第二个实参 _fromIndex_ 默认为数组长度减一（即搜索整个数组）。如果它大于或等于数组的长度，则将搜索整个数组。如果它小于 *-0*<sub>𝔽</sub>，则用于计算从数组末尾起算的偏移量。如果计算出的索引小于 *-0*<sub>𝔽</sub>，则返回 *-1*<sub>𝔽</sub>。
+
+@80e56c64aba4
+如果 _fromIndex_ 不存在，令 _k_ 为 _length_ - 1；否则令 _k_ 为 min(? ToAbsoluteIndex(_fromIndex_, _length_), _length_ - 1)。
+
+@a41b6a87cd7f
+重复，当 _k_ ≥ 0 时，
+
+@4867368ed650
+将 _k_ 设为 _k_ - 1。
+
+@cdc3181d04c3
+_callback_ 应当是一个接受三个实参的函数。`map` 按升序对数组中的每个元素调用一次 _callback_，并由结果构造一个新的 Array。仅对数组中实际存在的元素调用 _callback_；不会对数组中缺失的元素调用它。
+
+@914207a4731d
+`map` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@767a6794e275
+`map` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `map` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `map` 访问它们时的值；在开始调用 `map` 之后、被访问之前删除的元素不会被访问。
+
+@b5c395ae99c8
+令 _array_ 为 ? ArraySpeciesCreate(_obj_, _length_)。
+
+@dc01e88dd1bd
+令 _mappedValue_ 为 ? Call(_callback_, _thisArg_, « _kValue_, 𝔽(_k_), _obj_ »)。
+
+@aac619b7c31d
+此方法移除数组的最后一个元素并将其返回。
+
+@f11802f50e80
+如果 _length_ = 0，则
+
+@0f3026e4c20b
+执行 ? Set(_obj_, *"length"*, *+0*<sub>𝔽</sub>, *true*)。
+
+@40ab333ea7b0
+断言：_length_ > 0。
+
+@2cde8f6c09b0
+令 _newLength_ 为 𝔽(_length_ - 1)。
+
+@48891ef01cc9
+令 _index_ 为 ! ToString(_newLength_)。
+
+@674a86e222b6
+令 _element_ 为 ? Get(_obj_, _index_)。
+
+@422bd66255df
+执行 ? DeletePropertyOrThrow(_obj_, _index_)。
+
+@9e9baf0a36e3
+执行 ? Set(_obj_, *"length"*, _newLength_, *true*)。
+
+@4cd42e491791
+返回 _element_。
+
+@380259108925
+此方法按实参出现的顺序将其追加到数组末尾。它返回数组的新长度。
+
+@07c9c3ccd7cc
+令 _argCount_ 为 _items_ 中的元素个数。
+
+@2d106e7a233e
+如果 _length_ + _argCount_ > 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@da427dd00e97
+执行 ? Set(_obj_, ! ToString(𝔽(_length_)), _item_, *true*)。
+
+@2667ec0a71c0
+将 _length_ 设为 _length_ + 1。
+
+@b9e85b21a7cb
+执行 ? Set(_obj_, *"length"*, 𝔽(_length_), *true*)。
+
+@9957fb653b6e
+返回 𝔽(_length_)。
+
+@4dfb50bc4669
+_callback_ 应当是一个接受四个实参的函数。`reduce` 按升序对数组中存在的每个元素调用一次 _callback_；除非提供了 _initialValue_，否则跳过第一个元素。
+
+@c676802bcc5e
+调用 _callback_ 时传入四个实参：_previousValue_（前一次调用 _callback_ 的返回值）、_currentValue_（当前元素的值）、_currentIndex_ 以及正在被遍历的对象。第一次调用回调时，_previousValue_ 和 _currentValue_ 可以是以下两种值之一。如果在调用 `reduce` 时提供了 _initialValue_，则 _previousValue_ 将是 _initialValue_，而 _currentValue_ 将是数组中的第一个值。如果未提供 _initialValue_，则 _previousValue_ 将是数组中的第一个值，而 _currentValue_ 将是第二个值。如果数组不包含任何元素且未提供 _initialValue_，则会引发 *TypeError*。
+
+@b2106a66b118
+`reduce` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@e3c3bcf326a2
+`reduce` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `reduce` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `reduce` 访问它们时的值；在开始调用 `reduce` 之后、被访问之前删除的元素不会被访问。
+
+@37c0977ad71b
+如果 _length_ = 0 且 _initialValue_ 不存在，抛出 *TypeError* 异常。
+
+@d9bfaed5db2e
+令 _accumulator_ 为 *undefined*。
+
+@f8e80ad3913c
+如果 _initialValue_ 存在，则
+
+@f9ff3208f217
+将 _accumulator_ 设为 _initialValue_。
+
+@690837641355
+令 _kPresent_ 为 *false*。
+
+@5ed247a60831
+重复，当 _kPresent_ 为 *false* 且 _k_ &lt; _length_ 时，
+
+@d15dd590ee12
+将 _kPresent_ 设为 ? HasProperty(_obj_, _propertyKey_)。
+
+@51e5fa1ed2d3
+将 _accumulator_ 设为 ? Get(_obj_, _propertyKey_)。
+
+@db5ea2800563
+如果 _kPresent_ 为 *false*，抛出 *TypeError* 异常。
+
+@b8e741aba561
+将 _accumulator_ 设为 ? Call(_callback_, *undefined*, « _accumulator_, _kValue_, 𝔽(_k_), _obj_ »)。
+
+@a5ca567cb39f
+返回 _accumulator_。
+
+@11308ebbd005
+_callback_ 应当是一个接受四个实参的函数。`reduceRight` 按降序对数组中存在的每个元素调用一次 _callback_；除非提供了 _initialValue_，否则跳过第一次调用。
+
+@48dd3955762d
+调用 _callback_ 时传入四个实参：_previousValue_（前一次调用 _callback_ 的返回值）、_currentValue_（当前元素的值）、_currentIndex_ 以及正在被遍历的对象。第一次调用该函数时，_previousValue_ 和 _currentValue_ 可以是以下两种值之一。如果在调用 `reduceRight` 时提供了 _initialValue_，则 _previousValue_ 将是 _initialValue_，而 _currentValue_ 将是数组中的最后一个值。如果未提供 _initialValue_，则 _previousValue_ 将是数组中的最后一个值，而 _currentValue_ 将是倒数第二个值。如果数组不包含任何元素且未提供 _initialValue_，则会引发 *TypeError*。
+
+@e12d9237e0e1
+`reduceRight` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@434c6948635b
+`reduceRight` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `reduceRight` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素被 _callback_ 改变，则传递给 _callback_ 的值将是 `reduceRight` 访问它们时的值；在开始调用 `reduceRight` 之后、被访问之前删除的元素不会被访问。
+
+@bbc9a119f26b
+令 _k_ 为 _length_ - 1。
+
+@3f0ddbe57abe
+重复，当 _kPresent_ 为 *false* 且 _k_ ≥ 0 时，
+
+@5ced8c3358c9
+此方法重新排列数组的元素以反转其顺序。它返回反转后的数组。
+
+@202b8dde430d
+令 _middle_ 为 floor(_length_ / 2)。
+
+@19894e4c5cf4
+令 _lower_ 为 0。
+
+@5a3ed73935a1
+重复，当 _lower_ ≠ _middle_ 时，
+
+@9869d6c413d9
+令 _upper_ 为 _length_ - _lower_ - 1。
+
+@906d2f7adf27
+令 _upperP_ 为 ! ToString(𝔽(_upper_))。
+
+@2c3cba731608
+令 _lowerP_ 为 ! ToString(𝔽(_lower_))。
+
+@1aa43318f364
+令 _lowerExists_ 为 ? HasProperty(_obj_, _lowerP_)。
+
+@4690a82bf143
+如果 _lowerExists_ 为 *true*，则
+
+@ce11c6aa5653
+令 _lowerValue_ 为 ? Get(_obj_, _lowerP_)。
+
+@3b356e72235c
+令 _upperExists_ 为 ? HasProperty(_obj_, _upperP_)。
+
+@ffe07aa45d46
+如果 _upperExists_ 为 *true*，则
+
+@f8e9d451ff3d
+令 _upperValue_ 为 ? Get(_obj_, _upperP_)。
+
+@5348d83811d4
+如果 _lowerExists_ 为 *true* 且 _upperExists_ 为 *true*，则
+
+@74359307c3be
+执行 ? Set(_obj_, _lowerP_, _upperValue_, *true*)。
+
+@5e977bf36ff5
+执行 ? Set(_obj_, _upperP_, _lowerValue_, *true*)。
+
+@576415ab256f
+否则如果 _lowerExists_ 为 *false* 且 _upperExists_ 为 *true*，则
+
+@8ef335b6788e
+执行 ? DeletePropertyOrThrow(_obj_, _upperP_)。
+
+@2f5194dcfbab
+否则如果 _lowerExists_ 为 *true* 且 _upperExists_ 为 *false*，则
+
+@d43fbf012bdf
+执行 ? DeletePropertyOrThrow(_obj_, _lowerP_)。
+
+@d8d7d1d3b37e
+断言：_lowerExists_ 和 _upperExists_ 均为 *false*。
+
+@ce1c0bf3e462
+注：无需执行任何操作。
+
+@a9306630eb09
+将 _lower_ 设为 _lower_ + 1。
+
+@132e1443b57b
+此方法移除数组的第一个元素并将其返回。
+
+@f5d0b9456146
+令 _first_ 为 ? Get(_obj_, *"0"*)。
+
+@50af90aeed1b
+令 _from_ 为 ! ToString(𝔽(_k_))。
+
+@245ec0b9c2c6
+令 _to_ 为 ! ToString(𝔽(_k_ - 1))。
+
+@ee4dc04ce507
+令 _fromPresent_ 为 ? HasProperty(_obj_, _from_)。
+
+@aaea649ef926
+令 _fromValue_ 为 ? Get(_obj_, _from_)。
+
+@b2558b561302
+执行 ? Set(_obj_, _to_, _fromValue_, *true*)。
+
+@6efb5270a69d
+执行 ? DeletePropertyOrThrow(_obj_, _to_)。
+
+@70a792de98ce
+执行 ? DeletePropertyOrThrow(_obj_, ! ToString(𝔽(_length_ - 1)))。
+
+@8e6e2d10e591
+执行 ? Set(_obj_, *"length"*, 𝔽(_length_ - 1), *true*)。
+
+@a1b3dc7ea5c8
+返回 _first_。
+
+@168e1bb53821
+此方法返回一个数组，包含该数组从元素 _start_ 起直到（但不包含）元素 _end_（如果 _end_ 为 *undefined*，则直到数组末尾）的元素。如果 _start_ 为负，则视其为 <emu-eqn>_length_ + _start_</emu-eqn>，其中 _length_ 是数组的长度。如果 _end_ 为负，则视其为 <emu-eqn>_length_ + _end_</emu-eqn>，其中 _length_ 是数组的长度。
+
+@8317ecebf6c8
+令 _count_ 为 max(_final_ - _k_, 0)。
+
+@f878d53d9797
+令 _array_ 为 ? ArraySpeciesCreate(_obj_, _count_)。
+
+@fed64449acfa
+令 _resultIndex_ 为 0。
+
+@bf66dd994786
+执行 ? CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_resultIndex_)), _kValue_)。
+
+@efe09029e041
+将 _resultIndex_ 设为 _resultIndex_ + 1。
+
+@7b5074dfb328
+执行 ? Set(_array_, *"length"*, 𝔽(_resultIndex_), *true*)。
+
+@aa6614b44175
+步骤 <emu-xref href="#step-array-proto-slice-set-length"></emu-xref> 中显式设置 *"length"* 属性的目的是确保即使 _array_ 不是内置 Array，长度仍然是正确的。
+
+@bb6e3c7c8433
+_callback_ 应当是一个接受三个实参并返回一个可强制转换为 Boolean 值的值的函数。`some` 按升序对数组中存在的每个元素调用一次 _callback_，直到找到一个使 _callback_ 返回 *true* 的元素。如果找到这样的元素，`some` 立即返回 *true*。否则，`some` 返回 *false*。仅对数组中实际存在的元素调用 _callback_；不会对数组中缺失的元素调用它。
+
+@622bde161903
+`some` 不会直接修改在其上调用该方法的对象，但该对象可能会因对 _callback_ 的调用而被修改。
+
+@d07384dd0f45
+`some` 处理的元素范围在首次调用 _callback_ 之前即已确定。在开始调用 `some` 之后追加到数组的元素不会被 _callback_ 访问。如果数组中现有的元素发生了改变，则传递给 _callback_ 的值将是 `some` 访问它们时的值；在开始调用 `some` 之后、被访问之前删除的元素不会被访问。`some` 的行为类似于数学中的“存在”量词。特别地，对于空数组，它返回 *false*。
+
+@54ac5fe6f885
+如果 _testResult_ 为 *true*，返回 *true*。
+
+@9f3149b35408
+此方法对该数组的元素进行排序。如果 _comparator_ 不是 *undefined*，它应当是一个接受两个实参 _x_ 和 _y_ 的函数，当 _x_ &lt; _y_ 时返回负 Number，当 _x_ > _y_ 时返回正 Number，否则返回零。
+
+@732ad6673e22
+如果 _comparator_ 不是 *undefined* 且 IsCallable(_comparator_) 为 *false*，抛出 *TypeError* 异常。
+
+@16ad4392078a
+令 _sortCompare_ 为一个新的带形参 (_x_, _y_) 的抽象闭包，它捕获 _comparator_ 并在被调用时执行以下步骤：
+
+@933ee370c080
+返回 ? CompareArrayElements(_x_, _y_, _comparator_)。
+
+@94e9eee43945
+令 _sortedList_ 为 ? SortIndexedProperties(_obj_, _length_, _sortCompare_, ~skip-holes~)。
+
+@f319b4b45a2c
+令 _itemCount_ 为 _sortedList_ 中的元素个数。
+
+@7e4b9a0a1974
+令 _j_ 为 0。
+
+@70a233bae76d
+重复，当 _j_ &lt; _itemCount_ 时，
+
+@d35d910b2f79
+执行 ? Set(_obj_, ! ToString(𝔽(_j_)), _sortedList_[_j_], *true*)。
+
+@c9cf91261263
+注：步骤 <emu-xref href="#step-array-sortindexedproperties"></emu-xref> 中对 SortIndexedProperties 的调用使用了 ~skip-holes~。其余索引会被删除，以保留检测到并从排序中排除的空位数量。
+
+@71ea5a3e30e2
+重复，当 _j_ &lt; _length_ 时，
+
+@364543ba429e
+执行 ? DeletePropertyOrThrow(_obj_, ! ToString(𝔽(_j_)))。
+
+@2b7d016340b7
+由于不存在的属性值在比较中总是大于 *undefined* 属性值，而 *undefined* 总是大于任何其他值（见 CompareArrayElements），因此 *undefined* 属性值总是排在结果的末尾，其后是不存在的属性值。
+
+@05f61a9c6e20
+步骤 <emu-xref href="#step-sortcompare-tostring-x"></emu-xref> 和 <emu-xref href="#step-sortcompare-tostring-y"></emu-xref> 中 ToString 抽象操作执行的方法调用有可能导致 _sortCompare_ 的行为不符合一致性比较器的要求。
+
+@63b30155e2df
+令 _items_ 为一个新的空列表。
+
+@3af1fca01d8b
+如果 _holes_ 为 ~skip-holes~，则
+
+@de4fda492b7b
+令 _kRead_ 为 ? HasProperty(_obj_, _propertyKey_)。
+
+@132744ca3e35
+断言：_holes_ 为 ~read-through-holes~。
+
+@79ebfa9763ed
+令 _kRead_ 为 *true*。
+
+@05c9dd52bad5
+如果 _kRead_ 为 *true*，则
+
+@d3be7dca43e0
+将 _kValue_ 追加到 _items_。
+
+@23997b6c5afc
+使用由实现定义的<emu-meta effects="user-code">对 _sortCompare_ 的调用</emu-meta>序列对 _items_ 进行排序。如果任何此类调用返回突然完成，则在执行任何进一步的对 _sortCompare_ 的调用之前停止并返回该完成记录。
+
+@88e655b85766
+返回 _items_。
+
+@ed1cd3b5de6c
+<i>排序顺序</i>（sort order）是在完成上述算法的步骤 <emu-xref href="#step-array-sort"></emu-xref> 后 _items_ 的排列顺序。如果 _sortCompare_ 不是 _items_ 元素的一致性比较器，则排序顺序由实现定义。当 SortIndexedProperties 由 <emu-xref href="#sec-array.prototype.sort">Array.prototype.sort</emu-xref> 或 <emu-xref href="#sec-array.prototype.tosorted">Array.prototype.toSorted</emu-xref> 调用时，如果 _comparator_ 为 *undefined*，且对作为实参传递给 _sortCompare_ 的任意特定值应用 ToString 并不总是产生相同的结果，则排序顺序也由实现定义。
+
+@5c8e2410b901
+除非规定排序顺序由实现定义，否则它必须满足以下所有条件：
+
+@4dedf72775de
+必须存在小于 _itemCount_ 的非负整数的某个数学置换 π，使得对于每个小于 _itemCount_ 的非负整数 _j_，元素 <emu-eqn>old[_j_]</emu-eqn> 与 <emu-eqn>new[π(_j_)]</emu-eqn> 完全相同。
+
+@fd961a0c2341
+对于所有各小于 _itemCount_ 的非负整数 _j_ 和 _k_，如果 <emu-eqn>ℝ(_sortCompare_(old[_j_], old[_k_])) &lt; 0</emu-eqn>，则 <emu-eqn>π(_j_) &lt; π(_k_)</emu-eqn>。
+
+@2d5d18c1e4f9
+并且对于所有满足 _j_ &lt; _k_ &lt; _itemCount_ 的非负整数 _j_ 和 _k_，如果 <emu-eqn>ℝ(_sortCompare_(old[_j_], old[_k_])) = 0</emu-eqn>，则 <emu-eqn>π(_j_) &lt; π(_k_)</emu-eqn>；也就是说，排序是稳定的。
+
+@7f163833e5de
+此处记法 <emu-eqn>old[_j_]</emu-eqn> 用于指代执行步骤 <emu-xref href="#step-array-sort"></emu-xref> 之前的 <emu-eqn>_items_[_j_]</emu-eqn>，记法 <emu-eqn>new[_j_]</emu-eqn> 用于指代执行步骤 <emu-xref href="#step-array-sort"></emu-xref> 之后的 <emu-eqn>_items_[_j_]</emu-eqn>。
+
+@8b389063f99e
+如果对于值集合 _values_ 中的所有值 _a_、_b_ 和 _c_（可能是相同的值），均满足下文所有要求，则抽象闭包或函数 _comparator_ 是 _values_ 的<i>一致性比较器</i>（consistent comparator）：记法 <emu-eqn>_a_ &lt;<sub>C</sub> _b_</emu-eqn> 表示 <emu-eqn>ℝ(_comparator_(_a_, _b_)) &lt; 0</emu-eqn>；<emu-eqn>_a_ =<sub>C</sub> _b_</emu-eqn> 表示 <emu-eqn>ℝ(_comparator_(_a_, _b_)) = 0</emu-eqn>；<emu-eqn>_a_ ><sub>C</sub> _b_</emu-eqn> 表示 <emu-eqn>ℝ(_comparator_(_a_, _b_)) > 0</emu-eqn>。
+
+@83d9df2b7bc7
+当给定特定一对值 _a_ 和 _b_ 作为其两个实参时，调用 _comparator_(_a_, _b_) 总是返回相同的值 _v_。此外，_v_ 是 Number，且 _v_ 不是 *NaN*。注意，这意味着对于给定的一对 _a_ 和 _b_，_a_ &lt;<sub>C</sub> _b_、_a_ =<sub>C</sub> _b_ 和 _a_ ><sub>C</sub> _b_ 中恰好有一个成立。
+
+@b1f161cf4c68
+调用 _comparator_(_a_, _b_) 不会修改 _obj_ 或 _obj_ 原型链上的任何对象。
+
+@007b668e574a
+_a_ =<sub>C</sub> _a_（自反性）
+
+@7bbd2991e019
+如果 _a_ =<sub>C</sub> _b_，则 _b_ =<sub>C</sub> _a_（对称性）
+
+@2b896cebf707
+如果 _a_ =<sub>C</sub> _b_ 且 _b_ =<sub>C</sub> _c_，则 _a_ =<sub>C</sub> _c_（=<sub>C</sub> 的传递性）
+
+@089e7eca90da
+如果 _a_ &lt;<sub>C</sub> _b_ 且 _b_ &lt;<sub>C</sub> _c_，则 _a_ &lt;<sub>C</sub> _c_（&lt;<sub>C</sub> 的传递性）
+
+@0d39818a840c
+如果 _a_ ><sub>C</sub> _b_ 且 _b_ ><sub>C</sub> _c_，则 _a_ ><sub>C</sub> _c_（><sub>C</sub> 的传递性）
+
+@29ea5df144b0
+上述条件是确保 _comparator_ 将值集合 _values_ 划分为若干等价类且这些等价类全序排列的充要条件。
+
+@b52b761abc53
+如果 _x_ 为 *undefined* 且 _y_ 为 *undefined*，返回 *+0*<sub>𝔽</sub>。
+
+@891da0ad0eee
+如果 _x_ 为 *undefined*，返回 *1*<sub>𝔽</sub>。
+
+@62b4a49b5ed6
+如果 _y_ 为 *undefined*，返回 *-1*<sub>𝔽</sub>。
+
+@ce1b3d736b00
+如果 _comparator_ 不是 *undefined*，则
+
+@01cee2d28bd5
+令 _result_ 为 ? ToNumber(? Call(_comparator_, *undefined*, « _x_, _y_ »))。
+
+@426638cfd64c
+如果 _result_ 为 *NaN*，返回 *+0*<sub>𝔽</sub>。
+
+@0ace4e9c745f
+令 _xString_ 为 ? ToString(_x_)。
+
+@6e3c6a5e1bc6
+令 _yString_ 为 ? ToString(_y_)。
+
+@41e0041c6b73
+令 _xSmaller_ 为 ! IsLessThan(_xString_, _yString_, *true*)。
+
+@339fdf390b41
+如果 _xSmaller_ 为 *true*，返回 *-1*<sub>𝔽</sub>。
+
+@83dd2c28a047
+令 _ySmaller_ 为 ! IsLessThan(_yString_, _xString_, *true*)。
+
+@f313df968a6a
+如果 _ySmaller_ 为 *true*，返回 *1*<sub>𝔽</sub>。
+
+@1b43406d24fb
+此方法从整数索引 _start_ 开始删除数组的 _deleteCount_ 个元素，并用 _items_ 的元素替换它们。它返回一个包含被删除元素（如有）的 Array。
+
+@b336524137f0
+令 _actualStart_ 为 ? ToClampedIndex(_start_, _length_)。
+
+@09aa687166b8
+令 _itemCount_ 为 _items_ 中的元素个数。
+
+@f6d440bdbf8b
+如果 _start_ 不存在，则
+
+@11b1c63f9602
+令 _actualDeleteCount_ 为 0。
+
+@5b2910bf36fa
+否则如果 _deleteCount_ 不存在，则
+
+@0aedd8d5ee76
+令 _actualDeleteCount_ 为 _length_ - _actualStart_。
+
+@33b2d2639560
+断言：_actualDeleteCount_ ≥ 0。
+
+@2176e1dd00f5
+令 _dc_ 为 ? ToIntegerOrInfinity(_deleteCount_)。
+
+@72426c5ed95a
+令 _actualDeleteCount_ 为将 _dc_ 钳制在 0 和 _length_ - _actualStart_ 之间的结果。
+
+@7a9eaa7fa498
+如果 _length_ + _itemCount_ - _actualDeleteCount_ > 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@0ca4253e9fd5
+令 _deletedArray_ 为 ? ArraySpeciesCreate(_obj_, _actualDeleteCount_)。
+
+@73bef9a23b5b
+重复，当 _k_ &lt; _actualDeleteCount_ 时，
+
+@4341488de768
+令 _from_ 为 ! ToString(𝔽(_actualStart_ + _k_))。
+
+@ae191eeb10eb
+如果 ? HasProperty(_obj_, _from_) 为 *true*，则
+
+@decab763358f
+执行 ? CreateDataPropertyOrThrow(_deletedArray_, ! ToString(𝔽(_k_)), _fromValue_)。
+
+@a387a2817401
+执行 ? Set(_deletedArray_, *"length"*, 𝔽(_actualDeleteCount_), *true*)。
+
+@06d84852ad9a
+如果 _itemCount_ &lt; _actualDeleteCount_，则
+
+@099f69cc7bbf
+将 _k_ 设为 _actualStart_。
+
+@a1e059e088da
+重复，当 _k_ &lt; (_length_ - _actualDeleteCount_) 时，
+
+@0195b0f86416
+令 _from_ 为 ! ToString(𝔽(_k_ + _actualDeleteCount_))。
+
+@c1d4af81053c
+令 _to_ 为 ! ToString(𝔽(_k_ + _itemCount_))。
+
+@3eaf93a5f4df
+将 _k_ 设为 _length_。
+
+@34851edf4d59
+重复，当 _k_ > (_length_ - _actualDeleteCount_ + _itemCount_) 时，
+
+@dc6494bf5eed
+执行 ? DeletePropertyOrThrow(_obj_, ! ToString(𝔽(_k_ - 1)))。
+
+@81a54c9fd6c6
+否则如果 _itemCount_ > _actualDeleteCount_，则
+
+@c8e5fa888322
+将 _k_ 设为 (_length_ - _actualDeleteCount_)。
+
+@3ccf59b8ff4b
+重复，当 _k_ > _actualStart_ 时，
+
+@fed3c2e60312
+令 _from_ 为 ! ToString(𝔽(_k_ + _actualDeleteCount_ - 1))。
+
+@90a96ea48b21
+令 _to_ 为 ! ToString(𝔽(_k_ + _itemCount_ - 1))。
+
+@8b7f89b12b7d
+执行 ? Set(_obj_, ! ToString(𝔽(_k_)), _item_, *true*)。
+
+@bf299650b364
+执行 ? Set(_obj_, *"length"*, 𝔽(_length_ - _actualDeleteCount_ + _itemCount_), *true*)。
+
+@bb522c86fe86
+返回 _deletedArray_。
+
+@b3a0f90b5358
+步骤 <emu-xref href="#step-array-proto-splice-set-length"></emu-xref> 和 <emu-xref href="#step-array-proto-splice-set-length-2"></emu-xref> 中显式设置 *"length"* 属性的目的是确保即使对象不是内置 Array，长度仍然是正确的。
+
+@731c3f9546a7
+包含 ECMA-402 国际化 API 的 ECMAScript 实现必须按 ECMA-402 的规定实现此方法。否则，使用以下对此方法的规范。
+
+@79f199d575a3
+ECMA-402 第一版并未包含此方法的替代规范。
+
+@60408aa9e9f6
+令 _array_ 为 ? ToObject(*this* 值)。
+
+@cfd7f607c54e
+令 _length_ 为 ? LengthOfArrayLike(_array_)。
+
+@1534b5f2c230
+返回 ? JoinIndexedProperties(_array_, _length_, LocalizedListSeparator(), *"toLocaleString"*)。
+
+@a0940587f1c0
+此方法类似于 `toString`，不同之处在于它旨在产生与宿主环境当前区域设置惯例相对应的区域敏感结果。
+
+@cfedf2153545
+它返回一个由实现定义的 String，适合在宿主环境当前区域设置中用作列表分隔符（例如 *", "*）。
+
+@ca78f14af5e8
+令 _from_ 为 ! ToString(𝔽(_length_ - _k_ - 1))。
+
+@c26e731e2c82
+执行 ! CreateDataPropertyOrThrow(_array_, _propertyKey_, _fromValue_)。
+
+@fabc8a74c6f7
+令 _sortedList_ 为 ? SortIndexedProperties(_obj_, _length_, _sortCompare_, ~read-through-holes~)。
+
+@bff561e9005c
+执行 ! CreateDataPropertyOrThrow(_array_, ! ToString(𝔽(_j_)), _sortedList_[_j_])。
+
+@83b483007326
+令 _insertCount_ 为 _items_ 中的元素个数。
+
+@e73247a6fc52
+令 _maxSkipCount_ 为 _length_ - _actualStart_。
+
+@16d20406acc4
+令 _actualSkipCount_ 为 0。
+
+@00c4a45a249b
+否则如果 _skipCount_ 不存在，则
+
+@1d4ce36b3a33
+令 _actualSkipCount_ 为 _maxSkipCount_。
+
+@5a258c404fc4
+令 _actualSkipCount_ 为将 ? ToIntegerOrInfinity(_skipCount_) 钳制在 0 和 _maxSkipCount_ 之间的结果。
+
+@cedb4ae4ce02
+令 _newLength_ 为 _length_ + _insertCount_ - _actualSkipCount_。
+
+@e85b25fd0d63
+断言：_newLength_ ≥ 0。
+
+@e8a7867e3ab6
+如果 _newLength_ > 2<sup>53</sup> - 1，抛出 *TypeError* 异常。
+
+@bc6695121518
+令 _newArray_ 为 ? ArrayCreate(_newLength_)。
+
+@e1e8251a2023
+令 _writeIndex_ 为 0。
+
+@76324fe3d145
+令 _readIndex_ 为 _actualStart_ + _actualSkipCount_。
+
+@d15c483f63de
+重复，当 _writeIndex_ &lt; _actualStart_ 时，
+
+@94593d522ecb
+令 _propertyKey_ 为 ! ToString(𝔽(_writeIndex_))。
+
+@5c48811b65da
+令 _iValue_ 为 ? Get(_obj_, _propertyKey_)。
+
+@87be2c2afd7b
+执行 ! CreateDataPropertyOrThrow(_newArray_, _propertyKey_, _iValue_)。
+
+@b24f4f259851
+将 _writeIndex_ 设为 _writeIndex_ + 1。
+
+@3c7c90b5f9a3
+执行 ! CreateDataPropertyOrThrow(_newArray_, _propertyKey_, _item_)。
+
+@c99c769f11f5
+重复，当 _writeIndex_ &lt; _newLength_ 时，
+
+@695e815c888c
+令 _from_ 为 ! ToString(𝔽(_readIndex_))。
+
+@d023511296b7
+执行 ! CreateDataPropertyOrThrow(_newArray_, _propertyKey_, _fromValue_)。
+
+@7fdf9bc9e37b
+将 _readIndex_ 设为 _readIndex_ + 1。
+
+@d99c765ff79c
+返回 _newArray_。
+
+@25ccea5b52a4
+令 _func_ 为 ? Get(_array_, *"join"*)。
+
+@310b04947689
+如果 IsCallable(_func_) 为 *false*，将 _func_ 设为内在函数 %Object.prototype.toString%。
+
+@52b374d6c29f
+返回 ? Call(_func_, _array_)。
+
+@3d3ba75ba0c6
+此方法将实参前置到数组的开头，使其在数组中的顺序与它们在实参列表中出现的顺序相同。
+
+@287c089386f3
+令 _k_ 为 _length_。
+
+@a51956475516
+重复，当 _k_ > 0 时，
+
+@058b83758e4a
+令 _from_ 为 ! ToString(𝔽(_k_ - 1))。
+
+@47038443fdaf
+令 _to_ 为 ! ToString(𝔽(_k_ + _argCount_ - 1))。
+
+@59c1bbe6f633
+执行 ? Set(_obj_, ! ToString(𝔽(_j_)), _item_, *true*)。
+
+@dbf4b235faa0
+执行 ? Set(_obj_, *"length"*, 𝔽(_length_ + _argCount_), *true*)。
+
+@37f3e145a4ce
+返回 𝔽(_length_ + _argCount_)。
+
+@652d79112e73
+返回 CreateArrayIterator(_obj_, ~value~)。
+
+@8a74dce6aeab
+令 _actualIndex_ 为 ? ToAbsoluteIndex(_index_, _length_)。
+
+@5f8a8f1ec37d
+如果 _actualIndex_ &lt; 0 或 _actualIndex_ ≥ _length_，抛出 *RangeError* 异常。
+
+@6a9235833baa
+如果 _k_ = _actualIndex_，令 _fromValue_ 为 _value_。
+
+@ccab1faf7c58
+否则，令 _fromValue_ 为 ? Get(_obj_, _propertyKey_)。
+
+@380644ece398
+%Symbol.iterator% 属性的初始值是 %Array.prototype.values%，定义于 <emu-xref href="#sec-array.prototype.values"></emu-xref>。
+
+@df498819a20e keep
+
+@96850ec806c1
+%Symbol.unscopables% 数据属性的初始值是由以下步骤创建的对象：
+
+@3e6253532e43
+令 _unscopableList_ 为 OrdinaryObjectCreate(*null*)。
+
+@da5262df3f2f
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"at"*, *true*)。
+
+@60e58bf0215b
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"copyWithin"*, *true*)。
+
+@04e22e5fd2ae
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"entries"*, *true*)。
+
+@ab9773ac7d5b
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"fill"*, *true*)。
+
+@7eba9a727277
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"find"*, *true*)。
+
+@260283e8f40f
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"findIndex"*, *true*)。
+
+@757786ad9188
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"findLast"*, *true*)。
+
+@9b50c08566da
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"findLastIndex"*, *true*)。
+
+@20582c788dbe
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"flat"*, *true*)。
+
+@8d2c6552aefc
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"flatMap"*, *true*)。
+
+@0aa5ed4fcf66
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"includes"*, *true*)。
+
+@65f7f8a3bfd7
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"keys"*, *true*)。
+
+@e01187dc1c2c
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"toReversed"*, *true*)。
+
+@ad1523ff1476
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"toSorted"*, *true*)。
+
+@58128382e1ea
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"toSpliced"*, *true*)。
+
+@7b473fef645e
+执行 ! CreateDataPropertyOrThrow(_unscopableList_, *"values"*, *true*)。
+
+@25ae567f1bed
+返回 _unscopableList_。
+
+@e533884da5f0
+此对象的自有属性名是在 ECMAScript 2015 规范之前未包含在 `Array.prototype` 标准属性中的属性名。在 `with` 语句绑定中忽略这些名称，是为了保持现有代码的行为——这些代码可能在外层作用域中将这些名称之一用作绑定，而该绑定会被以 Array 为绑定对象的 `with` 语句所遮蔽。
+
+@ca8c1cf4625e
+_unscopableList_ 中不包含 *"with"* 的原因是它已经是一个<emu-xref href="#sec-keywords-and-reserved-words">保留字</emu-xref>。
+
+@4121f48bc57d
+Array 实例的属性
+
+@aba5ab97f27c
+Array 实例是 Array 奇异对象，并具有为此类对象规定的内部方法。Array 实例从 Array 原型对象继承属性。
+
+@641c9d5fe34c
+Array 实例具有一个 *"length"* 属性，以及一组具有数组索引名的可枚举属性。
+
+@4babf147017d
+Array 实例的 *"length"* 属性是一个数据属性，其值在数值上始终大于每个名称为数组索引的可配置自有属性的名称。
+
+@2546e18a66a8
+*"length"* 属性最初具有特性 { [[Writable]]: *true*, [[Enumerable]]: *false*, [[Configurable]]: *false* }。
+
+@c8d07932860f
+减小 *"length"* 属性的值具有删除数组索引位于新旧长度值之间的自有数组元素的副作用。然而，不可配置的属性不能被删除。尝试将 Array 的 *"length"* 属性设置为在数值上小于或等于数组中现有的不可配置<emu-xref href="#array-index">数组索引</emu-xref>属性的最大数值自有属性名的值，将导致该长度被设置为比该不可配置数值自有属性名大一的数值。见 <emu-xref href="#sec-array-exotic-objects-defineownproperty-p-desc"></emu-xref>。
+
+@c25ad7be54ed
+Array 迭代器对象
+
+@ffd966f6cc72
+<i>Array 迭代器</i>（Array Iterator）是一种对象，表示对某个特定 Array 实例对象的特定迭代。Array 迭代器对象没有具名构造函数。相反，Array 迭代器对象是通过调用 Array 实例对象的某些方法创建的。
+
+@e521a782f3df
+它用于为返回此类迭代器的 Array 方法创建迭代器对象。
+
+@96a01225b185
+令 _iterator_ 为 OrdinaryObjectCreate(%ArrayIteratorPrototype%, « [[IteratedArrayLike]], [[ArrayLikeNextIndex]], [[ArrayLikeIterationKind]] »)。
+
+@cbfac722c000
+将 _iterator_.[[IteratedArrayLike]] 设为 _array_。
+
+@76fd518ef88e
+将 _iterator_.[[ArrayLikeNextIndex]] 设为 0。
+
+@a45a68f66b54
+将 _iterator_.[[ArrayLikeIterationKind]] 设为 _kind_。
+
+@1b03ddcb8f93
+%ArrayIteratorPrototype% 对象
+
+@a95a9a3662d3
+<i>%ArrayIteratorPrototype%</i> 对象：
+
+@3a1734cf9430
+具有由所有 Array 迭代器对象继承的属性。
+
+@d2fe7d5b3190
+如果 _iteratorObj_ 不具有 Array 迭代器实例的全部内部槽（<emu-xref href="#sec-properties-of-array-iterator-instances"></emu-xref>），抛出 *TypeError* 异常。
+
+@d29c6a3974fd
+令 _array_ 为 _iteratorObj_.[[IteratedArrayLike]]。
+
+@b927680d7181
+如果 _array_ 为 *undefined*，返回 CreateIteratorResultObject(*undefined*, *true*)。
+
+@77d674bdb443
+令 _index_ 为 _iteratorObj_.[[ArrayLikeNextIndex]]。
+
+@1d09829526e7
+令 _kind_ 为 _iteratorObj_.[[ArrayLikeIterationKind]]。
+
+@054972fe6354
+如果 _array_ 具有 [[TypedArrayName]] 内部槽，则
+
+@9c21027e5cb2
+令 _taRecord_ 为 ? ValidateTypedArrayBounds(_array_, ~seq-cst~)。
+
+@f65de88c4ca6
+将 _iteratorObj_.[[IteratedArrayLike]] 设为 *undefined*。
+
+@10febc9cd9d1
+将 _iteratorObj_.[[ArrayLikeNextIndex]] 设为 _index_ + 1。
+
+@85bd87e039a7
+令 _indexNumber_ 为 𝔽(_index_)。
+
+@c787ae0e6399
+令 _result_ 为 _indexNumber_。
+
+@7ccad418301b
+令 _elementKey_ 为 ! ToString(_indexNumber_)。
+
+@747600d6d4ce
+令 _elementValue_ 为 ? Get(_array_, _elementKey_)。
+
+@8b6cf13d8474
+令 _result_ 为 _elementValue_。
+
+@8a7546f7df09
+令 _result_ 为 CreateArrayFromList(« _indexNumber_, _elementValue_ »)。
+
+@1646962b751b
+返回 CreateIteratorResultObject(_result_, *false*)。
+
+@6492b07f0077 keep
+
+@d6099fb04e07
+%Symbol.toStringTag% 属性的初始值是 String 值 *"Array Iterator"*。
+
+@955722d2a514
+Array 迭代器实例的属性
+
+@742cde13ffbb
+Array 迭代器实例是从 %ArrayIteratorPrototype% 内在对象继承属性的普通对象。Array 迭代器实例最初创建时具有 <emu-xref href="#table-internal-slots-of-array-iterator-instances"></emu-xref> 中列出的内部槽。
+
+@09add78e9ea3
+Array 迭代器实例的内部槽
+
+@ceb8ea047423
+正在被迭代的类数组对象。
+
+@6bd7e0eba7b2
+此迭代器要检查的下一个元素的整数索引。
+
+@fd81a1cc8656
+~key+value~、~key~ 或 ~value~
+
+@db58a6426644
+标识每次迭代元素返回内容的值。
+
+@d27549795d91
+TypedArray 对象
+
+@00e44ae9d014
+_TypedArray_ 呈现底层二进制数据缓冲区（<emu-xref href="#sec-arraybuffer-objects"></emu-xref>）的类数组视图。<i>TypedArray 元素类型</i>（TypedArray element type）是 _TypedArray_ 实例的所有元素共同具有的底层二进制标量数据类型。<emu-xref href="#table-the-typedarray-constructors"></emu-xref> 为每种受支持的元素类型列出了各自不同的 _TypedArray_ 构造函数。<emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中的每个构造函数都有一个对应的不同原型对象。
+
+@77965c7f9eb0
+TypedArray 构造函数
+
+@7105c02f22c6
+构造函数名与内在对象
+
+@cc9af106f994
+元素类型
+
+@35a3b6adf879
+元素大小
+
+@b1dc0ab86be0
+转换操作
+
+@2e2665158027 keep
+
+@7c220df3d190 keep
+
+@8c0f515cc889
+8 位二进制补码有符号整数
+
+@21ba2be43f60 keep
+
+@a52e8167a052 keep
+
+@59bec6d19b1b
+8 位无符号整数
+
+@1052b3edc79c keep
+
+@7dfd6c652c18 keep
+
+@547708e15f29
+8 位无符号整数（钳制转换）
+
+@41b7c9973f3d keep
+
+@74b14bb477b4 keep
+
+@d9b55cb4521d
+16 位二进制补码有符号整数
+
+@45b5e2aac12d keep
+
+@88d478358ba7 keep
+
+@80315877e536
+16 位无符号整数
+
+@dbab60896aff keep
+
+@5da5f0b0c66b keep
+
+@3ad6b35d9aa9
+32 位二进制补码有符号整数
+
+@e03be5f768b8 keep
+
+@2fe0b1ba5875 keep
+
+@b407f1903ea9
+32 位无符号整数
+
+@ace2beea5392 keep
+
+@23eae702be65 keep
+
+@5907c829e608
+64 位二进制补码有符号整数
+
+@65baf22b2b94 keep
+
+@76e0dc0160ef keep
+
+@3948574ed50e
+64 位无符号整数
+
+@9fe763ce4735 keep
+
+@fa950646301c
+16 位 IEEE 浮点数
+
+@2fad090c9092 keep
+
+@bcfbbaeb50a2
+32 位 IEEE 浮点数
+
+@348709ecc02a keep
+
+@e5894833df95
+64 位 IEEE 浮点数
+
+@ed76f5fba662
+在下文定义中，对 _TypedArray_ 的引用应当替换为上表中适当的构造函数名。
+
+@4513bab4e63b
+%TypedArray% 内在对象
+
+@7e1e8eac5e9a
+<i>%TypedArray%</i> 内在对象：
+
+@bdec7f3bccc6
+是所有 _TypedArray_ 构造函数对象均继承自的构造函数对象。
+
+@a66d240bcab2
+与其对应的原型对象一起，提供由所有 _TypedArray_ 构造函数及其实例继承的公共属性。
+
+@e3dd52833671
+没有全局名称，也不作为全局对象的属性出现。
+
+@6f1b53a38123
+充当各个 _TypedArray_ 构造函数的抽象超类。
+
+@f1b2304af731
+被调用时会抛出错误，因为它是一个抽象类构造函数。各 _TypedArray_ 构造函数不会对其执行 `super` 调用。
+
+@b46509c32eed
+此函数的 *"length"* 属性为 *+0*<sub>𝔽</sub>。
+
+@2f0c736d3b84
+%TypedArray% 内在对象的属性
+
+@417a6de75868
+%TypedArray% 内在对象：
+
+@81d1e47a51cd
+具有一个值为 *"TypedArray"* 的 *"name"* 属性。
+
+@40cd2bda516b
+令 _usingIterator_ 为 ? GetMethod(_source_, %Symbol.iterator%)。
+
+@c73b7866effa
+令 _values_ 为 ? IteratorToList(? GetIteratorFromMethod(_source_, _usingIterator_))。
+
+@19bf1bd305c3
+令 _length_ 为 _values_ 中的元素个数。
+
+@49f5771912d2
+令 _targetObj_ 为 ? TypedArrayCreateFromConstructor(_ctor_, « 𝔽(_length_) »)。
+
+@83fdd1fc84d1
+令 _kValue_ 为 _values_[_k_]。
+
+@1b17b89ce3df
+执行 ? TypedArraySetElement(_targetObj_, 𝔽(_k_), _mappedValue_)。
+
+@b8ab582d7f8b
+注：_source_ 不是可迭代对象，因此假定它已经是类数组对象。
+
+@f0cd45f81669
+令 _arrayLike_ 为 ! ToObject(_source_)。
+
+@7c98b0a901f1
+令 _newObj_ 为 ? TypedArrayCreateFromConstructor(_ctor_, « 𝔽(_length_) »)。
+
+@d81c2e215092
+执行 ? TypedArraySetElement(_newObj_, 𝔽(_k_), _kValue_)。
+
+@bd3f19aeb165 keep
+
+@3d131f93691d
+%TypedArray%`.prototype` 的初始值是 %TypedArray% 原型对象。
+
+@6de385dc652e
+%TypedArray%`[%Symbol.species%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@91c9f9e8509b
+%TypedArray.prototype% 方法通常使用其 *this* 值的构造函数来创建派生对象。但是，子类构造函数可以通过重定义其 %Symbol.species% 属性来覆盖该默认行为。
+
+@a6a88bcc5bc8
+%TypedArray% 原型对象的属性
+
+@16565e00ce10
+<i>%TypedArray% 原型对象</i>：
+
+@571dd4be99f5
+是 <i>%TypedArray.prototype%</i>。
+
+@e64e60865f68
+没有 [[ViewedArrayBuffer]] 内部槽，也没有专属于 _TypedArray_ 实例对象的其他任何内部槽。
+
+@283e8d8719fd
+令 _taRecord_ 为 ? ValidateTypedArray(_obj_, ~seq-cst~)。
+
+@3779535b0366
+返回 TypedArrayGetElement(_obj_, 𝔽(_k_))。
+
+@444c5e841c20
+%TypedArray%`.prototype.buffer` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@71c44a11dd95
+执行 ? RequireInternalSlot(_obj_, [[TypedArrayName]])。
+
+@e4a041d4aff2
+断言：_obj_ 具有 [[ViewedArrayBuffer]] 内部槽。
+
+@0a7c2e15c047
+返回 _buffer_。
+
+@9c782c3fa930
+%TypedArray%`.prototype.byteLength` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@473fc6452528
+如果 IsTypedArrayOutOfBounds(_taRecord_) 为 *true*，返回 *+0*<sub>𝔽</sub>。
+
+@2ad4b0e60be2
+令 _size_ 为 TypedArrayByteLength(_taRecord_)。
+
+@15bed88a8e9a
+返回 𝔽(_size_)。
+
+@986e5d5de3ef
+%TypedArray%`.prototype.byteOffset` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@d5f83bf7141f
+返回 𝔽(_offset_)。
+
+@d0604a5963da keep
+
+@fa40110305eb
+%TypedArray%`.prototype.constructor` 的初始值是 %TypedArray%。
+
+@1f88d9a442e0
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.copywithin"></emu-xref> 中定义的 `Array.prototype.copyWithin` 相同。
+
+@a2fcd0271b0d
+令 _targetIndex_ 为 ? ToClampedIndex(_target_, _length_)。
+
+@97adb901ba2c
+令 _startIndex_ 为 ? ToClampedIndex(_start_, _length_)。
+
+@25a86bd99dba
+如果 _end_ 为 *undefined*，令 _endIndex_ 为 _length_；否则令 _endIndex_ 为 ? ToClampedIndex(_end_, _length_)。
+
+@a582570e673b
+令 _count_ 为 min(_endIndex_ - _startIndex_, _length_ - _targetIndex_)。
+
+@804344484704
+如果 _count_ > 0，则
+
+@6f86073b496e
+注：复制必须以保留源数据位级编码的方式执行。
+
+@3f6c1dafeedd
+将 _taRecord_ 设为 ? ValidateTypedArrayBounds(_obj_, ~seq-cst~)。
+
+@7eec86a5bdad
+将 _length_ 设为 TypedArrayLength(_taRecord_)。
+
+@094c6e69446e
+注：上述步骤的副作用可能已经缩小了 _obj_ 的大小，在这种情况下，复制应当使用仍适用的最长前缀继续进行。
+
+@ee7a2fe45d73
+将 _count_ 设为 min(_count_, _length_ - _startIndex_, _length_ - _targetIndex_)。
+
+@7e018d2e9599
+令 _toByteIndex_ 为 (_targetIndex_ × _elementSize_) + _byteOffset_。
+
+@dbd0fdf2b095
+令 _fromByteIndex_ 为 (_startIndex_ × _elementSize_) + _byteOffset_。
+
+@f8284229446d
+令 _countBytes_ 为 _count_ × _elementSize_。
+
+@7cab729a0830
+如果 _fromByteIndex_ &lt; _toByteIndex_ 且 _toByteIndex_ &lt; _fromByteIndex_ + _countBytes_，则
+
+@8b35ea712410
+将 _fromByteIndex_ 设为 _fromByteIndex_ + _countBytes_ - 1。
+
+@41f7b2a77574
+将 _toByteIndex_ 设为 _toByteIndex_ + _countBytes_ - 1。
+
+@c96d1a0673dd
+重复，当 _countBytes_ > 0 时，
+
+@6cbc6a876284
+断言：_fromByteIndex_ ≥ 0 且 _toByteIndex_ ≥ 0。
+
+@2fc45629be2c
+令 _value_ 为 GetValueFromBuffer(_buffer_, _fromByteIndex_, ~uint8~, *true*, ~unordered~)。
+
+@3c4b23afe9de
+执行 SetValueInBuffer(_buffer_, _toByteIndex_, ~uint8~, _value_, *true*, ~unordered~)。
+
+@cd07254f4c76
+将 _fromByteIndex_ 设为 _fromByteIndex_ + _direction_。
+
+@e931ca80e87d
+将 _toByteIndex_ 设为 _toByteIndex_ + _direction_。
+
+@9e5f17f6feff
+将 _countBytes_ 设为 _countBytes_ - 1。
+
+@28ba36855dc1
+执行 ? ValidateTypedArray(_obj_, ~seq-cst~)。
+
+@3798f4283d18
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.every"></emu-xref> 中定义的 `Array.prototype.every` 相同。
+
+@40d6118c29eb
+令 _kValue_ 为 TypedArrayGetElement(_obj_, 𝔽(_k_))。
+
+@51f2ab638add
+此方法不是通用的。*this* 值必须是具有 [[TypedArrayName]] 内部槽的对象。
+
+@8a70489082c2
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.fill"></emu-xref> 中定义的 `Array.prototype.fill` 相同。
+
+@ba27720f810e
+如果 _obj_.[[ContentType]] 为 ~bigint~，将 _value_ 设为 ? ToBigInt(_value_)。
+
+@3075fea6fe1c
+否则，将 _value_ 设为 ? ToNumber(_value_)。
+
+@3eedb60eba35
+将 _endIndex_ 设为 min(_endIndex_, _length_)。
+
+@b59fa056f35d
+令 _k_ 为 _startIndex_。
+
+@331152a1abbd
+重复，当 _k_ &lt; _endIndex_ 时，
+
+@f916a542abdc
+执行 ! TypedArraySetElement(_obj_, 𝔽(_k_), _value_)。
+
+@8beab8f44534
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.filter"></emu-xref> 中定义的 `Array.prototype.filter` 相同。
+
+@cd1eba2b8f59
+令 _kept_ 为一个新的空列表。
+
+@6e30320a45e3
+令 _captured_ 为 0。
+
+@bda34f532fc8
+将 _kValue_ 追加到 _kept_。
+
+@e9198a8e157f
+将 _captured_ 设为 _captured_ + 1。
+
+@72197e5ef65e
+令 _result_ 为 ? TypedArraySpeciesCreate(_obj_, « 𝔽(_captured_) »)。
+
+@d8790f12469c
+对于 _kept_ 中的每个元素 _element_，执行
+
+@c922327a8f27
+注：如果调用 _callback_ 分离或缩小了支撑 _obj_ 的缓冲区，_element_ 可能是 *undefined*。
+
+@a7015298c279
+执行 ? <emu-meta suppress-effects="user-code">TypedArraySetElement(_result_, 𝔽(_n_), _element_)</emu-meta>。
+
+@fd1105956871
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.find"></emu-xref> 中定义的 `Array.prototype.find` 相同。
+
+@54ff0ef978e9
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.findindex"></emu-xref> 中定义的 `Array.prototype.findIndex` 相同。
+
+@5017b5dee2b5
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.findlast"></emu-xref> 中定义的 `Array.prototype.findLast` 相同。
+
+@529bef8fd45f
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.findlastindex"></emu-xref> 中定义的 `Array.prototype.findLastIndex` 相同。
+
+@477a6c4f7f24
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.foreach"></emu-xref> 中定义的 `Array.prototype.forEach` 相同。
+
+@c9c4b47182fa
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.includes"></emu-xref> 中定义的 `Array.prototype.includes` 相同。
+
+@e23139d3ec8a
+令 _elementK_ 为 TypedArrayGetElement(_obj_, 𝔽(_k_))。
+
+@fcf0e2ef6027
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.indexof"></emu-xref> 中定义的 `Array.prototype.indexOf` 相同。
+
+@d3cc5a66fa55
+令 _kPresent_ 为 ! HasProperty(_obj_, _propertyKey_)。
+
+@a8a5eeda5f75
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.join"></emu-xref> 中定义的 `Array.prototype.join` 相同。
+
+@28fbe7aeaee8
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.lastindexof"></emu-xref> 中定义的 `Array.prototype.lastIndexOf` 相同。
+
+@edcfc2f7a0f7
+%TypedArray%`.prototype.length` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@77695889c227
+断言：_obj_ 具有 [[ViewedArrayBuffer]] 和 [[ArrayLength]] 内部槽。
+
+@f186a9f00092
+此函数不是通用的。*this* 值必须是具有 [[TypedArrayName]] 内部槽的对象。
+
+@05e83fadbbb7
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.map"></emu-xref> 中定义的 `Array.prototype.map` 相同。
+
+@a89f3751dc3d
+令 _result_ 为 ? TypedArraySpeciesCreate(_obj_, « 𝔽(_length_) »)。
+
+@0373d6ccdadb
+执行 ? TypedArraySetElement(_result_, 𝔽(_k_), _mappedValue_)。
+
+@d4f9be3cd550
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.reduce"></emu-xref> 中定义的 `Array.prototype.reduce` 相同。
+
+@4dbdc1c80162
+将 _accumulator_ 设为 TypedArrayGetElement(_obj_, 𝔽(_k_))。
+
+@744740c2510f
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.reduceright"></emu-xref> 中定义的 `Array.prototype.reduceRight` 相同。
+
+@3e7033b0fe3d
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.reverse"></emu-xref> 中定义的 `Array.prototype.reverse` 相同。
+
+@dcb2b8ca5c16
+令 _lowerValue_ 为 TypedArrayGetElement(_obj_, 𝔽(_lower_))。
+
+@e63efeda2d54
+令 _upperValue_ 为 TypedArrayGetElement(_obj_, 𝔽(_upper_))。
+
+@eda280c27a1e
+执行 ! TypedArraySetElement(_obj_, 𝔽(_lower_), _upperValue_)。
+
+@6211eb65ba1d
+执行 ! TypedArraySetElement(_obj_, 𝔽(_upper_), _lowerValue_)。
+
+@b32de37f60c2
+此方法在此 _TypedArray_ 中设置多个值，这些值从 _source_ 中读取。具体细节取决于 _source_ 的类型。可选的 _offset_ 值指示在此 _TypedArray_ 中写入值的第一个元素索引。如果省略，则假定为 0。
+
+@0368bcd078ba
+执行 ? RequireInternalSlot(_target_, [[TypedArrayName]])。
+
+@800869333f44
+断言：_target_ 具有 [[ViewedArrayBuffer]] 内部槽。
+
+@091d0e4e519f
+令 _targetOffset_ 为 ? ToIntegerOrInfinity(_offset_)。
+
+@0e565af02587
+如果 _targetOffset_ &lt; 0，抛出 *RangeError* 异常。
+
+@9e4b18091df3
+如果 _source_ 是一个具有 [[TypedArrayName]] 内部槽的对象，则
+
+@907e96880501
+执行 ? SetTypedArrayFromTypedArray(_target_, _targetOffset_, _source_)。
+
+@05be5933718d
+执行 ? SetTypedArrayFromArrayLike(_target_, _targetOffset_, _source_)。
+
+@825d90d53098
+它在 _target_ 中从索引 _targetOffset_ 开始设置多个值，这些值从 _source_ 中读取。
+
+@f2a405d26135
+令 _targetRecord_ 为 ? ValidateTypedArrayBounds(_target_, ~seq-cst~)。
+
+@59c15b3a7af2
+令 _targetLength_ 为 TypedArrayLength(_targetRecord_)。
+
+@0351e0e957af
+将 _source_ 设为 ? ToObject(_source_)。
+
+@d0cb04984f7e
+令 _sourceLength_ 为 ? LengthOfArrayLike(_source_)。
+
+@06fff6164b75
+如果 _targetOffset_ = +∞，抛出 *RangeError* 异常。
+
+@fd462a1f838a
+如果 _sourceLength_ + _targetOffset_ > _targetLength_，抛出 *RangeError* 异常。
+
+@f354d1f8eedb
+重复，当 _k_ &lt; _sourceLength_ 时，
+
+@3a7d1f8bc6db
+令 _value_ 为 ? Get(_source_, _propertyKey_)。
+
+@e0f6e76d5924
+令 _targetIndex_ 为 𝔽(_targetOffset_ + _k_)。
+
+@bff30410e231
+执行 ? TypedArraySetElement(_target_, _targetIndex_, _value_)。
+
+@b69e2a78919c
+令 _targetBuffer_ 为 _target_.[[ViewedArrayBuffer]]。
+
+@d02004900453
+令 _sourceBuffer_ 为 _source_.[[ViewedArrayBuffer]]。
+
+@4e1c10bc41c3
+令 _sourceRecord_ 为 ? ValidateTypedArrayBounds(_source_, ~seq-cst~)。
+
+@97915cbd4bf6
+令 _sourceLength_ 为 TypedArrayLength(_sourceRecord_)。
+
+@7b51ef8bdfa8
+令 _targetType_ 为 TypedArrayElementType(_target_)。
+
+@bc7e01f61ea7
+令 _targetElementSize_ 为 TypedArrayElementSize(_target_)。
+
+@3dd90c3b35e0
+令 _targetByteOffset_ 为 _target_.[[ByteOffset]]。
+
+@8288f093ee73
+令 _sourceType_ 为 TypedArrayElementType(_source_)。
+
+@d5f4028e30b3
+令 _sourceElementSize_ 为 TypedArrayElementSize(_source_)。
+
+@b182eb1e3ee3
+令 _sourceByteOffset_ 为 _source_.[[ByteOffset]]。
+
+@98047afbca17
+如果 _target_.[[ContentType]] 不是 _source_.[[ContentType]]，抛出 *TypeError* 异常。
+
+@834fbc68d933
+如果 IsSharedArrayBuffer(_sourceBuffer_) 为 *true*、IsSharedArrayBuffer(_targetBuffer_) 为 *true*，且 _sourceBuffer_.[[ArrayBufferData]] 是 _targetBuffer_.[[ArrayBufferData]]，令 _sameSharedArrayBuffer_ 为 *true*；否则令 _sameSharedArrayBuffer_ 为 *false*。
+
+@e9e8788317a2
+如果 SameValue(_sourceBuffer_, _targetBuffer_) 为 *true* 或 _sameSharedArrayBuffer_ 为 *true*，则
+
+@998e17c36197
+令 _sourceByteLength_ 为 TypedArrayByteLength(_sourceRecord_)。
+
+@dc2e4c29dfab
+将 _sourceBuffer_ 设为 ? CloneArrayBuffer(_sourceBuffer_, _sourceByteOffset_, _sourceByteLength_)。
+
+@2bf95d44c7fb
+令 _sourceByteIndex_ 为 0。
+
+@47b58b342b49
+令 _sourceByteIndex_ 为 _sourceByteOffset_。
+
+@11b04d8eabb6
+令 _targetByteIndex_ 为 (_targetOffset_ × _targetElementSize_) + _targetByteOffset_。
+
+@999c0e25fa0d
+令 _limit_ 为 _targetByteIndex_ + (_targetElementSize_ × _sourceLength_)。
+
+@b408338bd0a4
+如果 _sourceType_ 是 _targetType_，则
+
+@2ed48f0d45d5
+注：传输必须以保留源数据位级编码的方式执行。
+
+@fe3870e842a0
+重复，当 _targetByteIndex_ &lt; _limit_ 时，
+
+@875eadd21c33
+令 _value_ 为 GetValueFromBuffer(_sourceBuffer_, _sourceByteIndex_, ~uint8~, *true*, ~unordered~)。
+
+@29361ae63bbe
+执行 SetValueInBuffer(_targetBuffer_, _targetByteIndex_, ~uint8~, _value_, *true*, ~unordered~)。
+
+@aad653d84bbe
+将 _sourceByteIndex_ 设为 _sourceByteIndex_ + 1。
+
+@47f6d2e78b3c
+将 _targetByteIndex_ 设为 _targetByteIndex_ + 1。
+
+@1b045b152ce5
+令 _value_ 为 GetValueFromBuffer(_sourceBuffer_, _sourceByteIndex_, _sourceType_, *true*, ~unordered~)。
+
+@b7bd272b7cf5
+执行 SetValueInBuffer(_targetBuffer_, _targetByteIndex_, _targetType_, _value_, *true*, ~unordered~)。
+
+@08004e146d69
+将 _sourceByteIndex_ 设为 _sourceByteIndex_ + _sourceElementSize_。
+
+@f3109bccdc38
+将 _targetByteIndex_ 设为 _targetByteIndex_ + _targetElementSize_。
+
+@916c4de2d102
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.slice"></emu-xref> 中定义的 `Array.prototype.slice` 相同。
+
+@970a0360d5b5
+令 _sourceArrayLength_ 为 TypedArrayLength(_taRecord_)。
+
+@121c2cc16353
+令 _startIndex_ 为 ? ToClampedIndex(_start_, _sourceArrayLength_)。
+
+@5a9c938939ce
+如果 _end_ 为 *undefined*，令 _endIndex_ 为 _sourceArrayLength_；否则令 _endIndex_ 为 ? ToClampedIndex(_end_, _sourceArrayLength_)。
+
+@cc80e83935e1
+令 _countBytes_ 为 max(_endIndex_ - _startIndex_, 0)。
+
+@02ba41326cbf
+令 _resultArray_ 为 ? TypedArraySpeciesCreate(_obj_, « 𝔽(_countBytes_) »)。
+
+@c33303cfdc70
+如果 _countBytes_ > 0，则
+
+@622a706c7748
+将 _endIndex_ 设为 min(_endIndex_, TypedArrayLength(_taRecord_))。
+
+@65421d4891d0
+将 _countBytes_ 设为 max(_endIndex_ - _startIndex_, 0)。
+
+@582cca533a1a
+令 _sourceType_ 为 TypedArrayElementType(_obj_)。
+
+@e6182e55ae7c
+令 _targetType_ 为 TypedArrayElementType(_resultArray_)。
+
+@d35df9b1b10e
+令 _sourceBuffer_ 为 _obj_.[[ViewedArrayBuffer]]。
+
+@42da3b758b61
+令 _targetBuffer_ 为 _resultArray_.[[ViewedArrayBuffer]]。
+
+@a27151406e9a
+令 _sourceByteOffset_ 为 _obj_.[[ByteOffset]]。
+
+@3d16cc6b86c9
+令 _sourceByteIndex_ 为 (_startIndex_ × _elementSize_) + _sourceByteOffset_。
+
+@9adaf4fbb18f
+令 _targetByteIndex_ 为 _resultArray_.[[ByteOffset]]。
+
+@59d7351faa7b
+令 _endByteIndex_ 为 _targetByteIndex_ + (_countBytes_ × _elementSize_)。
+
+@cde44b65e72f
+重复，当 _targetByteIndex_ &lt; _endByteIndex_ 时，
+
+@1bc4940c6867
+执行 ! TypedArraySetElement(_resultArray_, 𝔽(_n_), _kValue_)。
+
+@6dbf3ad60374
+返回 _resultArray_。
+
+@d5e004dd12ca
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.some"></emu-xref> 中定义的 `Array.prototype.some` 相同。
+
+@c7d7c54aabe8
+这是一个不同的方法，除下文所述外，它实现了与 <emu-xref href="#sec-array.prototype.sort"></emu-xref> 中定义的 `Array.prototype.sort` 相同的要求。此方法的实现可以在已知 *this* 值是整数索引属性不稀疏的对象的前提下进行优化。如果 _comparator_ 为 *undefined*，则此算法不会执行任何用户代码，且 TypedArray 的长度不会减小。
+
+@e5b3ed73a458
+注：以下闭包执行数值比较，而非 <emu-xref href="#sec-array.prototype.sort"></emu-xref> 中使用的字符串比较。
+
+@bc9357c8ceb8
+返回 ? CompareTypedArrayElements(_x_, _y_, _comparator_)。
+
+@97cddbe70d1c
+执行 ! TypedArraySetElement(_obj_, 𝔽(_j_), _sortedList_[_j_])。
+
+@dd4a3f6801cd
+由于 *NaN* 在比较中总是大于任何其他值（见 CompareTypedArrayElements），因此在未提供 _comparator_ 时，*NaN* 属性值总是排在结果的末尾。
+
+@cd340c77dce5
+默认情况下，此方法返回一个新的 _TypedArray_，其元素类型与此 _TypedArray_ 的元素类型相同，其 ArrayBuffer 与此 _TypedArray_ 的 ArrayBuffer 相同，引用区间从 _start_（含）到 _end_（不含）内的元素。如果 _start_ 或 _end_ 为负，则表示从数组末尾而非开头起算的索引。覆盖此 _TypedArray_ 的 *"constructor"* 属性或该构造函数的 %Symbol.species% 属性可以改变此方法的行为。
+
+@b6fa707fbfce
+令 _sourceRecord_ 为 MakeTypedArrayWithBufferWitnessRecord(_obj_, ~seq-cst~)。
+
+@5beadbb748fb
+如果 IsTypedArrayOutOfBounds(_sourceRecord_) 为 *true*，则
+
+@983c33aeccf2
+令 _sourceLength_ 为 0。
+
+@b305a1205dfe
+令 _startIndex_ 为 ? ToClampedIndex(_start_, _sourceLength_)。
+
+@75c1f57715e6
+令 _beginByteOffset_ 为 _sourceByteOffset_ + (_startIndex_ × _elementSize_)。
+
+@ab163841ae65
+如果 _obj_.[[ArrayLength]] 为 ~auto~ 且 _end_ 为 *undefined*，则
+
+@3439b99fb088
+返回 ? TypedArraySpeciesCreate(_obj_, « _buffer_, 𝔽(_beginByteOffset_) »)。
+
+@f8d36a21cdcb
+如果 _end_ 为 *undefined*，令 _endIndex_ 为 _sourceLength_；否则令 _endIndex_ 为 ? ToClampedIndex(_end_, _sourceLength_)。
+
+@979abdae4710
+令 _newLength_ 为 max(_endIndex_ - _startIndex_, 0)。
+
+@a570e09a5c78
+返回 ? TypedArraySpeciesCreate(_obj_, « _buffer_, 𝔽(_beginByteOffset_), 𝔽(_newLength_) »)。
+
+@a51bcc508c10
+此方法实参的解释和用法与 <emu-xref href="#sec-array.prototype.tolocalestring"></emu-xref> 中定义的 `Array.prototype.toLocaleString` 相同。
+
+@6fb052570d10
+返回 ? JoinIndexedProperties(_obj_, _length_, LocalizedListSeparator(), *"toLocaleString"*)。
+
+@824a582f30f2
+令 _resultArray_ 为 ? TypedArrayCreateSameType(_obj_, _length_)。
+
+@aacdafa08644
+令 _from_ 为 _length_ - _k_ - 1。
+
+@661e8130b85e
+令 _fromValue_ 为 TypedArrayGetElement(_obj_, 𝔽(_from_))。
+
+@d87fd7313c0e
+执行 ! TypedArraySetElement(_resultArray_, 𝔽(_k_), _fromValue_)。
+
+@61ae7edacc28
+注：以下闭包执行数值比较，而非 <emu-xref href="#sec-array.prototype.tosorted"></emu-xref> 中使用的字符串比较。
+
+@d166671c5c4d
+执行 ! TypedArraySetElement(_resultArray_, 𝔽(_j_), _sortedList_[_j_])。
+
+@a8cccd952025
+*"toString"* 属性的初始值是 %Array.prototype.toString%，定义于 <emu-xref href="#sec-array.prototype.tostring"></emu-xref>。
+
+@868df8a22ef2
+如果 _obj_.[[ContentType]] 为 ~bigint~，令 _numericValue_ 为 ? ToBigInt(_value_)。
+
+@018824386c5f
+否则，令 _numericValue_ 为 ? ToNumber(_value_)。
+
+@7daf44a60b3b
+如果 IsValidIntegerIndex(_obj_, 𝔽(_actualIndex_)) 为 *false*，抛出 *RangeError* 异常。
+
+@77f6f9994160
+如果 _k_ = _actualIndex_，令 _fromValue_ 为 _numericValue_。
+
+@f409175a40d4
+否则，令 _fromValue_ 为 TypedArrayGetElement(_obj_, 𝔽(_k_))。
+
+@efa6065efd01
+注：如果 _index_ 或 _value_ 是在强制转换为 Number 或 BigInt 时运行代码的对象，且该代码缩小了支撑 _obj_ 的缓冲区，则 _fromValue_ 可能是 *undefined*。
+
+@1214c4440185
+执行 ? <emu-meta suppress-effects="user-code">TypedArraySetElement(_resultArray_, 𝔽(_k_), _fromValue_)</emu-meta>。
+
+@7225885e28bc
+%Symbol.iterator% 属性的初始值是 %TypedArray.prototype.values%，定义于 <emu-xref href="#sec-%typedarray%.prototype.values"></emu-xref>。
+
+@c540e0c992ac
+%TypedArray%`.prototype[%Symbol.toStringTag%]` 是一个 set 访问器函数为 *undefined* 的访问器属性。其 get 访问器函数在被调用时执行以下步骤：
+
+@c4cb93fdca8e
+如果 _obj_ 不是对象，返回 *undefined*。
+
+@d15442fbcfc9
+如果 _obj_ 没有 [[TypedArrayName]] 内部槽，返回 *undefined*。
+
+@fa2f4236fa6a
+令 _name_ 为 _obj_.[[TypedArrayName]]。
+
+@3e4c500ce670
+断言：_name_ 是 String。
+
+@a708862fb877
+返回 _name_。
+
+@fa788e252dac
+此属性具有特性 { [[Enumerable]]: *false*, [[Configurable]]: *true* }。
+
+@90023e2d9d40
+此函数的 *"name"* 属性的初始值是 *"get [Symbol.toStringTag]"*。
+
+@878e013d0071
+TypedArray 对象的抽象操作
+
+@894def71599b
+它用于规定使用构造函数创建新 TypedArray 的过程。
+
+@3d5f25581752
+令 _ta_ 为 ? Construct(_ctor_, _argList_)。
+
+@aedb7b991945
+令 _taRecord_ 为 ? ValidateTypedArray(_ta_, ~seq-cst~)。
+
+@49bbe5d399f8
+断言：_ta_ 具有 <emu-xref href="#sec-properties-of-typedarray-instances" title></emu-xref> 中提到的全部内部槽。
+
+@953ce24f2a67
+如果 _argList_ 中的元素个数为 1 且 _argList_[0] 是 Number，则
+
+@6d8bd66cdbc3
+如果 IsTypedArrayOutOfBounds(_taRecord_) 为 *true*，抛出 *TypeError* 异常。
+
+@d6094f532865
+如果 _length_ &lt; ℝ(_argList_[0])，抛出 *TypeError* 异常。
+
+@e40bbfe2ac6c
+它用于规定使用从 _exemplar_ 派生的构造函数创建新 TypedArray 的过程。与可以通过使用 %Symbol.species% 来构造自定义 TypedArray 子类的 TypedArraySpeciesCreate 不同，此操作始终使用内置的 TypedArray 构造函数之一。
+
+@1952d5831821
+令 _ctor_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中与构造函数名 _exemplar_.[[TypedArrayName]] 相关联的内在对象。
+
+@b40d30f68d52
+令 _result_ 为 ? <emu-meta suppress-effects="user-code">TypedArrayCreateFromConstructor(_ctor_, « 𝔽(_length_) »)</emu-meta>。
+
+@888332f2475c
+断言：_result_ 具有 [[TypedArrayName]] 和 [[ContentType]] 内部槽。
+
+@e690b2d55698
+断言：_result_.[[ContentType]] 是 _exemplar_.[[ContentType]]。
+
+@c5ce63a6d072
+它用于规定使用从 _exemplar_ 派生的构造函数创建新 TypedArray 的过程。与可以通过使用 %Symbol.species% 来创建非 Array 对象的 ArraySpeciesCreate 不同，此操作强制要求构造函数创建实际的 TypedArray。
+
+@6bf120d3f952
+令 _defaultCtor_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中与构造函数名 _exemplar_.[[TypedArrayName]] 相关联的内在对象。
+
+@22ef2a36a7f1
+令 _ctor_ 为 ? SpeciesConstructor(_exemplar_, _defaultCtor_)。
+
+@d15f42478b19
+令 _result_ 为 ? TypedArrayCreateFromConstructor(_ctor_, _argList_)。
+
+@f8e3d7668d33
+如果 _result_.[[ContentType]] 不是 _exemplar_.[[ContentType]]，抛出 *TypeError* 异常。
+
+@e1d4a803c729
+返回 ? ValidateTypedArrayBounds(_obj_, _order_)。
+
+@99b4ae17ee69
+它校验 _ta_ 未超出其支撑缓冲区的边界。
+
+@067b072b22ee
+令 _taRecord_ 为 MakeTypedArrayWithBufferWitnessRecord(_ta_, _order_)。
+
+@89d27be684d9
+返回 _taRecord_。
+
+@ef23d72a43a2
+返回 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为 _obj_.[[TypedArrayName]] 指定的元素大小值。
+
+@c7c5a2bc67fb
+返回 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为 _obj_.[[TypedArrayName]] 指定的元素类型值。
+
+@3b59b5ce7f1c
+断言：_x_ 是 Number 且 _y_ 是 Number，或者 _x_ 是 BigInt 且 _y_ 是 BigInt。
+
+@d59d7ef7bd6e
+如果 _x_ 为 *NaN* 且 _y_ 为 *NaN*，返回 *+0*<sub>𝔽</sub>。
+
+@00f2821c0cf2
+如果 _x_ 为 *NaN*，返回 *1*<sub>𝔽</sub>。
+
+@10e105eeed97
+如果 _y_ 为 *NaN*，返回 *-1*<sub>𝔽</sub>。
+
+@9687467a94a8
+如果 _x_ &lt; _y_，返回 *-1*<sub>𝔽</sub>。
+
+@85c932797485
+如果 _x_ > _y_，返回 *1*<sub>𝔽</sub>。
+
+@2d2c8f6bd880
+如果 _x_ 为 *-0*<sub>𝔽</sub> 且 _y_ 为 *+0*<sub>𝔽</sub>，返回 *-1*<sub>𝔽</sub>。
+
+@29bcff707b5d
+如果 _x_ 为 *+0*<sub>𝔽</sub> 且 _y_ 为 *-0*<sub>𝔽</sub>，返回 *1*<sub>𝔽</sub>。
+
+@ed3d066724c0
+此操作执行数值比较，而非 <emu-xref href="#sec-comparearrayelements"></emu-xref> 中使用的字符串比较。
+
+@53e0243c2943
+_TypedArray_ 构造函数
+
+@12c8f0914320
+每个 _TypedArray_ 构造函数：
+
+@a074daf09dc7
+都是一个具有下文所述结构的内在对象，除另有说明外，仅在 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中用作构造函数名以替代 _TypedArray_ 的名称上有所不同。
+
+@38d67869dd9a
+是一个其行为取决于其实参数量和类型的函数。调用 _TypedArray_ 的实际行为取决于传递给它的实参数量和种类。
+
+@a01f68dd001c
+不旨在作为函数调用，以该方式调用时会抛出异常。
+
+@36916b09f475
+可以用作类定义中 `extends` 子句的值。意图继承规定 _TypedArray_ 行为的子类构造函数必须包含对 _TypedArray_ 构造函数的 `super` 调用，以创建并初始化带有支持 %TypedArray%`.prototype` 内置方法所需内部状态的子类实例。
+
+@57edc482bd64
+每个 _TypedArray_ 构造函数在被调用时执行以下步骤：
+
+@81757d079ba2
+令 _ctorName_ 为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为此 <var>TypedArray</var> 构造函数指定的构造函数名值的 String 值。
+
+@17b7a6c3f006
+令 _proto_ 为 <code>"%<var>TypedArray</var>.prototype%"</code>。
+
+@f4a356eab9ef
+令 _numberOfArgs_ 为 _args_ 中的元素个数。
+
+@b9915ae81594
+如果 _numberOfArgs_ = 0，返回 ? AllocateTypedArray(_ctorName_, NewTarget, _proto_, 0)。
+
+@c9b5f1673bef
+令 _firstArg_ 为 _args_[0]。
+
+@4f03780f0b41
+如果 _firstArg_ 是对象，则
+
+@a62db9d225da
+令 _obj_ 为 ? AllocateTypedArray(_ctorName_, NewTarget, _proto_)。
+
+@c2ade8dd14af
+如果 _firstArg_ 具有 [[TypedArrayName]] 内部槽，则
+
+@acb3a2d5faeb
+执行 ? InitializeTypedArrayFromTypedArray(_obj_, _firstArg_)。
+
+@543e13bec670
+否则如果 _firstArg_ 具有 [[ArrayBufferData]] 内部槽，则
+
+@26b8d0e5efe5
+如果 _numberOfArgs_ > 1，令 _byteOffset_ 为 _args_[1]；否则令 _byteOffset_ 为 *undefined*。
+
+@43fbd1fbf1c0
+如果 _numberOfArgs_ > 2，令 _length_ 为 _args_[2]；否则令 _length_ 为 *undefined*。
+
+@460c161266a6
+执行 ? InitializeTypedArrayFromArrayBuffer(_obj_, _firstArg_, _byteOffset_, _length_)。
+
+@eb30f1c5220d
+断言：_firstArg_ 是对象，且 _firstArg_ 既没有 [[TypedArrayName]] 内部槽也没有 [[ArrayBufferData]] 内部槽。
+
+@9cb9029fc42d
+执行 ? InitializeTypedArrayFromElements(_obj_, _firstArg_)。
+
+@574f66ff3dc5
+断言：_firstArg_ 不是对象。
+
+@45e05a4d22f4
+令 _elementLength_ 为 ? ToIndex(_firstArg_)。
+
+@72f49c5672a9
+返回 ? AllocateTypedArray(_ctorName_, NewTarget, _proto_, _elementLength_)。
+
+@aa55a7567dad
+它用于校验并创建 TypedArray 构造函数的实例。如果传入了 _length_ 实参，还会分配该长度的 ArrayBuffer 并将其与新的 TypedArray 实例关联。AllocateTypedArray 提供供 _TypedArray_ 使用的通用语义。
+
+@9297e310a063
+令 _proto_ 为 ? GetPrototypeFromConstructor(_newTarget_, _defaultProto_)。
+
+@f3232d2abd09
+令 _obj_ 为 TypedArrayCreate(_proto_)。
+
+@079bc721594d
+断言：_obj_.[[ViewedArrayBuffer]] 为 *undefined*。
+
+@f2980934ba11
+将 _obj_.[[TypedArrayName]] 设为 _ctorName_。
+
+@c5ad774b5b96
+如果 _ctorName_ 是 *"BigInt64Array"* 或 *"BigUint64Array"*，将 _obj_.[[ContentType]] 设为 ~bigint~。
+
+@9137621630e0
+否则，将 _obj_.[[ContentType]] 设为 ~number~。
+
+@71b148085fc5
+如果 _length_ 不存在，则
+
+@79d834e2548b
+将 _obj_.[[ByteLength]] 设为 0。
+
+@5a5ba740edf1
+将 _obj_.[[ByteOffset]] 设为 0。
+
+@bb11aa149898
+将 _obj_.[[ArrayLength]] 设为 0。
+
+@79cf645d4c97
+执行 ? AllocateTypedArrayBuffer(_obj_, _length_)。
+
+@ee059a9c4a83
+令 _sourceData_ 为 _sourceArray_.[[ViewedArrayBuffer]]。
+
+@313bb41e20f7
+令 _sourceType_ 为 TypedArrayElementType(_sourceArray_)。
+
+@f6d65e1a0c4c
+令 _sourceElementSize_ 为 TypedArrayElementSize(_sourceArray_)。
+
+@4ff52e38e9f7
+令 _sourceByteOffset_ 为 _sourceArray_.[[ByteOffset]]。
+
+@05c5c819b563
+令 _sourceRecord_ 为 ? ValidateTypedArrayBounds(_sourceArray_, ~seq-cst~)。
+
+@5bb2b2cd7c86
+令 _elementLength_ 为 TypedArrayLength(_sourceRecord_)。
+
+@42590ba653b3
+令 _byteLength_ 为 _elementSize_ × _elementLength_。
+
+@05bf27e53f93
+如果 _elementType_ 是 _sourceType_，则
+
+@9f41bfe10b9d
+令 _data_ 为 ? CloneArrayBuffer(_sourceData_, _sourceByteOffset_, _byteLength_)。
+
+@9926a220f25d
+令 _data_ 为 ? <emu-meta suppress-effects="user-code">AllocateArrayBuffer(%ArrayBuffer%, _byteLength_)</emu-meta>。
+
+@cc76f6ce1e8b
+如果 _sourceArray_.[[ContentType]] 不是 _obj_.[[ContentType]]，抛出 *TypeError* 异常。
+
+@aaf4c2f53251
+令 _targetByteIndex_ 为 0。
+
+@be513d11751e
+令 _count_ 为 _elementLength_。
+
+@403ff3ec9926
+令 _value_ 为 GetValueFromBuffer(_sourceData_, _sourceByteIndex_, _sourceType_, *true*, ~unordered~)。
+
+@3f4db66cbfa8
+执行 SetValueInBuffer(_data_, _targetByteIndex_, _elementType_, _value_, *true*, ~unordered~)。
+
+@e6bc94d1b629
+将 _targetByteIndex_ 设为 _targetByteIndex_ + _elementSize_。
+
+@2ee9e3e01df6
+将 _obj_.[[ViewedArrayBuffer]] 设为 _data_。
+
+@b2faf0a7dfe9
+将 _obj_.[[ByteLength]] 设为 _byteLength_。
+
+@96e0227b012c
+将 _obj_.[[ArrayLength]] 设为 _elementLength_。
+
+@836b4703eb55
+令 _offset_ 为 ? ToIndex(_byteOffset_)。
+
+@56a64660115e
+如果 _offset_ modulo _elementSize_ ≠ 0，抛出 *RangeError* 异常。
+
+@8388cc0b8fa3
+令 _bufferIsFixedLength_ 为 IsFixedLengthArrayBuffer(_buffer_)。
+
+@13c6f062da31
+如果 _length_ 不是 *undefined*，则
+
+@b5bb58d3f1cf
+令 _newLength_ 为 ? ToIndex(_length_)。
+
+@1ae46cf7000d
+如果 IsDetachedBuffer(_buffer_) 为 *true*，抛出 *TypeError* 异常。
+
+@4b979375053f
+令 _bufferByteLength_ 为 ArrayBufferByteLength(_buffer_, ~seq-cst~)。
+
+@d46c4d33fa69
+如果 _length_ 为 *undefined* 且 _bufferIsFixedLength_ 为 *false*，则
+
+@e5faef9ca40b
+如果 _offset_ > _bufferByteLength_，抛出 *RangeError* 异常。
+
+@c37761f56967
+将 _obj_.[[ByteLength]] 设为 ~auto~。
+
+@818d3f921b94
+将 _obj_.[[ArrayLength]] 设为 ~auto~。
+
+@91284b1fe3bd
+如果 _length_ 为 *undefined*，则
+
+@955ae336c738
+如果 _bufferByteLength_ modulo _elementSize_ ≠ 0，抛出 *RangeError* 异常。
+
+@13b2afd4337a
+令 _newByteLength_ 为 _bufferByteLength_ - _offset_。
+
+@dd32876207e7
+如果 _newByteLength_ &lt; 0，抛出 *RangeError* 异常。
+
+@37d2168996fa
+令 _newByteLength_ 为 _newLength_ × _elementSize_。
+
+@77124e6b21d8
+如果 _offset_ + _newByteLength_ > _bufferByteLength_，抛出 *RangeError* 异常。
+
+@74f47207bc2c
+将 _obj_.[[ByteLength]] 设为 _newByteLength_。
+
+@9ffb65c33d44
+将 _obj_.[[ArrayLength]] 设为 _newByteLength_ / _elementSize_。
+
+@875029985a69
+将 _obj_.[[ViewedArrayBuffer]] 设为 _buffer_。
+
+@32d8e771de6c
+将 _obj_.[[ByteOffset]] 设为 _offset_。
+
+@daad6c298a86
+令 _list_ 为 ? IteratorToList(? GetIteratorFromMethod(_source_, _usingIterator_))。
+
+@aa7ec9472f28
+令 _length_ 为 _list_ 中的元素个数。
+
+@58de35772881
+注：_source_ 不是可迭代对象，因此假定它是类数组对象。
+
+@99cc8f217131
+令 _length_ 为 ? LengthOfArrayLike(_source_)。
+
+@2061a5b85433
+令 _kValue_ 为 _list_[_k_]。
+
+@144c086aeb0b
+令 _kValue_ 为 ? Get(_source_, _propertyKey_)。
+
+@fadf0a065d9c
+执行 ? TypedArraySetElement(_obj_, 𝔽(_k_), _kValue_)。
+
+@94d8f47726ab
+它分配一个 ArrayBuffer 并将其与 _obj_ 关联。
+
+@f813c3ace62d
+令 _byteLength_ 为 _elementSize_ × _length_。
+
+@01ab78f2e82e
+将 _obj_.[[ArrayLength]] 设为 _length_。
+
+@7eef5566da4c
+_TypedArray_ 构造函数的属性
+
+@41d3128f5884
+具有一个值为 %TypedArray% 的 [[Prototype]] 内部槽。
+
+@c78cf887a16e
+具有一个值为 *3*<sub>𝔽</sub> 的 *"length"* 属性。
+
+@b8bf22d71249
+具有一个 *"name"* 属性，其值为 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为其指定的构造函数名的 String 值。
+
+@90d29373793a keep
+
+@e12ff762a6fd
+_TypedArray_`.BYTES_PER_ELEMENT` 的值是 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为 _TypedArray_ 指定的元素大小值。
+
+@56118ea12da9 keep
+
+@68af9fa85be3
+_TypedArray_`.prototype` 的初始值是对应的 _TypedArray_ 原型内在对象（<emu-xref href="#sec-properties-of-typedarray-prototype-objects"></emu-xref>）。
+
+@a10837c90fae
+_TypedArray_ 原型对象的属性
+
+@16998243f035
+每个 _TypedArray_ 原型对象：
+
+@e6f9378eed73
+具有一个值为 %TypedArray.prototype% 的 [[Prototype]] 内部槽。
+
+@ea1278672e64 keep
+
+@e9e72e8e03b6
+_TypedArray_`.prototype.BYTES_PER_ELEMENT` 的值是 <emu-xref href="#table-the-typedarray-constructors"></emu-xref> 中为 _TypedArray_ 指定的元素大小值。
+
+@7c71d7767866 keep
+
+@5c81a3c5bb93
+给定 _TypedArray_ 构造函数的原型的 *"constructor"* 属性的初始值是该构造函数本身。
+
+@e5f8d3b42371
+_TypedArray_ 实例的属性
+
+@051cc0a508f7
+_TypedArray_ 实例是 TypedArray。每个 _TypedArray_ 实例都从对应的 _TypedArray_ 原型对象继承属性。每个 _TypedArray_ 实例都具有以下内部槽：[[ViewedArrayBuffer]]、[[TypedArrayName]]、[[ContentType]]、[[ByteLength]]、[[ByteOffset]] 和 [[ArrayLength]]。
+
+@d863ef9d329f
+Uint8Array 对象
+
+@ef01d0291fef
+Uint8Array 是上文所述的特定种类的 _TypedArray_。此外，在 Uint8Array 构造函数（<emu-xref href="#sec-additional-properties-of-the-uint8array-constructor"></emu-xref>）和 Uint8Array 原型对象（<emu-xref href="#sec-additional-properties-of-the-uint8array-prototype-object"></emu-xref>）上还有额外的方法。
+
+@40271bb264b7
+Uint8Array 构造函数的额外属性
+
+@bae5feb67e1b
+令 _optionsObj_ 为 ? GetOptionsObject(_options_)。
+
+@2185d2406e21
+令 _alphabet_ 为 ? GetStringOption(_optionsObj_, *"alphabet"*, ~reject~, « *"base64"*, *"base64url"* », *"base64"*)。
+
+@5cb24d237e78
+令 _lastChunkHandling_ 为 ? GetStringOption(_optionsObj_, *"lastChunkHandling"*, ~reject~, « *"loose"*, *"strict"*, *"stop-before-partial"* », *"loose"*)。
+
+@08e4a6b04440
+令 _result_ 为 FromBase64(_string_, _alphabet_, _lastChunkHandling_)。
+
+@01844ac3ed77
+如果 _result_.[[Error]] 不是 ~none~，则
+
+@31f58ce03c00
+抛出 _result_.[[Error]]。
+
+@91fcd68059fd
+令 _resultLength_ 为 _result_.[[Bytes]] 中的元素个数。
+
+@5fd6e5a7d537
+令 _ta_ 为 ? <emu-meta suppress-effects="user-code">AllocateTypedArray(*"Uint8Array"*, %Uint8Array%, *"%Uint8Array.prototype%"*, _resultLength_)</emu-meta>。
+
+@8ed2f4159c22
+断言：_ta_.[[ViewedArrayBuffer]].[[ArrayBufferByteLength]] 等于 _result_.[[Bytes]] 中的元素个数。
+
+@dde909b17bf3
+将 _ta_.[[ViewedArrayBuffer]].[[ArrayBufferData]] 每个索引处的值设为 _result_.[[Bytes]] 对应索引处的值。
+
+@20e2f53f3e58
+令 _result_ 为 FromHex(_string_)。
+
+@18acd47b898a
+Uint8Array 原型对象的额外属性
+
+@e7f07463510c
+令 _into_ 为 *this* 值。
+
+@af83a54b0814
+执行 ? ValidateUint8Array(_into_)。
+
+@b030ffbd0833
+令 _taRecord_ 为 ? ValidateTypedArrayBounds(_into_, ~seq-cst~)。
+
+@441ba1ad8866
+令 _byteLength_ 为 TypedArrayLength(_taRecord_)。
+
+@5b6a0c3d8bd0
+令 _result_ 为 FromBase64(_string_, _alphabet_, _lastChunkHandling_, _byteLength_)。
+
+@db4bdc57470e
+令 _bytes_ 为 _result_.[[Bytes]]。
+
+@838c2886994e
+令 _written_ 为 _bytes_ 中的元素个数。
+
+@773317c81880
+注：FromBase64 不会调用任何用户代码，因此支撑 _into_ 的 ArrayBuffer 不可能被分离或缩小。
+
+@109e91e65451
+断言：_written_ ≤ _byteLength_。
+
+@8f2afd22742e
+执行 SetUint8ArrayBytes(_into_, _bytes_)。
+
+@06c786a40695
+令 _resultObj_ 为 OrdinaryObjectCreate(%Object.prototype%)。
+
+@fdbb7e1ef77f
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"read"*, 𝔽(_result_.[[Read]]))。
+
+@a62c39cb4ef4
+执行 ! CreateDataPropertyOrThrow(_resultObj_, *"written"*, 𝔽(_written_))。
+
+@caee1d022054
+返回 _resultObj_。
+
+@ab3f7ee8a39d
+令 _result_ 为 FromHex(_string_, _byteLength_)。
+
+@d38afd360136
+注：FromHex 不会调用任何用户代码，因此支撑 _into_ 的 ArrayBuffer 不可能被分离或缩小。
+
+@cc6943f61533
+执行 ? ValidateUint8Array(_obj_)。
+
+@d2754a08c74d
+令 _omitPadding_ 为 ? GetBooleanOption(_optionsObj_, *"omitPadding"*, ~coerce~, *false*)。
+
+@631c01c58a23
+令 _toEncode_ 为 ? GetUint8ArrayBytes(_obj_)。
+
+@df16902ba716
+如果 _alphabet_ 为 *"base64"*，则
+
+@fa18680a5802
+令 _outAscii_ 为根据 <a href="https://rfc-editor.org/info/rfc4648">RFC 4648</a> 第 4 节规定的 base64 编码对 _toEncode_ 进行编码所得的码点序列。当且仅当 _omitPadding_ 为 *false* 时包含填充。
+
+@eb3c3424f95f
+断言：_alphabet_ 为 *"base64url"*。
+
+@6748cee1613c
+令 _outAscii_ 为根据 <a href="https://rfc-editor.org/info/rfc4648">RFC 4648</a> 第 5 节规定的 base64url 编码对 _toEncode_ 进行编码所得的码点序列。当且仅当 _omitPadding_ 为 *false* 时包含填充。
+
+@4925e575de5f
+返回 CodePointsToString(_outAscii_)。
+
+@c0e0053e0dba
+令 _out_ 为空 String。
+
+@1f905744c35f
+对于 _toEncode_ 的每个字节 _byte_，执行
+
+@eacab69c31ee
+令 _hex_ 为 Number::toString(𝔽(_byte_), 16)。
+
+@8555222e0971
+将 _hex_ 设为 StringPad(_hex_, 2, *"0"*, ~start~)。
+
+@8a616b5fc63f
+将 _out_ 设为 _out_ 和 _hex_ 的字符串拼接。
+
+@d1fa23c8c8ce
+返回 _out_。
+
+@3ce28f1a7813
+Uint8Array 对象的抽象操作
+
+@562c35cac8b5
+执行 ? RequireInternalSlot(_ta_, [[TypedArrayName]])。
+
+@6092eb910432
+如果 _ta_.[[TypedArrayName]] 不是 *"Uint8Array"*，抛出 *TypeError* 异常。
+
+@f159741fe436
+令 _buffer_ 为 _ta_.[[ViewedArrayBuffer]]。
+
+@0ed1479a889b
+令 _taRecord_ 为 ? ValidateTypedArrayBounds(_ta_, ~seq-cst~)。
+
+@d3f87231de34
+令 _byteOffset_ 为 _ta_.[[ByteOffset]]。
+
+@5022f73b8c06
+令 _bytes_ 为一个新的空列表。
+
+@f84b50bb8272
+令 _byteIndex_ 为 _byteOffset_ + _index_。
+
+@9b875dbb5ba2
+令 _byte_ 为 ℝ(GetValueFromBuffer(_buffer_, _byteIndex_, ~uint8~, *true*, ~unordered~))。
+
+@76e72f4ce9d4
+将 _byte_ 追加到 _bytes_。
+
+@a52042eecfb5
+返回 _bytes_。
+
+@0154af57ef72
+令 _offset_ 为 _into_.[[ByteOffset]]。
+
+@329786e7d84b
+令 _length_ 为 _bytes_ 中的元素个数。
+
+@afac121e3a54
+令 _byte_ 为 _bytes_[_index_]。
+
+@152d5bedb371
+令 _byteIndexInBuffer_ 为 _index_ + _offset_。
+
+@93bb3a3adf1d
+执行 SetValueInBuffer(_into_.[[ViewedArrayBuffer]], _byteIndexInBuffer_, ~uint8~, 𝔽(_byte_), *true*, ~unordered~)。
+
+@a5a00d0f271b
+令 _char_ 为 _string_ 中索引 _index_ 处的码元。
+
+@c4c9809ce38b
+如果 _char_ 不是 0x0009（TAB）、0x000A（LF）、0x000C（FF）、0x000D（CR）或 0x0020（SPACE）之一，则
+
+@3edf29670641
+令 _chunkLength_ 为 _chunk_ 的长度。
+
+@a0dddda9adbb
+如果 _chunkLength_ = 2，则
+
+@32d86024333b
+将 _chunk_ 设为 _chunk_ 和 *"AA"* 的字符串拼接。
+
+@985f75490573
+断言：_chunkLength_ 为 3。
+
+@7845313c292e
+将 _chunk_ 设为 _chunk_ 和 *"A"* 的字符串拼接。
+
+@3ced6111e912
+令 _bytes_ 为 DecodeFullLengthBase64Chunk(_chunk_)。
+
+@ded1e53ff1a7
+如果 _throwOnExtraBits_ 为 *true* 且 _bytes_[1] ≠ 0，抛出 *SyntaxError* 异常。
+
+@4e17cc6940e4
+返回 « _bytes_[0] »。
+
+@f423b5f576dd
+如果 _throwOnExtraBits_ 为 *true* 且 _bytes_[2] ≠ 0，抛出 *SyntaxError* 异常。
+
+@8f947bb6eeb2
+返回 « _bytes_[0], _bytes_[1] »。
+
+@4cb7865bd3f7
+<i>标准 base64 字母表</i>是 *"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"*，即元素为 Unicode 基本拉丁块中每个字母和数字以及 *"+"* 和 *"/"* 所对应码元的 String。
+
+@0a0c542081e6
+令 _byteSequence_ 为将 _chunk_ 按 base64 解码所得的唯一 3 字节序列（即对 _byteSequence_ 应用 <a href="https://rfc-editor.org/info/rfc4648">RFC 4648</a> 第 4 节规定的 base64 编码会产生 _chunk_ 的序列）。
+
+@a641362051e9
+返回一个列表，其元素按顺序为 _byteSequence_ 的元素。
+
+@cb297c7b1538
+如果 _maxLength_ 不存在，则
+
+@5753643118d4
+将 _maxLength_ 设为 2<sup>53</sup> - 1。
+
+@df6c3882b2c5
+注：由于输入是 String，String 的长度限制为 2<sup>53</sup> - 1 个字符，且输出所需的字节数不会超过输入字符数，因此永远不会达到此上限。不过，为 _maxLength_ 使用有限值在编辑上很方便。
+
+@846bc327f50e
+注：下文算法中校验和解码的顺序是不可观测的。鼓励实现按最高效的顺序执行它们，也可以将校验与解码交错进行。
+
+@761f7551f7f1
+如果 _maxLength_ = 0，则
+
+@a6b867aa30a1
+返回记录 { [[Read]]: 0, [[Bytes]]: « », [[Error]]: ~none~ }。
+
+@466db1564b65
+令 _read_ 为 0。
+
+@488c7612747e
+令 _chunk_ 为空 String。
+
+@af5101e5b5cb
+令 _chunkLength_ 为 0。
+
+@b89de87047a2
+断言：_bytes_ 中的元素个数可被 3 整除。
+
+@7e66a2191c11
+将 _index_ 设为 SkipAsciiWhitespace(_string_, _index_)。
+
+@db9aeabca123
+如果 _index_ = _length_，则
+
+@457024aa33d8
+如果 _chunkLength_ > 0，则
+
+@96993b0fbcf1
+如果 _lastChunkHandling_ 为 *"stop-before-partial"*，则
+
+@99052959af05
+返回记录 { [[Read]]: _read_, [[Bytes]]: _bytes_, [[Error]]: ~none~ }。
+
+@5c792b818280
+如果 _lastChunkHandling_ 为 *"strict"*，则
+
+@c4987a90c143
+令 _error_ 为新创建的 *SyntaxError* 对象。
+
+@bfd6938e0c37
+返回记录 { [[Read]]: _read_, [[Bytes]]: _bytes_, [[Error]]: _error_ }。
+
+@82cb0c61b95d
+断言：_lastChunkHandling_ 为 *"loose"*。
+
+@f18399e23642
+如果 _chunkLength_ = 1，则
+
+@da2506fa821b
+将 _bytes_ 设为 _bytes_ 和 ! DecodeFinalBase64Chunk(_chunk_, *false*) 的列表拼接。
+
+@ca2fefb5acfa
+返回记录 { [[Read]]: _length_, [[Bytes]]: _bytes_, [[Error]]: ~none~ }。
+
+@165368a350e7
+令 _char_ 为 _string_ 中从 _index_ 到 _index_ + 1 的子串。
+
+@8c60bea08705
+如果 _char_ 为 *"="*，则
+
+@42494db2ff29
+如果 _chunkLength_ &lt; 2，则
+
+@1c79c98d4eb2
+将 _char_ 设为 _string_ 中从 _index_ 到 _index_ + 1 的子串。
+
+@8733840be355
+将 _index_ 设为 SkipAsciiWhitespace(_string_, _index_ + 1)。
+
+@9e8981101256
+如果 _lastChunkHandling_ 为 *"strict"*，令 _throwOnExtraBits_ 为 *true*；否则令 _throwOnExtraBits_ 为 *false*。
+
+@4f8bd39026d3
+令 _decodeResult_ 为 Completion(DecodeFinalBase64Chunk(_chunk_, _throwOnExtraBits_))。
+
+@1e65b8a9209e
+如果 _decodeResult_ 是突然完成，则
+
+@0e0b20c8da2c
+令 _error_ 为 _decodeResult_.[[Value]]。
+
+@ce1b40738bf3
+将 _bytes_ 设为 _bytes_ 和 ! _decodeResult_ 的列表拼接。
+
+@c1e754f42714
+如果 _alphabet_ 为 *"base64url"*，则
+
+@b178ae8af3b7
+如果 _char_ 是 *"+"* 或 *"/"*，则
+
+@0719712231df
+否则如果 _char_ 为 *"-"*，则
+
+@7ca98456bce8
+将 _char_ 设为 *"+"*。
+
+@894e5facf1e5
+否则如果 _char_ 为 *"_"*，则
+
+@90beda71b6d1
+将 _char_ 设为 *"/"*。
+
+@67c52911a776
+如果 _char_ 的唯一码元不是标准 base64 字母表的元素，则
+
+@dadb66fe5160
+令 _remaining_ 为 _maxLength_ - _bytes_ 中的元素个数。
+
+@e8b516bf1360
+如果 _remaining_ = 1 且 _chunkLength_ = 2，或者如果 _remaining_ = 2 且 _chunkLength_ = 3，则
+
+@7a826ab3d312
+将 _chunk_ 设为 _chunk_ 和 _char_ 的字符串拼接。
+
+@464ccb75f221
+将 _chunkLength_ 设为 _chunk_ 的长度。
+
+@9e1cadf97859
+如果 _chunkLength_ = 4，则
+
+@e3d48e1442b3
+将 _bytes_ 设为 _bytes_ 和 DecodeFullLengthBase64Chunk(_chunk_) 的列表拼接。
+
+@134fc25aeb3c
+将 _chunk_ 设为空 String。
+
+@379d23c3af66
+将 _chunkLength_ 设为 0。
+
+@492abfec0f06
+将 _read_ 设为 _index_。
+
+@68516016e57e
+如果 _bytes_ 中的元素个数 = _maxLength_，则
+
+@a1e5ced31cbb
+如果 _maxLength_ 不存在，将 _maxLength_ 设为 2<sup>53</sup> - 1。
+
+@c2340bd8056e
+如果 _length_ modulo 2 ≠ 0，则
+
+@b47114328208
+重复，当 _read_ &lt; _length_ 且 _bytes_ 中的元素个数 &lt; _maxLength_ 时，
+
+@4b382db0fe96
+令 _hexits_ 为 _string_ 中从 _read_ 到 _read_ + 2 的子串。
+
+@db398431ab4b
+如果 _hexits_ 包含任何不在 *"0123456789abcdefABCDEF"* 中的码元，则
+
+@290c5ef686b8
+将 _read_ 设为 _read_ + 2。
+
+@7fee7a2b858a
+令 _byte_ 为以 16 进制记法表示的 _hexits_ 所代表的整数值，其中字母 *A* 到 *F* 和 *a* 到 *f* 表示数值 10 到 15。
