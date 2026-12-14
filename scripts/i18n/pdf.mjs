@@ -389,12 +389,20 @@ async function renderWithChrome(htmlPath, outPdf) {
     `--remote-debugging-port=${port}`,
     'about:blank',
   ];
-  const child = spawn(browser, chromeArgs, { stdio: 'ignore' });
+  const child = spawn(browser, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Keep the tail of the browser's stderr: without it a launch failure on CI is invisible.
+  let browserStderr = '';
+  child.stderr.on('data', d => {
+    browserStderr = (browserStderr + d.toString()).slice(-4000);
+  });
+  child.on('error', e => {
+    browserStderr += ' spawn error: ' + e.message;
+  });
 
   let ws;
   try {
     let target;
-    for (let i = 0; i < 60 && !target; i++) {
+    for (let i = 0; i < 150 && !target; i++) {
       await sleep(200);
       try {
         const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -403,7 +411,8 @@ async function renderWithChrome(htmlPath, outPdf) {
         /* wait for DevTools port */
       }
     }
-    if (!target) throw new Error('headless browser did not start');
+    if (!target) throw new Error(`headless browser did not start (${browser}):
+${browserStderr}`);
 
     ws = new WebSocket(target.webSocketDebuggerUrl, { maxPayload: 128 * 1024 * 1024 });
     await new Promise((res, rej) => {
@@ -434,7 +443,7 @@ async function renderWithChrome(htmlPath, outPdf) {
 
     await send('Page.enable');
     await send('Page.navigate', { url: fileUrl });
-    for (let i = 0; i < 600 && !loadFired; i++) await sleep(100);
+    for (let i = 0; i < 3000 && !loadFired; i++) await sleep(100);
     if (!loadFired) throw new Error('timed out waiting for print HTML to load');
     // Wait for web fonts to finish loading before pagination.
     await send('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => true)', awaitPromise: true });
@@ -483,6 +492,10 @@ async function renderWithChrome(htmlPath, outPdf) {
       outStream.on('error', rej);
       outStream.end();
     });
+  } catch (e) {
+    if (browserStderr) console.error('--- browser stderr ---');
+    if (browserStderr) console.error(browserStderr);
+    throw e;
   } finally {
     if (ws) try { ws.close(); } catch {}
     try { child.kill(); } catch {}

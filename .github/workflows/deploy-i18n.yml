@@ -48,7 +48,9 @@ jobs:
           node scripts/i18n/epub.mjs
           node scripts/i18n/epub.mjs --mode bi
 
+      # The site and EPUBs must still publish when the PDF step fails; the log says why it did.
       - name: Build Chinese PDF edition
+        continue-on-error: true
         run: node scripts/i18n/pdf.mjs
 
       - name: Upload downloadable e-book artifacts
