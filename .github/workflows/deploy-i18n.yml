@@ -57,10 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ecma262-zh-CN-ebooks
-          path: |
-            out/i18n/ECMA-262-zh.epub
-            out/i18n/ECMA-262-bilingual.epub
-            out/i18n/ECMA-262-zh.pdf
+          path: out/i18n/ECMA-262-*.*
           retention-days: 90
 
       - name: Publish to gh-pages branch
@@ -70,7 +67,9 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp out/i18n/index.html out/i18n/zh.html _site/
-          cp out/i18n/ECMA-262-zh.epub out/i18n/ECMA-262-bilingual.epub out/i18n/ECMA-262-zh.pdf _site/
+          cp out/i18n/ECMA-262-zh.epub out/i18n/ECMA-262-bilingual.epub _site/
+          # only published when the optional PDF step produced one
+          [ -f out/i18n/ECMA-262-zh.pdf ] && cp out/i18n/ECMA-262-zh.pdf _site/
           cp -r out/i18n/assets out/i18n/img _site/
           touch _site/.nojekyll
           cd _site
